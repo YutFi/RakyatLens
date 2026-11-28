@@ -267,8 +267,12 @@
    api.data.gov.my GTFS-RT vehicle positions (73 Klang Valley buses and 141
    Penang when measured on 16 Nov 2026) and only asks the kiosk when that feed
    comes back empty, so a returning visitor's cached shell stops replaying the
-   dead-feed shape. */
-const VERSION    = "mygov-v88";
+   dead-feed shape.
+   v89: Finance reads Bank Negara's own OpenAPI through a new /api/bnm route.
+   The real OPR line replaced a note that claimed the policy rate was not
+   published anywhere, and Kijang Emas coin prices joined the headline grid -
+   so the cached shell must not keep serving the old card. */
+const VERSION    = "mygov-v89";
 const SHELL      = `${VERSION}-shell`;
 const API_CACHE  = `${VERSION}-api`;
 const KEEP       = new Set([SHELL, API_CACHE]);

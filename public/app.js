@@ -265,7 +265,7 @@ const I18N = {
   "Date":"Tarikh", "Month":"Bulan", "Quarter":"Suku", "RM million":"RM juta",
   "Finance":"Kewangan", "Postcodes":"Poskod",
   "Exchange rates and interest rates from Bank Negara Malaysia - the ringgit against key currencies, and what banks lend and pay.":"Kadar pertukaran dan kadar faedah daripada Bank Negara Malaysia - ringgit berbanding mata wang utama, serta kadar pinjaman dan simpanan bank.",
-  "Exchange rates are Bank Negara's daily reference rates, published here as monthly averages and month-end values. Interest rates cover commercial and investment banks; the OPR itself isn't published in this catalogue, so the chart shows the commercial base rate, which tracks it.":"Kadar pertukaran ialah kadar rujukan harian Bank Negara, diterbitkan di sini sebagai purata bulanan dan nilai akhir bulan. Kadar faedah meliputi bank komersial dan pelaburan; OPR sendiri tidak diterbitkan dalam katalog ini, jadi carta menunjukkan kadar asas komersial yang mengikutinya.",
+  "Exchange rates are Bank Negara's daily reference rates, published here as monthly averages and month-end values. Interest rates cover commercial and investment banks; the OPR comes from Bank Negara's own OpenAPI, which publishes every Monetary Policy Committee decision, so the policy rate is charted beside the commercial base rate that tracks it.":"Kadar pertukaran ialah kadar rujukan harian Bank Negara, diterbitkan di sini sebagai purata bulanan dan nilai akhir bulan. Kadar faedah meliputi bank komersial dan pelaburan; OPR diambil daripada OpenAPI Bank Negara sendiri, yang menerbitkan setiap keputusan Jawatankuasa Dasar Monetari, jadi kadar dasar dipaparkan bersama kadar asas komersial yang mengikutinya.",
   "The national postcode reference list - look up any postcode, city or state.":"Senarai rujukan poskod kebangsaan - cari sebarang poskod, bandar atau negeri.",
   "Pos Malaysia's national postcode reference list, kept as a static lookup table.":"Senarai rujukan poskod kebangsaan Pos Malaysia, dikekalkan sebagai jadual rujukan statik.",
   "Exchange rates":"Kadar pertukaran",
@@ -279,8 +279,10 @@ const I18N = {
   "RM per unit · daily reference rates":"RM seunit · kadar rujukan harian",
   "Daily Bank Negara reference rates - monthly average values.":"Kadar rujukan harian Bank Negara - nilai purata bulanan.",
   "Interest rates":"Kadar faedah",
-  "Commercial base rate - tracks the OPR":"Kadar asas komersial - mengikut OPR",
-  "The OPR is not published in this dataset - the commercial base rate (BR) tracks it.":"OPR tidak diterbitkan dalam set data ini - kadar asas komersial (BR) mengikutinya.",
+  "Overnight Policy Rate and the commercial base rate":"Kadar Dasar Semalaman (OPR) dan kadar asas komersial",
+  "Overnight Policy Rate":"Kadar Dasar Semalaman (OPR)",
+  "no change":"tiada perubahan", "percentage points":"mata peratusan", "decided":"diputuskan",
+  "Kijang Emas 1 oz":"Kijang Emas 1 auns", "buying":"belian",
   "Latest rates by bank type":"Kadar terkini mengikut jenis bank",
   "Rate":"Kadar", "Bank":"Bank", "Commercial":"Komersial", "Investment":"Pelaburan",
   "Base rate":"Kadar asas", "Average lending rate":"Kadar pinjaman purata",
@@ -458,9 +460,9 @@ const I18N = {
   "Top EV makers by registrations":"Pengeluar EV teratas mengikut pendaftaran",
   "Service":"Perkhidmatan", "Daily":"Harian", "Monthly":"Bulanan",
   /* ── finance additions ── */
-  "Exchange rates and interest rates from Bank Negara Malaysia, plus the pulse of online payments from PayNet - the daily FPX totals and monthly value by payment instrument.":"Kadar pertukaran dan kadar faedah daripada Bank Negara Malaysia, serta nadi pembayaran dalam talian daripada PayNet - jumlah harian FPX dan nilai bulanan mengikut instrumen pembayaran.",
-  "Exchange rates are Bank Negara's reference rates - either the daily 12:00 middle rate or the published monthly average. Interest rates cover commercial and investment banks; the OPR itself isn't published in this catalogue, so the chart shows the commercial base rate, which tracks it. FPX figures are PayNet's daily transaction value and volume; payment instruments are the monthly value and count split by debit, credit, charge, cheque and e-money.":"Kadar pertukaran ialah kadar rujukan Bank Negara - sama ada kadar tengah harian jam 12:00 atau purata bulanan yang diterbitkan. Kadar faedah meliputi bank komersial dan pelaburan; OPR sendiri tidak diterbitkan dalam katalog ini, jadi carta menunjukkan kadar asas komersial yang mengikutinya. Angka FPX ialah nilai dan jumlah transaksi harian PayNet; instrumen pembayaran ialah nilai dan kiraan bulanan yang dipecahkan mengikut debit, kredit, cas, cek dan wang elektronik.",
-  "Exchange rates are Bank Negara's reference rates, published four times a trading day (09:00, 11:30, 12:00 and 17:00 MYT). The headline number is the newest published middle reference; the daily chart plots the 12:00 mid-day series; the monthly view is the published monthly average. The 11:30 best-counter rates carry no official midpoint and are not charted. Interest rates cover commercial and investment banks; the OPR itself isn't published in this catalogue, so the chart shows the commercial base rate, which tracks it. FPX figures are PayNet's daily transaction value and volume; payment instruments are the monthly value and count split by debit, credit, charge, cheque and e-money.":"Kadar pertukaran ialah kadar rujukan Bank Negara, diterbitkan empat kali sehari dagangan (09:00, 11:30, 12:00 dan 17:00 waktu Malaysia). Angka utama ialah kadar tengah rujukan terkini yang diterbitkan; carta harian memplot siri tengah hari jam 12:00; paparan bulanan ialah purata bulanan yang diterbitkan. Kadar kaunter terbaik jam 11:30 tidak mempunyai titik tengah rasmi dan tidak dipaparkan. Kadar faedah meliputi bank komersial dan pelaburan; OPR sendiri tidak diterbitkan dalam katalog ini, jadi carta menunjukkan kadar asas komersial yang mengikutinya. Angka FPX ialah nilai dan jumlah transaksi harian PayNet; instrumen pembayaran ialah nilai dan kiraan bulanan yang dipecahkan mengikut debit, kredit, cas, cek dan wang elektronik.",
+  "Exchange rates, interest rates and Kijang Emas gold coin prices from Bank Negara Malaysia, plus the pulse of online payments from PayNet - the daily FPX totals and monthly value by payment instrument.":"Kadar pertukaran dan kadar faedah daripada Bank Negara Malaysia, serta nadi pembayaran dalam talian daripada PayNet - jumlah harian FPX dan nilai bulanan mengikut instrumen pembayaran.",
+  "Exchange rates are Bank Negara's reference rates - either the daily 12:00 middle rate or the published monthly average. Interest rates cover commercial and investment banks; the OPR comes from Bank Negara's own OpenAPI, which publishes every Monetary Policy Committee decision, so the policy rate is charted beside the commercial base rate that tracks it. FPX figures are PayNet's daily transaction value and volume; payment instruments are the monthly value and count split by debit, credit, charge, cheque and e-money.":"Kadar pertukaran ialah kadar rujukan Bank Negara - sama ada kadar tengah harian jam 12:00 atau purata bulanan yang diterbitkan. Kadar faedah meliputi bank komersial dan pelaburan; OPR diambil daripada OpenAPI Bank Negara sendiri, yang menerbitkan setiap keputusan Jawatankuasa Dasar Monetari, jadi kadar dasar dipaparkan bersama kadar asas komersial yang mengikutinya. Angka FPX ialah nilai dan jumlah transaksi harian PayNet; instrumen pembayaran ialah nilai dan kiraan bulanan yang dipecahkan mengikut debit, kredit, cas, cek dan wang elektronik.",
+  "Exchange rates are Bank Negara's reference rates, published four times a trading day (09:00, 11:30, 12:00 and 17:00 MYT). The headline number is the newest published middle reference; the daily chart plots the 12:00 mid-day series; the monthly view is the published monthly average. The 11:30 best-counter rates carry no official midpoint and are not charted. Interest rates cover commercial and investment banks; the OPR comes from Bank Negara's own OpenAPI, which publishes every Monetary Policy Committee decision, so the policy rate is charted beside the commercial base rate that tracks it. FPX figures are PayNet's daily transaction value and volume; payment instruments are the monthly value and count split by debit, credit, charge, cheque and e-money.":"Kadar pertukaran ialah kadar rujukan Bank Negara, diterbitkan empat kali sehari dagangan (09:00, 11:30, 12:00 dan 17:00 waktu Malaysia). Angka utama ialah kadar tengah rujukan terkini yang diterbitkan; carta harian memplot siri tengah hari jam 12:00; paparan bulanan ialah purata bulanan yang diterbitkan. Kadar kaunter terbaik jam 11:30 tidak mempunyai titik tengah rasmi dan tidak dipaparkan. Kadar faedah meliputi bank komersial dan pelaburan; OPR diambil daripada OpenAPI Bank Negara sendiri, yang menerbitkan setiap keputusan Jawatankuasa Dasar Monetari, jadi kadar dasar dipaparkan bersama kadar asas komersial yang mengikutinya. Angka FPX ialah nilai dan jumlah transaksi harian PayNet; instrumen pembayaran ialah nilai dan kiraan bulanan yang dipecahkan mengikut debit, kredit, cas, cek dan wang elektronik.",
   "FPX e-payments":"Pembayaran elektronik FPX",
   "daily transaction value & volume":"nilai & jumlah transaksi harian",
   "FPX value":"Nilai FPX", "FPX transactions":"Transaksi FPX",
@@ -1872,9 +1874,31 @@ async function loadEconomy(){
   };
 }
 
+/* Bank Negara's own OpenAPI carries two things the government catalogue does
+   not: the OPR decisions themselves (the catalogue has only the commercial
+   base rate, which the dashboard used to show as a stand-in) and the Kijang
+   Emas bullion coin prices. Both reach us through the Worker's /api/bnm,
+   which reads them from KV - the collector runs on a runner because Bank
+   Negara's bot protection challenges a request made from inside a Worker.
+   Enrichment only: either can come back null and the section then renders
+   exactly as it did before. */
+async function loadBnm(){
+  const get = async q => {
+    try {
+      const r = await fetch(`/api/bnm?${q}`, { cache:"no-store" });
+      if (!r.ok) return null;
+      const j = await r.json();
+      return j && !j.error ? j : null;
+    } catch { return null; }
+  };
+  const [opr, gold] = await Promise.all([get("series=opr"), get("series=gold")]);
+  return (opr || gold) ? { opr, gold } : null;
+}
+
 async function loadFinance(){
   const slow = await readSeries();
-  if (slow && slow.finance) return slow.finance;
+  const bnm = await loadBnm();
+  if (slow && slow.finance) return Object.assign({}, slow.finance, bnm ? { bnm } : {});
   const fx = await request("data-catalogue", "/data-catalogue",
     { id:"exchangerates", sort:"-date" });
   /* The daily series carries 27 currencies x 3 rate types back to 1997. Pin it
@@ -1937,6 +1961,7 @@ async function loadFinance(){
       .sort((a, b) => String(a[0]).localeCompare(String(b[0]))),
     pay,
     ir: (ir || []).map(r => [r.bank, r.date, r.rate, Number(r.value)]),
+    bnm,
   };
 }
 
@@ -5582,8 +5607,12 @@ const PAY_LABEL = {
 function renderFinance(d){
   const fp = d.fpx || [];
   const fL = fp[fp.length - 1] || [];
+  /* Kijang Emas is a daily struck price, so it belongs beside the other
+     headline numbers rather than in a card of its own. Absent when Bank
+     Negara's API is unreachable - the grid then falls back to three. */
+  const gold = d.bnm && d.bnm.gold && d.bnm.gold.one_oz ? d.bnm.gold : null;
   $("#body-finance").innerHTML = `
-    <div class="grid g3 mb">
+    <div class="grid ${gold ? "g4" : "g3"} mb">
       <div class="kpi"><div class="lab">${T("FPX value")}</div>
         <div class="val" data-count="${(fL[1] || 0) / 1e9}" data-dec="2">0</div>
         <div class="sub">RM b · ${fL[0] ? esc(ymd(fL[0])) : ""}</div></div>
@@ -5593,6 +5622,9 @@ function renderFinance(d){
       <div class="kpi"><div class="lab">${T("Currencies tracked")}</div>
         <div class="val">${FX_ORDER.length}</div>
         <div class="sub">${esc(T("Bank Negara reference rates"))}</div></div>
+      ${gold ? `<div class="kpi"><div class="lab">${T("Kijang Emas 1 oz")}</div>
+        <div class="val">RM ${nf(gold.one_oz.selling)}</div>
+        <div class="sub">${T("buying")} RM ${nf(gold.one_oz.buying)} · ${esc(ymd(gold.date))}</div></div>` : ""}
     </div>
     <div class="grid g2 mb">
     <div class="card">
@@ -5631,10 +5663,10 @@ function renderFinance(d){
     </div>
     <div class="card">
       <div class="card-h"><h4>${T("Interest rates")}</h4>
-        <span class="sub">${T("Commercial base rate - tracks the OPR")}</span></div>
+        <span class="sub">${T("Overnight Policy Rate and the commercial base rate")}</span></div>
       <div class="card-b">
         <div class="chart"><canvas id="ir-chart" role="img" aria-label="Interest rates"></canvas></div>
-        <p class="note">ℹ️ ${T("The OPR is not published in this dataset - the commercial base rate (BR) tracks it.")}</p>
+        <p class="note" id="opr-note"></p>
         <h5 class="mini-h">${T("Latest rates by bank type")}</h5>
         <div class="tw tw-sticky"><table>
           <thead><tr><th>${T("Rate")}</th><th class="num">${T("Commercial")}</th><th class="num">${T("Investment")}</th></tr></thead>
@@ -5904,13 +5936,32 @@ function paintPay(d){
 function paintIr(d){
   const br = d.ir.filter(r => r[0] === "commercial" && r[2] === "br")
     .sort((a,b) => String(a[1]).localeCompare(String(b[1])));
+  /* The OPR only prints when the Monetary Policy Committee decides - six
+     entries across 2026, not a daily rate - so plotting it on its own date
+     axis would leave a near-empty line. Instead each decision is carried
+     forward onto the base-rate months, which is what the two series are
+     meant to show: how much of the policy rate reaches the commercial rate.
+     rows arrive newest-first, so the first hit at or before a date is the
+     decision in force on that date. */
+  const oprRows = (d.bnm && d.bnm.opr && Array.isArray(d.bnm.opr.rows)) ? d.bnm.opr.rows : [];
+  const oprAt = date => {
+    for (const r of oprRows)
+      if (r.level != null && String(r.date) <= String(date)) return r.level;
+    return null;
+  };
+  const oprLine = oprRows.length ? br.map(r => oprAt(r[1])) : [];
+  const hasOpr = oprLine.some(v => v != null);
+  const datasets = [];
+  if (hasOpr)
+    datasets.push({ label:T("OPR"), data:oprLine, borderColor:"#fbbf24", borderWidth:2,
+      pointRadius:0, stepped:true, fill:false });
+  datasets.push({ label:T("Base rate") + " - " + T("Commercial"), data:br.map(r => r[3]),
+    borderColor:"#2dd4bf", borderWidth:2, pointRadius:0, tension:.25, fill:true,
+    backgroundColor:ctx => grad(ctx.chart.ctx, ctx.chart.chartArea, "#2dd4bf") });
   chart("ir-chart", {
     type:"line",
-    data:{ labels: br.map(r => md(r[1]) + " '" + String(r[1]).slice(2,4)),
-      datasets:[{ label:T("Base rate") + " - " + T("Commercial"), data:br.map(r => r[3]),
-        borderColor:"#2dd4bf", borderWidth:2, pointRadius:0, tension:.25, fill:true,
-        backgroundColor:ctx => grad(ctx.chart.ctx, ctx.chart.chartArea, "#2dd4bf") }] },
-    options: baseOpts({ plugins:{ legend:{ display:false },
+    data:{ labels: br.map(r => md(r[1]) + " '" + String(r[1]).slice(2,4)), datasets },
+    options: baseOpts({ plugins:{ legend:{ display:hasOpr },
         tooltip:{ backgroundColor:cssVar("--surface-2"), borderColor:cssVar("--line"), borderWidth:1,
           titleColor:cssVar("--fg"), bodyColor:cssVar("--fg-2"), padding:11, cornerRadius:10 } },
       scales:{
@@ -5920,6 +5971,22 @@ function paintIr(d){
             ticks:{ color:cssVar("--fg-3"), font:{ size:10 }, padding:8,
                     callback:v => Number(v).toFixed(2) + "%" } } } }),
   });
+
+  /* The headline the card used to apologise for: the real policy rate, the
+     size of the last move, and when it was decided. */
+  const oprNote = $("#opr-note");
+  if (oprNote){
+    const cur = d.bnm && d.bnm.opr ? d.bnm.opr.current : null;
+    if (cur && cur.level != null){
+      const pp = cur.change == null ? 0 : Number(cur.change);
+      const move = pp === 0 ? T("no change")
+        : `${pp > 0 ? "+" : ""}${pp.toFixed(2)} ${T("percentage points")}`;
+      oprNote.innerHTML = `ℹ️ ${T("Overnight Policy Rate")} <strong>${Number(cur.level).toFixed(2)}%</strong>` +
+        ` · ${esc(move)} · ${T("decided")} ${esc(ymd(cur.date))}`;
+    } else {
+      oprNote.innerHTML = "";
+    }
+  }
 
   /* Latest value per bank per rate, from the newest rows (sort=-date). */
   const latest = new Map();                        // bank -> rate -> {date, value}
@@ -9953,13 +10020,14 @@ const META = {
          "/opendosm?id=gdp_qtr_real","/opendosm?id=fdi_flows",
          "/data-catalogue?id=epf_dividend"] },
   finance:{ title:"Finance",
-    desc:"Exchange rates and interest rates from Bank Negara Malaysia, plus the pulse of online payments from PayNet - the daily FPX totals and monthly value by payment instrument.",
-    how:"Exchange rates are Bank Negara's reference rates, published four times a trading day (09:00, 11:30, 12:00 and 17:00 MYT). The headline number is the newest published middle reference; the daily chart plots the 12:00 mid-day series; the monthly view is the published monthly average. The 11:30 best-counter rates carry no official midpoint and are not charted. Interest rates cover commercial and investment banks; the OPR itself isn't published in this catalogue, so the chart shows the commercial base rate, which tracks it. FPX figures are PayNet's daily transaction value and volume; payment instruments are the monthly value and count split by debit, credit, charge, cheque and e-money.",
+    desc:"Exchange rates, interest rates and Kijang Emas gold coin prices from Bank Negara Malaysia, plus the pulse of online payments from PayNet - the daily FPX totals and monthly value by payment instrument.",
+    how:"Exchange rates are Bank Negara's reference rates, published four times a trading day (09:00, 11:30, 12:00 and 17:00 MYT). The headline number is the newest published middle reference; the daily chart plots the 12:00 mid-day series; the monthly view is the published monthly average. The 11:30 best-counter rates carry no official midpoint and are not charted. Interest rates cover commercial and investment banks; the OPR comes from Bank Negara's own OpenAPI, which publishes every Monetary Policy Committee decision, so the policy rate is charted beside the commercial base rate that tracks it. FPX figures are PayNet's daily transaction value and volume; payment instruments are the monthly value and count split by debit, credit, charge, cheque and e-money.",
     eps:["/data-catalogue?id=exchangerates",
          "/data-catalogue?id=exchangerates_daily_0900&filter=middle@rate_type",
          "/data-catalogue?id=exchangerates_daily_1200&filter=middle@rate_type",
          "/data-catalogue?id=exchangerates_daily_1700&filter=middle@rate_type",
          "/data-catalogue?id=interestrates",
+         "/api/bnm?series=opr", "/api/bnm?series=gold",
          "/data-catalogue?id=trnsc_daily_fpx&filter=both@model",
          "/data-catalogue?id=payment_instruments"] },
   mobility:{ title:"Vehicles & Ridership",

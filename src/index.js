@@ -991,6 +991,71 @@ export default {
       return json(out, 200, { "cache-control": "public, max-age=3600" });
     }
 
+    /* Bank Negara's own OpenAPI (api.bnm.gov.my).
+     *
+     * Why a route and not a direct browser fetch: the public API sends no
+     * `access-control-allow-origin` header at all (verified with an Origin
+     * header set), so a page cannot call it. It also needs the vendor media
+     * type `application/vnd.BNM.API.v1+json`, which we set once here.
+     *
+     * Two series that api.data.gov.my does not carry:
+     *   opr  - the Overnight Policy Rate decisions themselves. The government
+     *          catalogue has only the commercial base rate, which is why the
+     *          dashboard used to show BR as an OPR stand-in.
+     *   gold - Kijang Emas bullion coin prices, republished from Maybank.
+     *
+     * `series` is an allowlist keyed to a fixed path builder: no client string
+     * ever reaches the upstream URL, and every number is clamped.
+     *
+     * KV-FIRST, live second. api.bnm.gov.my answers a burst of calls from one
+     * IP with 403, and the OPR history needs one call per year, so a cold
+     * fan-out loses years at random (observed while building this: a 6-year
+     * sweep came back with only 2022 and 2021). Serving from KV and merging
+     * each successful fetch into what is already stored means a visitor never
+     * sees the gaps - every run fills in whatever the last one missed. */
+    /* Bank Negara's own OpenAPI series, served from KV.
+     *
+     * Two series that api.data.gov.my does not carry:
+     *   opr  - the Overnight Policy Rate decisions themselves. The government
+     *          catalogue has only the commercial base rate, which is why the
+     *          dashboard used to show BR as an OPR stand-in.
+     *   gold - Kijang Emas bullion coin prices, republished from Maybank.
+     *
+     * KV only, no live fetch: api.bnm.gov.my sits behind Cloudflare bot
+     * management and answers a request from inside a Worker with the "Just a
+     * moment..." challenge (403, verified - a plain HTTP client passes, a
+     * Worker fetch does not). tools/collect_bnm.py runs on a GitHub runner,
+     * which is served normally, and writes these two keys on a schedule.
+     * `series` is an allowlist, so the key is never taken from the client. */
+    if (url.pathname === "/api/bnm") {
+      const denied = await guard(request, url, env);
+      if (denied) return denied;
+
+      const KEYS = { opr: "bnm_opr", gold: "bnm_gold" };
+      const key = KEYS[url.searchParams.get("series") || "opr"];
+      if (!key) return json({ error: "unknown_series" }, 400);
+
+      let payload = null;
+      try {
+        const v = await env.MYGOV_DATA.get(key);
+        if (v != null) payload = JSON.parse(v);
+      } catch { /* corrupt or missing value */ }
+      if (!payload || !payload.series) return json({ error: "no_data" }, 502);
+
+      /* Derive the headline from the rows rather than storing it: the
+         collector's payload stays one list, and the API contract (current /
+         previous) is guaranteed whatever the collector writes. rows arrive
+         newest-first from the collector's merge. */
+      if (payload.series === "opr" && Array.isArray(payload.rows) && payload.rows.length) {
+        payload.current = payload.rows[0];
+        payload.previous = payload.rows[1] || null;
+      }
+
+      /* The collector runs daily; an hour of caching keeps the edge honest
+         without hiding a fresh Kijang Emas quote for long. */
+      return json(payload, 200, { "cache-control": "public, max-age=3600" });
+    }
+
     /* Collector data from KV.
      *
      * slow.json / health.json / radar.json / feed.xml are written by the

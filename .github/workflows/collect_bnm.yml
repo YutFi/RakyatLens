@@ -1,0 +1,44 @@
+name: collect bnm
+
+# Bank Negara's own OpenAPI: the OPR decisions and Kijang Emas coin prices.
+# These cannot be fetched from the Worker (Bank Negara's Cloudflare bot
+# management answers a Worker request with a challenge), so a runner collects
+# them and writes straight to KV, where /api/bnm reads them.
+#
+# Daily is right: the OPR moves a few times a year and Kijang Emas is struck
+# once per business day. The collector merges into what KV already holds, so an
+# extra run can only add history, never shorten it.
+
+on:
+  schedule:
+    - cron: "40 2 * * *"      # 10:40 MYT, after Bank Negara publishes gold
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: collect-bnm
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Run the collector tests
+        run: |
+          python3 -m pip install --quiet --disable-pip-version-check pytest
+          python3 -m pytest tests/test_collect_bnm.py -q
+
+      - name: Collect and push to KV
+        env:
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+          CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+        run: python3 tools/collect_bnm.py
