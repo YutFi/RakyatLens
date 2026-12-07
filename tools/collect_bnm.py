@@ -96,7 +96,9 @@ def build_opr(existing_rows: list, today: date | None = None) -> dict:
     updated = None
     missing = []
     for year in range(today.year, today.year - OPR_YEARS, -1):
-        if str(year) in have:
+        # Past years are immutable once stored in KV; the current year must
+        # always be queried so later MPC meetings in the same year are picked up.
+        if year < today.year and str(year) in have:
             continue
         try:
             page = fetch(f"/opr/year/{year}")
@@ -163,7 +165,7 @@ def existing_rows(key: str) -> list:
             return []
         doc = raw if isinstance(raw, dict) else json.loads(raw or "{}")
         return doc.get("rows") or []
-    except Exception as e:               # first run, or an empty key
+    except (Exception, SystemExit) as e:     # first run (404), or an empty key
         print(f"bnm: no existing {key} in KV ({e})", file=sys.stderr)
         return []
 
@@ -179,23 +181,37 @@ def main() -> int:
     ap.add_argument("--dry-run", action="store_true", help="fetch and print, write nothing")
     args = ap.parse_args()
 
-    opr = build_opr(existing_rows(KEY_OPR))
-    print(f"bnm: opr {len(opr['rows'])} decisions, newest {opr['rows'][0]['date']} "
-          f"at {opr['rows'][0]['level']}% (partial={opr['partial']})")
+    failed = False
+    opr = None
+    try:
+        opr = build_opr(existing_rows(KEY_OPR))
+        print(f"bnm: opr {len(opr['rows'])} decisions, newest {opr['rows'][0]['date']} "
+              f"at {opr['rows'][0]['level']}% (partial={opr['partial']})")
+    except Exception as e:
+        print(f"bnm: opr failed ({e})", file=sys.stderr)
+        failed = True
 
-    gold = build_gold()
-    one = gold.get("one_oz") or {}
-    print(f"bnm: gold {gold['date']} 1oz buy {one.get('buying')} sell {one.get('selling')}")
+    gold = None
+    try:
+        gold = build_gold()
+        one = gold.get("one_oz") or {}
+        print(f"bnm: gold {gold['date']} 1oz buy {one.get('buying')} sell {one.get('selling')}")
+    except Exception as e:
+        print(f"bnm: gold failed ({e})", file=sys.stderr)
+        failed = True
 
     if args.dry_run:
         print(json.dumps({"bnm_opr": opr, "bnm_gold": gold}, indent=1)[:1200])
         print("bnm: dry run - nothing uploaded")
-        return 0
+        return 1 if failed else 0
 
-    push(KEY_OPR, opr)
-    push(KEY_GOLD, gold)
-    print("bnm: KV updated")
-    return 0
+    if opr is not None:
+        push(KEY_OPR, opr)
+    if gold is not None:
+        push(KEY_GOLD, gold)
+    if opr is not None or gold is not None:
+        print("bnm: KV updated")
+    return 1 if failed else 0
 
 
 if __name__ == "__main__":

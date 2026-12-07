@@ -9,9 +9,14 @@ on:
   pull_request:
   workflow_dispatch:
 
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   checks:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     permissions:
       contents: read
     steps:
@@ -83,8 +88,18 @@ jobs:
           set -euo pipefail
           node --check src/index.js
           node --check public/app.js
+          node --check public/app.min.js
           node --check public/sw.js
           echo "syntax OK"
+
+      - name: Run frontend unit tests
+        run: node --test tests/frontend_unit.test.mjs
+
+      - name: Verify minified shell assets match source
+        run: |
+          set -euo pipefail
+          bash tools/minify_assets.sh
+          git diff --exit-code public/app.min.js public/styles.min.css
 
       - name: Set up Python
         uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1

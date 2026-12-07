@@ -23,6 +23,7 @@ concurrency:
 jobs:
   collect-radar:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     permissions:
       contents: read
     steps:
@@ -47,7 +48,7 @@ jobs:
         env:
           CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
           CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
-        run: python3 tools/kv_upload.py pull radar_history tools/radar_history.json || echo "no history yet - starting fresh"
+        run: python3 tools/kv_upload.py pull --allow-missing radar_history tools/radar_history.json
 
       - name: Run collector (Gemini clustering)
         env:
@@ -55,16 +56,18 @@ jobs:
         run: |
           python3 tools/collect_radar.py
 
-      # Only the `radar` key (plus history below) - an unfiltered push would
-      # re-upload the git-committed copies of the other collectors' files
-      # over fresher KV. radar.json feeds the dashboard; the merged history
-      # goes back to KV for next run.
+      - name: Build RSS feed from fresh radar
+        run: python3 tools/embed_seo.py
+
+      # Only the `radar` and `feed` keys (plus history below) - an unfiltered
+      # push would re-upload the git-committed copies of other collectors' files
+      # over fresher KV.
       - name: Upload data to Cloudflare KV
         env:
           CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
           CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
         run: |
-          python3 tools/kv_upload.py push radar
+          python3 tools/kv_upload.py push radar feed
           python3 - <<'EOF'
           import os, sys
           sys.path.insert(0, "tools")

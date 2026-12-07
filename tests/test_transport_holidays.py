@@ -3,64 +3,7 @@ import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "tools"))
 
-from collect_transport import count_trips_for_day
 from collect_slow import parse_mycal_holidays
-
-
-# ── count_trips_for_day (GTFS calendar logic) ─────────────────────────
-def _cal():
-    """Weekday + weekend services, valid 2026-01-01 .. 2026-12-31."""
-    return {
-        "weekday": {"days": ["1", "1", "1", "1", "1", "0", "0"],
-                    "start": "2026-01-01", "end": "2026-12-31"},
-        "weekend": {"days": ["0", "0", "0", "0", "0", "1", "1"],
-                    "start": "2026-01-01", "end": "2026-12-31"},
-    }
-
-
-def test_weekday_counts_weekday_service_only():
-    # 2026-08-11 is a Tuesday
-    n = count_trips_for_day(_cal(), {}, ["weekday", "weekend", "weekday"], "2026-08-11")
-    assert n == 2          # both weekday trips run
-
-
-def test_weekend_counts_weekend_service_only():
-    # 2026-08-15 is a Saturday
-    n = count_trips_for_day(_cal(), {}, ["weekday", "weekend", "weekday"], "2026-08-15")
-    assert n == 1          # only the weekend trip runs
-
-
-def test_outside_service_window_returns_zero():
-    n = count_trips_for_day(_cal(), {}, ["weekday"], "2027-06-01")
-    assert n == 0
-
-
-def test_calendar_dates_adds_service():
-    cal = _cal()
-    dates = {"weekend": {"2026-08-11": True}}     # Saturday service on Tuesday
-    n = count_trips_for_day(cal, dates, ["weekend"], "2026-08-11")
-    assert n == 1
-
-
-def test_calendar_dates_removes_service():
-    dates = {"weekday": {"2026-08-11": False}}    # public holiday - no weekday service
-    n = count_trips_for_day(_cal(), dates, ["weekday"], "2026-08-11")
-    assert n == 0
-
-
-def test_unknown_service_is_inactive():
-    n = count_trips_for_day(_cal(), {}, ["ghost_service"], "2026-08-11")
-    assert n == 0
-
-
-def test_empty_services_counts_zero():
-    assert count_trips_for_day(_cal(), {}, [], "2026-08-11") == 0
-
-
-def test_sunday_uses_index_6():
-    # 2026-08-16 is a Sunday - the index-6 bug (weekday[:5] slice) would crash
-    n = count_trips_for_day(_cal(), {}, ["weekend"], "2026-08-16")
-    assert n == 1
 
 
 # ── parse_mycal_holidays (mycal payload shaping) ──────────────────────

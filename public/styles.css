@@ -1283,7 +1283,6 @@ body.modal-open{overflow:hidden!important;touch-action:none}
   opacity:0;transition:opacity .18s ease;padding:var(--s4);text-align:center;border-radius:inherit}
 .map-touch-prompt.show{opacity:1}
 html[data-theme="light"] .map-touch-prompt{background:rgba(17,21,29,.76);color:#fff}
-html[data-theme="dark"] .lvmap .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.95) contrast(.9) saturate(.7)}
 .lvmap .leaflet-control-attribution{background:rgba(0,0,0,.55);color:var(--fg-3);font-size:10px}
 .lvmap .leaflet-control-attribution a{color:var(--fg-2)}
 /* Weather unified forecast station: live current conditions + map + hourly + 7-day */
@@ -1475,7 +1474,7 @@ input[type="search"]::-webkit-search-decoration{display:none;-webkit-appearance:
   color:var(--fg-2);font-size:12px;cursor:pointer}
 .pg:disabled{opacity:.4;cursor:default}
 .pg-count{font-size:12px;color:var(--fg-3)}
-.badge{display:inline-block;margin-left:6px;padding:1px 6px;border-radius:99px;font-size:10px;
+td .badge{display:inline-block;margin-left:6px;padding:1px 6px;border-radius:99px;font-size:10px;
   color:var(--fg-3);border:1px solid var(--line);vertical-align:middle}
 .swatch{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:6px;vertical-align:middle}
 
@@ -1497,7 +1496,6 @@ html[data-theme="light"] .tw-sticky table th:first-child,
 html[data-theme="light"] .tw-sticky table td:first-child{
   background:var(--surface);box-shadow:2px 0 6px -2px rgba(17,21,29,.1)}
 html[data-theme="light"] .tw-sticky table thead th:first-child{background:var(--surface-2)}
-tbody tr:nth-child(even) td:first-child{background:inherit}
 table{width:100%;border-collapse:collapse;font-size:13px;
   font-variant-numeric:tabular-nums}
 /* Phase-2 universal sort: headers opt in visually on hover/focus only -
@@ -1884,8 +1882,10 @@ html[data-text="large"] .ai-panel{font-size:15px}
   border-radius:50%;font-size:10.5px;font-weight:700;margin-left:5px;padding:0;background:var(--surface-3);
   color:var(--accent);border:1px solid rgba(59,130,246,.35);cursor:pointer;vertical-align:middle;
   line-height:1;transition:all .15s}
-.ai-explain-btn:hover{background:var(--accent);color:#fff;border-color:var(--accent)}
-.ai-explain-btn[aria-expanded="true"]{background:var(--accent);color:#fff}
+.ai-explain-btn:hover{background:var(--accent);color:#04241f;border-color:var(--accent)}
+.ai-explain-btn[aria-expanded="true"]{background:var(--accent);color:#04241f}
+html[data-theme="light"] .ai-explain-btn:hover,
+html[data-theme="light"] .ai-explain-btn[aria-expanded="true"]{color:#fff}
 .ai-explain-btn:focus-visible{outline:none;box-shadow:0 0 0 2px var(--accent)}
 .ai-explain-pop{margin-top:var(--s2);padding:var(--s2) var(--s3);border-radius:var(--r-sm);
   background:var(--surface-2);border-left:2px solid var(--accent);border-top:1px solid var(--line-soft);
@@ -1898,12 +1898,12 @@ html[data-text="large"] .ai-panel{font-size:15px}
 .wchip i{width:10px;height:10px;border-radius:3px;flex:none}
 .el-bar{display:flex;align-items:stretch;gap:2px;height:14px;border-radius:3px;overflow:hidden;
   background:rgba(128,128,128,.14);min-width:90px}
-.el-bar .cand{flex:1;display:block;min-width:2px}
+.el-bar .cand{display:block;min-width:2px}
 .el-bar .cand i{display:block;height:100%}
 /* Seat search + state filter in the card header. .inp is width:100% by
    default, which stretches inside the flex .right row; cap it and match the
    select's metrics so the pair reads as one control group. */
-#election-q{width:210px;flex:none;font-size:13.5px;padding:7px var(--s3);height:34px}
+#election-q{width:210px;flex:none;font-size:13.5px;padding:7px 28px 7px var(--s3);height:34px}
 #election-state{max-width:170px}
 #election-state:focus-visible{outline:none;border-color:var(--accent);
   box-shadow:0 0 0 3px var(--accent-dim)}

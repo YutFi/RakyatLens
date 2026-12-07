@@ -38,8 +38,8 @@ def test_merge_tolerates_missing_dates():
     assert collect_bnm.merge_opr([{"level": 2.75}], [row("2026-11-05", 2.75)]) == [row("2026-11-05", 2.75)]
 
 
-def test_build_opr_keeps_known_years_without_fetching(monkeypatch):
-    """Years already in KV are not re-fetched; a fetch is only made for gaps."""
+def test_build_opr_keeps_past_years_and_refetches_current_year(monkeypatch):
+    """Past years already in KV are not re-fetched, but the current year is always queried."""
     calls = []
 
     def fake_fetch(path, retries=3):
@@ -52,8 +52,9 @@ def test_build_opr_keeps_known_years_without_fetching(monkeypatch):
     import datetime
     existing = [row(f"{y}-01-22", 2.75) for y in (2026, 2025, 2024, 2023, 2022, 2021)]
     doc = collect_bnm.build_opr(existing, today=datetime.date(2026, 11, 27))
-    assert calls == []                       # nothing missing
-    assert len(doc["rows"]) == 6
+    assert calls == ["/opr/year/2026"]       # current year always checked for new MPC decisions
+    assert len(doc["rows"]) == 7
+    assert doc["rows"][0]["date"] == "2026-11-05"
     assert doc["partial"] is False
     assert doc["series"] == "opr"
 

@@ -57,3 +57,19 @@ def test_two_month_window_with_sparse_last_keeps_both():
         obs, ["2026-02", "2026-03"])
     assert index_months == ["2026-02"]
     assert partial == "2026-03"
+
+
+def test_build_basket_keeps_staples_present_in_partial_month():
+    """Staple items priced in every completed month AND the partial month must stay in the basket."""
+    rows = []
+    # Items 1 and 2 appear in both completed months AND the sparse partial month.
+    # Item 3 appears in both completed months only.
+    for ym in ("2026-01", "2026-02"):
+        for item in (1, 2, 3):
+            for d in ("D1", "D2", "D3", "D4"):
+                rows.append((ym, item, d, 5.0))
+    for item in (1, 2):
+        rows.append(("2026-03", item, "D1", 5.2))
+    obs = pd.DataFrame(rows, columns=["ym", "item_code", "district", "price"])
+    basket = collect_prices.build_basket(obs, ["2026-01", "2026-02"])
+    assert basket == [1, 2, 3]

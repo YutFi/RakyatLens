@@ -2,9 +2,9 @@
 # Minify the shell assets for serving. Sources stay hand-edited:
 #   public/app.js      -> public/app.min.js      (esbuild --minify)
 #   public/styles.css  -> public/styles.min.css
-# The Worker serves the .min file when it exists and is not older than its
-# source; otherwise the source. CI regenerates these on every push and fails
-# if a committed .min does not match a fresh build (no silent staleness).
+# The Worker serves the .min file whenever it exists (falling back to source
+# in local dev). CI regenerates these on every push and fails if a committed
+# .min does not match a fresh build (no silent staleness).
 set -euo pipefail
 cd "$(dirname "$0")/.."
 

@@ -17,9 +17,14 @@ on:
   # A dispatch always runs the full collection.
   workflow_dispatch:
 
+concurrency:
+  group: collect-slow
+  cancel-in-progress: false
+
 jobs:
   collect-slow:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     permissions:
       contents: read
     steps:
@@ -80,6 +85,17 @@ jobs:
         if: steps.mode.outputs.full == 'true'
         run: |
           python3 tools/collect_slow.py
+
+      # Pull live radar & health from KV so embed_seo.py and --snap build
+      # feed.xml and seo_snap from current KV values instead of stale git files.
+      - name: Pull live radar and health from KV for SEO snapshot
+        if: steps.mode.outputs.full == 'true'
+        env:
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+          CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+        run: |
+          python3 tools/kv_upload.py pull --allow-missing radar public/radar.json
+          python3 tools/kv_upload.py pull --allow-missing health public/health.json
 
       - name: Build SEO snapshot + feed
         if: steps.mode.outputs.full == 'true'

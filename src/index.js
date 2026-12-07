@@ -18,7 +18,7 @@
  */
 
 const NOMINATIM = "https://nominatim.openstreetmap.org/reverse";
-const UA = "mygov-dashboard/1.0 (+https://mygov.faizalmzain.com)";
+const UA = "mygov-dashboard/1.0 (+https://malaysia-at-a-glance.com)";
 const CACHE_TTL = 86400;   // a coordinate's town doesn't change; cache a day
 
 
@@ -131,7 +131,11 @@ export default {
     ) {
       const mcpUrl = new URL(request.url);
       mcpUrl.hostname = "mcp.malaysia-at-a-glance.com";
-      return fetch(mcpUrl.toString(), request);
+      try {
+        return await fetch(mcpUrl.toString(), request);
+      } catch {
+        return json({ error: "mcp_unreachable" }, 502);
+      }
     }
 
     if (url.pathname === "/api/reverse") {
@@ -247,6 +251,8 @@ export default {
      * entirely, and edge-caching means the government API sees a handful of
      * requests per day instead of one 8 MB download per visitor. */
     if (url.pathname === "/api/gtfs") {
+      if (request.method !== "GET")
+        return json({ error: "method_not_allowed" }, 405);
       const denied = await guard(request, url, env);
       if (denied) return denied;
 
@@ -296,6 +302,8 @@ export default {
      * Proxying server-side keeps the kiosk's shared sid private-ish and edge
      * caches for ~25 s so every visitor shares one upstream poll. */
     if (url.pathname === "/api/rapid") {
+      if (request.method !== "GET")
+        return json({ error: "method_not_allowed" }, 405);
       const denied = await guard(request, url, env);
       if (denied) return denied;
 
@@ -380,20 +388,6 @@ export default {
       return out;
     }
 
-    /* JPS flood / water level proxy.
-     *
-     * publicinfobanjir.water.gov.my serves its live telemetry as static JSON
-     * files on the WordPress theme path (the old /waterlevel/ endpoints are
-     * gone). The two feeds:
-     *   - latestreadingstrendabc.json (~1.3 MB, all 2700+ stations): current
-     *     water level (m), status (Danger/Warning/Alert/Normal/Error), trend
-     *     (Rising/Steady/Receding), lat/lon, district/state, last reading ts.
-     *     Fields are single letters (a..nn) - legacy, no header.
-     *   - newrtureadings.json (~100 KB): station metadata + telemetry flags.
-     * The browser cannot reasonably ship 1.3 MB per visitor, so this route
-     * slims to the at-risk stations only (Danger/Warning/Alert) plus a
-     * per-state summary. Edge-caches 5 min - flood telemetry updates every
-     * 15 min upstream, so 5 min is a fair sharing window. */
     /* USGS earthquakes, proxied.
      *
      * MET's earthquake feed (via data.gov.my) went stale: checked 15 Aug 2026
@@ -406,6 +400,8 @@ export default {
      * edge-caches one upstream fetch across all visitors, and slims a ~1.6 MB
      * worldwide feed down to the handful of fields the cards use. */
     if (url.pathname === "/api/quakes") {
+      if (request.method !== "GET")
+        return json({ error: "method_not_allowed" }, 405);
       const denied = await guard(request, url, env);
       if (denied) return denied;
 
@@ -448,7 +444,17 @@ export default {
       return out;
     }
 
+    /* JPS flood / water level proxy.
+     *
+     * publicinfobanjir.water.gov.my serves its live telemetry as static JSON
+     * files on the WordPress theme path (the old /waterlevel/ endpoints are
+     * gone). The browser cannot reasonably ship 1.3 MB per visitor, so this
+     * route slims to the at-risk stations only (Danger/Warning/Alert) plus a
+     * per-state summary. Edge-caches 5 min - flood telemetry updates every
+     * 15 min upstream, so 5 min is a fair sharing window. */
     if (url.pathname === "/api/flood") {
+      if (request.method !== "GET")
+        return json({ error: "method_not_allowed" }, 405);
       const denied = await guard(request, url, env);
       if (denied) return denied;
 
@@ -511,7 +517,8 @@ export default {
         if (!WATCH.has(status)) continue;
         const trend = String(s.s || "");
         if (status !== "Danger" && RECEDING.has(trend)) continue;
-        const ts = parseTs(s.q) ? parseTs(s.q) * 1000 : null;
+        const parsedTs = parseTs(s.q);
+        const ts = parsedTs ? parsedTs * 1000 : null;
         if (!ts || now - ts > FRESH_MS) continue;
         const state = String(s.f || "Unknown");
         stateStats[state] = (stateStats[state] || 0) + 1;
@@ -539,116 +546,6 @@ export default {
       return out;
     }
 
-    /* Active-alerts band: earthquakes that MATTER to Malaysia + current
-     * flood risk, in one slim call. The MET earthquake feed is a global list
-     * (~427 KB, 800+ events) - most of it is irrelevant (a M6.5 off Chile is
-     * not a Malaysian alert). `n_distancemas` is the distance to the NEAREST
-     * point in Malaysia ("838km S Pontian,Johor"), which makes the "does it
-     * matter" filter exact: keep only events within 500 km AND within the
-     * last 7 days. Flood risk reuses the /api/flood logic inline (status
-     * WATCH + 24 h freshness + receding-Warning/Alert exclusion) so the band
-     * and the flood section can never disagree. */
-    if (url.pathname === "/api/alerts") {
-      const denied = await guard(request, url, env);
-      if (denied) return denied;
-
-      /* KV-first: combined earthquake + flood summary from collect_alerts.py.
-         The live branch below stays as the fallback when KV is empty. */
-      try {
-        const kv = await env.MYGOV_DATA.get("alerts");
-        if (kv != null) {
-          const parsed = JSON.parse(kv);
-          if (parsed && Array.isArray(parsed.earthquakes) && parsed.flood) {
-            return json(parsed, 200, { "cache-control": "public, max-age=60" });
-          }
-        }
-      } catch { /* corrupt or missing KV value - fall through to live fetch */ }
-
-      const now = Date.now();
-      const EARTHQUAKE_FEED = "https://api.data.gov.my/weather/warning/earthquake";
-      const EQ_RADIUS_KM = 500;
-      /* One week - same value as app.js EQ_FRESH_MS and collect_alerts.py, so
-         the three surfaces cannot disagree about what "recent" means. */
-      const EQ_FRESH_MS = 7 * 24 * 3600 * 1000;
-
-      let quakes = [];
-      try {
-        const res = await fetch(EARTHQUAKE_FEED, {
-          headers: { "user-agent": UA },
-          cf: { cacheTtl: 60, cacheEverything: true },
-        });
-        if (res.ok) quakes = await res.json();
-      } catch { /* quakes stays empty - the band just shows floods */ }
-
-      const relevant = [];
-      for (const q of Array.isArray(quakes) ? quakes : []) {
-        const dist = String(q.n_distancemas || "").match(/([\d,]+)\s*km/i);
-        const km = dist ? Number(dist[1].replace(/,/g, "")) : null;
-        if (km == null || km > EQ_RADIUS_KM) continue;
-        const t = Date.parse(String(q.utcdatetime || "").replace(" ", "T") + "Z");
-        if (!Number.isFinite(t) || now - t > EQ_FRESH_MS) continue;
-        relevant.push({
-          mag: num(q.magdefault),
-          type: String(q.magtypedefault || ""),
-          place: String(q.location_original || q.location || ""),
-          lat: num(q.lat), lon: num(q.lon), depth: num(q.depth),
-          km, dist: String(q.n_distancemas || ""),
-          ts: t,
-        });
-      }
-      relevant.sort((a, b) => b.ts - a.ts);
-
-      /* Flood summary - same rules as /api/flood so both surfaces agree. */
-      const FLOOD_FEED = "https://publicinfobanjir.water.gov.my/wp-content/themes/enlighten/data/latestreadingstrendabc.json";
-      let flood = { at_risk: 0, danger: 0, warning: 0, alert: 0, top: [] };
-      try {
-        const res = await fetch(FLOOD_FEED, {
-          headers: { "user-agent": UA },
-          cf: { cacheTtl: 300, cacheEverything: true },
-        });
-        if (res.ok) {
-          const rows = await res.json();
-          const parseTs = s => {
-            if (!s) return null;
-            const m = String(s).match(/^(\d{2})\/(\d{2})\/(\d{4})[ T](\d{2}):(\d{2})/);
-            if (!m) return null;
-            return Math.floor(Date.parse(`${m[3]}-${m[2]}-${m[1]}T${m[4]}:${m[5]}:00+08:00`) / 1000);
-          };
-          const WATCH = new Set(["Danger", "Warning", "Alert"]);
-          const RECEDING = new Set(["Receding", "Falling"]);
-          const FRESH_MS = 24 * 3600 * 1000;
-          const num = v => { const n = Number(v); return Number.isFinite(n) ? n : null; };
-          const top = [];
-          for (const s of Array.isArray(rows) ? rows : []) {
-            const status = String(s.n || "");
-            if (!WATCH.has(status)) continue;
-            const trend = String(s.s || "");
-            if (status !== "Danger" && RECEDING.has(trend)) continue;
-            const ts = parseTs(s.q) ? parseTs(s.q) * 1000 : null;
-            if (!ts || now - ts > FRESH_MS) continue;
-            flood.at_risk++;
-            if (status === "Danger") flood.danger++;
-            else if (status === "Warning") flood.warning++;
-            else flood.alert++;
-            if (top.length < 5)
-              top.push({
-                name: String(s.b || ""), state: String(s.f || ""),
-                level: num(s.m), dangerLevel: num(s.o),
-                status, trend, ts,
-              });
-          }
-          flood.top = top;
-        }
-      } catch { /* flood stays at zeros - the band just shows quakes */ }
-
-      const out = json({
-        updated: new Date(now).toISOString(),
-        earthquakes: relevant,
-        flood,
-      }, 200, { "cache-control": "public, max-age=60" });
-      return out;
-    }
-
     /* Rapid KL service alerts (PULSE) - the latest post only.
      *
      * myrapid.com.my sits behind Incapsula (a JS-challenge WAF), so every
@@ -665,6 +562,8 @@ export default {
      * start / KV cleared - where it may legitimately come back null, which
      * the deck simply omits. */
     if (url.pathname === "/api/rapid-alerts") {
+      if (request.method !== "GET")
+        return json({ error: "method_not_allowed" }, 405);
       const denied = await guard(request, url, env);
       if (denied) return denied;
 
@@ -741,6 +640,8 @@ export default {
      * side by side. All timestamps are the model's hourly snapshot time
      * (Asia/Kuala_Lumpur). Edge-caches 10 min; the model updates hourly. */
     if (url.pathname === "/api/aqi") {
+      if (request.method !== "GET")
+        return json({ error: "method_not_allowed" }, 405);
       const denied = await guard(request, url, env);
       if (denied) return denied;
 
@@ -830,6 +731,8 @@ export default {
      * request per TTL regardless of visitors. Boards refresh roughly every
      * minute on the site; 90 s is a fair middle ground. */
     if (url.pathname === "/api/fids") {
+      if (request.method !== "GET")
+        return json({ error: "method_not_allowed" }, 405);
       const denied = await guard(request, url, env);
       if (denied) return denied;
 
@@ -850,26 +753,28 @@ export default {
          matching board from KV when present (today only - the collector
          fetches dayKey=0); live fetch is the fallback for other days. */
       const kvKey = `${code}|${terminal}`;
-      const kvRaw = await env.MYGOV_DATA.get("fids");
-      if (dayKey === "0" && kvRaw != null) {
+      if (dayKey === "0") {
         try {
-          const kv = JSON.parse(kvRaw);
-          const board = (kv.boards || {})[kvKey];
-          /* Only a complete board is worth serving from KV. A truncated one
-             (a failed page during collection) ends before the evening's
-             flights and reads as "no more flights today", so fall through to
-             the live fetch, which pages the whole day. */
-          if (board && Array.isArray(board.flights) && !board.truncated &&
-              (board.count == null || board.flights.length >= board.count)) {
-            return json({
-              count: board.count != null ? board.count : board.flights.length,
-              returned: board.flights.length,
-              truncated: board.count != null && board.flights.length < board.count,
-              flights: board.flights,
-              updated: kv.updated || null,
-            }, 200, { "cache-control": "public, max-age=300" });
+          const kvRaw = await env.MYGOV_DATA.get("fids");
+          if (kvRaw != null) {
+            const kv = JSON.parse(kvRaw);
+            const board = (kv.boards || {})[kvKey];
+            /* Only a complete board is worth serving from KV. A truncated one
+               (a failed page during collection) ends before the evening's
+               flights and reads as "no more flights today", so fall through to
+               the live fetch, which pages the whole day. */
+            if (board && Array.isArray(board.flights) && !board.truncated &&
+                (board.count == null || board.flights.length >= board.count)) {
+              return json({
+                count: board.count != null ? board.count : board.flights.length,
+                returned: board.flights.length,
+                truncated: board.count != null && board.flights.length < board.count,
+                flights: board.flights,
+                updated: kv.updated || null,
+              }, 200, { "cache-control": "public, max-age=300" });
+            }
           }
-        } catch { /* corrupt KV value - fall through to live fetch */ }
+        } catch { /* corrupt or unreachable KV - fall through to live fetch */ }
       }
 
       /* The upstream pages its results and returns them in schedule order, so
@@ -890,7 +795,6 @@ export default {
         u.searchParams.set("take", String(PAGE));
         return u;
       };
-      const upstream = fidsUrl(0);
 
       const cacheKey = new Request(
         `${url.origin}/api/fids?code=${code}&terminal=${terminal}&dayKey=${dayKey}`);
@@ -975,6 +879,8 @@ export default {
      * the visitor's IP-derived location (city, region, country, lat/lon), so
      * this route hands that to the app as a fallback. Same-origin only. */
     if (url.pathname === "/api/geoip") {
+      if (request.method !== "GET")
+        return json({ error: "method_not_allowed" }, 405);
       const denied = await guard(request, url, env);
       if (denied) return denied;
       const cf = request.cf || {};
@@ -988,31 +894,10 @@ export default {
       // Only useful if we actually got a coordinate pair.
       if (out.latitude == null || out.longitude == null)
         return json({ error: "no_geoip" }, 404);
-      return json(out, 200, { "cache-control": "public, max-age=3600" });
+      // IP-derived response must never be stored in a shared/edge cache.
+      return json(out, 200, { "cache-control": "private, max-age=3600" });
     }
 
-    /* Bank Negara's own OpenAPI (api.bnm.gov.my).
-     *
-     * Why a route and not a direct browser fetch: the public API sends no
-     * `access-control-allow-origin` header at all (verified with an Origin
-     * header set), so a page cannot call it. It also needs the vendor media
-     * type `application/vnd.BNM.API.v1+json`, which we set once here.
-     *
-     * Two series that api.data.gov.my does not carry:
-     *   opr  - the Overnight Policy Rate decisions themselves. The government
-     *          catalogue has only the commercial base rate, which is why the
-     *          dashboard used to show BR as an OPR stand-in.
-     *   gold - Kijang Emas bullion coin prices, republished from Maybank.
-     *
-     * `series` is an allowlist keyed to a fixed path builder: no client string
-     * ever reaches the upstream URL, and every number is clamped.
-     *
-     * KV-FIRST, live second. api.bnm.gov.my answers a burst of calls from one
-     * IP with 403, and the OPR history needs one call per year, so a cold
-     * fan-out loses years at random (observed while building this: a 6-year
-     * sweep came back with only 2022 and 2021). Serving from KV and merging
-     * each successful fetch into what is already stored means a visitor never
-     * sees the gaps - every run fills in whatever the last one missed. */
     /* Bank Negara's own OpenAPI series, served from KV.
      *
      * Two series that api.data.gov.my does not carry:
@@ -1028,6 +913,8 @@ export default {
      * which is served normally, and writes these two keys on a schedule.
      * `series` is an allowlist, so the key is never taken from the client. */
     if (url.pathname === "/api/bnm") {
+      if (request.method !== "GET")
+        return json({ error: "method_not_allowed" }, 405);
       const denied = await guard(request, url, env);
       if (denied) return denied;
 
@@ -1074,9 +961,11 @@ export default {
       "/geo.json":    { key: "geo",    type: "json" },
       "/insights.json":  { key: "insights",  type: "json" },
       "/forecasts.json": { key: "forecasts", type: "json" },
-      "/transport_history.json": { key: "transport", type: "json" },
       "/cars.json": { key: "cars", type: "json" },
       "/tourism.json": { key: "tourism", type: "json" },
+      "/hotel.json":   { key: "hotel",   type: "json" },
+      "/election.json": { key: "election", type: "json" },
+      "/aqi.json":     { key: "aqi",     type: "json" },
       "/travel.json":  { key: "travel",  type: "json" },
       "/rapid_alerts.json": { key: "rapid", type: "json" },
       "/traffic.json":     { key: "traffic", type: "json" },
@@ -1085,18 +974,20 @@ export default {
     };
     if (KV_FILES[url.pathname]) {
       const { key, type } = KV_FILES[url.pathname];
-      const v = await env.MYGOV_DATA.get(key);
+      let v = null;
+      try {
+        v = await env.MYGOV_DATA.get(key);
+      } catch { /* transient KV outage - fall back to static asset */ }
       if (v != null) {
-        const body = type === "json" ? v : v; // KV.get returns the raw string
         const headers = {
           "access-control-allow-origin": "*",
           "x-content-type-options": "nosniff",
           "cache-control": "public, max-age=600",
+          "content-type": type === "json"
+            ? "application/json; charset=utf-8"
+            : "application/rss+xml; charset=utf-8",
         };
-        headers["content-type"] =
-          type === "json" ? "application/json; charset=utf-8"
-                          : "application/rss+xml; charset=utf-8";
-        return new Response(body, { status: 200, headers });
+        return new Response(v, { status: 200, headers });
       }
       // Fall back to the static copy committed in public/ (cold start or KV
       // cleared). Asset router serves it with its own headers.
@@ -1128,10 +1019,13 @@ export default {
       /* The two KV reads below are independent - fetch them in parallel so
          the critical path is one KV round-trip, not two sequential ones
          (~50-100ms off TTFB on the homepage, which is the LCP element). */
-      const [snap, insightsRaw] = await Promise.all([
-        env.MYGOV_DATA.get("seo_snap"),
-        env.MYGOV_DATA.get("insights"),
-      ]);
+      let snap = null, insightsRaw = null;
+      try {
+        [snap, insightsRaw] = await Promise.all([
+          env.MYGOV_DATA.get("seo_snap"),
+          env.MYGOV_DATA.get("insights"),
+        ]);
+      } catch { /* transient KV error - fall through to static index.html */ }
       if (snap != null) {
         /* Fetch the ASSET for "/" even when asked for "/index.html": the
          * static-assets handler answers /index.html with a 307 to "/", and
@@ -1188,9 +1082,11 @@ export default {
           let briefOk = false;
           try {
             if (insightsRaw){
-              const g = (JSON.parse(insightsRaw).generated) || "";
+              const parsed = JSON.parse(insightsRaw);
+              const g = (parsed && parsed.generated) || "";
               const t = Date.parse(g + "T00:00:00Z");
-              briefOk = !isNaN(t) && (Date.now() - t) < 3 * 86400000;
+              briefOk = !isNaN(t) && (Date.now() - t) < 3 * 86400000
+                && Array.isArray(parsed.bullets) && parsed.bullets.length > 0;
             }
           } catch { briefOk = false; }
           const outBrief = briefOk
@@ -1201,6 +1097,8 @@ export default {
           // drop every security header from the served homepage.
           const headers = new Headers(res.headers);
           headers.delete("content-length");  // body changes; length is stale
+          headers.append("vary", "Cookie");
+          headers.set("cache-control", "private, no-cache");
           return new Response(outBrief, { status: 200, headers });
         }
         return res;

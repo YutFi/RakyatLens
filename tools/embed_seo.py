@@ -105,17 +105,25 @@ def snapshot(radar, health, slow):
                      f"({html.escape(str(d))}).</li>")
 
     # ── population ───────────────────────────────────────────────────
-    pop = (slow or {}).get("population", {}).get("latest") if slow else None
-    if pop and isinstance(pop, (list, tuple)) and len(pop) >= 2:
-        lines.append(f"<li><strong>Population</strong> - {pop[1]:,.1f} thousand ({pop[0]}).</li>")
+    pop_sec = (slow or {}).get("population") or {}
+    pop = pop_sec.get("latest")
+    if not (isinstance(pop, (list, tuple)) and len(pop) >= 2):
+        trend = pop_sec.get("trend") or []
+        pop = trend[-1] if trend and isinstance(trend[-1], (list, tuple)) and len(trend[-1]) >= 2 else None
+    if pop and isinstance(pop[1], (int, float)):
+        lines.append(
+            f"<li><strong>Population</strong> - {pop[1]:,.1f} thousand "
+            f"({html.escape(str(pop[0]))}).</li>")
 
     # ── health ───────────────────────────────────────────────────────
     if health and health.get("updated"):
-        don = health.get("don", {})
-        n = don.get("n")
-        lines.append(
-            f"<li><strong>Health</strong> - blood donations {n:,} units "
-            f"({html.escape(str(health['updated']))}).</li>")
+        don = health.get("don") or {}
+        all_series = (don.get("series") or {}).get("all") or []
+        latest_units = next((v for v in reversed(all_series) if isinstance(v, (int, float))), None)
+        if latest_units is not None:
+            lines.append(
+                f"<li><strong>Health</strong> - blood donations {int(round(latest_units)):,} units "
+                f"({html.escape(str(health['updated']))}).</li>")
 
     # ── trend radar: top 3 ───────────────────────────────────────────
     issues = (radar or {}).get("top_issues", [])
@@ -178,6 +186,7 @@ def make_feed(radar):
         return False
     try:
         gen = dt.datetime.fromisoformat((radar or {}).get("generated_at", ""))
+        gen = gen.replace(tzinfo=dt.timezone.utc) if gen.tzinfo is None else gen.astimezone(dt.timezone.utc)
     except (TypeError, ValueError):
         gen = dt.datetime.now(dt.timezone.utc)
     stamp = gen.strftime("%a, %d %b %Y %H:%M:%S +0000")
@@ -186,7 +195,7 @@ def make_feed(radar):
         title = dash_clean(i.get("title_bm") or i.get("title_en") or "mygov issue")
         fc = i.get("fact_check") or {}
         desc = f"Category: {dash_clean_or(i.get('category'))} · Verdict: {dash_clean_or(fc.get('status'))}"
-        link = SITE + "/#radar"
+        link = SITE + "/#radar-band"
         items.append(f"""    <item>
       <title>{sax.escape(title)}</title>
       <link>{link}</link>

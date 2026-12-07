@@ -21,6 +21,7 @@ Output shape (KV key "traffic"):
 Tags are highway/road keywords detected in the text (lowercased, BM).
 """
 
+import datetime
 import html
 import json
 import os
@@ -94,10 +95,17 @@ def clean_text(raw):
 
 
 def post_time(iso):
-    # 2026-08-12T12:33:31+00:00 -> epoch
+    # 2026-08-12T12:33:31+00:00 -> UTC epoch seconds
     try:
-        dt = time.strptime(iso[:19], "%Y-%m-%dT%H:%M:%S")
-        return int(time.mktime(dt) - time.timezone + 8 * 3600)  # MYT is +08
+        s = (iso or "").strip()
+        if not s:
+            return None
+        if s.endswith("Z"):
+            s = s[:-1] + "+00:00"
+        dt = datetime.datetime.fromisoformat(s)
+        if dt.tzinfo is None:
+            dt = dt.replace(tzinfo=datetime.timezone.utc)
+        return int(dt.timestamp())
     except ValueError:
         return None
 

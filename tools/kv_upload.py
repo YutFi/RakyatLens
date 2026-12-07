@@ -27,6 +27,7 @@ Env:
 import json
 import os
 import sys
+import time
 import urllib.error
 import urllib.request
 
@@ -41,7 +42,6 @@ FILES = {
     "geo": "public/geo.json",
     "insights": "public/insights.json",
     "forecasts": "public/forecasts.json",
-    "transport": "public/transport_history.json",
     "cars": "public/cars.json",
     "tourism": "public/tourism.json",
     "hotel": "public/hotel.json",
@@ -53,36 +53,54 @@ FILES = {
     "election": "public/election.json",
     "aqi": "public/aqi.json",
     "flood": "public/flood.json",
-    "alerts": "public/alerts.json",
     "feed": "public/feed.xml",
 }
 
 
-def api(method, path, body=None):
+class KVNotFoundError(Exception):
+    """Raised on HTTP 404 when allow_404=True is passed to api()."""
+
+
+def api(method, path, body=None, allow_404=False, retries=3):
     token = os.environ.get("CF_API_TOKEN", "")
     account = os.environ.get("CF_ACCOUNT_ID", "")
     ns = os.environ.get("KV_NAMESPACE_ID", NAMESPACE_ID)
     if not token or not account:
         sys.exit("kv: CF_API_TOKEN and CF_ACCOUNT_ID must be set")
     url = f"{BASE}/accounts/{account}/storage/kv/namespaces/{ns}/{path}"
-    req = urllib.request.Request(url, method=method)
-    req.add_header("Authorization", f"Bearer {token}")
+    data = None
     if body is not None:
-        req.add_header("Content-Type", "application/json")
-        req.data = body if isinstance(body, bytes) else body.encode("utf-8")
-    try:
-        with urllib.request.urlopen(req, timeout=30) as r:
-            raw = r.read().decode("utf-8", "replace")
-            # PUT/GET envelope vs raw value: KV returns the raw value as the
-            # response body for value GETs. Try JSON first; fall back to raw.
-            if not raw:
-                return ""
-            try:
-                return json.loads(raw)
-            except ValueError:
-                return raw
-    except urllib.error.HTTPError as e:
-        sys.exit(f"kv: {method} {path} -> HTTP {e.code}: {e.read().decode('utf-8','replace')[:300]}")
+        data = body if isinstance(body, bytes) else body.encode("utf-8")
+    last_err = None
+    for attempt in range(retries):
+        if attempt:
+            time.sleep(2 * attempt)
+        req = urllib.request.Request(url, method=method)
+        req.add_header("Authorization", f"Bearer {token}")
+        if data is not None:
+            req.add_header("Content-Type", "application/json")
+            req.data = data
+        try:
+            with urllib.request.urlopen(req, timeout=30) as r:
+                raw = r.read().decode("utf-8", "replace")
+                # PUT/GET envelope vs raw value: KV returns the raw value as the
+                # response body for value GETs. Try JSON first; fall back to raw.
+                if not raw:
+                    return ""
+                try:
+                    return json.loads(raw)
+                except ValueError:
+                    return raw
+        except urllib.error.HTTPError as e:
+            if allow_404 and e.code == 404:
+                raise KVNotFoundError(f"{method} {path} -> 404")
+            detail = e.read().decode("utf-8", "replace")[:300]
+            last_err = f"kv: {method} {path} -> HTTP {e.code}: {detail}"
+            if e.code != 429 and e.code < 500:
+                sys.exit(last_err)
+        except (urllib.error.URLError, OSError) as e:
+            last_err = f"kv: {method} {path} -> {e}"
+    sys.exit(last_err or f"kv: {method} {path} failed")
 
 
 def put(key, value):
@@ -117,8 +135,12 @@ def push(include_snap=False, only=None):
             print(f"kv: seo_snap failed: {e}")
 
 
-def pull(key, dest):
-    resp = api("GET", f"values/{key}")
+def pull(key, dest, allow_missing=False):
+    try:
+        resp = api("GET", f"values/{key}", allow_404=allow_missing)
+    except KVNotFoundError:
+        print(f"kv: {key} not in KV yet (404) - keeping local fallback")
+        return False
     # KV returns the RAW value as the body. JSON-valued keys (slow.json etc.)
     # parse into a dict that has no "success" key - only treat a response as
     # an error envelope when it explicitly says success:false.
@@ -128,6 +150,7 @@ def pull(key, dest):
     with open(dest, "w", encoding="utf-8") as f:
         f.write(raw)
     print(f"kv: pulled {key} -> {dest} ({len(raw)} bytes)")
+    return True
 
 
 if __name__ == "__main__":
@@ -138,7 +161,11 @@ if __name__ == "__main__":
         if unknown:
             sys.exit(f"kv: unknown key(s) {unknown}; known: {sorted(FILES)}")
         push(include_snap="--snap" in args, only=only or None)
-    elif args and args[0] == "pull" and len(args) == 3:
-        pull(args[1], args[2])
+    elif args and args[0] == "pull":
+        allow_missing = "--allow-missing" in args[1:]
+        pos = [a for a in args[1:] if not a.startswith("--")]
+        if len(pos) != 2:
+            sys.exit(__doc__)
+        pull(pos[0], pos[1], allow_missing=allow_missing)
     else:
         sys.exit(__doc__)

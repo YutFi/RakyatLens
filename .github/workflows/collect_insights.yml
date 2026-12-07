@@ -13,9 +13,14 @@ on:
     types: [completed]
   workflow_dispatch:
 
+concurrency:
+  group: collect-insights
+  cancel-in-progress: false
+
 jobs:
   collect-insights:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     # A failed radar run leaves radar.json stale, so building a brief on top
     # of it would quietly cite yesterday's issues as today's. Manual dispatch
     # stays unconditional so a bad morning can still be caught up by hand.
@@ -62,21 +67,23 @@ jobs:
           CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
           CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
         run: |
-          python3 tools/kv_upload.py pull slow public/slow.json || true
-          python3 tools/kv_upload.py pull series public/series.json || true
-          python3 tools/kv_upload.py pull health public/health.json || true
-          python3 tools/kv_upload.py pull prices public/prices.json || true
-          python3 tools/kv_upload.py pull radar public/radar.json || true
+          python3 tools/kv_upload.py pull --allow-missing slow public/slow.json
+          python3 tools/kv_upload.py pull --allow-missing series public/series.json
+          python3 tools/kv_upload.py pull --allow-missing health public/health.json
+          python3 tools/kv_upload.py pull --allow-missing prices public/prices.json
+          python3 tools/kv_upload.py pull --allow-missing radar public/radar.json
 
       - name: Run collector (forecasts + brief)
-        run: python3 tools/collect_insights.py
+        run: |
+          rm -f public/insights.json
+          python3 tools/collect_insights.py
 
       - name: Validate output
+        id: validate
         run: |
           python3 - <<'PY'
-          import json, re, sys
-          fc = json.load(open('public/forecasts.json'))
-          ins = json.load(open('public/insights.json'))
+          import json, os, sys
+          fc = json.load(open('public/forecasts.json', encoding='utf-8'))
           errs = []
           n = len(fc.get('ridership', {})) + len(fc.get('blood', {}))
           if n == 0:
@@ -92,18 +99,28 @@ jobs:
           banned = {'ron95', 'ron97', 'diesel', 'usd', 'cpi', 'rice'}
           if banned & (set(fc.get('ridership', {})) | set(fc.get('blood', {}))):
               errs.append('an administered price or FX series was forecast')
-          if not isinstance(ins.get('bullets'), list):
-              errs.append('insights.bullets is not a list')
+          keys = ['forecasts']
+          bullets_n = 0
+          anom_n = 0
+          if os.path.exists('public/insights.json'):
+              ins = json.load(open('public/insights.json', encoding='utf-8'))
+              if not isinstance(ins.get('bullets'), list):
+                  errs.append('insights.bullets is not a list')
+              elif ins['bullets']:
+                  keys.insert(0, 'insights')
+                  bullets_n = len(ins['bullets'])
+                  anom_n = len(ins.get('anomalies', []))
           if errs:
               sys.exit('insights: validation failed -> ' + '; '.join(errs))
-          print(f"ok: {n} forecast series, {len(ins['bullets'])} bullets, "
-                f"{len(ins.get('anomalies', []))} anomalies")
+          with open(os.environ['GITHUB_OUTPUT'], 'a', encoding='utf-8') as out:
+              out.write(f"keys={' '.join(keys)}\n")
+          print(f"ok: {n} forecast series, {bullets_n} bullets, {anom_n} anomalies | push: {' '.join(keys)}")
           PY
 
-      # Only these two keys - an unfiltered push would re-upload the
-      # git-committed copies of the other collectors' files over fresher KV.
+      # Only push keys freshly produced in this run (skip insights if Gemini
+      # yielded 0 bullets so yesterday's brief stays intact in KV).
       - name: Upload data to Cloudflare KV
         env:
           CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
           CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
-        run: python3 tools/kv_upload.py push insights forecasts
+        run: python3 tools/kv_upload.py push ${{ steps.validate.outputs.keys }}

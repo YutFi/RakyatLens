@@ -32,7 +32,7 @@ MAX_PAGES = 6
 AIRPORTS = ["KLIA", "klia2", "SZB", "PEN", "BKI", "KCH", "LGK", "KBR",
             "TWU", "AOR", "TGG", "LBU", "IPH"]
 CODES = ["A", "D"]
-UA = "mygov-dashboard/1.0 (+https://mygov.faizalmzain.com)"
+UA = "mygov-dashboard/1.0 (+https://malaysia-at-a-glance.com)"
 
 
 def fetch(code, terminal):

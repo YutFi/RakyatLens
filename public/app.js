@@ -649,10 +649,12 @@ function themedTiles(){
 }
 function retileMap(map){
   if (!window.L || !map) return;
-  /* removed instances stay in the Set (their container div is still in the
-     DOM), but Leaflet nulls _map on remove() - prune them instead of throwing
-     on them, and never let one dead map abort the whole re-tile loop */
-  if (!map._map){ themedMaps.delete(map); return; }
+  /* removed instances stay in the Set; Leaflet deletes _container._leaflet_id
+     on Map.prototype.remove(), whereas _map only exists on layers/controls */
+  if (!map._container || !map._container._leaflet_id || !document.contains(map._container)){
+    themedMaps.delete(map);
+    return;
+  }
   try {
     let base = null;
     map.eachLayer(l => { if (!base && l instanceof L.TileLayer) base = l; });
@@ -968,9 +970,9 @@ function enhanceTables(scope){
     const table = card.querySelector(".tw table, table");
     if (!table) return;
     makeSortable(table);
-    if (card.querySelector(".csv-btn")) return;
+    if (card.querySelector(".csv-btn, .btn-csv")) return;
     const right = card.querySelector(".card-h .right");
-    if (!right || table.rows.length < 3) return;
+    if (!right || right.closest("summary") || table.rows.length < 3) return;
     const b = document.createElement("button");
     b.className = "csv-btn";
     b.type = "button";
@@ -1029,7 +1031,14 @@ function makeSortable(table){
       rows.sort((a, b) => {
         let x = val(a), y = val(b);
         const nx = Number(x), ny = Number(y);
-        if (numCol || (!isNaN(nx) && !isNaN(ny) && x !== "" && y !== ""))
+        if (numCol){
+          const bx = isNaN(nx), by = isNaN(ny);
+          if (bx && by) return 0;
+          if (bx) return 1;
+          if (by) return -1;
+          return (nx - ny) * dir;
+        }
+        if (!isNaN(nx) && !isNaN(ny) && x !== "" && y !== "")
           return (nx - ny) * dir || String(x).localeCompare(String(y)) * dir;
         return String(x).localeCompare(String(y), undefined, { numeric:true }) * dir;
       });
@@ -1073,7 +1082,7 @@ document.addEventListener("click", async e => {
   try {
     await navigator.clipboard.writeText(csv);
     toast(T("Copied as CSV"));
-  } catch { toast(T("Could not copy - select the address bar instead")); }
+  } catch { toast(T("Could not copy CSV")); }
 });
 
 /* ════════════════════════════ Details Persistence ════════════════════════════ */
@@ -1706,29 +1715,8 @@ async function loadRapid(){
   return a;
 }
 
-const AQI_CITIES = [
-  ["Kuala Lumpur", 3.1390, 101.6869],
-  ["Petaling Jaya", 3.1073, 101.6067],
-  ["Shah Alam", 3.0733, 101.5185],
-  ["Putrajaya", 2.9264, 101.6964],
-  ["Penang", 5.4141, 100.3288],
-  ["Johor Bahru", 1.4927, 103.7414],
-  ["Ipoh", 4.5975, 101.0901],
-  ["Kuching", 1.5535, 110.3593],
-  ["Kota Kinabalu", 5.9804, 116.0735],
-  ["Melaka", 2.1896, 102.2501],
-  ["Kuantan", 3.8077, 103.3260],
-  ["Seremban", 2.7246, 101.9343],
-  ["Alor Setar", 6.1244, 100.3678],
-  ["Kota Bharu", 6.1256, 102.2383],
-  ["Kuala Terengganu", 5.3302, 103.1408],
-  ["Miri", 4.3993, 113.9914],
-  ["Bintulu", 3.1733, 113.0335],
-  ["Langkawi", 6.3508, 99.8039],
-];
-
 async function loadAQI(){
-  // 1. Try /api/aqi (Worker / API proxy)
+  // 1. Try /api/aqi (Worker KV-first + live Open-Meteo server-side fallback)
   try {
     const res = await fetch("/api/aqi", { cache:"no-store" });
     if (res.ok){
@@ -1737,47 +1725,12 @@ async function loadAQI(){
     }
   } catch {}
 
-  // 2. Try /aqi.json (static snapshot generated daily)
+  // 2. Fallback: /aqi.json (KV-backed via Worker, static asset on cold start)
   try {
-    const res = await fetch("/aqi.json");
+    const res = await fetch("/aqi.json", { cache:"no-store" });
     if (res.ok){
       const d = await res.json();
       if (d && Array.isArray(d.stations) && d.stations.length) return d;
-    }
-  } catch {}
-
-  // 3. Fallback: Direct client-side batch fetch to Open-Meteo Air Quality API
-  try {
-    const lats = AQI_CITIES.map(c => c[1]).join(",");
-    const lons = AQI_CITIES.map(c => c[2]).join(",");
-    const res = await fetch(
-      `https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${lats}&longitude=${lons}&current=us_aqi,pm2_5&timezone=Asia%2FKuala_Lumpur`);
-    if (res.ok){
-      const raw = await res.json();
-      const items = Array.isArray(raw) ? raw : [raw];
-      const stations = [];
-      for (let i = 0; i < AQI_CITIES.length; i++){
-        const item = items[i];
-        if (!item || !item.current) continue;
-        const cur = item.current;
-        if (cur.us_aqi == null) continue;
-        stations.push({
-          name: AQI_CITIES[i][0],
-          aqi: Math.round(Number(cur.us_aqi)),
-          pm25: cur.pm2_5 == null ? null : Number(cur.pm2_5).toFixed(1),
-          time: cur.time || null,
-        });
-      }
-      if (stations.length){
-        stations.sort((a, b) => b.aqi - a.aqi);
-        return {
-          updated: new Date().toISOString(),
-          reading_time: stations[0].time || null,
-          stations,
-          worst: stations[0],
-          cleanest: stations[stations.length - 1],
-        };
-      }
     }
   } catch {}
 
@@ -1896,8 +1849,7 @@ async function loadBnm(){
 }
 
 async function loadFinance(){
-  const slow = await readSeries();
-  const bnm = await loadBnm();
+  const [slow, bnm] = await Promise.all([readSeries(), loadBnm()]);
   if (slow && slow.finance) return Object.assign({}, slow.finance, bnm ? { bnm } : {});
   const fx = await request("data-catalogue", "/data-catalogue",
     { id:"exchangerates", sort:"-date" });
@@ -2971,33 +2923,41 @@ function ensureCrosshair(cv){
   }
   return el;
 }
-function chartIndexAt(cv, clientX){
+function chartIndexAt(cv, clientX, clientY){
   const ch = charts[cv.id]; if (!ch) return -1;
-  const xs = ch.scales && ch.scales.x; if (!xs) return -1;
+  const horiz = ch.options && ch.options.indexAxis === "y";
+  const axis = ch.scales && (horiz ? ch.scales.y : ch.scales.x);
+  if (!axis) return -1;
   const rect = cv.getBoundingClientRect();
-  const x = clientX - rect.left;
-  // prefer a real category lookup; fall back to even slicing
+  const pos = horiz ? (clientY - rect.top) : (clientX - rect.left);
+  const labels = ch.data.labels || [];
   let idx = -1;
   try {
-    const v = xs.getValueForPixel(x);
-    idx = ch.data.labels ? ch.data.labels.indexOf(v) : -1;
+    const v = axis.getValueForPixel(pos);
+    idx = typeof v === "number" ? Math.round(v) : labels.indexOf(v);
   } catch {}
   if (idx < 0){
     const area = ch.chartArea; if (!area) return -1;
-    const n = (ch.data.labels || []).length; if (!n) return -1;
-    idx = Math.round((x - area.left) / ((area.right - area.left) / Math.max(1, n - 1)));
+    const n = labels.length; if (!n) return -1;
+    const start = horiz ? area.top : area.left;
+    const span = horiz ? (area.bottom - area.top) : (area.right - area.left);
+    idx = Math.round((pos - start) / (span / Math.max(1, n - 1)));
   }
-  return idx >= 0 && idx < (ch.data.labels || []).length ? idx : -1;
+  return idx >= 0 && idx < labels.length ? idx : -1;
 }
 function paintCrosshair(cv, idx){
   const el = ensureCrosshair(cv); if (!el) return;
   const ch = charts[cv.id];
-  const wrap = cv.closest(".chart");
   const tip = el.querySelector(".xhair-tip");
-  if (idx < 0 || !ch || !ch.chartArea){ el.classList.remove("on"); return; }
-  const xs = ch.scales.x, ys = ch.scales.y;
+  if (idx < 0 || !ch || !ch.chartArea || (ch.options && ch.options.indexAxis === "y")){
+    el.classList.remove("on");
+    return;
+  }
+  const xs = ch.scales.x;
   const px = xs.getPixelForValue(ch.data.labels[idx]);
-  const rel = px / cv.getBoundingClientRect().width * 100;
+  const w = cv.getBoundingClientRect().width;
+  if (!isFinite(px) || !w){ el.classList.remove("on"); return; }
+  const rel = px / w * 100;
   el.style.setProperty("--x", rel + "%");
   el.classList.add("on");
   // readout: label + every dataset value at this index
@@ -3018,8 +2978,11 @@ document.addEventListener("pointermove", e => {
     document.querySelectorAll(".chart .xhair.on").forEach(x => {
       if (!x.parentElement.contains(e.target)) x.classList.remove("on");
     });
-    if (!cv) return;
-    const idx = chartIndexAt(cv, e.clientX);
+    if (!cv){
+      document.querySelectorAll("tr.hl").forEach(tr => tr.classList.remove("hl"));
+      return;
+    }
+    const idx = chartIndexAt(cv, e.clientX, e.clientY);
     paintCrosshair(cv, idx);
     /* bar <-> table sync: highlight the matching row while hovering a bar */
     const syncSel = cv.dataset.syncRows;
@@ -3035,6 +2998,7 @@ document.addEventListener("pointermove", e => {
 }, { passive:true });
 document.addEventListener("pointerleave", () => {
   document.querySelectorAll(".chart .xhair.on").forEach(x => x.classList.remove("on"));
+  document.querySelectorAll("tr.hl").forEach(tr => tr.classList.remove("hl"));
 }, true);
 
 /** Vertical gradient fill under a line, built from the canvas context. */
@@ -3325,6 +3289,7 @@ function goToAnchor(id){
 }
 
 function initAnchorNav(){
+  const decodeHash = raw => { try { return decodeURIComponent(raw); } catch { return raw; } };
   /* Delegated, so it covers the nav, the hazard tiles and the briefing bullets
      without each having to opt in. */
   document.addEventListener("click", e => {
@@ -3332,7 +3297,7 @@ function initAnchorNav(){
     if (!a || a.target === "_blank") return;
     if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey ||
         e.button !== 0) return;
-    const id = decodeURIComponent(a.getAttribute("href").slice(1));
+    const id = decodeHash(a.getAttribute("href").slice(1));
     if (!id || id === "main") return;          // leave the skip-link alone
     if (!goToAnchor(id)) return;
     e.preventDefault();
@@ -3343,11 +3308,11 @@ function initAnchorNav(){
   });
   /* Back/forward between hashes, and a deep link on first load. */
   addEventListener("hashchange", () => {
-    const id = decodeURIComponent(location.hash.slice(1));
+    const id = decodeHash(location.hash.slice(1));
     if (id) goToAnchor(id);
   });
   if (location.hash.length > 1){
-    const id = decodeURIComponent(location.hash.slice(1));
+    const id = decodeHash(location.hash.slice(1));
     /* The shell is still filling in at boot, so let a frame pass first. */
     requestAnimationFrame(() => goToAnchor(id));
   }
@@ -3825,7 +3790,7 @@ function renderHazards(d){
     : hzTile("aq", "air", T("Air quality"), aqiWorst != null && aqiWorst >= 101,
         aqiWorst != null ? `${aqiWorst} ${T("AQI")}` : T("All clear"),
         aq.worst && aq.cleanest
-          ? `${T("Worst")} ${aq.worst.name} ${aq.worst.aqi} · ${T("Cleanest")} ${aq.cleanest.name} ${aq.cleanest.aqi}`
+          ? `${T("Worst")} ${esc(aq.worst.name)} ${aq.worst.aqi} · ${T("Cleanest")} ${esc(aq.cleanest.name)} ${aq.cleanest.aqi}`
           : "",
         `<div class="aq-grid" id="body-aqi">${aqiGrid(aq)}</div>`, openKey === "aq");
 
@@ -4511,7 +4476,8 @@ function wxTodayRow(){
 }
 async function paintNow(){
   const host = $("#wx-now"); if (!host || !wx.data) return;
-  const i = wx.data.locs.findIndex(l => l.id === wx.pick);
+  const pickId = wx.pick;
+  const i = wx.data.locs.findIndex(l => l.id === pickId);
   const loc = wx.data.locs[i] || null;
   const nameEl = $("#wx-name");
   if (nameEl) nameEl.textContent = loc ? `${loc.name} · ${LOC_TYPE[loc.kind] || ""}` : "";
@@ -4522,6 +4488,7 @@ async function paintNow(){
     ? `<div class="wx-today"><b>${T("MET Forecast")}:</b> ${nf(row[2])}°-${nf(row[3])}° · ${esc(sum)}</div>`
     : "";
   const coords = await wxCoords();
+  if (wx.pick !== pickId || !host.isConnected) return;
   let live = null, om = null;
   if (coords){ om = await fetchOpenMeteo(coords[0], coords[1]); live = om ? om.current : null; }
   /* The observation time used to be written into #wx-loc - which is where
@@ -4532,7 +4499,7 @@ async function paintNow(){
      row and no space, and #wx-loc belongs to the location chip alone. */
   const asOf = live && live.time
     ? `<span>${T("as of")} ${esc(live.time.slice(11, 16))}</span>` : "";
-  if (!host) return;   // a re-render raced us
+  if (wx.pick !== pickId || !host.isConnected) return;   // a re-render or pick change raced us
   if (live){
     const c = wxCond(live.code);
     host.innerHTML = `
@@ -4826,12 +4793,13 @@ async function wxProse(){
      below when a later paint refilled it. Once shown, it stays shown; the
      skeleton simply remains until real prose lands. */
   if (!host || !wx.data){ return; }
-  const l = wx.data.locs.find(x => x.id === wx.pick);
+  const pickId = wx.pick;
+  const l = wx.data.locs.find(x => x.id === pickId);
   const name = l ? l.name : (geo.label || "");
   const coords = await wxCoords();
-  if (!name || !coords){ return; }
+  if (wx.pick !== pickId || !name || !coords){ return; }
   const om = await fetchOpenMeteo(coords[0], coords[1]);
-  if (!om || !om.hourly || !om.hourly.time){ return; }
+  if (wx.pick !== pickId || !om || !om.hourly || !om.hourly.time){ return; }
   const h = om.hourly;
   const nowMs = Date.now();
   let i0 = h.time.findIndex(t => Date.parse(String(t) + "+08:00") >= nowMs - 30 * 60 * 1000);
@@ -4851,7 +4819,7 @@ async function wxProse(){
   const body = $("#wx-prose-body"), note = $("#wx-prose-note");
   if (body) body.textContent =
     `${T("Next few hours in")} ${name}: ${adj} ${T("now")}, ${temp}°. ${wxRainClause(h, i0, n)}.`;
-  if (note) note.textContent = om.current.time ? om.current.time.slice(11, 16) : "";
+  if (note) note.textContent = om.current && om.current.time ? om.current.time.slice(11, 16) : "";
   host.removeAttribute("hidden");
 }
 
@@ -5036,7 +5004,10 @@ function guessDistrict(d){
 function renderPrices(d){
   const B = d.basket, months = d.months;
   const nat = B.national || [];
-  const last = nat.length ? nat[nat.length - 1] : null;
+  let last = null;
+  for (let i = nat.length - 1; i >= 0; i--){
+    if (nat[i] != null){ last = nat[i]; break; }
+  }
   const change = (last != null && nat[0]) ? (last / nat[0] - 1) * 100 : null;
 
   const dl = Object.entries(d.districts).sort((a, b) => a[1].idx - b[1].idx);
@@ -5775,15 +5746,19 @@ function paintLatestFx(d){
         heroChg = $("#fx-hero-chg"), heroSub = $("#fx-hero-sub");
   if (code) code.textContent = CURR[pick].label + " / MYR";
   if (heroVal) heroVal.textContent = fmt(v);
-  if (heroChg) heroChg.textContent = dlt
-    ? `${dlt.dir === "up" ? "▲" : dlt.dir === "down" ? "▼" : "•"} ${dlt.chg >= 0 ? "+" : ""}${nf(dlt.chg, 4)} (${dlt.pct >= 0 ? "+" : ""}${nf(dlt.pct, 2)}%)`
-    : "";
+  if (heroChg){
+    const chgScaled = dlt ? (pick === "idr" ? dlt.chg * 1000 : dlt.chg) : 0;
+    const chgDec = pick === "idr" ? 3 : 4;
+    heroChg.textContent = dlt
+      ? `${dlt.dir === "up" ? "▲" : dlt.dir === "down" ? "▼" : "•"} ${chgScaled >= 0 ? "+" : ""}${nf(chgScaled, chgDec)} (${dlt.pct >= 0 ? "+" : ""}${nf(dlt.pct, 2)}%)`
+      : "";
+  }
   if (heroChg) heroChg.className = "chg " + (dlt ? dlt.dir : "neutral");
   if (heroSub){
     const when = snapRow
-      ? `${esc(ymd(snapRow.date))} · ${snapRow.t.slice(0,2)}:${snapRow.t.slice(2)} ${esc(T("reference"))}`
-      : fLast ? esc(ymd(fLast[0])) : "";
-    heroSub.textContent = when + (when ? " · " + esc(T("vs previous day")) : "");
+      ? `${ymd(snapRow.date)} · ${snapRow.t.slice(0,2)}:${snapRow.t.slice(2)} ${T("reference")}`
+      : fLast ? ymd(fLast[0]) : "";
+    heroSub.textContent = when + (when ? " · " + T("vs previous day") : "");
   }
   const sel = $("#fx-pick");
   if (sel){
@@ -5821,7 +5796,7 @@ function paintFx(d){
           usePointStyle:true, boxWidth:8, boxHeight:8, boxPadding:4,
           callbacks:{
             title: items => items.length ? ymd(rows[items[0].dataIndex][0]) : "",
-            label: it => ` ${sel[it.datasetIndex].label}: RM ${Number(it.parsed.y).toFixed(4)}`,
+            label: it => ` ${it.dataset.label || ""}: RM ${Number(it.parsed.y).toFixed(4)}`,
           } } },
       scales:{
         x:{ grid:{ display:false }, border:{ color:cssVar("--line") },
@@ -5834,7 +5809,7 @@ function paintFx(d){
   if (dt) dt.innerHTML = dataTableHTML(
     [T("Date"), ...FX_ORDER.map(k => CURR[k].label)],
     rows.map(r => [ymd(r[0]), ...FX_ORDER.map((k, i) => r[i + 1])]
-      .map((v, i) => i ? Number(v).toFixed(4) : v)),
+      .map((v, i) => i ? (v == null || !isFinite(Number(v)) ? null : Number(v).toFixed(4)) : v)),
     FX_ORDER.map((_, i) => i + 1));
 }
 
@@ -6698,6 +6673,7 @@ function renderTourism(d){
     };
   });
 
+  enhanceTables($("#body-tourism"));
   animateCounters($("#body-tourism"));
 }
 
@@ -6720,30 +6696,44 @@ function renderHotel(d){
   const host = $("#body-hotel"); if (!host) return;
   host.hidden = false;
   const label = d.asOf ? d.asOf.label : "";
-  const rows = hotelMode === "arr" ? d.arr
-    : hotelMode === "guests" ? d.guests : d.aor;
+  const isArr = hotelMode === "arr";
+  const isGuests = hotelMode === "guests";
+  const rows = isArr ? (d.arr || [])
+    : isGuests ? (d.guests || []).slice().sort((a, b) => ((b.dom || 0) + (b.intl || 0)) - ((a.dom || 0) + (a.intl || 0)))
+    : (d.aor || []);
   const top = rows[0] || {};
   const top2 = rows[1] || {};
   const pct = hotelMode === "aor" ? "%" : "";
+  const topLab = isArr ? T("highest room rate")
+    : isGuests ? T("most hotel guests") : T("top occupancy");
+  const fmtMetric = (r, k) => {
+    if (isGuests){
+      const tot = (r.dom || 0) + (r.intl || 0);
+      return r.state ? nf(tot) : "";
+    }
+    const v = r[k];
+    if (v == null) return "";
+    return isArr ? "RM " + nf(v, 0) : nf(v, 1) + "%";
+  };
   /* All dynamic text (state names) passes through esc(); the deltas are
      computed numbers. Same pattern as every renderer in this app. */
-  const val = (r, k) => r[k] == null ? "-" : nf(r[k], hotelMode === "aor" ? 1 : 0) + pct;
+  const val = (r, k) => r[k] == null ? "-" : (isArr ? "RM " : "") + nf(r[k], hotelMode === "aor" ? 1 : 0) + pct;
   const delta = (r) => {
     const c = r.cur, p = r.prev;
-    if (c == null || p == null || hotelMode === "guests") return "";
+    if (c == null || p == null || isGuests) return "";
     const dlt = c - p;
     /* down is green elsewhere in this app (prices falling = good); for
        hotels a falling occupancy/rate is bad, so flip the colouring. */
-    return `<span class="${dlt < 0 ? "up" : "down"}">${dlt < 0 ? "▼" : "▲"} ${nf(Math.abs(dlt), 1)}${pct}</span>`;
+    return `<span class="${dlt < 0 ? "up" : "down"}">${dlt < 0 ? "▼" : "▲"} ${isArr ? "RM " : ""}${nf(Math.abs(dlt), isArr ? 0 : 1)}${pct}</span>`;
   };
   const totalGuests = d.guests ? d.guests.reduce((s, r) => s + (r.dom || 0) + (r.intl || 0), 0) : null;
   host.innerHTML = `
     <div class="grid g3 mb">
-      <div class="kpi"><div class="kpi-t"><span class="lab">${T("top occupancy")}</span></div>
-        <div class="val">${top.state ? esc(top.state) : "-"} <span class="dim">${top.cur == null ? "" : nf(top.cur, 1) + "%"}</span></div>
+      <div class="kpi"><div class="kpi-t"><span class="lab">${topLab}</span></div>
+        <div class="val">${top.state ? esc(top.state) : "-"} <span class="dim">${fmtMetric(top, "cur")}</span></div>
         <div class="sub">${delta(top)}</div></div>
       <div class="kpi"><div class="kpi-t"><span class="lab">${T("second highest")}</span></div>
-        <div class="val">${top2.state ? esc(top2.state) : "-"} <span class="dim">${top2.cur == null ? "" : nf(top2.cur, 1) + (hotelMode === "aor" ? "%" : "")}</span></div>
+        <div class="val">${top2.state ? esc(top2.state) : "-"} <span class="dim">${fmtMetric(top2, "cur")}</span></div>
         <div class="sub">${delta(top2)}</div></div>
       <div class="kpi"><div class="kpi-t"><span class="lab">${T("hotel guests")}</span></div>
         <div class="val">${totalGuests == null ? "-" : nf(totalGuests)}</div>
@@ -6763,18 +6753,18 @@ function renderHotel(d){
       <div class="card-b"><div class="tw tw-sticky"><table>
         <thead><tr>
           <th class="num">#</th><th>${T("State")}</th>
-          <th class="num">${T("latest")}</th>
-          <th class="num">${T("prev")}</th>
-          <th class="num">${T("change")}</th>
-          ${hotelMode === "guests" ? `<th class="num">${T("domestic")}</th><th class="num">${T("international")}</th>` : ""}
+          <th class="num">${isGuests ? T("Total") : T("latest")}</th>
+          ${isGuests
+            ? `<th class="num">${T("domestic")}</th><th class="num">${T("international")}</th>`
+            : `<th class="num">${T("prev")}</th><th class="num">${T("change")}</th>`}
         </tr></thead><tbody>
         ${rows.map((r, i) => `<tr>
           <td class="num">${i + 1}</td>
           <td>${esc(r.state)}</td>
-          <td class="num">${hotelMode === "guests" ? nf((r.dom || 0) + (r.intl || 0)) : val(r, "cur")}</td>
-          <td class="num dim">${hotelMode === "guests" ? "" : val(r, "prev")}</td>
-          <td class="num">${hotelMode === "guests" ? "" : delta(r)}</td>
-          ${hotelMode === "guests" ? `<td class="num dim">${nf(r.dom)}</td><td class="num dim">${nf(r.intl)}</td>` : ""}
+          <td class="num">${isGuests ? nf((r.dom || 0) + (r.intl || 0)) : val(r, "cur")}</td>
+          ${isGuests
+            ? `<td class="num dim">${nf(r.dom)}</td><td class="num dim">${nf(r.intl)}</td>`
+            : `<td class="num dim">${val(r, "prev")}</td><td class="num">${delta(r)}</td>`}
         </tr>`).join("")}
         </tbody></table></div>
       </div>
@@ -6785,6 +6775,7 @@ function renderHotel(d){
       renderHotel(d);
     };
   });
+  enhanceTables(host);
   animateCounters(host);
 }
 
@@ -6827,6 +6818,7 @@ function renderElection(d){
       return hay.includes(q);
     });
   }
+  const safeHex = c => /^#[0-9A-Fa-f]{3,8}$/.test(String(c || "")) ? String(c) : "#888";
   /* Party totals: group seats by the winner's party short name (colour from
      the winning candidate). BEBAS stays its own bucket. */
   const byParty = {};
@@ -6834,7 +6826,7 @@ function renderElection(d){
     const w = (s.candidates || []).find(c => c.isWinner) || (s.candidates || [])[0];
     if (!w) continue;
     const key = w.partyShort || "BEBAS";
-    if (!byParty[key]) byParty[key] = { n: 0, colour: w.colour || "#888" };
+    if (!byParty[key]) byParty[key] = { n: 0, colour: safeHex(w.colour) };
     byParty[key].n++;
   }
   const partyRows = Object.entries(byParty).sort((a, b) => b[1].n - a[1].n);
@@ -6847,14 +6839,15 @@ function renderElection(d){
     const run = (s.candidates || []).slice().sort((a, b) => (b.votes||0) - (a.votes||0));
     const cols = run.map(c => {
       const pct = (s.totalVotes && c.votes) ? (c.votes / s.totalVotes * 100) : 0;
-      return `<span class="cand" title="${esc(c.name)} · ${esc(c.partyShort || c.party || "BEBAS")} · ${nf(c.votes || 0)}">
-        <i style="background:${esc(c.colour || "#888")};width:${Math.max(2, pct)}%"></i></span>`;
+      const col = safeHex(c.colour);
+      return `<span class="cand" style="flex:0 0 ${Math.max(2, pct).toFixed(2)}%" title="${esc(c.name)} · ${esc(c.partyShort || c.party || "BEBAS")} · ${nf(c.votes || 0)}">
+        <i style="background:${col};width:100%"></i></span>`;
     }).join("");
     return `<tr>
       <td>${esc(s.name || "")}</td>
       <td>${esc(s.state || "")}</td>
       <td class="num">${esc(s.date || "")}</td>
-      <td>${w ? `<span class="wchip"><i style="background:${esc(w.colour || "#888")}"></i>${esc(w.name)}</span>
+      <td>${w ? `<span class="wchip"><i style="background:${safeHex(w.colour)}"></i>${esc(w.name)}</span>
         <span class="dim">${esc(w.partyShort || w.party || "BEBAS")}</span>` : "-"}</td>
       <td class="num">${s.majority != null ? nf(s.majority) : "-"}</td>
       <td class="bar"><div class="el-bar">${cols}</div></td>
@@ -6958,6 +6951,7 @@ function renderElection(d){
   const pgHost = host.querySelector("#election-pager");
   if (pgHost) pgHost.appendChild(placesPager(electionPage, total, ELECTION_PAGE,
     p => { electionPage = p; renderElection(d); }));
+  enhanceTables(host);
   animateCounters(host);
 }
 
@@ -6983,20 +6977,21 @@ function renderTravel(d){
      whose range covers today is a CURRENT peak - the collector clamps
      ongoing school breaks to start today, so start <= today <= end
      reliably identifies a live one. */
-  const today = isoOf(Math.floor(Date.now() / DAY_MS));
+  const today = new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10);
   const periods = (d.periods || []).filter(p => p && p.end >= today).slice(0, 5);
   const tips = (d.tips || []).slice(0, 4);
   const cur = periods.filter(p => p.start <= today);
   const rows = periods.map(p => {
     const live = p.start <= today;
     const imp = travelImpactClass(p);
+    const note = LANG === "ms" ? (p.t_ms || p.t_en) : (p.t_en || p.t_ms);
     return `<li class="t-row ${imp}${live ? " t-cur" : ""}">
       <div class="t-dates">${live ? `<span class="t-now">${T("now")}</span>` : ""}
         <span>${esc(md(p.start))}${p.end !== p.start ? ` - ${esc(md(p.end))}` : ""}</span>
         <span class="t-imp ${imp}">${esc(travelImpactLabel(p))}</span></div>
       <div class="t-mid">
         <div class="t-driver"><b>${esc(p.driver)}</b></div>
-        <div class="t-note">${esc(p.t_en)}</div>
+        <div class="t-note">${esc(note)}</div>
       </div>
     </li>`;
   }).join("");
@@ -7006,7 +7001,7 @@ function renderTravel(d){
   </div>` : "";
   const tipList = tips.length ? `<details class="t-tips">
     <summary>${ico("live")} ${T("Tips to travel around the peak")}</summary>
-    <ul>${tips.map(t => `<li>${esc(t.t_en)}</li>`).join("")}</ul>
+    <ul>${tips.map(t => `<li>${esc(LANG === "ms" ? (t.t_ms || t.t_en) : (t.t_en || t.t_ms))}</li>`).join("")}</ul>
   </details>` : "";
   $("#body-travel").innerHTML = periods.length ? `
     <div class="card mb">
@@ -7900,14 +7895,16 @@ const F_STATUS = {
   DOP:["ok","Check-in open"], GOP:["warn","Gate open"], GBD:["warn","Boarding"],
   GFC:["warn","Final call"], GCL:["warn","Gate closed"], FLD:["ok","Landed"],
 };
-let fids = { dir:"A", apt:"KLIA", q:"", data:null, last:0, timer:null, err:null };
+let fids = { dir:"A", apt:"KLIA", q:"", data:null, last:0, timer:null, err:null, reqId:0 };
 
 async function loadFlights(force){
   const u = `/api/fids?code=${fids.dir}&terminal=${encodeURIComponent(fids.apt)}`;
   if (!force && fids.data && Date.now() - fids.last < 45000) return fids.data;
+  const seq = ++fids.reqId;
   const r = await fetch(u, { cache:"no-store" });
   if (!r.ok) throw new ApiError("Flight board unavailable.", "http");
   const d = await r.json();
+  if (seq !== fids.reqId) return fids.data;
   fids.data = d; fids.last = Date.now();
   return d;
 }
@@ -7937,7 +7934,7 @@ function paintFlights(){
     .filter(f => !f.scheduled || String(f.scheduled) >= cutoff)
     .sort((a, b) => String(a.scheduled || "").localeCompare(String(b.scheduled || "")));
   const rows = upcoming.filter(f =>
-    !q || f.flightNumber.toLowerCase().includes(q) ||
+    !q || String(f.flightNumber || "").toLowerCase().includes(q) ||
     (f.origin || "").toLowerCase().includes(q) ||
     (f.destination || "").toLowerCase().includes(q) ||
     (f.airline || "").toLowerCase().includes(q));
@@ -9778,7 +9775,7 @@ function fchip(s){
     [T("River"), esc(s.river || "-")],
     [T("Water level"), s.level == null ? "-" : nf(s.level, 2) + " m"],
     [T("Trend"), esc(s.trend || "-")],
-    [T("Last reading"), s.ts ? ago(s.ts) : "-"],
+    [T("Last reading"), s.ts ? ago(Math.floor(s.ts / 1000)) : "-"],
   ].map(([k, val]) => `<div class="vrow"><span>${k}</span><span>${val}</span></div>`).join("");
   /* Focusable disclosure, not a button - same reasoning as the vehicle chip:
      the tip holds a link, so this cannot nest inside a <button>. */
@@ -9795,8 +9792,9 @@ function paintFloodMap(d){
   const el = document.getElementById("flood-map"); if (!el) return;
   if (whenVisible(el, "mapWait", () => paintFloodMap(d))) return;
   if (!window.L){ loadVendor("leaflet").then(() => paintFloodMap(d)).catch(() => {}); return; }
-if (floodMap){ floodMap.remove(); floodMap = null; }
+  if (floodMap){ floodMap.remove(); floodMap = null; }
   const map = L.map(el, { scrollWheelZoom:false }).setView([3.5, 102.5], 6);
+  floodMap = map;
   enableTouchFriendlyMap(map, el);
   themedMaps.add(map);
   const tiles = themedTiles().addTo(map);
@@ -9829,7 +9827,7 @@ if (floodMap){ floodMap.remove(); floodMap = null; }
         `<span style="color:${FLOOD_COL[s.status] || "#fff"}">${esc(s.status)}</span>` +
         (s.level == null ? "" : ` · ${nf(s.level, 2)} m`) +
         (s.river ? `<br><span class="dim">${esc(s.river)}</span>` : "") +
-        (s.ts ? `<br><span class="dim">${ago(s.ts)}</span>` : ""));
+        (s.ts ? `<br><span class="dim">${ago(Math.floor(s.ts / 1000))}</span>` : ""));
     }
     map.fitBounds(d.stations.map(s => [s.lat, s.lon]), { padding:[30, 30], maxZoom:13 });
   }
@@ -10278,23 +10276,33 @@ async function loadAll(force){
   if (busy) return;
   busy = true;
   const btn = $("#refresh");
-  btn.disabled = true; $("#ref-ico").className = "spin"; $("#ref-ico").setAttribute("aria-label", T("Refreshing…"));
-  if (force){ cacheClear(); stamps = {}; }
-  /* Weather + fuel first; the rest are lazy-loaded on scroll. A full refresh
-     still covers every section so the button means "update everything". */
-  for (const s of SECTIONS) if (!LAZY.has(s.id)) await loadSection(s.id, force);
-  if (force) for (const s of SECTIONS) if (LAZY.has(s.id)) await loadSection(s.id, force);
-  /* Flood is a sub-block of weather (not in SECTIONS): on a full refresh it
-     is normally re-fetched by weather's after-hook, but that hook only fires
-     when it is NOT yet loaded - so force the sub-blocks here too. */
-  if (force) await loadSection("flood", true);
-  /* Travel Outlook is a hero band above the fold, not a SECTIONS member -
-     it must load eagerly like weather, and refresh with everything else. */
-  await loadSection("travel", force);
-  if (force) await loadSection("prices", true);
-  if (force) await loadSection("places", true);
-  busy = false;
-  btn.disabled = false; $("#ref-ico").className = ""; $("#ref-ico").removeAttribute("aria-label");
+  if (btn) btn.disabled = true;
+  const ico = $("#ref-ico");
+  if (ico){ ico.className = "spin"; ico.setAttribute("aria-label", T("Refreshing…")); }
+  try {
+    if (force){
+      cacheClear();
+      stamps = {};
+      slowData = null; seriesData = null; hotelData = null; electionData = null;
+      fcData = null; fcTried = false;
+      wxOMCache.clear();
+    }
+    /* Weather + fuel first; the rest are lazy-loaded on scroll. A full refresh
+       still covers every section so the button means "update everything". */
+    for (const s of SECTIONS) if (!LAZY.has(s.id)) await loadSection(s.id, force);
+    if (force) for (const s of SECTIONS) if (LAZY.has(s.id)) await loadSection(s.id, force);
+    /* Travel Outlook is a hero band above the fold, not a SECTIONS member -
+       it must load eagerly like weather, and refresh with everything else. */
+    await loadSection("travel", force);
+    if (force){
+      for (const sub of ["prices", "places", "health", "election", "tourism", "hotel", "live"])
+        await loadSection(sub, true);
+    }
+  } finally {
+    busy = false;
+    if (btn) btn.disabled = false;
+    if (ico){ ico.className = ""; ico.removeAttribute("aria-label"); }
+  }
 }
 /** Paint whatever is already in the cache immediately, before any network. */
 function primeCached(){
@@ -10443,6 +10451,7 @@ async function isAIAvailable(){
   }
 }
 
+let aiParams = null, aiParamsRead = false;
 async function aiParamsOnce(){
   if (aiParamsRead) return aiParams;
   aiParamsRead = true;

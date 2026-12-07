@@ -147,7 +147,7 @@ JSON the dashboard reads same-origin (served from the Cloudflare edge):
 | Hotels | `collect_hotel.yml`, quarterly 3rd 02:30 UTC (Jan/Apr/Jul/Oct) | `public/hotel.json` | Paid Accommodation Survey infographic - occupancy rate (AOR), average room rate (ARR) and hotel guests (domestic/international) for all 16 states, current quarter vs a year earlier. Only the latest quarter is public on the portal, so the collector probes newest-first (same pattern as tourism) and the dashboard shows the current quarter only |
 | Travel Outlook | `collect_travel.yml`, weekly Mon 01:30 UTC | `public/travel.json` | next 8 weeks of peak travel periods from the holiday + KPM school calendars - school breaks, public holidays, long weekends with impact levels and one English line each (Gemini, deterministic fallback) |
 | Rapid KL alerts | `collect_rapid.yml`, every 10 min | `public/rapid_alerts.json` | the **latest** myRapid PULSE service alert (title, excerpt, link, MYT timestamp). The source is behind Incapsula (a JS-challenge WAF; its wp-json also returns 401 for anonymous reads), so the collector scrapes it through the **r.jina.ai reader proxy** - run from GitHub's IP pool because jina's free tier rate-limits Cloudflare Worker egress to null |
-| Live hazards | `collect_hazards.yml`, every 10 min | `public/aqi.json`, `public/flood.json`, `public/alerts.json` | Open-Meteo air quality for 18 cities, JPS at-risk flood gauges, and the combined earthquake + flood summary (MET **and USGS** - see the earthquake note below). These were previously aggregated inside the Worker on every request; the scheduled collector keeps them KV-first with a live Worker fallback |
+| Live hazards | `collect_hazards.yml`, every 10 min | `public/aqi.json`, `public/flood.json` | Open-Meteo air quality for 18 cities and JPS at-risk flood gauges. These were previously aggregated inside the Worker on every request; the scheduled collector keeps them KV-first with a live Worker fallback |
 | Highway traffic | `collect_traffic.yml`, every 10 min | `public/traffic.json` | InfoTrafikGZ Telegram posts - the concessionaires' own highway reports (PLUS, KESAS, LDP, MEX, KL-Karak). Cleaned of channel boilerplate; the ticker shows only the last 2 hours |
 | Urban traffic | `collect_tomtom_traffic.yml`, hourly 06:00-23:00 MYT | `public/traffic_incidents.json` | TomTom Traffic Incident Details v5 for **10 urban and destination regions** - the city streets the highway feed never mentions. Categories come from TomTom's published v5 taxonomy (a CI assert fails the run on any name outside it), one jam reported across adjacent segments and both directions is collapsed into one, closures and jams outrank roadworks, and each region is capped at 40 with two thirds of the slots held back from roadworks - they never expire and would otherwise crowd out everything live. ~53 KB |
 | Election Results | `collect_election.yml`, manual | `public/election.json` | Latest election per category from SPR's MySPRSemak JSON API (CSRF token + UUID ids from the page, then per-seat POSTs): PRU-15 parliamentary (208 seats - SPR omits Kedah P.017 and the federal-territory seats), the latest state election for **all 13 states** (10 via the pru-dun dropdown, Perlis/Perak/Pahang embedded in PRU-15's DUN payload), and the latest by-election. ~810 requests, one-time per election; results never change once published |
@@ -448,7 +448,7 @@ public/
   icons/                generated PNGs (192, 512, apple-touch)
   vendor/               self-hosted Chart.js, Leaflet (SRI-pinned)
 src/
-  index.js              Worker: static assets + /api/reverse, /api/geocode, /api/gtfs, /api/fids, /api/rapid, /api/flood, /api/alerts, /api/rapid-alerts, /api/aqi, /api/quakes
+  index.js              Worker: static assets + /api/reverse, /api/geocode, /api/gtfs, /api/fids, /api/rapid, /api/flood, /api/rapid-alerts, /api/aqi, /api/quakes, /api/bnm
 tools/
   make-icons.mjs        regenerates the icons (no image dependencies)
   collect_radar.py      Trend Radar collector (see above)
@@ -462,15 +462,14 @@ tools/
   collect_election.py   latest SPR election results per category → public/election.json
   collect_traffic.py    InfoTrafikGZ highway posts → public/traffic.json
   collect_tomtom_traffic.py  TomTom urban incidents by region → public/traffic_incidents.json
-  collect_alerts.py     MET + USGS earthquakes and JPS flood summary → public/alerts.json
   embed_seo.py          injects live values into index.html + writes feed.xml
 wrangler.jsonc
 ```
 
 The Worker serves `public/` through the `ASSETS` binding and owns the API
 routes - `/api/reverse`, `/api/geocode`, `/api/gtfs`, `/api/fids`,
-`/api/rapid`, `/api/flood`, `/api/alerts`, `/api/rapid-alerts`, `/api/aqi`
-and `/api/quakes`. Everything else is static.
+`/api/rapid`, `/api/flood`, `/api/rapid-alerts`, `/api/aqi`, `/api/quakes`
+and `/api/bnm`. Everything else is static.
 
 > Static assets are served by Cloudflare's asset router **without invoking the
 > Worker**, so response headers for them come from `public/_headers`, not from

@@ -47,6 +47,22 @@ def test_slim_drops_the_polyline():
     assert "polyline" not in tt.slim(_incident())
 
 
+def test_slim_handles_point_geometry():
+    """TomTom v5 can return 1D Point coordinates [lon, lat]."""
+    inc = _incident()
+    inc["geometry"] = {"type": "Point", "coordinates": [101.6869, 3.1390]}
+    out = tt.slim(inc)
+    assert out["lon"] == 101.6869 and out["lat"] == 3.1390
+
+
+def test_dedupe_keeps_distinct_unnamed_road_incidents():
+    a = {"cat": 6, "from": "", "to": "", "events": ["Jam"], "lat": 3.100, "lon": 101.600}
+    b = {"cat": 6, "from": "", "to": "", "events": ["Jam"], "lat": 3.200, "lon": 101.700}
+    c = {"cat": 6, "from": "", "to": "", "events": ["Jam"], "lat": 3.1001, "lon": 101.6001}
+    out = tt.dedupe([a, b, c])
+    assert len(out) == 2
+
+
 def test_cat_map_matches_tomtom_v5_taxonomy():
     """Every id -> name pair here is from TomTom's published enum."""
     assert tt.CATS[1] == "Accident"

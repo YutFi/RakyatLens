@@ -165,13 +165,29 @@ def parse_json_text(text):
     if start == -1:
         raise ValueError("no JSON object found")
     depth = 0
+    in_str = False
+    escaped = False
     for idx in range(start, len(text)):
-        if text[idx] == "{":
+        ch = text[idx]
+        if in_str:
+            if escaped:
+                escaped = False
+            elif ch == "\\":
+                escaped = True
+            elif ch == '"':
+                in_str = False
+            continue
+        if ch == '"':
+            in_str = True
+        elif ch == "{":
             depth += 1
-        elif text[idx] == "}":
+        elif ch == "}":
             depth -= 1
             if depth == 0:
-                return json.loads(text[start:idx + 1])
+                try:
+                    return json.loads(text[start:idx + 1])
+                except json.JSONDecodeError:
+                    break
     # Balanced-brace scan found no complete object: the response was likely
     # truncated at MAX_TOKENS. Recover the complete leading structure.
     repaired = _repair_truncated_json(text[start:])
@@ -190,6 +206,7 @@ def gemini_post(url, body, timeout=90, tries=3):
     the keyword fallback.
     """
     last = None
+    last_truncated = None
     for attempt in range(tries):
         try:
             r = urllib.request.Request(
@@ -197,7 +214,8 @@ def gemini_post(url, body, timeout=90, tries=3):
             with urllib.request.urlopen(r, timeout=timeout) as resp:
                 d = json.load(resp)
             if d.get("candidates") and d["candidates"][0].get("finishReason") == "MAX_TOKENS":
-                # Truncated. Double the output budget and retry (only once per run).
+                last_truncated = d
+                # Truncated. Double the output budget and retry.
                 req_body = json.loads(body.decode())
                 cur = req_body.get("generationConfig", {}).get("maxOutputTokens") or 8192
                 req_body.setdefault("generationConfig", {})["maxOutputTokens"] = min(cur * 2, 16384)
@@ -215,6 +233,10 @@ def gemini_post(url, body, timeout=90, tries=3):
             sys.stderr.write(f"  gemini {type(e).__name__}, attempt {attempt + 1}/{tries}\n")
         if attempt < tries - 1:
             time.sleep(10 * (attempt + 1))
+    # If all retries still hit MAX_TOKENS, return the last truncated payload so
+    # parse_json_text() -> _repair_truncated_json() can recover complete items.
+    if last_truncated is not None:
+        return last_truncated
     raise last or RuntimeError("gemini failed")
 
 
@@ -280,16 +302,51 @@ def save_history(history):
 
 
 def merge_history(signals):
-    """Append today's signals to rolling history; prune entries older than HISTORY_DAYS."""
+    """Merge today's signals into rolling history (one deduped bucket per day).
+
+    Returns newest-first deduplicated signals so Gemini clustering always sees
+    today's headlines before older days in the 7-day window.
+    """
     today = str(datetime.date.today())
     history = load_history()
-    cutoff = datetime.date.today() - datetime.timedelta(days=HISTORY_DAYS)
-    history = [s for s in history if s.get("day", "") >= str(cutoff)]
-    history.append({"day": today, "signals": signals})
-    save_history(history)
-    merged = []
+    cutoff = str(datetime.date.today() - datetime.timedelta(days=HISTORY_DAYS))
+
+    by_day = {}
     for entry in history:
-        merged.extend(entry.get("signals", []))
+        day = entry.get("day", "")
+        if day < cutoff:
+            continue
+        bucket = by_day.setdefault(day, [])
+        bucket.extend(entry.get("signals", []))
+    by_day.setdefault(today, []).extend(signals)
+
+    def _dedupe_sigs(sigs):
+        seen, out = set(), []
+        for s in reversed(sigs):
+            key = (s.get("url") or "").strip() or (s.get("source", ""), (s.get("title") or "").strip().lower())
+            if key in seen:
+                continue
+            seen.add(key)
+            out.append(s)
+        out.reverse()
+        return out
+
+    compact_history = [
+        {"day": day, "signals": _dedupe_sigs(by_day[day])}
+        for day in sorted(by_day)
+    ]
+    save_history(compact_history)
+
+    # Flatten newest-first and deduplicate across days so signals[:140] leads
+    # with today's fresh items instead of week-old entries.
+    seen, merged = set(), []
+    for entry in reversed(compact_history):
+        for s in reversed(entry.get("signals", [])):
+            key = (s.get("url") or "").strip() or (s.get("source", ""), (s.get("title") or "").strip().lower())
+            if key in seen:
+                continue
+            seen.add(key)
+            merged.append(s)
     return merged
 
 
@@ -504,7 +561,7 @@ Rules:
         }
     except Exception as e:
         sys.stderr.write(f"  factcheck err: {e}\n")
-        return {"status": "no_check_found", "verdict": "UNVERIFIED", "claim": issue.get("claim") or title, "fact_details": issue.get("fact_details"), "reason": None, "sources": []}
+        return None
 
 
 def categorize_headline(title):
@@ -984,21 +1041,21 @@ def main():
     # its URL in today's signals, which is why most sources rendered unlinked.
     issues = backfill_urls(issues, merged)
 
-    # Grounded fact-check (Gemini + Google Search) on top 8 issues — extract rich claims & fact_details
-    seben_fc = {i.get("rank"): i.get("fact_check", {}) for i in issues}
+    # Grounded fact-check (Gemini + Google Search) on top 8 issues - extract rich claims & fact_details
+    seben_fc = [i.get("fact_check", {}) for i in issues]
     checked = 0
-    for i in issues[:8]:
+    for idx, i in enumerate(issues[:8]):
         fc = factcheck_with_search(i)
-        if fc.get("verdict"):
+        if fc and fc.get("verdict"):
             checked += 1
-            sb = seben_fc.get(i.get("rank"), {})
+            sb = seben_fc[idx] or {}
             if sb.get("status") != "no_check_found":
                 fc["sebenarnya_title"] = sb.get("sebenarnya_title")
                 fc["sebenarnya_url"] = sb.get("sebenarnya_url")
                 if fc.get("status") in (None, "no_check_found"):
                     fc["status"] = sb.get("status")
                     fc["verdict"] = sb.get("verdict") or fc.get("verdict")
-            
+
             # Attach root-level claim and fact_details for easy rendering
             i["claim"] = fc.get("claim")
             i["fact_details"] = fc.get("fact_details")

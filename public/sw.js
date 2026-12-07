@@ -271,8 +271,15 @@
    v89: Finance reads Bank Negara's own OpenAPI through a new /api/bnm route.
    The real OPR line replaced a note that claimed the policy rate was not
    published anywhere, and Kijang Emas coin prices joined the headline grid -
-   so the cached shell must not keep serving the old card. */
-const VERSION    = "mygov-v89";
+   so the cached shell must not keep serving the old card.
+   v90: Full-stack audit fixes - manual Refresh no longer crashes on missing
+   LOADERS.flood, Prompt API aiParamsRead/aiParams declared, Leaflet theme
+   toggle and dark-tile inversion fixed, FX tooltip/IDR delta/null handling,
+   flood chip timestamps, hotel KPI modes, election vote-share bar, horizontal
+   bar chart crosshair, header .badge rule, async race guards, AQI fallback
+   cleanup, and /election.json + /aqi.json added to the never-intercept list
+   (retiring unused /transport_history.json). */
+const VERSION    = "mygov-v90";
 const SHELL      = `${VERSION}-shell`;
 const API_CACHE  = `${VERSION}-api`;
 const KEEP       = new Set([SHELL, API_CACHE]);
@@ -409,8 +416,9 @@ self.addEventListener("fetch", event => {
       url.pathname === "/health.json" ||
       url.pathname === "/radar.json" || url.pathname === "/prices.json" ||
       url.pathname === "/geo.json" || url.pathname === "/hotel.json" ||
+      url.pathname === "/election.json" || url.pathname === "/aqi.json" ||
       url.pathname === "/insights.json" || url.pathname === "/forecasts.json" ||
-      url.pathname === "/transport_history.json" || url.pathname === "/cars.json" ||
+      url.pathname === "/cars.json" ||
       url.pathname === "/tourism.json" || url.pathname === "/travel.json" ||
       url.pathname === "/rapid_alerts.json" || url.pathname === "/traffic.json" ||
       url.pathname === "/traffic_incidents.json" ||

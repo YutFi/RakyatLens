@@ -211,18 +211,23 @@ def parse_hotel_pdf(pdf_bytes):
 
     # ── page 3: guests by state (horizontal table) ────────────────────
     words3 = _words(doc[2])
-    guests_rows = sorted(w for w in words3 if re.fullmatch(r"[\d,]{4,}", w[2]))
     labels3 = _state_labels(words3)
     if len(labels3) != 16:
         raise ValueError(f"guests: found {len(labels3)} state labels, expected 16")
-    # The two value rows: domestic y and international y = the two most common y's
+    y_label_min = min(y for _, _, y in labels3)
+    guests_rows = sorted(
+        w for w in words3
+        if re.fullmatch(r"\d{1,3}(?:,\d{3})*", w[2]) and w[1] > y_label_min
+    )
+    # The two value rows: domestic (upper y) and international (lower y).
+    # Sort the top-2 matched rows by y ascending so dom and intl can never swap.
     ys = {}
     for _, y, t in guests_rows:
         ys[round(y)] = ys.get(round(y), 0) + 1
     rows = sorted(((y, n) for y, n in ys.items() if n >= 14), key=lambda r: -r[1])
     if len(rows) < 2:
         raise ValueError(f"guests: value rows not found {ys}")
-    y_dom, y_intl = rows[0][0], rows[1][0]
+    y_dom, y_intl = sorted(r[0] for r in rows[:2])
     dom_row = [w for w in guests_rows if abs(w[1] - y_dom) < 3]
     intl_row = [w for w in guests_rows if abs(w[1] - y_intl) < 3]
     guests = {}

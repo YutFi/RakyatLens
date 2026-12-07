@@ -192,10 +192,11 @@ def build_basket(obs, months):
     `months` is the index window (the fully-published months to build the basket
     over). A sparse, still-being-collected trailing month is excluded by the
     caller BEFORE this is invoked - see `_index_months` in main()."""
-    per_month = obs.groupby("item_code").ym.nunique()
+    sub = obs[obs.ym.isin(months)]
+    per_month = sub.groupby("item_code").ym.nunique()
     everywhere = set(per_month[per_month == len(months)].index)
 
-    latest = obs[obs.ym == months[-1]]
+    latest = sub[sub.ym == months[-1]]
     n_districts = latest.district.nunique()
     coverage = latest.groupby("item_code").district.nunique() / max(n_districts, 1)
     wide = set(coverage[coverage >= MIN_DISTRICT_COVERAGE].index)

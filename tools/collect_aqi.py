@@ -19,7 +19,7 @@ import time
 import urllib.parse
 import urllib.request
 
-UA = "mygov-dashboard/1.0 (+https://mygov.faizalmzain.com)"
+UA = "mygov-dashboard/1.0 (+https://malaysia-at-a-glance.com)"
 BASE = "https://air-quality-api.open-meteo.com/v1/air-quality"
 OUT = os.environ.get("AQI_OUT", "public/aqi.json")
 
@@ -56,16 +56,19 @@ def fetch_all_cities():
         "timezone": "Asia/Kuala_Lumpur",
     })
     req = urllib.request.Request(f"{BASE}?{q}", headers={"User-Agent": UA})
-    ctx = None
-    try:
-        import ssl
-        ctx = ssl.create_default_context()
-        ctx.check_hostname = False
-        ctx.verify_mode = ssl.CERT_NONE
-    except Exception:
-        pass
-    with urllib.request.urlopen(req, context=ctx, timeout=30) as r:
-        raw = json.loads(r.read().decode("utf-8", "replace"))
+    last = None
+    raw = None
+    for attempt in range(3):
+        if attempt:
+            time.sleep(2 * attempt)
+        try:
+            with urllib.request.urlopen(req, timeout=30) as r:
+                raw = json.loads(r.read().decode("utf-8", "replace"))
+            break
+        except Exception as e:
+            last = e
+    if raw is None:
+        sys.exit(f"aqi: upstream fetch failed: {last}")
 
     items = raw if isinstance(raw, list) else [raw]
     stations = []

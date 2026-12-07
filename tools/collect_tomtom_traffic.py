@@ -92,7 +92,7 @@ REGIONS = [
      [110.20, 1.40, 110.55, 1.70]),
 ]
 MAX_INCIDENTS = int(os.environ.get("TOMMAX_INCIDENTS", "800"))
-UA = "mygov-dashboard/1.0 (+https://mygov.faizalmzain.com)"
+UA = "mygov-dashboard/1.0 (+https://malaysia-at-a-glance.com)"
 
 # iconCategory -> friendly name. This is TomTom's published Traffic Incident
 # Details v5 taxonomy, not a guess: an earlier hand-written map here had it
@@ -179,8 +179,12 @@ def slim(inc):
     coords = (inc.get("geometry") or {}).get("coordinates") or []
     lat, lon = None, None
     if coords:
-        # coords are [lon, lat] pairs
-        lon, lat = round(coords[0][0], 5), round(coords[0][1], 5)
+        # Handle both GeoJSON Point ([lon, lat]) and LineString ([[lon, lat], ...])
+        first = coords[0]
+        if isinstance(first, (list, tuple)) and len(first) >= 2:
+            lon, lat = round(float(first[0]), 5), round(float(first[1]), 5)
+        elif isinstance(first, (int, float)) and len(coords) >= 2:
+            lon, lat = round(float(coords[0]), 5), round(float(coords[1]), 5)
     return {
         "cat": p.get("iconCategory"),
         "catName": CATS.get(p.get("iconCategory"), "Unknown"),
@@ -208,8 +212,16 @@ def dedupe(incs):
     seen, out = set(), []
     for i in incs:
         # Unordered endpoints: a closure is reported once per direction, as
-        # "A -> B" and "B -> A". Those are one closed road, not two.
-        k = (i["cat"], frozenset((i["from"], i["to"])), (i["events"] or [""])[0])
+        # "A -> B" and "B -> A". Those are one closed road, not two. When both
+        # endpoints are blank (unnamed roads), distinguish by rounded coords.
+        if i["from"] or i["to"]:
+            loc_key = frozenset((i["from"], i["to"]))
+        else:
+            loc_key = (
+                round(i["lat"], 3) if i["lat"] is not None else None,
+                round(i["lon"], 3) if i["lon"] is not None else None,
+            )
+        k = (i["cat"], loc_key, (i["events"] or [""])[0])
         if k in seen:
             continue
         seen.add(k)

@@ -359,8 +359,9 @@ def build_facts(slow, health, prices, radar, fc, hits):
     if fxd:
         f["usd"] = fxd[-1][1]
     basket = (prices.get("basket") or {})
-    if basket.get("national"):
-        f["basket"] = basket["national"][-1]
+    nat_vals = [v for v in (basket.get("national") or []) if v is not None]
+    if nat_vals:
+        f["basket"] = nat_vals[-1]
         f["basket_n"] = basket.get("n")
     f["anomalies"] = hits[:6]
     f["forecast_days"] = fc.get("horizon")
@@ -370,7 +371,11 @@ def build_facts(slow, health, prices, radar, fc, hits):
     for bucket in ("ridership", "blood"):
         for k, v in (fc.get(bucket) or {}).items():
             f[f"fc_{bucket}_{k}"] = int(round(v["fc"][0]["mid"]))
-    f["radar"] = [i.get("title") for i in (radar.get("issues") or [])[:3]]
+    f["radar"] = [
+        i.get("title_en") or i.get("title_bm") or i.get("title")
+        for i in (radar.get("top_issues") or radar.get("issues") or [])[:3]
+        if i.get("title_en") or i.get("title_bm") or i.get("title")
+    ]
     return f
 
 
@@ -534,9 +539,12 @@ def main():
         sys.stderr.write("brief\n")
         brief = build_brief(slow, health, prices, radar, fc, hits)
         brief["anomalies"] = hits[:6]
-        with open(OUT_IN, "w") as f:
-            json.dump(brief, f, separators=(",", ":"), ensure_ascii=False)
-        sys.stderr.write(f"wrote {OUT_IN} ({len(open(OUT_IN).read()):,} bytes)\n")
+        if brief.get("bullets"):
+            with open(OUT_IN, "w", encoding="utf-8") as f:
+                json.dump(brief, f, separators=(",", ":"), ensure_ascii=False)
+            sys.stderr.write(f"wrote {OUT_IN} ({os.path.getsize(OUT_IN):,} bytes)\n")
+        else:
+            sys.stderr.write("insights: brief produced 0 bullets, refusing to overwrite existing insights.json\n")
 
 
 if __name__ == "__main__":
