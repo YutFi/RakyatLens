@@ -11,7 +11,7 @@
   /* one accent, used sparingly */
   --accent:#2dd4bf; --accent-2:#22d3ee; --accent-dim:rgba(45,212,191,.12);
   /* semantic */
-  --ok:#34d399; --warn:#fbbf24; --danger:#f87171; --info:#60a5fa;
+  --ok:#34d399; --warn:#fbbf24; --warn-dim:rgba(251,191,36,.14); --danger:#f87171; --info:#60a5fa;
   --chip-fg:#a5f3ea;
   --grid:rgba(255,255,255,.045);
   color-scheme:dark;
@@ -44,7 +44,7 @@ html[data-theme="light"]{
   /* the teal that reads fine on a dark page is only ~3.5:1 on white, so the
      light theme uses a darker shade for links, chips and accented text */
   --accent:#0f766e; --accent-2:#0284c7; --accent-dim:rgba(15,118,110,.1);
-  --ok:#047857; --warn:#a45307; --danger:#c81e1e; --info:#2563eb;
+  --ok:#047857; --warn:#a45307; --warn-dim:rgba(164,83,7,.10); --danger:#c81e1e; --info:#2563eb;
   /* a shade darker again than --accent: chip text sits on accent-dim, which
      lightens it, and chips appear on --bg-2 and --surface-3 as well as white */
   --chip-fg:#0d6a62;
@@ -410,7 +410,7 @@ html[data-theme="light"][data-season="merdeka"] header{
 .btn{display:inline-flex;align-items:center;gap:var(--s2);padding:8px var(--s3);
   border-radius:var(--r-sm);border:1px solid var(--line);background:var(--surface-2);
   cursor:pointer;font-size:13px;font-weight:550;transition:var(--t);white-space:nowrap}
-.btn:hover:not(:disabled){background:var(--surface-3);border-color:#2e3548;transform:translateY(-1px);box-shadow:var(--shadow-1)}
+.btn:hover:not(:disabled){background:var(--surface-3);border-color:color-mix(in srgb,var(--fg) 22%,var(--line));transform:translateY(-1px);box-shadow:var(--shadow-1)}
 .btn:active:not(:disabled){transform:translateY(0)}
 .btn:disabled{opacity:.55;cursor:not-allowed}
 .btn-a{background:var(--accent);border-color:var(--accent);color:#04241f;font-weight:650}
@@ -518,6 +518,7 @@ nav.sections a[aria-current="true"]{color:var(--fg);background:var(--surface-2);
   display:inline-flex;align-items:center;justify-content:center;
   background:var(--danger);color:#3b0a0a;font-size:10.5px;font-weight:700;
   font-family:var(--mono);line-height:1}
+html[data-theme="light"] .nav-badge{color:#fff}
 /* The slot is reserved even at zero so an arriving badge never widens its
    nav item and nudges its neighbours (measured layout shift). Visibility is
    opacity, not display - layout stays fixed either way. */
@@ -550,12 +551,15 @@ nav.sections a[aria-current="true"]{color:var(--fg);background:var(--surface-2);
 .btn-bm:hover{color:var(--warn);border-color:color-mix(in srgb,var(--warn) 40%,transparent);background:var(--surface-3)}
 .btn-bm.saved{color:#f59e0b;border-color:color-mix(in srgb,#f59e0b 45%,transparent);background:color-mix(in srgb,#f59e0b 10%,transparent)}
 .saved-locs{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-top:6px;width:100%}
-.saved-chip{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:99px;
-  background:var(--bg-2);border:1px solid var(--line);font-size:11px;color:var(--fg-2);transition:var(--t);cursor:pointer}
-.saved-chip:hover{border-color:var(--accent);color:var(--fg)}
+.saved-chip{display:inline-flex;align-items:center;gap:2px;padding:2px 6px 2px 9px;border-radius:99px;
+  background:var(--bg-2);border:1px solid var(--line);font-size:11px;color:var(--fg-2);transition:var(--t)}
+.saved-chip:hover,.saved-chip:focus-within{border-color:var(--accent);color:var(--fg)}
 .saved-chip.active{background:var(--accent-dim);border-color:var(--accent);color:var(--chip-fg);font-weight:600}
-.saved-chip-x{background:none;border:0;color:var(--fg-3);cursor:pointer;font-size:10px;padding:0 2px;line-height:1}
-.saved-chip-x:hover{color:var(--danger)}
+.saved-chip-go{background:none;border:0;color:inherit;font:inherit;cursor:pointer;padding:1px 2px;line-height:1.2}
+.saved-chip-x{background:none;border:0;color:var(--fg-3);cursor:pointer;font-size:10px;
+  min-width:18px;min-height:18px;padding:0 2px;line-height:1;border-radius:50%;
+  display:inline-grid;place-items:center;transition:var(--t)}
+.saved-chip-x:hover{color:var(--danger);background:color-mix(in srgb,var(--danger) 12%,transparent)}
 
 /* section pin button & pinned section highlight */
 .pin-btn{flex:none;font-size:11.5px;padding:5px 10px;display:inline-flex;align-items:center;gap:4px;
@@ -568,7 +572,7 @@ nav.sections a[aria-current="true"]{color:var(--fg);background:var(--surface-2);
 
 section.is-pinned{position:relative;border-radius:var(--r);
   box-shadow:0 0 0 1.5px color-mix(in srgb,var(--accent) 40%,transparent);padding:var(--s3);margin-bottom:var(--s6);transition:var(--t)}
-section.is-pinned::before{content:"📌 PINNED";font-size:10px;font-family:var(--mono);font-weight:700;
+section.is-pinned::before{content:attr(data-pin-label);font-size:10px;font-family:var(--mono);font-weight:700;
   color:var(--accent);letter-spacing:0.08em;margin-bottom:8px;display:inline-block;padding:2px 8px;border-radius:99px;background:var(--accent-dim)}
 
 /* Location chip and postcode search are one control group, so they sit
@@ -582,14 +586,15 @@ section.is-pinned::before{content:"📌 PINNED";font-size:10px;font-family:var(-
 .hero .brief{margin-top:var(--s4)}
 /* compact postcode utility */
 .pos-util{position:relative;display:flex;align-items:center;gap:var(--s2);max-width:420px;flex:1;min-width:240px}
-.pos-util .pos-ico{font-size:13px;color:var(--fg-3)}
+.pos-util .pos-ico{font-size:13px;color:var(--fg-3);flex:none}
+.pos-util .inp-wrap{flex:1;min-width:min(180px,100%)}
 /* A floor under the field. It is the only flexible item in the row, so every
    character the count grows by came straight out of the input's width. */
-.pos-util .inp{flex:1;min-width:min(180px,100%);padding:8px 30px 8px var(--s3);border-radius:var(--r-sm);
+.pos-util .inp{width:100%;padding:8px 30px 8px var(--s3);border-radius:var(--r-sm);
   border:1px solid var(--line);background:var(--surface);color:var(--fg);
   font-size:12.5px;transition:var(--t)}
 .pos-util .inp:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 18%,transparent)}
-.pos-util .inp-x{right:10px}
+.pos-util .inp-x{right:7px}
 /* The count yields before the field does: on a narrow phone it ellipsises
    rather than pushing the input below its floor. */
 .pos-util .pos-count{font-size:11px;font-family:var(--mono);color:var(--fg-3);
@@ -648,8 +653,11 @@ section{padding-top:var(--s8)}
 .sec-sub{margin-top:var(--s8);padding-top:var(--s6);border-top:1px solid var(--line-soft)}
 .sec-ico{width:38px;height:38px;border-radius:11px;flex:none;display:grid;place-items:center;
   background:var(--accent-dim);border:1px solid color-mix(in srgb,var(--accent) 22%,transparent);font-size:18px}
-.sec-h h3{margin:0;font-size:var(--fs-sec);font-weight:680;letter-spacing:-.025em}
+.sec-h h2,.sec-h h3{margin:0;font-size:var(--fs-sec);font-weight:680;letter-spacing:-.025em}
+.sec-sub .sec-h h3{font-size:17px}
 .sec-h p{margin:var(--s1) 0 0;color:var(--fg-2);font-size:13.5px;max-width:76ch}
+.sec-actions{margin-left:auto;display:flex;align-items:center;gap:var(--s2);flex-wrap:wrap;flex:0 1 auto;max-width:100%}
+.sec-actions .share-btn,.sec-actions .pin-btn,.sec-actions .ai-btn,.sec-actions .sec-time{margin-left:0}
 .sec-time{margin-left:auto;flex:none;font-size:11px;font-family:var(--mono);color:var(--fg-3);
   background:var(--bg-2);border:1px solid var(--line-soft);border-radius:99px;padding:4px 10px;
   white-space:nowrap}
@@ -668,8 +676,8 @@ details.meta code{font-family:var(--mono);font-size:12px;color:var(--fg-2);
 details.meta p{margin:var(--s2) 0 0;color:var(--fg-3);font-size:12px;max-width:76ch}
 
 .card{background:var(--surface);border:1px solid var(--line-soft);border-radius:var(--r);
-  box-shadow:var(--shadow-1);overflow:hidden;transition:var(--t)}
-.card:hover{border-color:var(--line);box-shadow:var(--shadow-2);transform:translateY(-1px)}
+  box-shadow:var(--shadow-1);overflow:hidden;transition:border-color var(--t),box-shadow var(--t)}
+.card:hover{border-color:var(--line)}
 .card-h{padding:var(--s3) var(--s4);border-bottom:1px solid var(--line-soft);
   display:flex;align-items:center;gap:var(--s3);flex-wrap:wrap}
 .card-h h4{margin:0;font-size:13.5px;font-weight:640}
@@ -731,12 +739,12 @@ a.maplink:hover{background:var(--accent-dim);text-decoration:none;border-color:c
 .radar-card h4{margin:0;font-size:14px;line-height:1.35}
 .radar-card .fc-badge{flex:none;font-size:10.5px;font-weight:650;padding:3px 8px;border-radius:99px;
   border:1px solid var(--line);color:var(--fg-2);background:var(--bg-2);text-transform:uppercase;letter-spacing:.04em}
-.radar-card .fc-badge.ok{color:#34d399;border-color:rgba(52,211,153,.4);background:rgba(52,211,153,.08)}
-.radar-card .fc-badge.err{color:#f87171;border-color:rgba(248,113,113,.4);background:rgba(248,113,113,.08)}
-.radar-card .fc-badge.warn{color:#fbbf24;border-color:rgba(251,191,36,.4);background:rgba(251,191,36,.08)}
-.radar-ok{border-color:rgba(52,211,153,.35)}
-.radar-debunk{border-color:rgba(248,113,113,.35)}
-.radar-warn{border-color:rgba(251,191,36,.35)}
+.radar-card .fc-badge.ok{color:var(--ok);border-color:color-mix(in srgb,var(--ok) 40%,transparent);background:color-mix(in srgb,var(--ok) 10%,transparent)}
+.radar-card .fc-badge.err{color:var(--danger);border-color:color-mix(in srgb,var(--danger) 40%,transparent);background:color-mix(in srgb,var(--danger) 10%,transparent)}
+.radar-card .fc-badge.warn{color:var(--warn);border-color:color-mix(in srgb,var(--warn) 40%,transparent);background:color-mix(in srgb,var(--warn) 10%,transparent)}
+.radar-ok{border-color:color-mix(in srgb,var(--ok) 35%,transparent)}
+.radar-debunk{border-color:color-mix(in srgb,var(--danger) 35%,transparent)}
+.radar-warn{border-color:color-mix(in srgb,var(--warn) 35%,transparent)}
 .radar-unchecked{border-color:var(--line)}
 .radar-meta{display:flex;align-items:center;gap:var(--s2);flex-wrap:wrap;margin:6px 0 var(--s2);font-size:12px}
 .radar-meta .pill{font-size:10.5px}
@@ -889,9 +897,9 @@ html[data-theme="light"] #wx-prose{--wx-drop:rgba(37,99,235,.4)}
    title. */
 .t-imp{font-family:var(--mono);font-size:10px;font-weight:700;
   text-transform:uppercase;letter-spacing:.04em;margin-left:auto}
-.t-imp.t-extreme{color:#f87171}
-.t-imp.t-high{color:#fbbf24}
-.t-imp.t-moderate{color:#34d399}
+.t-imp.t-extreme{color:var(--danger)}
+.t-imp.t-high{color:var(--warn)}
+.t-imp.t-moderate{color:var(--ok)}
 /* The outlook text is English only, in both UI languages: the collector
    prompts Gemini for one English sentence per period. A machine-translated
    second line under every card doubled the height of a hero block whose
@@ -908,14 +916,14 @@ html[data-theme="light"] #wx-prose{--wx-drop:rgba(37,99,235,.4)}
   background:rgba(251,191,36,.1);border:1px solid rgba(251,191,36,.35);
   border-radius:var(--r);padding:var(--s3) var(--s4);margin-bottom:var(--s3);
   font-size:12px}
-.t-curband b{display:inline-flex;align-items:center;gap:6px;color:#fbbf24}
+.t-curband b{display:inline-flex;align-items:center;gap:6px;color:var(--warn)}
 .t-curband span{color:var(--fg-2)}
 .t-curband .ico{width:14px;height:14px}
 .t-tips{margin-top:var(--s3);border:1px solid var(--line-soft);
   border-radius:var(--r);background:var(--bg-2)}
 .t-tips summary{cursor:pointer;font-size:12px;font-weight:650;
   padding:var(--s2) var(--s3);display:flex;align-items:center;gap:6px;
-  color:var(--fg-1)}
+  color:var(--fg)}
 .t-tips ul{margin:0;padding:0 var(--s3) var(--s2) var(--s3);list-style:disc;
   padding-left:calc(var(--s3) + 16px)}
 .t-tips li{font-size:12px;color:var(--fg-2);line-height:1.45;margin-top:4px}
@@ -927,11 +935,11 @@ html[data-theme="light"] #wx-prose{--wx-drop:rgba(37,99,235,.4)}
   font-family:var(--mono);font-size:11px;line-height:1;
   padding:4px 9px;border-radius:999px;border:1px solid var(--line-soft);
   background:var(--bg-2);color:var(--fg-2)}
-.hol-chip.hol-next{color:var(--fg-1)}
+.hol-chip.hol-next{color:var(--fg)}
 .hol-chip.hol-school{color:var(--fg-3)}
 .hol-chip b{font-weight:700}
-.hol-chip.hol-today{border-color:rgba(251,191,36,.45);
-  background:rgba(251,191,36,.08);color:#fbbf24}
+.hol-chip.hol-today{border-color:color-mix(in srgb,var(--warn) 45%,transparent);
+  background:var(--warn-dim);color:var(--warn)}
 /* Chips that open a list. They are <button>, so reset the inherited control
    styling and mark them as pressable; the caret is the only affordance that
    separates them from the static "Today" chip. */
@@ -953,7 +961,7 @@ html[data-theme="light"] .hol-panel{box-shadow:0 12px 30px rgba(17,21,29,.12)}
 .hol-panel li{display:flex;align-items:baseline;justify-content:space-between;
   gap:var(--s3);padding:5px 6px;border-radius:6px;font-size:11.5px}
 .hol-panel li+li{border-top:1px solid var(--line-soft)}
-.hol-panel .hol-n{color:var(--fg-1);line-height:1.35}
+.hol-panel .hol-n{color:var(--fg);line-height:1.35}
 .hol-panel .hol-m{flex:none;font-family:var(--mono);font-size:10.5px;
   color:var(--fg-3);white-space:nowrap}
 .hol-empty{margin:0;padding:6px;font-size:12px;color:var(--fg-3)}
@@ -985,21 +993,21 @@ details[open] > .acc-sum .acc-hint::after{content:"\25B4  " attr(data-open)}
 /* Affluent-vs-poorest comparison strip (Places view). */
 .cmp-row{display:grid;grid-template-columns:1fr auto 1fr;gap:var(--s3);
   align-items:stretch}
-.cmp{border:1px solid var(--line-soft);border-radius:var(--r2);
+.cmp{border:1px solid var(--line-soft);border-radius:var(--r);
   padding:var(--s3) var(--s4);background:var(--bg-2)}
 .cmp-tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;
   text-transform:uppercase;color:var(--fg-3);margin-bottom:6px}
-.cmp-name{font-size:14px;font-weight:650;color:var(--fg-1)}
+.cmp-name{font-size:14px;font-weight:650;color:var(--fg)}
 .cmp-st{color:var(--fg-3);font-weight:500}
 .cmp-val{font-family:var(--mono);font-size:21px;font-weight:700;
   margin-top:2px}
-.cmp-aff .cmp-val{color:#34d399}
-.cmp-poor .cmp-val{color:#fbbf24}
+.cmp-aff .cmp-val{color:var(--ok)}
+.cmp-poor .cmp-val{color:var(--warn)}
 .cmp-sub{font-size:11px;color:var(--fg-3);margin-top:4px}
 .cmp-gap{display:flex;flex-direction:column;justify-content:center;
   align-items:center;gap:2px;min-width:52px}
 .cmp-gap-v{font-family:var(--mono);font-size:18px;font-weight:700;
-  color:var(--fg-1)}
+  color:var(--fg)}
 .cmp-gap-l{font-size:10px;color:var(--fg-3);text-transform:uppercase;
   letter-spacing:.06em}
 @media (max-width:620px){ .cmp-row{grid-template-columns:1fr}
@@ -1104,9 +1112,9 @@ details[open] > .acc-sum .acc-hint::after{content:"\25B4  " attr(data-open)}
 .radar-slide .radar-meta{margin-top:var(--s2)}
 .radar-slide .fc-badge{flex:none;font-size:10px;font-weight:650;padding:3px 8px;border-radius:99px;
   border:1px solid var(--line);color:var(--fg-2);background:var(--bg-2);text-transform:uppercase;letter-spacing:.04em}
-.radar-slide .fc-badge.ok{color:#34d399;border-color:rgba(52,211,153,.4);background:rgba(52,211,153,.08)}
-.radar-slide .fc-badge.err{color:#f87171;border-color:rgba(248,113,113,.4);background:rgba(248,113,113,.08)}
-.radar-slide .fc-badge.warn{color:#fbbf24;border-color:rgba(251,191,36,.4);background:rgba(251,191,36,.08)}
+.radar-slide .fc-badge.ok{color:var(--ok);border-color:color-mix(in srgb,var(--ok) 40%,transparent);background:color-mix(in srgb,var(--ok) 10%,transparent)}
+.radar-slide .fc-badge.err{color:var(--danger);border-color:color-mix(in srgb,var(--danger) 40%,transparent);background:color-mix(in srgb,var(--danger) 10%,transparent)}
+.radar-slide .fc-badge.warn{color:var(--warn);border-color:color-mix(in srgb,var(--warn) 40%,transparent);background:color-mix(in srgb,var(--warn) 10%,transparent)}
 .radar-empty{flex:0 0 100%;font-size:12.5px;color:var(--fg-3);padding:var(--s4) 2px}
 /* detail modal */
 body.modal-open{overflow:hidden!important;touch-action:none}
@@ -1157,12 +1165,12 @@ body.modal-open{overflow:hidden!important;touch-action:none}
 .rd-verdict .rd-vicon{font-size:20px;line-height:1}
 .rd-vlab{font-size:10.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--fg-3);font-weight:650}
 .rd-vval{font-size:15px;font-weight:700;letter-spacing:.02em}
-.rd-verdict.ok{background:rgba(52,211,153,.07);border-color:rgba(52,211,153,.35)}
-.rd-verdict.ok .rd-vval{color:#34d399}
-.rd-verdict.err{background:rgba(248,113,113,.07);border-color:rgba(248,113,113,.35)}
-.rd-verdict.err .rd-vval{color:#f87171}
-.rd-verdict.warn{background:rgba(251,191,36,.07);border-color:rgba(251,191,36,.35)}
-.rd-verdict.warn .rd-vval{color:#fbbf24}
+.rd-verdict.ok{background:color-mix(in srgb,var(--ok) 9%,transparent);border-color:color-mix(in srgb,var(--ok) 35%,transparent)}
+.rd-verdict.ok .rd-vval{color:var(--ok)}
+.rd-verdict.err{background:color-mix(in srgb,var(--danger) 9%,transparent);border-color:color-mix(in srgb,var(--danger) 35%,transparent)}
+.rd-verdict.err .rd-vval{color:var(--danger)}
+.rd-verdict.warn{background:color-mix(in srgb,var(--warn) 9%,transparent);border-color:color-mix(in srgb,var(--warn) 35%,transparent)}
+.rd-verdict.warn .rd-vval{color:var(--warn)}
 .rd-fact{margin:0 0 var(--s3)}
 .rd-kicker{display:block;font-size:10.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--fg-3);font-weight:650;margin-bottom:3px}
 .rd-claim{margin:0;font-size:13.5px;line-height:1.6;color:var(--fg-2)}
@@ -1195,7 +1203,8 @@ body.modal-open{overflow:hidden!important;touch-action:none}
 .pill.urgency-low{background:color-mix(in srgb, var(--fg-3) 12%, transparent);color:var(--fg-2);border-color:transparent}
 .radar-breaking-slide .rs-summary{margin:6px 0 0;font-size:12px;color:var(--fg-2);line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .rd-read-btn{display:inline-flex;align-items:center;gap:6px;margin-top:var(--s4);padding:8px 16px;border-radius:var(--r);background:var(--accent-dim);color:var(--chip-fg);font-weight:600;font-size:13px;text-decoration:none;border:1px solid color-mix(in srgb,var(--accent) 45%,transparent);transition:var(--t)}
-.rd-read-btn:hover{background:var(--accent);color:#fff;border-color:transparent}
+.rd-read-btn:hover{background:var(--accent);color:#04241f;border-color:transparent;text-decoration:none}
+html[data-theme="light"] .rd-read-btn:hover{color:#fff}
 @media (max-width:620px){
   .rd-back{padding:0;align-items:flex-end}
   .rd-card{border-radius:var(--r) var(--r) 0 0;max-height:88vh;padding-bottom:env(safe-area-inset-bottom,16px)}
@@ -1228,9 +1237,9 @@ body.modal-open{overflow:hidden!important;touch-action:none}
 .metro-stn .metro-lbl{font-size:9px;fill:var(--fg-2);font-weight:600;font-family:inherit}
 .metro-stn .metro-lbl-s{font-size:7.5px;fill:var(--fg-3);font-family:var(--mono)}
 .metro-stn:hover .metro-lbl{fill:var(--accent)}
-.metro-stn:hover circle[r="4.5"]{stroke:#fff;stroke-width:2.2}
+.metro-stn:hover circle[r="4.5"]{stroke:var(--fg);stroke-width:2.2}
 .metro-stn:focus{outline:none}
-.metro-stn:focus circle[r="4.5"]{stroke:#fff;stroke-width:2.2}
+.metro-stn:focus circle[r="4.5"]{stroke:var(--fg);stroke-width:2.2}
 /* live flights board */
 .fids-meta{display:flex;align-items:center;gap:var(--s2);margin-bottom:var(--s2);
   font-size:11px;font-family:var(--mono);color:var(--fg-3)}
@@ -1239,9 +1248,9 @@ body.modal-open{overflow:hidden!important;touch-action:none}
 @keyframes livepulse{0%{box-shadow:0 0 0 0 rgba(52,211,153,.5)}70%{box-shadow:0 0 0 7px rgba(52,211,153,0)}100%{box-shadow:0 0 0 0 rgba(52,211,153,0)}}
 .fs-badge{display:inline-block;font-size:10.5px;font-weight:650;padding:3px 9px;border-radius:99px;
   border:1px solid var(--line);color:var(--fg-2);background:var(--bg-2);white-space:nowrap;text-transform:uppercase;letter-spacing:.03em}
-.fs-badge.ok{color:#34d399;border-color:rgba(52,211,153,.4);background:rgba(52,211,153,.08)}
-.fs-badge.warn{color:#fbbf24;border-color:rgba(251,191,36,.4);background:rgba(251,191,36,.08)}
-.fs-badge.err{color:#f87171;border-color:rgba(248,113,113,.4);background:rgba(248,113,113,.08)}
+.fs-badge.ok{color:var(--ok);border-color:color-mix(in srgb,var(--ok) 40%,transparent);background:color-mix(in srgb,var(--ok) 10%,transparent)}
+.fs-badge.warn{color:var(--warn);border-color:color-mix(in srgb,var(--warn) 40%,transparent);background:color-mix(in srgb,var(--warn) 10%,transparent)}
+.fs-badge.err{color:var(--danger);border-color:color-mix(in srgb,var(--danger) 40%,transparent);background:color-mix(in srgb,var(--danger) 10%,transparent)}
 @media (max-width:720px){
   #fids-card .card-h .right{width:100%;justify-content:flex-start}
   #fids-q{flex:1;min-width:0}
@@ -1285,6 +1294,25 @@ body.modal-open{overflow:hidden!important;touch-action:none}
 html[data-theme="light"] .map-touch-prompt{background:rgba(17,21,29,.76);color:#fff}
 .lvmap .leaflet-control-attribution{background:rgba(0,0,0,.55);color:var(--fg-3);font-size:10px}
 .lvmap .leaflet-control-attribution a{color:var(--fg-2)}
+/* Dark-mode OSM basemap tint: keeps tiles crisp without requiring a paid
+   CARTO API key, while markers, pins and popups keep their exact colours. */
+html[data-theme="dark"] .lvmap .leaflet-tile-pane,
+html[data-theme="dark"] .mini-map .leaflet-tile-pane{
+  filter:invert(1) hue-rotate(180deg) brightness(.88) contrast(.92) saturate(.82)}
+/* Theme-aware Leaflet popups: higher specificity beats vendor leaflet.min.css
+   even though loadVendor() injects Leaflet's stylesheet after styles.css. */
+.lvmap .leaflet-popup-content-wrapper,
+.mini-map .leaflet-popup-content-wrapper{background:var(--surface-2);color:var(--fg);
+  border:1px solid var(--line);border-radius:var(--r-sm);box-shadow:var(--shadow-2)}
+.lvmap .leaflet-popup-tip,
+.mini-map .leaflet-popup-tip{background:var(--surface-2);border:1px solid var(--line)}
+.lvmap .leaflet-popup-content,
+.mini-map .leaflet-popup-content{margin:10px 28px 10px 12px;color:var(--fg)}
+.lvmap a.leaflet-popup-close-button,
+.mini-map a.leaflet-popup-close-button{width:26px;height:26px;line-height:24px;
+  font-size:16px;color:var(--fg-2);top:4px;right:4px;border-radius:6px;transition:var(--t)}
+.lvmap a.leaflet-popup-close-button:hover,
+.mini-map a.leaflet-popup-close-button:hover{color:var(--fg);background:var(--surface-3)}
 /* Weather unified forecast station: live current conditions + map + hourly + 7-day */
 .wx-top-grid{display:grid;grid-template-columns:1.15fr 1fr;gap:var(--s4);align-items:start}
 @media (max-width:760px){
@@ -1294,9 +1322,14 @@ html[data-theme="light"] .map-touch-prompt{background:rgba(17,21,29,.76);color:#
 .wx-card-title{display:flex;align-items:baseline;gap:var(--s2);flex-wrap:wrap}
 .wx-card-title h4{display:flex;align-items:center;gap:6px;margin:0;font-size:14px;font-weight:650}
 .wx-search-wrap{position:relative}
-.wx-suggest-panel{position:absolute;top:calc(100% + 4px);right:0;width:280px;z-index:50;
+.wx-suggest-panel{position:absolute;top:calc(100% + 4px);right:0;width:280px;max-width:calc(100vw - 32px);z-index:50;
   background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r-sm);
   box-shadow:0 12px 28px rgba(0,0,0,.45);max-height:260px;overflow-y:auto}
+@media (max-width:720px){
+  .wx-search-wrap{width:100%}
+  .wx-search-wrap .inp-wrap{width:100% !important}
+  .wx-suggest-panel{left:0;right:0;width:auto}
+}
 .wx-suggest-h{padding:6px 10px;font-size:10px;font-weight:700;text-transform:uppercase;
   letter-spacing:.04em;color:var(--fg-3);background:var(--surface);border-bottom:1px solid var(--line-soft)}
 .wx-suggest-item{display:flex;align-items:center;justify-content:space-between;width:100%;
@@ -1337,7 +1370,7 @@ html[data-theme="light"] .map-touch-prompt{background:rgba(17,21,29,.76);color:#
   font-family:var(--mono);padding:4px 9px;border-radius:999px;
   border:1px solid var(--line-soft);background:var(--bg-2);color:var(--fg-2);white-space:nowrap;
   transition:var(--t)}
-.wx-h b{font-weight:700;color:var(--fg-1)}
+.wx-h b{font-weight:700;color:var(--fg)}
 .wx-h i{font-style:normal;font-weight:700;color:var(--info)}
 .wx-h.wx-rain{border-color:color-mix(in srgb,var(--info) 45%,transparent);
   background:color-mix(in srgb,var(--info) 10%,transparent)}
@@ -1414,6 +1447,7 @@ button.vchip{cursor:pointer}
   color:var(--chip-fg);font-size:10.5px;font-weight:700;line-height:16px;text-align:center}
 .vchip.on{border-color:var(--accent);background:var(--accent-dim);color:var(--fg)}
 .vchip.on .cnt{background:var(--accent);color:#06121a}
+html[data-theme="light"] .vchip.on .cnt{color:#fff}
 .vchip .tip{position:absolute;bottom:calc(100% + 10px);left:50%;transform:translateX(-50%) translateY(4px);
   width:max-content;max-width:min(280px,calc(100vw - 24px));padding:10px 12px;z-index:40;
   background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r-sm);box-shadow:var(--shadow);
@@ -1465,7 +1499,7 @@ input[type="search"]::-webkit-search-decoration{display:none;-webkit-appearance:
 .inp:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-dim)}
 .chip{padding:4px 10px;border-radius:99px;border:1px solid var(--line);background:var(--bg-2);
   cursor:pointer;font-size:11.5px;color:var(--fg-3);transition:var(--t);white-space:nowrap}
-.chip:hover{color:var(--fg-2);border-color:#2e3548}
+.chip:hover{color:var(--fg-2);border-color:color-mix(in srgb,var(--fg) 22%,var(--line))}
 .chip[aria-pressed="true"]{background:var(--accent-dim);border-color:color-mix(in srgb,var(--accent) 45%,transparent);color:var(--chip-fg)}
 .chips{display:flex;gap:var(--s2);flex-wrap:wrap}
 .pager{display:flex;justify-content:flex-end;margin-top:var(--s2);min-height:26px}
@@ -1519,6 +1553,9 @@ td{padding:9px var(--s3);border-bottom:1px solid var(--line-soft);white-space:no
    a half-width card, so let the name column wrap instead of forcing the whole
    row into a horizontal scroll. */
 #px-movers td:first-child{white-space:normal;min-width:9.5rem}
+/* Dense 10-column districts table: compact cell metrics keep Gini visible on desktop */
+#places-dist-table th,#places-dist-table td{padding:7px 6px;font-size:12px}
+#places-dist-table .ethbar{width:58px}
 tbody tr:nth-child(even){background:rgba(255,255,255,.014)}
 tbody tr:last-child td{border-bottom:none}
 tbody tr.sel{background:var(--accent-dim)}
@@ -1548,10 +1585,13 @@ tr.sel .pick{color:var(--chip-fg)}
 .hz-strip{display:grid;gap:var(--s3);align-items:start;
   grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr))}
 .hz-tile{background:var(--surface);border:1px solid var(--line);
-  border-radius:var(--r2);padding:var(--s3) var(--s4)}
-.hz-tile.hz-ok{background:linear-gradient(180deg,rgba(52,211,153,.05),var(--surface) 60%)}
-.hz-tile.hz-on{background:linear-gradient(180deg,rgba(251,191,36,.08),var(--surface) 60%);
-  border-color:rgba(251,191,36,.4)}
+  border-radius:var(--r);padding:var(--s3) var(--s4)}
+.hz-tile.hz-ok{background:linear-gradient(180deg,color-mix(in srgb,var(--ok) 6%,transparent),var(--surface) 60%)}
+.hz-tile.hz-on{background:linear-gradient(180deg,color-mix(in srgb,var(--warn) 9%,transparent),var(--surface) 60%);
+  border-color:color-mix(in srgb,var(--warn) 42%,transparent)}
+.hz-tile.hz-na{background:var(--surface);border-color:var(--line-soft)}
+.hz-tile.hz-na .hz-val{color:var(--fg-2)}
+.hz-tile.hz-na .hz-mark{color:var(--fg-3)}
 /* An open tile spans the strip - the flood map and the warning carousel need
    the full width, and a tall tile in one column would strand the other two. */
 .hz-strip details.hz-tile[open]{grid-column:1/-1}
@@ -1568,7 +1608,7 @@ tr.sel .pick{color:var(--chip-fg)}
 .hz-hint::after{content:"\00b7  " attr(data-closed) "  \25BE"}
 details.hz-tile[open] .hz-hint::after{content:"\00b7  " attr(data-open) "  \25B4"}
 .hz-body{margin-top:var(--s3);padding-top:var(--s3);border-top:1px solid var(--line-soft)}
-.hz-body .lvmap{border-radius:var(--r2)}
+.hz-body .lvmap{border-radius:var(--r-sm)}
 /* alerts - weather warnings strip */
 .alert{border:1px solid var(--line-soft);border-left:4px solid var(--warn);
   border-radius:var(--r);background:var(--surface);padding:var(--s4);box-shadow:var(--shadow)}
@@ -1618,7 +1658,7 @@ details.hz-tile[open] .hz-hint::after{content:"\00b7  " attr(data-open) "  \25B4
 .state{padding:38px var(--s6);text-align:center;color:var(--fg-3);font-size:13px}
 .state .big{font-size:26px;margin-bottom:var(--s2);opacity:.6}
 .state strong{display:block;color:var(--fg-2);font-size:13.5px;margin-bottom:var(--s1)}
-.state.err strong{color:#fca5a5}
+.state.err strong{color:var(--danger)}
 .skel{background:linear-gradient(90deg,var(--surface) 25%,var(--surface-3) 50%,var(--surface) 75%);
   background-size:200% 100%;animation:sh 1.5s infinite;border-radius:6px;height:12px;margin:11px 0}
 /* chart-height placeholder: most section bodies lead with a 250-300px chart,
@@ -1648,24 +1688,14 @@ details.hz-tile[open] .hz-hint::after{content:"\00b7  " attr(data-open) "  \25B4
 .fade{opacity:0;transform:translateY(8px);animation:fade 420ms var(--t) forwards}
 @keyframes fade{to{opacity:1;transform:none}}
 
-/* table tools & copy button */
+/* table tools & copy button: unified pill language matching .csv-btn */
 .tw-tools{display:flex;align-items:center;justify-content:flex-end;gap:var(--s2);margin-bottom:var(--s2)}
-.btn-csv{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:var(--r-xs);
-  border:1px solid var(--line);background:var(--bg-2);color:var(--fg-2);
-  font-size:11px;font-family:var(--mono);cursor:pointer;transition:var(--t)}
-.btn-csv:hover{border-color:var(--accent);color:var(--fg);background:var(--surface-3)}
+.btn-csv{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;
+  font-weight:550;color:var(--fg-2);background:transparent;cursor:pointer;
+  white-space:nowrap;padding:3px 9px;border:1px solid var(--line);
+  border-radius:99px;transition:var(--t);font-family:inherit}
+.btn-csv:hover{color:var(--fg);border-color:var(--accent)}
 .btn-csv .ico{width:12px;height:12px}
-
-/* floating toast notification */
-#copy-toast{position:fixed;bottom:24px;right:24px;z-index:9999;
-  display:inline-flex;align-items:center;gap:8px;padding:10px 16px;
-  background:rgba(15,20,30,.92);backdrop-filter:blur(10px);color:#fff;
-  border:1px solid rgba(255,255,255,.15);border-radius:var(--r-sm);
-  box-shadow:0 12px 32px rgba(0,0,0,.45);font-size:12.5px;font-weight:550;
-  opacity:0;transform:translateY(12px);transition:all .22s cubic-bezier(0.16, 1, 0.3, 1);
-  pointer-events:none}
-#copy-toast.show{opacity:1;transform:translateY(0);pointer-events:auto}
-html[data-theme="light"] #copy-toast{background:rgba(255,255,255,.94);color:#0f172a;border-color:rgba(0,0,0,.12);box-shadow:0 12px 32px rgba(0,0,0,.15)}
 
 /* location chip */
 .loc{display:flex;align-items:center;gap:var(--s2);flex-wrap:wrap}
@@ -1770,6 +1800,9 @@ footer{border-top:1px solid var(--line-soft);margin-top:56px;padding:var(--s6) 0
      stayed properly inset, which read as a broken card. The summaries this
      rule was written for (details.meta, .wx-other) have no horizontal padding
      to preserve, so they are unaffected. */
+  .btn-bm{width:36px;height:36px}
+  .saved-chip{min-height:36px;padding:4px 8px 4px 12px}
+  .saved-chip-x{min-width:28px;min-height:28px}
   details.meta summary,details.dt summary,.wx-other summary{min-height:36px;
     padding-top:9px;padding-bottom:9px;align-items:center}
   details.dt summary,.wx-other summary{display:inline-flex}
@@ -1791,7 +1824,8 @@ footer{border-top:1px solid var(--line-soft);margin-top:56px;padding:var(--s6) 0
 html[data-text="large"] body{font-size:16px}
 html[data-text="large"] .hero h2{font-size:30px}
 html[data-text="large"] .hero p{font-size:14.5px}
-html[data-text="large"] .sec-h h3{font-size:25px}
+html[data-text="large"] .sec-h h2,html[data-text="large"] .sec-h h3{font-size:25px}
+html[data-text="large"] .sec-sub .sec-h h3{font-size:19px}
 html[data-text="large"] .sec-h p{font-size:15px}
 html[data-text="large"] .kpi .val{font-size:32px}
 html[data-text="large"] .kpi .lab{font-size:11.5px}
@@ -1878,10 +1912,12 @@ html[data-text="large"] table{font-size:14px}
 html[data-text="large"] .ai-panel{font-size:15px}
 
 /* Explain metric inline button and popup */
-.ai-explain-btn{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;
+.ai-explain-btn{position:relative;display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;
   border-radius:50%;font-size:10.5px;font-weight:700;margin-left:5px;padding:0;background:var(--surface-3);
-  color:var(--accent);border:1px solid rgba(59,130,246,.35);cursor:pointer;vertical-align:middle;
+  color:var(--accent);border:1px solid color-mix(in srgb,var(--accent) 40%,transparent);cursor:pointer;vertical-align:middle;
   line-height:1;transition:all .15s}
+/* Expand hit area to 30x30 without bloating card label rhythm (WCAG 2.5.8) */
+.ai-explain-btn::after{content:"";position:absolute;inset:-6px}
 .ai-explain-btn:hover{background:var(--accent);color:#04241f;border-color:var(--accent)}
 .ai-explain-btn[aria-expanded="true"]{background:var(--accent);color:#04241f}
 html[data-theme="light"] .ai-explain-btn:hover,

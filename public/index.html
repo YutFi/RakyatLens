@@ -192,15 +192,18 @@
       <p data-i18n="hero">Weather, fuel prices, warnings and transport updates for your area - fetched live
          from the Malaysian Government Open API.</p>
       <div class="hero-loc-row">
-        <div class="hero-loc" id="hero-loc" role="status" aria-label="Your selected location">
+        <div class="hero-loc" id="hero-loc" aria-label="Your selected location">
           <button class="btn btn-a" id="hero-loc-try"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-live"/></svg> <span data-i18n="use my location">use my location</span></button>
         </div>
+        <span class="sr" id="hero-loc-status" role="status" aria-live="polite"></span>
         <div class="pos-util">
           <label class="sr" for="pos-q" data-i18n="Postcode lookup">Postcode lookup</label>
           <span class="pos-ico" aria-hidden="true"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-search"/></svg></span>
-          <input class="inp" id="pos-q" placeholder="Postcode, city or state…" autocomplete="off"
-                 role="combobox" aria-haspopup="listbox" aria-controls="pos-panel" aria-expanded="false">
-          <button type="button" class="inp-x" id="pos-clear" aria-label="Clear postcode search" tabindex="-1">✕</button>
+          <span class="inp-wrap">
+            <input class="inp" id="pos-q" placeholder="Postcode, city or state…" data-i18n-placeholder="Postcode, city or state…" autocomplete="off"
+                   role="combobox" aria-haspopup="listbox" aria-controls="pos-panel" aria-expanded="false">
+            <button type="button" class="inp-x" id="pos-clear" aria-label="Clear postcode search" data-i18n-aria="Clear postcode search" tabindex="-1">✕</button>
+          </span>
           <span class="pos-count" id="pos-count"></span>
           <div class="pos-panel" id="pos-panel" hidden></div>
         </div>
@@ -294,7 +297,7 @@
              data section, so it starts folded to its headline and remembers
              whichever way you leave it. -->
         <button class="btn" id="radar-toggle" aria-expanded="false"
-                aria-controls="radar-track" data-i18n="Show">Show</button>
+                aria-controls="radar-track">Show</button>
       </div>
     </div>
     <p class="radar-fold-note" data-i18n="Folded - trending issues and breaking news load with the page; Show opens the carousel.">Folded - trending issues and breaking news load with the page; Show opens the carousel.</p>
@@ -317,7 +320,7 @@
     <section id="hazards" aria-labelledby="h-hazards">
       <div class="sec-h">
         <div class="sec-ico" aria-hidden="true"><svg class="ico" style="width:20px;height:20px" aria-hidden="true" focusable="false"><use href="#i-warn"/></svg></div>
-        <div><h3 id="h-hazards">Warnings &amp; Hazards</h3>
+        <div><h2 id="h-hazards">Warnings &amp; Hazards</h2>
           <p>Everything currently on issue for Malaysia - severe-weather warnings, earthquakes within 500 km, river gauges above their flood thresholds, the latest Rapid KL service alert, and live air quality across the major cities. Live only; nothing here is historical.</p>
           <details class="meta">
             <summary>Data source &amp; methodology</summary>
@@ -333,7 +336,7 @@
     <section id="weather" aria-labelledby="h-weather">
       <div class="sec-h">
         <div class="sec-ico" aria-hidden="true"><svg class="ico" style="width:20px;height:20px" aria-hidden="true" focusable="false"><use href="#i-weather"/></svg></div>
-        <div><h3 id="h-weather">Weather</h3>
+        <div><h2 id="h-weather">Weather</h2>
           <p>Live current conditions at your location on a map, plus the seven-day MET outlook for every state, district and town in Malaysia.</p>
           <details class="meta">
             <summary>Data source &amp; methodology</summary>
@@ -349,7 +352,7 @@
     <section id="fuel" aria-labelledby="h-fuel">
       <div class="sec-h">
         <div class="sec-ico" aria-hidden="true"><svg class="ico" style="width:20px;height:20px" aria-hidden="true" focusable="false"><use href="#i-fuel"/></svg></div>
-        <div><h3 id="h-fuel">Household</h3>
+        <div><h2 id="h-fuel">Household</h2>
           <p>What a household pays - weekly retail fuel prices, the PriceCatcher groceries basket, and how Malaysian household income has grown over time.</p>
           <details class="meta">
             <summary>Data source &amp; methodology</summary>
@@ -380,7 +383,7 @@
     <section id="population" aria-labelledby="h-population">
       <div class="sec-h">
         <div class="sec-ico" aria-hidden="true"><svg class="ico" style="width:20px;height:20px" aria-hidden="true" focusable="false"><use href="#i-population"/></svg></div>
-        <div><h3 id="h-population">People</h3>
+        <div><h2 id="h-population">People</h2>
           <p>Who lives in Malaysia and how they are doing - DOSM population estimates from 1970 to now, broken down by state, district and constituency with per-seat income, poverty, inequality and unemployment, plus the Health block below on blood donations, organ pledges and PeKa B40 screenings.</p>
           <details class="meta">
             <summary>Data source &amp; methodology</summary>
@@ -430,7 +433,7 @@
     <section id="economy" aria-labelledby="h-economy">
       <div class="sec-h">
         <div class="sec-ico" aria-hidden="true"><svg class="ico" style="width:20px;height:20px" aria-hidden="true" focusable="false"><use href="#i-economy"/></svg></div>
-        <div><h3 id="h-economy">Economy</h3>
+        <div><h2 id="h-economy">Economy</h2>
           <p>Department of Statistics Malaysia - headline and core inflation, inflation by state, the monthly unemployment rate, quarterly real GDP, and foreign direct investment.</p>
           <details class="meta">
             <summary>Data source &amp; methodology</summary>
@@ -464,7 +467,7 @@
     <section id="finance" aria-labelledby="h-finance">
       <div class="sec-h">
         <div class="sec-ico" aria-hidden="true"><svg class="ico" style="width:20px;height:20px" aria-hidden="true" focusable="false"><use href="#i-finance"/></svg></div>
-        <div><h3 id="h-finance">Finance</h3>
+        <div><h2 id="h-finance">Finance</h2>
           <p>Exchange rates, interest rates and Kijang Emas gold coin prices from Bank Negara Malaysia, plus the pulse of online payments from PayNet - the daily FPX totals and monthly value by payment instrument.</p>
           <details class="meta">
             <summary>Data source &amp; methodology</summary>
@@ -480,7 +483,7 @@
     <section id="mobility" aria-labelledby="h-mobility">
       <div class="sec-h">
         <div class="sec-ico" aria-hidden="true"><svg class="ico" style="width:20px;height:20px" aria-hidden="true" focusable="false"><use href="#i-mobility"/></svg></div>
-        <div><h3 id="h-mobility">Vehicles &amp; Ridership</h3>
+        <div><h2 id="h-mobility">Vehicles &amp; Ridership</h2>
           <p>New vehicle registrations split by fuel type - the EV adoption curve - and daily passenger numbers on every KTMB rail service.</p>
           <details class="meta">
             <summary>Data source &amp; methodology</summary>
@@ -496,7 +499,7 @@
     <section id="transport" aria-labelledby="h-transport">
       <div class="sec-h">
         <div class="sec-ico" aria-hidden="true"><svg class="ico" style="width:20px;height:20px" aria-hidden="true" focusable="false"><use href="#i-transport"/></svg></div>
-        <div><h3 id="h-transport">Public Transport</h3>
+        <div><h2 id="h-transport">Public Transport</h2>
           <p>Scheduled bus and train routes for KTMB, Rapid KL and Rapid Penang - the busiest lines, how many stops and trips each network runs, and how many trips people actually take every day.</p>
           <details class="meta">
             <summary>Data source &amp; methodology</summary>

@@ -122,7 +122,7 @@ for s in sections:
     shells.append(f'''    <section id="{s["id"]}" aria-labelledby="h-{s["id"]}">
       <div class="sec-h">
         <div class="sec-ico" aria-hidden="true"><svg class="ico" style="width:20px;height:20px" aria-hidden="true" focusable="false"><use href="#i-{s["icon"]}"/></svg></div>
-        <div><h3 id="h-{s["id"]}">{esc(meta_s.get("title", s["label"]))}</h3>
+        <div><h2 id="h-{s["id"]}">{esc(meta_s.get("title", s["label"]))}</h2>
           <p>{esc(meta_s.get("desc", ""))}</p>
           <details class="meta">
             <summary>Data source &amp; methodology</summary>
@@ -185,7 +185,7 @@ NAV_ITEMS = "".join(
 
 # ── hero-loc pre-render: the idle "use my location" button occupies the same
 #    slot the geo chip will take, so the row never re-wraps when JS fills it ──
-HERO_LOC = ('<div class="hero-loc" id="hero-loc" role="status" aria-label="Your selected location">'
+HERO_LOC = ('<div class="hero-loc" id="hero-loc" aria-label="Your selected location">'
             '<button class="btn btn-a" id="hero-loc-try">'
             '<svg class="ico" aria-hidden="true" focusable="false"><use href="#i-live"/></svg> '
             '<span data-i18n="use my location">use my location</span></button></div>')
@@ -200,7 +200,7 @@ src = re.sub(r'<ul id="navlist">.*?</ul>',
              '<ul id="navlist">\n' + NAV_ITEMS + '  </ul>', src, count=1, flags=re.S)
 
 # 0b. hero-loc gets the idle button (empty div -> CLS when JS fills it)
-src = re.sub(r'<div class="hero-loc" id="hero-loc" role="status" aria-label="Your selected location"></div>',
+src = re.sub(r'<div class="hero-loc" id="hero-loc"(?: role="status")? aria-label="Your selected location"></div>',
              HERO_LOC, src, count=1)
 
 # 1. main gets shells before the noscript block

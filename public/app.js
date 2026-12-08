@@ -56,8 +56,29 @@ const I18N = {
   "Saved places":"Lokasi disimpan",
   "Pin section":"Semat bahagian",
   "Unpin section":"Nyahsemat bahagian",
+  "Pinned":"Disemat",
+  "Unpinned":"Dinyahsemat",
+  "PINNED":"DISEMAT",
   "Pin":"Semat",
   "Unpin":"Nyahsemat",
+  "Clear":"Kosongkan",
+  "Clear postcode search":"Kosongkan carian poskod",
+  "Remove":"Buang",
+  "Postcode, city or state…":"Poskod, bandar atau negeri…",
+  "Misleading":"Mengelirukan",
+  "Most expensive district":"Daerah termahal",
+  "By-election":"Pilihan raya kecil",
+  "state":"negeri", "district":"daerah", "town":"bandar", "recreation":"rekreasi", "division":"bahagian",
+  "Keretapi Tanah Melayu - Komuter, ETS & intercity":"Keretapi Tanah Melayu - Komuter, ETS & antara bandar",
+  "Prasarana Rapid Bus - Klang Valley network":"Prasarana Rapid Bus - rangkaian Lembah Klang",
+  "Prasarana Rapid Bus - Penang network":"Prasarana Rapid Bus - rangkaian Pulau Pinang",
+  "Rapid KL rail - LRT, MRT & monorail lines":"Rel Rapid KL - laluan LRT, MRT & monorel",
+  "Everything currently on issue for Malaysia - severe-weather warnings, earthquakes within 500 km, river gauges above their flood thresholds, the latest Rapid KL service alert, and live air quality across the major cities. Live only; nothing here is historical.":"Semua yang sedang berkuat kuasa untuk Malaysia - amaran cuaca buruk, gempa bumi dalam lingkungan 500 km, tolok sungai melebihi ambang banjir, amaran perkhidmatan Rapid KL terkini, dan kualiti udara langsung di bandar utama. Langsung sahaja; tiada rekod sejarah di sini.",
+  "Live current conditions at your location on a map, plus the seven-day MET outlook for every state, district and town in Malaysia.":"Keadaan semasa secara langsung di lokasi anda pada peta, serta ramalan tujuh hari MET bagi setiap negeri, daerah dan bandar di Malaysia.",
+  "Upcoming peak travel windows for Malaysia - school breaks, public holidays and long weekends - with what to expect and how to plan around them.":"Tempoh puncak perjalanan akan datang di Malaysia - cuti sekolah, cuti umum dan hujung minggu panjang - beserta jangkaan dan cara merancang perjalanan.",
+  "Latest results from the Election Commission's MySPRSemak portal - the most recent general election, state election and by-election, with every constituency's winner, votes and party colour.":"Keputusan terkini daripada portal MySPRSemak Suruhanjaya Pilihan Raya - pilihan raya umum, pilihan raya negeri dan pilihan raya kecil terbaru, dengan pemenang, undi dan warna parti bagi setiap kawasan.",
+  "Latest election results from the Election Commission's MySPRSemak portal - the most recent general election (PRU-15), state election and by-election, with every constituency's winner, votes and party colours.":"Keputusan terkini daripada portal MySPRSemak Suruhanjaya Pilihan Raya - pilihan raya umum (PRU-15), pilihan raya negeri dan pilihan raya kecil terbaru, dengan pemenang, undi dan warna parti bagi setiap kawasan.",
+  "Monthly international visitor arrivals to Malaysia - the top 51 countries of nationality, with year-on-year growth and the year-to-date picture - plus quarterly hotel performance by state (occupancy rate, average room rate, guests).":"Ketibaan pelawat antarabangsa bulanan ke Malaysia - 51 negara kewarganegaraan teratas, dengan pertumbuhan tahun ke tahun dan gambaran tahun-ke-tarikh - serta prestasi hotel suku tahunan mengikut negeri (kadar penghunian, kadar bilik purata, tetamu).",
   "Show all":"Tunjukkan semua",
   "Show top":"Tunjukkan teratas",
   "routes":"laluan",
@@ -631,36 +652,21 @@ function applySeason(){
       : (dark ? "#0a0c10" : "#f4f6fa");
   }
 }
-/* Phase-1 design system: the basemap follows the app theme. Dark gets
-   CARTO's dark_all - the same style family as the UI, and img-src already
-   allows the host - while light keeps the classic OSM raster. The per-map
-   OSM->CARTO tileerror fallbacks stay as the outage path. */
+/* Phase-1 design system: OSM raster tiles power both themes (dark mode
+   applies a clean CSS filter on .leaflet-tile-pane only, keeping markers and
+   popups in true colour without hitting CARTO's API-key watermark). */
 const themedMaps = new Set();
 function themedTiles(){
-  const dark = document.documentElement.dataset.theme !== "light";
-  const attribution = dark
-    ? '&copy; <a href="https://www.openstreetmap.org/copyright">OSM</a> &copy; <a href="https://carto.com/attributions">CARTO</a>'
-    : '&copy; <a href="https://www.openstreetmap.org/copyright">OSM</a>';
-  return dark
-    ? L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png",
-        { maxZoom: 20, subdomains: "abcd", attribution })
-    : L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-        { maxZoom: 19, attribution });
+  const attribution = '&copy; <a href="https://www.openstreetmap.org/copyright">OSM</a>';
+  return L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+      { maxZoom: 19, attribution });
 }
 function retileMap(map){
   if (!window.L || !map) return;
-  /* removed instances stay in the Set; Leaflet deletes _container._leaflet_id
-     on Map.prototype.remove(), whereas _map only exists on layers/controls */
+  /* Prune removed map instances; tiles stay on OSM and theme styling is CSS-only. */
   if (!map._container || !map._container._leaflet_id || !document.contains(map._container)){
     themedMaps.delete(map);
-    return;
   }
-  try {
-    let base = null;
-    map.eachLayer(l => { if (!base && l instanceof L.TileLayer) base = l; });
-    if (base) map.removeLayer(base);
-    themedTiles().addTo(map);
-  } catch { themedMaps.delete(map); }
 }
 function applyTheme(){
   const dark = themeMode === "dark" ||
@@ -686,6 +692,10 @@ function applyLang(){
   document.querySelectorAll("[data-i18n]").forEach(n => { n.textContent = T(n.dataset.i18n); });
   document.querySelectorAll("[data-i18n-aria]").forEach(n =>
     n.setAttribute("aria-label", T(n.dataset.i18nAria)));
+  document.querySelectorAll("[data-i18n-placeholder]").forEach(n =>
+    n.setAttribute("placeholder", T(n.dataset.i18nPlaceholder)));
+  const rToggle = $("#radar-toggle");
+  if (rToggle) rToggle.textContent = T(rToggle.getAttribute("aria-expanded") === "true" ? "Hide" : "Show");
   const b = $("#lang"); if (b){
     b.textContent = LANG === "ms" ? "EN" : "BM";
     b.setAttribute("aria-label", (LANG === "ms" ? "EN" : "BM") + " - " + (LANG === "ms" ? "English" : "Bahasa Melayu"));
@@ -717,6 +727,7 @@ function applyLang(){
   Object.keys(secMode).forEach(id => setSecTime(id, secMode[id]));
   tick();
   mountPins();
+  if (posData) paintPos();
   if (syncNet) syncNet();
   rerenderAll();
 }
@@ -1119,16 +1130,10 @@ function initDetailsPersistence(){
 
 /* ════════════════════════════ Table Copy CSV & Toast ════════════════════════════ */
 function showCopyToast(msg){
-  let t = $("#copy-toast");
-  if (!t){
-    t = document.createElement("div");
-    t.id = "copy-toast";
-    document.body.appendChild(t);
-  }
-  t.innerHTML = msg;
-  t.classList.add("show");
-  clearTimeout(t._timer);
-  t._timer = setTimeout(() => t.classList.remove("show"), 2400);
+  /* Route through the single accessible centered .toast so notifications never
+     overlap #topbtn and always announce politely to assistive tech. */
+  const plain = String(msg || "").replace(/<[^>]+>/g, "").trim();
+  toast(plain);
 }
 
 function copyTableAsCSV(table){
@@ -1221,6 +1226,22 @@ function isLocSaved(id){
 
 /* ════════════════════════════ Section Pinning ════════════════════════════ */
 const PINNED_KEY = "mygov.pinned.v1";
+function ensureSecActions(head){
+  if (!head) return null;
+  let box = head.querySelector(":scope > .sec-actions");
+  if (!box){
+    box = document.createElement("div");
+    box.className = "sec-actions";
+    const time = head.querySelector(":scope > .sec-time");
+    if (time){
+      head.insertBefore(box, time);
+      box.appendChild(time);
+    } else {
+      head.appendChild(box);
+    }
+  }
+  return box;
+}
 function getPinnedSections(){
   try {
     const raw = localStorage.getItem(PINNED_KEY);
@@ -1229,11 +1250,12 @@ function getPinnedSections(){
   } catch { return []; }
 }
 
-function applySectionOrdering(){
+function applySectionOrdering(loadNew = true){
   const main = document.getElementById("main");
   const navlist = document.getElementById("navlist");
   if (!main) return;
   const pinned = getPinnedSections();
+  const pinTag = "📌 " + T("PINNED");
 
   const defaultOrder = SECTIONS.map(s => s.id);
   const orderedIds = [
@@ -1247,8 +1269,10 @@ function applySectionOrdering(){
     if (sec){
       const isPinned = pinned.includes(id);
       sec.classList.toggle("is-pinned", isPinned);
+      if (isPinned) sec.dataset.pinLabel = pinTag;
+      else delete sec.dataset.pinLabel;
       main.appendChild(sec);
-      if (isPinned && !loaded.has(id)){
+      if (loadNew && isPinned && !loaded.has(id)){
         loadSection(id, false);
       }
     }
@@ -1278,7 +1302,8 @@ function togglePinSection(id){
   try { localStorage.setItem(PINNED_KEY, JSON.stringify(list)); } catch {}
   applySectionOrdering();
   mountPins();
-  showCopyToast(isPinned ? `📌 ${T("Unpin section")}` : `📌 ${T("Pin section")}`);
+  const secTitle = T((META[id] && META[id].title) || id);
+  showCopyToast(`📌 ${T(isPinned ? "Unpinned" : "Pinned")}: ${secTitle}`);
   const sec = document.getElementById(id);
   if (sec){
     sec.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -1287,27 +1312,32 @@ function togglePinSection(id){
 
 function mountPins(){
   const pinned = getPinnedSections();
+  const pinTag = "📌 " + T("PINNED");
   for (const s of SECTIONS){
     const secEl = document.getElementById(s.id);
     if (!secEl) continue;
     const head = secEl.querySelector(".sec-h");
     if (!head) continue;
+    const actions = ensureSecActions(head);
     let pinBtn = head.querySelector(".pin-btn");
     const isPinned = pinned.includes(s.id);
+    if (isPinned) secEl.dataset.pinLabel = pinTag;
+    else delete secEl.dataset.pinLabel;
     if (!pinBtn){
       pinBtn = document.createElement("button");
       pinBtn.type = "button";
       pinBtn.className = "btn pin-btn";
       pinBtn.dataset.pin = s.id;
       pinBtn.onclick = () => togglePinSection(s.id);
-      const time = head.querySelector(".sec-time");
-      if (time) head.insertBefore(pinBtn, time); else head.appendChild(pinBtn);
+      const firstCtrl = actions.querySelector(".share-btn, .ai-btn, .sec-time");
+      if (firstCtrl) actions.insertBefore(pinBtn, firstCtrl); else actions.appendChild(pinBtn);
     }
     pinBtn.classList.toggle("pinned", isPinned);
+    pinBtn.setAttribute("aria-pressed", String(isPinned));
     pinBtn.setAttribute("title", isPinned ? T("Unpin section") : T("Pin section"));
     pinBtn.setAttribute("aria-label", isPinned ? T("Unpin section") : T("Pin section"));
     pinBtn.innerHTML = isPinned
-      ? `<span style="margin-right:2px">📌</span> <span>${esc(T("Unpin"))}</span>`
+      ? `<span style="margin-right:2px" aria-hidden="true">📌</span> <span>${esc(T("Unpin"))}</span>`
       : `<svg class="ico" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg> <span>${esc(T("Pin"))}</span>`;
 
     const navA = $("#nav-" + s.id);
@@ -3204,7 +3234,7 @@ function buildShell(){
     sec.setAttribute("aria-labelledby", `h-${s.id}`);
     sec.innerHTML = `<div class="sec-h">
         <div class="sec-ico" aria-hidden="true">${ico(s.icon, "20px")}</div>
-        <div><h3 id="h-${s.id}">${esc(T(META[s.id].title))}</h3>
+        <div><h2 id="h-${s.id}">${esc(T(META[s.id].title))}</h2>
           <p>${esc(T(META[s.id].desc))}</p>
           <details class="meta">
             <summary>${esc(T("Data source & methodology"))}</summary>
@@ -3222,7 +3252,14 @@ function buildShell(){
   const obs = new IntersectionObserver(entries => {
     for (const e of entries) if (e.isIntersecting){
       document.querySelectorAll("nav.sections a").forEach(a => a.removeAttribute("aria-current"));
-      const a = $("#nav-" + e.target.id); if (a) a.setAttribute("aria-current", "true");
+      const a = $("#nav-" + e.target.id); if (a){
+        a.setAttribute("aria-current", "true");
+        const navUl = a.closest("ul");
+        if (navUl && navUl.scrollWidth > navUl.clientWidth + 2){
+          a.scrollIntoView({ inline: "nearest", block: "nearest" });
+          syncTrackFades();
+        }
+      }
     }
   }, { rootMargin:`-${stackH() + 46}px 0px -70% 0px`, threshold:0 });
   SECTIONS.forEach(s => obs.observe(document.getElementById(s.id)));
@@ -3699,8 +3736,8 @@ const dateRangeSeg = (attr, ranges, cur) => `<span class="seg" role="group" aria
 let hzData = null;
 
 function hzTile(key, ico, label, active, headline, sub, body, open){
-  const tone = active ? "hz-on" : "hz-ok";
-  const mark = active ? "&#9888;" : "&#10003;";
+  const tone = active === null ? "hz-na" : active ? "hz-on" : "hz-ok";
+  const mark = active === null ? "&mdash;" : active ? "&#9888;" : "&#10003;";
   if (!body)
     return `<div class="hz-tile ${tone}">
       <div class="hz-top"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-${ico}"/></svg>
@@ -3772,7 +3809,7 @@ function renderHazards(d){
 
   /* Flood - the map is expensive, so it is only mounted when the tile opens. */
   const fTile = !f
-    ? hzTile("fl", "flood", T("Flood risk"), false, T("Unavailable"), T("JPS telemetry"), "")
+    ? hzTile("fl", "flood", T("Flood risk"), null, T("Unavailable"), T("JPS telemetry"), "")
     : hzTile("fl", "flood", T("Flood risk"), atRisk > 0,
         atRisk ? `${nf(atRisk)} ${T("stations at risk")}` : T("All clear"),
         atRisk ? `${f.stations.filter(x => x.status === "Danger").length} ${T("danger")} · ${
@@ -3786,7 +3823,7 @@ function renderHazards(d){
      city is Unhealthy, US AQI 101+. */
   const aq = d.aqi;
   const aqTile = !aq
-    ? hzTile("aq", "air", T("Air quality"), false, T("Unavailable"), T("Open-Meteo model"), "")
+    ? hzTile("aq", "air", T("Air quality"), null, T("Unavailable"), T("Open-Meteo model"), "")
     : hzTile("aq", "air", T("Air quality"), aqiWorst != null && aqiWorst >= 101,
         aqiWorst != null ? `${aqiWorst} ${T("AQI")}` : T("All clear"),
         aq.worst && aq.cleanest
@@ -4109,7 +4146,7 @@ function wxTableRows(){
   }
   return d.locs.map((l, i) => {
     const r = first.get(i);
-    return { id:l.id, name:l.name, kind:LOC_TYPE[l.kind] || l.kind,
+    return { id:l.id, name:l.name, kind:T(LOC_TYPE[l.kind] || l.kind),
              min:r ? r[2] : null, max:r ? r[3] : null,
              today:r ? (d.dict[r[7]] || "-") : "-" };
   });
@@ -4170,7 +4207,7 @@ function paintWxSuggest(){
     list.map(l => `
       <button type="button" class="wx-suggest-item" data-sug="${esc(l.id)}">
         <span><b>${esc(l.name)}</b></span>
-        <span class="dim">${esc(LOC_TYPE[l.kind] || l.kind)}</span>
+        <span class="dim">${esc(T(LOC_TYPE[l.kind] || l.kind))}</span>
       </button>`).join("");
   p.querySelectorAll("[data-sug]").forEach(b => {
     b.onclick = () => {
@@ -4293,7 +4330,7 @@ function paintHeroLoc(){
   const savedList = getSavedLocs();
   const savedHtml = savedList.length
     ? `<div class="saved-locs"><span class="dim" style="font-size:11px">${T("Saved places")}:</span>` +
-      savedList.map(s => `<span class="saved-chip${s.id === curId ? " active" : ""}" data-cand="${esc(s.id)}">${esc(s.name)}<button type="button" class="saved-chip-x" data-rm-bm="${esc(s.id)}" aria-label="Remove">✕</button></span>`).join("") +
+      savedList.map(s => `<span class="saved-chip${s.id === curId ? " active" : ""}"><button type="button" class="saved-chip-go" data-cand="${esc(s.id)}">${esc(s.name)}</button><button type="button" class="saved-chip-x" data-rm-bm="${esc(s.id)}" aria-label="${esc(T("Remove"))} ${esc(s.name)}">✕</button></span>`).join("") +
       `</div>`
     : "";
 
@@ -4333,6 +4370,11 @@ function paintHeroLoc(){
   else if (S === "unsupported") html = `<span class="loc-chip off">${ico("live")} ${T("Not supported")}</span>` + hubsHtml + savedHtml;
   else html = `<button class="btn btn-a" id="hero-loc-try">${ico("live")} ${T("use my location")}</button>` + hubsHtml + savedHtml;
   host.innerHTML = html;
+  const stLive = $("#hero-loc-status");
+  if (stLive && geo.label && (geo.manual || S === "matched" || S === "cached")){
+    const msg = `${T("Showing forecast for ")}${geo.label}`;
+    if (stLive.textContent !== msg) stLive.textContent = msg;
+  }
   const t = $("#hero-loc-try"); if (t) t.onclick = locate;
   const c = $("#hero-loc-change");
   if (c) c.onclick = () => {
@@ -4394,6 +4436,11 @@ function paintLocChip(){
   else if (S === "unsupported") html = chip("off", `${ico("live")} ${T("Not supported")}`);
   else html = `<button class="link-btn" id="loc-try">${ico("live")} ${T("use my location")}</button>`;
   host.innerHTML = html;
+  const stLive = $("#hero-loc-status");
+  if (stLive && geo.label && (geo.manual || S === "matched" || S === "cached")){
+    const msg = `${T("Showing forecast for ")}${geo.label}`;
+    if (stLive.textContent !== msg) stLive.textContent = msg;
+  }
   const t = $("#loc-try"); if (t) t.onclick = locate;
   host.querySelectorAll("[data-cand]").forEach(b => {
     b.onclick = () => { geo.status = "matched"; pickLoc(b.getAttribute("data-cand")); };
@@ -4480,7 +4527,7 @@ async function paintNow(){
   const i = wx.data.locs.findIndex(l => l.id === pickId);
   const loc = wx.data.locs[i] || null;
   const nameEl = $("#wx-name");
-  if (nameEl) nameEl.textContent = loc ? `${loc.name} · ${LOC_TYPE[loc.kind] || ""}` : "";
+  if (nameEl) nameEl.textContent = loc ? `${loc.name} · ${T(LOC_TYPE[loc.kind] || "")}` : "";
   host.innerHTML = `<div class="skel" style="width:46%"></div><div class="skel" style="width:72%"></div>`;
   const row = wxTodayRow();
   const sum = row ? wxPhrase(wx.data.dict[row[7]] || wx.data.dict[row[4]] || "-") : "";
@@ -5440,7 +5487,8 @@ function paintFdi(d){
             label: it => ` ${it.dataset.label}: RM ${nf(it.parsed.y, 2)}b` } } },
       scales:{
         x:{ grid:{ display:false }, border:{ color:cssVar("--line") },
-            ticks:{ color:cssVar("--fg-3"), font:{ size:10 }, maxTicksLimit:12, maxRotation:0 } },
+            ticks:{ color:cssVar("--fg-3"), font:{ size:10 }, autoSkip:true, autoSkipPadding:14,
+                    maxTicksLimit:innerWidth < 620 ? 5 : 12, maxRotation:0 } },
         y:{ grid:{ color:cssVar("--grid"), drawTicks:false }, border:{ display:false },
             ticks:{ color:cssVar("--fg-3"), font:{ size:10 }, padding:8,
                     callback:v => "RM " + nf(v, 0) + "b" } } } }),
@@ -5800,7 +5848,8 @@ function paintFx(d){
           } } },
       scales:{
         x:{ grid:{ display:false }, border:{ color:cssVar("--line") },
-            ticks:{ color:cssVar("--fg-3"), font:{ size:10 }, maxTicksLimit:12, maxRotation:0 } },
+            ticks:{ color:cssVar("--fg-3"), font:{ size:10 }, autoSkip:true, autoSkipPadding:14,
+                    maxTicksLimit:innerWidth < 620 ? 5 : 12, maxRotation:0 } },
         y:{ grid:{ color:cssVar("--grid"), drawTicks:false }, border:{ display:false },
             ticks:{ color:cssVar("--fg-3"), font:{ size:10 }, padding:8,
                     callback:v => "RM " + Number(v).toFixed(2) } } } }),
@@ -5845,7 +5894,8 @@ function paintFpx(d){
               : ` ${nf(it.parsed.y, 2)}m ${T("transactions")}` } } },
       scales:{
         x:{ grid:{ display:false }, border:{ color:cssVar("--line") },
-            ticks:{ color:cssVar("--fg-3"), font:{ size:10 }, maxTicksLimit:12, maxRotation:0 } },
+            ticks:{ color:cssVar("--fg-3"), font:{ size:10 }, autoSkip:true, autoSkipPadding:14,
+                    maxTicksLimit:innerWidth < 620 ? 5 : 12, maxRotation:0 } },
         y:{ position:"left", beginAtZero:true,
             grid:{ color:cssVar("--grid"), drawTicks:false }, border:{ display:false },
             ticks:{ color:cssVar("--fg-3"), font:{ size:10 }, padding:8,
@@ -5894,7 +5944,8 @@ function paintPay(d){
             label: it => ` ${it.dataset.label}: ${fmt(it.parsed.y)}` } } },
       scales:{
         x:{ stacked:true, grid:{ display:false }, border:{ color:cssVar("--line") },
-            ticks:{ color:cssVar("--fg-3"), font:{ size:10 }, maxTicksLimit:12, maxRotation:0 } },
+            ticks:{ color:cssVar("--fg-3"), font:{ size:10 }, autoSkip:true, autoSkipPadding:14,
+                    maxTicksLimit:innerWidth < 620 ? 5 : 12, maxRotation:0 } },
         y:{ stacked:true, beginAtZero:true,
             grid:{ color:cssVar("--grid"), drawTicks:false }, border:{ display:false },
             ticks:{ color:cssVar("--fg-3"), font:{ size:10 }, padding:8,
@@ -5941,7 +5992,8 @@ function paintIr(d){
           titleColor:cssVar("--fg"), bodyColor:cssVar("--fg-2"), padding:11, cornerRadius:10 } },
       scales:{
         x:{ grid:{ display:false }, border:{ color:cssVar("--line") },
-            ticks:{ color:cssVar("--fg-3"), font:{ size:10 }, maxTicksLimit:10, maxRotation:0 } },
+            ticks:{ color:cssVar("--fg-3"), font:{ size:10 }, autoSkip:true, autoSkipPadding:14,
+                    maxTicksLimit:innerWidth < 620 ? 5 : 10, maxRotation:0 } },
         y:{ grid:{ color:cssVar("--grid"), drawTicks:false }, border:{ display:false },
             ticks:{ color:cssVar("--fg-3"), font:{ size:10 }, padding:8,
                     callback:v => Number(v).toFixed(2) + "%" } } } }),
@@ -6189,7 +6241,8 @@ function paintReg(d){
           callbacks:{ label: it => ` ${it.dataset.label}: ${fmt(it.parsed.y)}` } } },
       scales:{
         x:{ stacked:true, grid:{ display:false }, border:{ color:cssVar("--line") },
-            ticks:{ color:cssVar("--fg-3"), font:{ size:10 }, maxTicksLimit:12, maxRotation:0 } },
+            ticks:{ color:cssVar("--fg-3"), font:{ size:10 }, autoSkip:true, autoSkipPadding:14,
+                    maxTicksLimit:innerWidth < 620 ? 5 : 12, maxRotation:0 } },
         y:{ stacked:true, beginAtZero:true, max: share ? 100 : undefined,
             grid:{ color:cssVar("--grid"), drawTicks:false }, border:{ display:false },
             ticks:{ color:cssVar("--fg-3"), font:{ size:10 }, padding:8,
@@ -7502,7 +7555,8 @@ function paintPlacesCharts(g){
           callbacks:{ label: it => ` ${nf(it.parsed.y * 1e6)} ${T("people")}` } } },
       scales:{
         x:{ grid:{ display:false }, border:{ color:cssVar("--line") },
-            ticks:{ color:cssVar("--fg-3"), font:{ size:10 }, maxTicksLimit:10, maxRotation:0 } },
+            ticks:{ color:cssVar("--fg-3"), font:{ size:10 }, autoSkip:true, autoSkipPadding:14,
+                    maxTicksLimit:innerWidth < 620 ? 5 : 10, maxRotation:0 } },
         y:{ grid:{ color:cssVar("--grid"), drawTicks:false }, border:{ display:false },
             ticks:{ color:cssVar("--fg-3"), font:{ size:10 }, padding:8,
                     callback:v => nf(v, 0) + "M" } } } }),
@@ -8414,7 +8468,7 @@ function paintBlocks(){
   host.innerHTML = `<div class="tr-grid">${feeds.map(f => `
     <div class="card">
       <div class="card-h"><h4>${esc(f.label)}</h4>
-        <span class="sub">${esc(f.desc)}</span></div>
+        <span class="sub">${esc(T(f.desc))}</span></div>
       <div class="card-b" style="padding-top:12px"><div class="grid g4 tr-kpis">
         <div class="kpi"><div class="lab">${T("routes")}</div>
           <div class="val">${nf(f.routes)}</div><div class="sub">${esc(f.agency)}</div></div>
@@ -8821,15 +8875,12 @@ function mountRadarFold(band){
      shift whenever the visitor's choice differed from the default. */
   let folded = true;
   try { folded = localStorage.getItem(RADAR_FOLD_KEY) !== "0"; } catch {}
-  if (!folded){
-    band.classList.remove("is-folded");
-    const note = band.querySelector(".radar-fold-note");
-    if (note) note.hidden = true;
-  }
   const apply = () => {
     band.classList.toggle("is-folded", folded);
     btn.setAttribute("aria-expanded", String(!folded));
     btn.textContent = folded ? T("Show") : T("Hide");
+    if (folded) clearInterval(radarTimer);
+    else if (typeof band._radarStart === "function") band._radarStart();
   };
   apply();
   btn.onclick = () => {
@@ -8849,7 +8900,7 @@ async function initRadarCarousel(){
   let d;
   try { d = await loadRadar(); } catch {
     band.hidden = true;
-    const navItem = $("nav .nav-radar-wrap");
+    const navItem = $("#nav-radar-band")?.parentElement;
     if (navItem) navItem.hidden = true;
     return;
   }
@@ -8966,12 +9017,16 @@ async function initRadarCarousel(){
   const prev = () => { radarIdx = Math.max(radarIdx - 1, 0); render(); };
   const start = () => {
     clearInterval(radarTimer);
-    if (!slides.length) return;
+    if (!slides.length || band.classList.contains("is-folded")) return;
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (document.body.classList.contains("modal-open")) return;
     radarTimer = setInterval(() => {
+      if (band.classList.contains("is-folded") || document.body.classList.contains("modal-open")) return;
       if (radarIdx >= maxIdx()) radarIdx = 0; else radarIdx++;
       render();
     }, 7000);
   };
+  band._radarStart = start;
   $("#radar-prev").onclick = () => { prev(); start(); };
   $("#radar-next").onclick = () => { next(); start(); };
 
@@ -9032,10 +9087,13 @@ async function initRadarCarousel(){
 
   track.addEventListener("mouseenter", () => clearInterval(radarTimer));
   track.addEventListener("mouseleave", start);
+  track.addEventListener("focusin", () => clearInterval(radarTimer));
+  track.addEventListener("focusout", start);
   track.addEventListener("click", e => {
     const b = e.target.closest(".radar-slide"); if (!b) return;
     const item = radarVisible[Number(b.dataset.idx)];
     if (!item) return;
+    clearInterval(radarTimer);
     const prevFocus = document.activeElement;
     const m = document.createElement("div");
     m.innerHTML = (radarMode === "viral") ? radarDetail(item) : breakingDetail(item);
@@ -9055,6 +9113,7 @@ async function initRadarCarousel(){
       setTimeout(() => {
         if (modalEl.parentNode) modalEl.remove();
         if (prevFocus && typeof prevFocus.focus === "function") prevFocus.focus();
+        start();
       }, 220);
     };
 
@@ -9084,6 +9143,7 @@ async function initRadarCarousel(){
       cardEl.addEventListener("touchstart", ev => {
         if (cardEl.scrollTop > 4) return;
         startY = ev.touches[0].clientY;
+        currentY = startY;
         isDragging = true;
       }, { passive: true });
       cardEl.addEventListener("touchmove", ev => {
@@ -10650,6 +10710,7 @@ function mountMetricExplainers(){
     btn.type = "button";
     btn.className = "ai-explain-btn";
     btn.textContent = "?";
+    btn.setAttribute("aria-expanded", "false");
     btn.setAttribute("aria-label", `${T("Explain simply")}: ${lab}`);
     btn.title = T("Explain simply");
 
@@ -10658,6 +10719,7 @@ function mountMetricExplainers(){
     pop.hidden = true;
 
     btn.addEventListener("click", async e => {
+      e.preventDefault();
       e.stopPropagation();
       if (!pop.hidden){ pop.hidden = true; btn.setAttribute("aria-expanded", "false"); return; }
       pop.hidden = false;
@@ -10700,7 +10762,11 @@ function mountMetricExplainers(){
     });
 
     labEl.appendChild(btn);
-    kpi.appendChild(pop);
+    /* For <details class="hz-tile">, children outside <summary> stay hidden
+       while collapsed - mount the explanation inside <summary> so it opens
+       without expanding the whole hazard tile. */
+    const popHost = kpi.tagName === "DETAILS" ? (kpi.querySelector(":scope > summary") || kpi) : kpi;
+    popHost.appendChild(pop);
   }
 }
 
@@ -10727,8 +10793,9 @@ async function mountAI(){
       if (!panel.hidden){ panel.hidden = true; aiLabel(btn, false); return; }
       aiSummarise(s.id, btn, panel);
     });
-    const time = head.querySelector(".sec-time");
-    if (time) head.insertBefore(btn, time); else head.appendChild(btn);
+    const actions = ensureSecActions(head);
+    const time = actions.querySelector(".sec-time");
+    if (time) actions.insertBefore(btn, time); else actions.appendChild(btn);
     head.appendChild(panel);
   }
 }
@@ -10883,10 +10950,11 @@ function mountShare(){
     btn.dataset.share = t.id;
     btn.innerHTML = ico("share") + " <span>" + esc(T("Share")) + "</span>";
     btn.addEventListener("click", () => { doShare(t); });
-    /* Sections: ahead of the timestamp, matching where mountAI() lands its
-       button. Bands: on the end of the control cluster, after the arrows. */
-    const time = host.querySelector(".sec-time");
-    if (time) host.insertBefore(btn, time); else host.appendChild(btn);
+    /* Sections: inside .sec-actions ahead of AI/timestamp so Pin + Share +
+       Summarise + timestamp stay one tight right-aligned group. */
+    const targetHost = host.classList.contains("sec-h") ? ensureSecActions(host) : host;
+    const before = targetHost.querySelector(".ai-btn, .sec-time");
+    if (before) targetHost.insertBefore(btn, before); else targetHost.appendChild(btn);
   }
 }
 function relabelShare(){
@@ -10907,6 +10975,7 @@ const whenIdle = (fn, timeout) => {
 function boot(){
   loadPrefs();
   buildShell();
+  applySectionOrdering(false);
   pwa();
   applyTheme(); applyText(); applyLang();
   matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { applyTheme(); rerenderAll(); });
@@ -11010,9 +11079,8 @@ function boot(){
   /* Fire-and-forget: nothing else in boot() depends on the result, and no
      visitor has ever needed the Share button within the first second. */
   whenIdle(mountShare, 2200);
-  /* Ordering (moves sections per saved prefs) and nav pins are re-layout
-     work; neither participates in first paint. */
-  whenIdle(applySectionOrdering, 2000);
+  /* Mount pin buttons once the main thread goes idle (ordering already ran
+     synchronously before first paint so pinned sections never jump). */
   whenIdle(mountPins, 2000);
   /* Fire-and-forget + non-critical: availability() can block on a disk
      check. Off the critical path entirely. */
