@@ -15,16 +15,17 @@ Colours are modern, lighter relatives of the Malaysian flag's blue, red and yell
 
 ## 2. Logo
 
-**The mark is an "R" whose bowl is a lens.** A white R built from three strokes (stem, ring, leg): the ring is the lens, with a sunny-yellow
-"pupil" in the middle, and the leg doubles as the lens handle. It sits on a rounded tile with a blue-to-indigo gradient, a warm coral glow in the
-bottom-right corner, a soft highlight top-left and a thin light rim. It is original artwork: no government emblem, no flag elements, nothing from
-the original site. The wordmark is "Rakyat" in deep indigo (cream on dark) plus "Lens" in coral red (sunny yellow on dark), Inter SemiBold drawn as outlines.
+**The mark is a friendly person holding up a magnifying glass.** A simple head-and-shoulders figure in soft white-to-lavender (it runs off the bottom of the tile like an avatar, so it reads
+as "a person" at any size), with a big sunny-yellow lens on a coral handle held in front. The "Rakyat" (the people) is the figure; the "Lens" is the glass. It sits on a rounded
+tile with a blue-to-indigo gradient, a warm coral glow in the bottom-right corner, a soft highlight top-left and a thin light rim. It is original, deliberately generic artwork:
+no government emblem, no flag elements, no real person or existing mascot, and nothing from the original site. The figure has no face, skin colour or gender, so every user can see themselves in it.
+The wordmark is "Rakyat" in deep indigo (cream on dark) plus "Lens" in coral red (sunny yellow on dark), Inter SemiBold drawn as outlines.
 
 | File | Use |
 |---|---|
 | `brand/logo-mark.svg` | App tile, avatars |
 | `brand/logo-horizontal.svg` / `-dark.svg` | Headers on light / dark backgrounds |
-| `brand/favicon.svg`, `favicon-32.png` | Browser tab (heavier strokes for small sizes) |
+| `brand/favicon.svg`, `favicon-32.png` | Browser tab (heavier lens and handle, no hand, for small sizes) |
 | `brand/icon-192.png`, `icon-512.png` | Manifest icons, purpose `any` |
 | `brand/icon-maskable.svg`, `icon-maskable-512.png` | Manifest icon, purpose `maskable` (artwork inside the central 80%) |
 | `brand/apple-touch-icon.png` | iOS home screen (full-bleed; iOS rounds the corners) |
@@ -32,7 +33,7 @@ the original site. The wordmark is "Rakyat" in deep indigo (cream on dark) plus 
 
 Rules: keep clear space of at least half the mark's width; do not recolour, stretch, rotate, outline or put it on a busy photo.
 Always call the app "RakyatLens", one word. Where the app might be mistaken for an official source, add "Independent. Not a government service."
-(Settings > About, social card). At 16 px the yellow pupil disappears and the R alone remains: that is expected.
+(Settings > About, social card). At 16 px only the head, shoulders and the yellow lens are visible: that is expected.
 
 To regenerate: `python3 tools/brand/make_wordmark.py <Inter-SemiBold.otf> | python3 tools/brand/build_logos.py`, then `node tools/brand/build_icons.mjs`.
 
