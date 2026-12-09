@@ -22,6 +22,7 @@ const ROUTE_VIEWS = {
 };
 
 let renderToken = 0;     // a newer render makes older async work stop touching the page
+let renderedRoute = "";  // the route (name and parameters) on screen, so a change that only edits the address in place does not rebuild the screen
 
 /* ---------- Preferences -> the page ---------- */
 function applyPrefs() {
@@ -49,6 +50,7 @@ function currentRoute() { return parseHash(location.hash); }
 async function render({ keepScroll = false, announce = true } = {}) {
   const token = ++renderToken;
   const { name, params } = currentRoute();
+  renderedRoute = JSON.stringify({ name, params });
   const active = document.activeElement;
   const refocus = active && active.dataset ? active.dataset.focusId : null;
 
@@ -110,7 +112,9 @@ document.addEventListener("click", (e) => {
   const b = e.target.closest("[data-lang]");
   if (b) store.setLang(b.dataset.lang);
 });
-window.addEventListener("hashchange", () => render());
+/* A pop-up that keeps the person's choice in the address (Discover) edits the address in place. Closing it with Back then returns to the
+ * address this screen was built from, so there is nothing to rebuild: skipping the render keeps the scroll position. */
+window.addEventListener("hashchange", () => { if (JSON.stringify(currentRoute()) !== renderedRoute) render(); });
 window.addEventListener("online", syncOnline);
 window.addEventListener("offline", () => { syncOnline(); });
 

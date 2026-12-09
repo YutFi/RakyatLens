@@ -44,3 +44,38 @@
 
 /* A deep link scrolls a card to the top, clear of the sticky header. */
 .rl-slot[id^="dc-"] { scroll-margin-top: 5rem; }
+
+/* ---------- Hero cards (Discover): compact tiles that open a pop-up. Two across on a phone. ---------- */
+.rl-dc__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--rl-space-3); }
+@media (max-width: 20rem) { .rl-dc__grid { grid-template-columns: minmax(0, 1fr); } }
+.rl-dc__grid > .rl-slot { display: flex; }
+.rl-dc__grid > .rl-slot:last-child:nth-child(odd) { grid-column: 1 / -1; }   /* an odd last card takes the full row */
+.rl-dc__not { margin-top: var(--rl-space-4); }
+
+.rl-hcard { flex: 1 1 auto; display: flex; flex-direction: column; gap: var(--rl-space-2); min-height: 9.75rem; padding: var(--rl-space-4); cursor: pointer;
+  transition: transform var(--rl-dur) var(--rl-ease-spring), box-shadow var(--rl-dur) var(--rl-ease-out); -webkit-tap-highlight-color: transparent; }
+.rl-hcard:active { transform: scale(0.97); }
+.rl-hcard--loading { cursor: default; }
+.rl-hcard--loading:active { transform: none; }
+.rl-hcard__top { display: flex; align-items: center; gap: var(--rl-space-2); min-width: 0; min-height: var(--rl-touch); margin-top: calc(var(--rl-space-2) * -1); }
+.rl-hcard__top .rl-icon { flex: none; padding: 0.3rem; width: 1.9rem; height: 1.9rem; border-radius: 0.6rem; background: var(--rl-bubble); color: var(--rl-primary); }
+.rl-hcard__title { flex: 1 1 auto; margin: 0; min-width: 0; font-size: var(--rl-text-sm); font-weight: var(--rl-weight-bold); line-height: 1.25; color: var(--rl-text-2); }
+/* The title is the one real button. Its ::after stretches over the whole card, so a tap anywhere opens the pop-up
+ * while a screen reader still meets a single, named control (described by the figure below it). */
+.rl-hcard__btn { display: flex; align-items: center; width: 100%; min-height: var(--rl-touch); font: inherit; color: inherit; text-align: left; background: none; border: 0; padding: 0; margin: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.rl-hcard__btn::after { content: ""; position: absolute; inset: 0; border-radius: var(--rl-radius-lg); }
+.rl-hcard__btn:focus-visible { outline: none; }
+.rl-hcard__btn:focus-visible::after { outline: 3px solid var(--rl-focus); outline-offset: 2px; }
+.rl-hcard__fig { margin: 0; display: grid; gap: var(--rl-space-1); }
+.rl-hcard__big { white-space: nowrap; }
+.rl-hcard__num { font-family: var(--rl-font-display); font-size: 1.625rem; font-weight: var(--rl-weight-heavy, 800); line-height: 1.1; letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.rl-hcard__num--word { font-size: 1.25rem; line-height: 1.2; white-space: normal; }
+.rl-hcard__unit { font-size: var(--rl-text-sm); font-weight: var(--rl-weight-medium); color: var(--rl-text-2); }
+.rl-hcard__cap { font-size: var(--rl-text-xs); color: var(--rl-text-2); line-height: 1.35; }
+.rl-hcard__chip { display: flex; }
+.rl-hcard__hint { margin-top: auto; display: inline-flex; align-items: center; gap: 0.15rem; font-size: var(--rl-text-xs); font-weight: var(--rl-weight-bold); color: var(--rl-primary); }
+.rl-hcard__hint .rl-icon { width: 1rem; height: 1rem; }
+.rl-hcard--off .rl-hcard__hint { display: none; }   /* its caption already says what a tap does */
+.rl-dc__sheet > :first-child { margin-top: 0; }
+@media (prefers-reduced-motion: reduce) { .rl-hcard:active { transform: none; } }

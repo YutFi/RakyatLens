@@ -141,10 +141,13 @@ To add an icon: add its name to `tools/brand/build_icon_sprite.py`, run it, comm
 
 `public/rl/app.css` holds the screen-level pieces, all from the tokens: `.rl-header` (sticky glass bar, logo and EN | BM), `.rl-greet`, `.rl-ask` (question box), `.rl-figs` / `.rl-fig` (two prices side by side on the hero, aligned with subgrid), `.rl-wx` (weather), `.rl-brieflist` / `.rl-brief` (icon tile, one sentence, its source line), `.rl-link` (tappable row) and `.rl-tag` ("Soon"), `.rl-more` (the quiet "What does this mean?" disclosure, a native `<details>`), `.rl-empty` (the honest unavailable box: dotted edge, chip, reason, optional Try again), `.rl-row` / `.rl-select` / `.rl-src` / `.rl-legend` (Settings). Rules kept: one hero card on Home, glass only on the header and tab bar, every figure followed by one source line (source, period, coverage, updated), the status chip shown only when a figure is not plainly current (the petrol hero always shows its chip), and no inline styles (sizes are classes such as `.rl-skeleton--lg`).
 
-## 13. Discover screen (Stage 3B)
+## 13. Discover screen (Stage 3B, hero cards since the pop-up change)
 
-`public/rl/discover.css`: `.rl-dc__lead` (the one plain sentence that opens a card, larger and bold), `.rl-dc__facts` (up to two supporting lines), `.rl-dc__explain` (the three-part "Explain this" body with small headings), `.rl-dc__chart` / `--tall` (a fixed-height frame so the page does not jump while Chart.js draws), `.rl-pick` (state pills: the chosen ones carry a tick, a heavier edge and bold text, not colour alone), `.rl-table` inside `.rl-dc__scroll` (scrolls inside its own box on a narrow phone), `.rl-dc__list` / `.rl-dc__row` (district list).
-Rules kept: each card is lead sentence, one comparison line, source line, then three quiet actions (Explain this, See the chart, Share); charts are never open by default and load Chart.js only when opened; chart colours are read from the tokens and change with the theme, extra lines differ by dash pattern; every chart has a text label and a table (hidden for sighted users unless the chart cannot load).
+Discover is a grid of compact **hero cards** (two across on a phone, one on a very narrow screen). A card is: icon and title, one key figure (a big rounded number with a small unit),
+a one-line caption, a status chip only when the figure is not plainly current, and a "See details" hint. Cards have no source line, charts or actions: all of that is in the **pop-up** (`sheet.js`, section 14 when
+the Living tools thread lands it) that opens on tap. The title is the one real button; its `::after` stretches over the whole card, and it is described by the figure
+(`aria-describedby`), so a screen reader hears "Population, button, 34.4 million people in Malaysia · 2026". A card whose data is missing says "Tap to see why, and to try again" with the Not available chip, never a number.
+All cards have the same minimum height whether loading or loaded, so nothing moves when data arrives.
 
 
 ## 14. Hero cards and the pop-up sheet (Living, Discover)

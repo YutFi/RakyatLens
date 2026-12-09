@@ -98,8 +98,8 @@ try {
     const shared = await page.evaluate(() => window.__shared);
     check("the state comparison share link points at Discover with both states", shared && /#\/discover\?topic=states&states=selangor%2Cjohor$/.test(shared.url), JSON.stringify(shared));
     const c2 = await open(8151, shared.url.replace(/^https?:\/\/[^/]+\//, ""), { lang: "en" });
-    await c2.page.waitForSelector("#dc-states .rl-pick[aria-pressed='true']");
-    const pressed = await c2.page.$$eval("#dc-states .rl-pick[aria-pressed='true']", (b) => b.map((x) => x.textContent.replace(/^\W+/, "")));
+    await c2.page.waitForSelector("dialog.rl-sheet[open] .rl-pick[aria-pressed='true']");
+    const pressed = await c2.page.$$eval("dialog.rl-sheet[open] .rl-pick[aria-pressed='true']", (b) => b.map((x) => x.textContent.replace(/^\W+/, "")));
     check("the shared link opens Discover with the two states already compared", pressed.length === 2 && pressed.includes("Selangor") && pressed.includes("Johor"), pressed.join());
     await c2.ctx.close(); await ctx.close();
   }
@@ -197,11 +197,11 @@ try {
     await mine.ctx.close();
     const dnone = await open(8151, "#/discover", { lang: "en" });
     await dnone.page.waitForSelector("#dc-states");
-    check("Discover with no area: usual order", (await order(dnone.page, ".rl-stack > .rl-slot")).join() === "dc-population,dc-gdp,dc-jobs,dc-states,dc-districts,dc-tourism,dc-transport", (await order(dnone.page, ".rl-stack > .rl-slot")).join());
+    check("Discover with no area: usual order", (await order(dnone.page, ".rl-dc__grid > .rl-slot")).join() === "dc-population,dc-gdp,dc-jobs,dc-states,dc-districts,dc-tourism,dc-transport", (await order(dnone.page, ".rl-dc__grid > .rl-slot")).join());
     await dnone.ctx.close();
     const dmine = await open(8151, "#/discover", { lang: "en", area: { state: "johor" } });
     await dmine.page.waitForSelector("#dc-states");
-    check("Discover with an area: compare states and districts come right after population", (await order(dmine.page, ".rl-stack > .rl-slot")).join() === "dc-population,dc-states,dc-districts,dc-gdp,dc-jobs,dc-tourism,dc-transport", (await order(dmine.page, ".rl-stack > .rl-slot")).join());
+    check("Discover with an area: compare states and districts come right after population", (await order(dmine.page, ".rl-dc__grid > .rl-slot")).join() === "dc-population,dc-states,dc-districts,dc-gdp,dc-jobs,dc-tourism,dc-transport", (await order(dmine.page, ".rl-dc__grid > .rl-slot")).join());
     await dmine.ctx.close();
     const hnone = await open(8151, "", { lang: "en" });
     await hnone.page.waitForSelector(".rl-hero");

@@ -200,7 +200,9 @@ test("css: tap targets are at least 44 px, first cards reserve their height, red
   assert.match(comp, /\.rl-seg__btn \{[^}]*min-height: 2\.75rem/);
   assert.match(app, /\.rl-header__brand \{[^}]*min-height: 2\.75rem/);
   assert.match(app, /\.rl-greet__sub a \{[^}]*min-height: 2\.75rem/);
-  for (const v of ["a", "b", "c", "s"]) assert.match(app, new RegExp(`\\.rl-card--reserve-${v} \\{ min-height`));
-  for (const f of ["views/home.js", "views/living.js", "views/discover.js"]) assert.match(read("rl/" + f), /rl-card--reserve-/);
+  for (const v of ["a", "b", "s"]) assert.match(app, new RegExp(`\\.rl-card--reserve-${v} \\{ min-height`));
+  for (const f of ["views/home.js", "views/living.js"]) assert.match(read("rl/" + f), /rl-card--reserve-/);
+  // Discover's hero cards are all the same height while loading and once loaded (so nothing below them moves)
+  assert.match(read("rl/discover.css"), /\.rl-hcard \{[^}]*min-height: 9\.75rem/);
   assert.match(tok, /prefers-reduced-motion: reduce\)[\s\S]*--rl-dur: 0\.01ms/);
 });
