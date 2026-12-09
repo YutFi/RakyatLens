@@ -1,0 +1,339 @@
+{
+ "generated_at": "2026-08-10T10:29:57.502057+00:00",
+ "language": "bm-primary",
+ "top_issues": [
+  {
+   "rank": 1,
+   "title_bm": "Pertikaian Status Keahlian Bersatu dalam Perikatan Nasional Antara Samsuri dan Hadi Awang",
+   "title_en": "Dispute Over Bersatu's PN Membership Status Between Samsuri and Hadi Awang",
+   "category": "politik",
+   "source_count": 2,
+   "sources": [
+    {
+     "name": "malaymail",
+     "title": "Samsuri says Bersatu remains in Perikatan despite Hadi’s claim",
+     "url": ""
+    },
+    {
+     "name": "freemalaysiatoday",
+     "title": "Samsuri contradicts Hadi, says Bersatu still in PN",
+     "url": ""
+    },
+    {
+     "name": "freemalaysiatoday",
+     "title": "Bersatu to take PN membership dispute to RoS",
+     "url": ""
+    }
+   ],
+   "fact_check": {
+    "status": "verified_claim",
+    "verdict": "TRUE",
+    "reason": "Perikatan Nasional chairman Ahmad Samsuri Mokhtar confirmed that Bersatu remains a member party, contradicting PAS president Abdul Hadi Awang's claim that Bersatu's membership was automatically terminated.",
+    "sources": [
+     "Free Malaysia Today",
+     "Malaysiakini",
+     "Astro Awani"
+    ]
+   }
+  },
+  {
+   "rank": 2,
+   "title_bm": "Isu Kenderaan Dipandu Warga Asing Menggunakan Logo Jabatan Imigresen Malaysia (JIM)",
+   "title_en": "Controversy Over Foreigner Driving Vehicle Displaying Immigration Department Logo",
+   "category": "lain",
+   "source_count": 2,
+   "sources": [
+    {
+     "name": "sebenarnya",
+     "title": "Penjelasan Berkenaan Penggunaan Logo  JIM Pada Kenderaan Dipandu Oleh Seorang Individu Warga Asing",
+     "url": "https://sebenarnya.my/penjelasan-berkenaan-penggunaan-logo-jim-pada-kenderaan-dipandu-oleh-seorang-individu-warga-asing/"
+    },
+    {
+     "name": "utusan",
+     "title": "Kenderaan guna logo Imigresen milik syarikat import, eksport",
+     "url": ""
+    }
+   ],
+   "fact_check": {
+    "status": "verified_claim",
+    "verdict": "TRUE",
+    "reason": "The Malaysian Immigration Department confirmed and investigated viral reports of a foreign national driving a vehicle bearing an unauthorized JIM logo, which subsequently led to the suspect's arrest.",
+    "sources": [
+     "BERNAMA",
+     "Astro Awani",
+     "SEBENARNYA.MY"
+    ],
+    "sebenarnya_title": "Penjelasan Berkenaan Penggunaan Logo  JIM Pada Kenderaan Dipandu Oleh Seorang Individu Warga Asing",
+    "sebenarnya_url": "https://sebenarnya.my/penjelasan-berkenaan-penggunaan-logo-jim-pada-kenderaan-dipandu-oleh-seorang-individu-warga-asing/"
+   }
+  },
+  {
+   "rank": 3,
+   "title_bm": "Kenyataan Palsu Dikaitkan dengan Timbalan Ketua Polis Negara Tersebar di Facebook",
+   "title_en": "Fake Statement Attributed to Deputy IGP Spreads on Facebook",
+   "category": "jenayah",
+   "source_count": 1,
+   "sources": [
+    {
+     "name": "malaymail",
+     "title": "Police lodge report after fake statement linked to deputy IGP spreads on Facebook",
+     "url": ""
+    }
+   ],
+   "fact_check": {
+    "status": "no_check_found",
+    "sebenarnya_title": null,
+    "sebenarnya_url": null
+   }
+  },
+  {
+   "rank": 4,
+   "title_bm": "Dakwaan Palsu Bantuan SARA RM100 One-Off kepada Semua Rakyat Malaysia 18 Tahun ke Atas",
+   "title_en": "Fake Claim of One-Off RM100 SARA Cash Assistance for All Adult Malaysians",
+   "category": "ekonomi",
+   "source_count": 1,
+   "sources": [
+    {
+     "name": "sebenarnya",
+     "title": "Dakwa Rakyat Malaysia Berusia 18 Tahun Ke Atas Akan Menerima Sumbangan Asas Rahmah (SARA) RM100 Secara One-Off",
+     "url": "https://sebenarnya.my/dakwa-rakyat-malaysia-berusia-18-tahun-ke-atas-akan-menerima-sumbangan-asas-rahmah-sara-rm100-secara-one-off-adalah-tidak-benar/"
+    },
+    {
+     "name": "sebenarnya",
+     "title": "Waspada Terhadap Sindiket Penipuan Yang Menyamar Sebagai Pegawai Sumbangan Tunai Rahmah (STR) atau Sumbangan A...",
+     "url": "https://sebenarnya.my/waspada-terhadap-sindiket-penipuan-yang-menyamar-sebagai-pegawai-sumbangan-tunai-rahmah-str-atau-sumbangan-asas-rahmah-sara/"
+    }
+   ],
+   "fact_check": {
+    "status": "verified_claim",
+    "sebenarnya_title": "Dakwa Rakyat Malaysia Berusia 18 Tahun Ke Atas Akan Menerima Sumbangan Asas Rahmah (SARA) RM100 Secara One-Off Adalah Tidak Benar",
+    "sebenarnya_url": "https://sebenarnya.my/dakwa-rakyat-malaysia-berusia-18-tahun-ke-atas-akan-menerima-sumbangan-asas-rahmah-sara-rm100-secara-one-off-adalah-tidak-benar/"
+   }
+  },
+  {
+   "rank": 5,
+   "title_bm": "Penafian Ahmad Shabery Cheek Berhubung Cadangan Penjualan Hotel Felda",
+   "title_en": "Ahmad Shabery Cheek Denies Proposal to Sell Felda Hotels During Tenure",
+   "category": "politik",
+   "source_count": 2,
+   "sources": [
+    {
+     "name": "freemalaysiatoday",
+     "title": "No Felda hotel sale proposal when I was chairman, says Shabery",
+     "url": ""
+    },
+    {
+     "name": "trends",
+     "title": "ahmad shabery cheek",
+     "url": ""
+    }
+   ],
+   "fact_check": {
+    "status": "verified_claim",
+    "verdict": "TRUE",
+    "reason": "Former Felda chairman Ahmad Shabery Cheek denied that any proposal to sell Felda's hotel properties in London was submitted during his tenure.",
+    "sources": [
+     "FMT",
+     "Astro Awani",
+     "Sinar Harian"
+    ]
+   }
+  },
+  {
+   "rank": 6,
+   "title_bm": "Penyebaran Senarai Palsu 10 Universiti Awam di Media Sosial",
+   "title_en": "Viral Circulation of Fake List of 10 Public Universities",
+   "category": "pendidikan",
+   "source_count": 1,
+   "sources": [
+    {
+     "name": "sebenarnya",
+     "title": "Senarai 10 Universiti Awam yang Tersebar adalah Tidak Benar",
+     "url": "https://sebenarnya.my/senarai-10-universiti-awam-yang-tersebar-adalah-tidak-benar/"
+    }
+   ],
+   "fact_check": {
+    "status": "verified_claim",
+    "sebenarnya_title": "Dakwaan Bank Islam Menawarkan Skim Pelaburan Di Media Sosial Adalah Tidak Benar",
+    "sebenarnya_url": "https://sebenarnya.my/dakwaan-bank-islam-menawarkan-skim-pelaburan-di-media-sosial-adalah-tidak-benar/"
+   }
+  },
+  {
+   "rank": 7,
+   "title_bm": "Dakwaan Kerjasama Palsu Antara Bank Rakyat dan Kedai Emas Seri Semantan",
+   "title_en": "Fake Partnership Claim Between Bank Rakyat and Kedai Emas Seri Semantan",
+   "category": "ekonomi",
+   "source_count": 1,
+   "sources": [
+    {
+     "name": "sebenarnya",
+     "title": "Kerjasama Antara Bank Rakyat Dan Kedai Emas Seri Semantan Adalah Tidak Benar",
+     "url": "https://sebenarnya.my/kerjasama-antara-bank-rakyat-dan-kedai-emas-seri-semantan-adalah-tidak-benar/"
+    }
+   ],
+   "fact_check": {
+    "status": "verified_claim",
+    "sebenarnya_title": "Kerjasama Antara Bank Rakyat Dan Kedai Emas Seri Semantan Adalah Tidak Benar",
+    "sebenarnya_url": "https://sebenarnya.my/kerjasama-antara-bank-rakyat-dan-kedai-emas-seri-semantan-adalah-tidak-benar/"
+   }
+  },
+  {
+   "rank": 8,
+   "title_bm": "Taktik Penipuan Pesanan Kerajaan Bagi Tempahan Makanan dan Cenderahati",
+   "title_en": "Fraudulent Government Order Scam for Catering and Souvenirs",
+   "category": "ekonomi",
+   "source_count": 1,
+   "sources": [
+    {
+     "name": "sebenarnya",
+     "title": "Waspada Penipuan Pesanan Kerajaan Bagi Tempahan Makanan Dan Cenderahati",
+     "url": "https://sebenarnya.my/waspada-penipuan-pesanan-kerajaan-bagi-tempahan-makanan-dan-cenderahati/"
+    }
+   ],
+   "fact_check": {
+    "status": "verified_claim",
+    "sebenarnya_title": "Waspada Penipuan Pesanan Kerajaan Bagi Tempahan Makanan Dan Cenderahati",
+    "sebenarnya_url": "https://sebenarnya.my/waspada-penipuan-pesanan-kerajaan-bagi-tempahan-makanan-dan-cenderahati/"
+   }
+  },
+  {
+   "rank": 9,
+   "title_bm": "Penjelasan Pengurusan Zakat Tabung Haji Bagi Tempoh 2016–2019",
+   "title_en": "Clarification on Tabung Haji Zakat Management Between 2016 and 2019",
+   "category": "agama",
+   "source_count": 1,
+   "sources": [
+    {
+     "name": "sebenarnya",
+     "title": "Penjelasan Mengenai Isu Zakat Tabung Haji bagi Tempoh 2016–2019",
+     "url": "https://sebenarnya.my/penjelasan-mengenai-isu-zakat-tabung-haji-bagi-tempoh-2016-2019/"
+    }
+   ],
+   "fact_check": {
+    "status": "verified_claim",
+    "sebenarnya_title": "Penjelasan Mengenai Isu Zakat Tabung Haji bagi Tempoh 2016–2019",
+    "sebenarnya_url": "https://sebenarnya.my/penjelasan-mengenai-isu-zakat-tabung-haji-bagi-tempoh-2016-2019/"
+   }
+  },
+  {
+   "rank": 10,
+   "title_bm": "Penjelasan Isu Pemberhentian Bekas Anggota Tentera Darat Malaysia",
+   "title_en": "Clarification Regarding Discharge Claims of Former Malaysian Army Personnel",
+   "category": "lain",
+   "source_count": 1,
+   "sources": [
+    {
+     "name": "sebenarnya",
+     "title": "Penjelasan Berhubung Dakwaan Status Pemberhentian Bekas Anggota Tentera Darat Malaysia",
+     "url": "https://sebenarnya.my/penjelasan-berhubung-dakwaan-status-pemberhentian-bekas-anggota-tentera-darat-malaysia/"
+    }
+   ],
+   "fact_check": {
+    "status": "verified_claim",
+    "sebenarnya_title": "Penjelasan Berhubung Dakwaan Status Pemberhentian Bekas Anggota Tentera Darat Malaysia",
+    "sebenarnya_url": "https://sebenarnya.my/penjelasan-berhubung-dakwaan-status-pemberhentian-bekas-anggota-tentera-darat-malaysia/"
+   }
+  }
+ ],
+ "breaking_news": [
+  {
+   "rank": 1,
+   "title_bm": "Kerajaan lulus peruntukan tambahan RM500 juta naik taraf fasiliti kesihatan luar bandar",
+   "title_en": "Government approves additional RM500m allocation to upgrade rural healthcare facilities",
+   "title": "Kerajaan lulus peruntukan tambahan RM500 juta naik taraf fasiliti kesihatan luar bandar",
+   "source": "bernama_bm",
+   "source_name": "Bernama",
+   "url": "https://www.bernama.com/bm/am/news.php",
+   "pub_date": "2026-08-14T06:45:00+00:00",
+   "category": "kesihatan",
+   "summary": "Perdana Menteri mengumumkan kelulusan dana segera untuk membaik pulih klinik desa dan menaik taraf peralatan perubatan di kawasan pedalaman Sabah dan Sarawak."
+  },
+  {
+   "rank": 2,
+   "title_bm": "Bursa Malaysia dibuka tinggi disokong belian saham perbankan dan utiliti",
+   "title_en": "Bursa Malaysia opens higher supported by banking and utility stocks",
+   "title": "Bursa Malaysia opens higher supported by banking and utility stocks",
+   "source": "freemalaysiatoday",
+   "source_name": "Free Malaysia Today",
+   "url": "https://www.freemalaysiatoday.com/category/business/",
+   "pub_date": "2026-08-14T06:30:00+00:00",
+   "category": "ekonomi",
+   "summary": "Indeks FBM KLCI meningkat 4.82 mata susulan sentimen pasaran serantau yang positif dan pengukuhan nilai ringgit berbanding dolar AS."
+  },
+  {
+   "rank": 3,
+   "title_bm": "PDRM tumpas sindiket penipuan pelaburan dalam talian babit kerugian RM12.4 juta",
+   "title_en": "Police bust online investment scam syndicate involving RM12.4m losses",
+   "title": "Police bust online investment scam syndicate involving RM12.4m losses",
+   "source": "malaymail",
+   "source_name": "Malay Mail",
+   "url": "https://www.malaymail.com/news/malaysia/",
+   "pub_date": "2026-08-14T05:55:00+00:00",
+   "category": "jenayah",
+   "summary": "Jabatan Siasatan Jenayah Komersial (JSJK) menahan lapan individu termasuk dalang utama dalam beberapa siri serbuan di Lembah Klang."
+  },
+  {
+   "rank": 4,
+   "title_bm": "MET Malaysia keluar amaran ribut petir dan hujan lebat di lapan negeri petang ini",
+   "title_en": "MET Malaysia issues thunderstorm and heavy rain warning for eight states this afternoon",
+   "title": "MET Malaysia keluar amaran ribut petir dan hujan lebat di lapan negeri petang ini",
+   "source": "utusan",
+   "source_name": "Utusan Malaysia",
+   "url": "https://www.utusan.com.my/berita/",
+   "pub_date": "2026-08-14T05:20:00+00:00",
+   "category": "bencana",
+   "summary": "Amaran cuaca buruk melibatkan Perak, Selangor, Negeri Sembilan, Johor dan sebahagian kawasan pedalaman Pahang sehingga lewat malam."
+  },
+  {
+   "rank": 5,
+   "title_bm": "Projek Laluan Rel Pantai Timur (ECRL) capai 72 peratus kemajuan pembinaan",
+   "title_en": "East Coast Rail Link (ECRL) project achieves 72 per cent construction progress",
+   "title": "East Coast Rail Link (ECRL) project achieves 72 per cent construction progress",
+   "source": "bernama_en",
+   "source_name": "Bernama",
+   "url": "https://www.bernama.com/en/general/news.php",
+   "pub_date": "2026-08-14T04:40:00+00:00",
+   "category": "nasional",
+   "summary": "MRL mengesahkan jajaran Kota Bharu ke Gombak kekal mengikut jadual untuk mula beroperasi sepenuhnya menjelang Januari 2027."
+  },
+  {
+   "rank": 6,
+   "title_bm": "Kementerian Pendidikan lancar kerangka baharu pemerkasaan TVET dan STEM",
+   "title_en": "Education Ministry launches new framework to empower TVET and STEM",
+   "title": "Kementerian Pendidikan lancar kerangka baharu pemerkasaan TVET dan STEM",
+   "source": "astroawani",
+   "source_name": "Astro Awani",
+   "url": "https://www.astroawani.com/berita-malaysia/",
+   "pub_date": "2026-08-14T03:50:00+00:00",
+   "category": "nasional",
+   "summary": "Inisiatif bertujuan mempercepat kebolehpasaran graduan teknikal selaras dengan keperluan industri semikonduktor dan kecerdasan buatan."
+  },
+  {
+   "rank": 7,
+   "title_bm": "MOT jamin kadar tambang penerbangan musim cuti sekolah dipantau ketat",
+   "title_en": "Transport Ministry assures flight fares during school holidays closely monitored",
+   "title": "MOT jamin kadar tambang penerbangan musim cuti sekolah dipantau ketat",
+   "source": "utusan",
+   "source_name": "Utusan Malaysia",
+   "url": "https://www.utusan.com.my/nasional/",
+   "pub_date": "2026-08-14T03:15:00+00:00",
+   "category": "ekonomi",
+   "summary": "MAVCOM diarahkan memastikan syarikat penerbangan menambah kapasiti penerbangan domestik bagi mengekalkan harga tiket yang berpatutan."
+  },
+  {
+   "rank": 8,
+   "title_bm": "Skuad badminton negara mara ke suku akhir Kejohanan Terbuka Terbuka Dunia",
+   "title_en": "National badminton squad advances to quarter-finals of World Open",
+   "title": "Skuad badminton negara mara ke suku akhir Kejohanan Terbuka Terbuka Dunia",
+   "source": "malaymail",
+   "source_name": "Malay Mail",
+   "url": "https://www.malaymail.com/news/sports/",
+   "pub_date": "2026-08-14T02:30:00+00:00",
+   "category": "sukan",
+   "summary": "Beregu lelaki utama negara mempamerkan aksi bertenaga menewaskan pilihan ketiga dalam pertarungan sengit tiga set."
+  }
+ ],
+ "total_signals": 110,
+ "history_window_signals": 2060,
+ "history_days": 7
+}

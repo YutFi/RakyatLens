@@ -1,0 +1,65 @@
+name: Collect FIDS Boards
+
+on:
+  schedule:
+    # Every 10 minutes - flight boards change continuously
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: collect-fids
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+
+      - name: Set up Python
+        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.11'
+
+      # Remove the checked-out cold-start file first so a failed collection can
+      # never pass validation on stale git flights and clobber live KV.
+      - name: Collect all FIDS boards
+        env:
+          FIDS_API_KEY: ${{ secrets.FIDS_API_KEY }}
+        run: |
+          rm -f public/fids.json
+          python3 tools/collect_fids.py
+
+      - name: Validate output
+        run: |
+          python3 - <<'PY'
+          import datetime as dt, json
+          d = json.load(open('public/fids.json', encoding='utf-8'))
+          now = dt.datetime.now(dt.timezone.utc)
+          t = dt.datetime.fromisoformat(str(d.get('updated') or '').replace('Z', '+00:00'))
+          assert abs((now - t).total_seconds()) < 1800, f'fids stale: {d.get("updated")}'
+          boards = d.get('boards') or {}
+          assert boards, 'no boards collected'
+          klia = {k: boards[k] for k in ('A|KLIA', 'D|KLIA') if k in boards}
+          assert klia, 'no KLIA board collected'
+          for k, b in klia.items():
+              n = len(b.get('flights') or [])
+              # A truncated board must never replace a complete one in KV -
+              # the Worker refuses to serve truncated boards anyway.
+              assert not b.get('truncated'), f'{k} truncated: {n}/{b.get("count")}'
+              assert n >= (b.get('count') or 0), f'{k} incomplete: {n}/{b.get("count")}'
+          print('OK:', len(boards), 'boards | KLIA A:',
+                len(boards.get('A|KLIA', {}).get('flights', [])), 'flights')
+          PY
+
+      - name: Upload data to Cloudflare KV
+        env:
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+          CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+        run: |
+          python3 tools/kv_upload.py push fids

@@ -1,0 +1,16 @@
+node_modules/
+.wrangler/
+__pycache__/
+*.pyc
+.dev.vars
+.DS_Store
+*.log
+
+# Internal build prompt — not part of the public project
+tools/build-prompt.md
+
+# Hermes agent scratch (plans live in docs/)
+.hermes/
+
+# Claude Code local config (machine-specific: local settings, preview server)
+.claude/

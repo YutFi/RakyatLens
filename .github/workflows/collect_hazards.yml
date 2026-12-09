@@ -1,0 +1,82 @@
+name: Collect Live Hazards (AQI, Flood)
+
+on:
+  schedule:
+    # Every 10 minutes. The sources update continuously; this keeps KV fresh
+    # while the Worker serves the cached/slimmed result to all visitors.
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: collect-hazards
+  cancel-in-progress: false
+
+jobs:
+  collect-hazards:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+
+      - name: Set up Python
+        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.11'
+
+      - name: Syntax-check collectors
+        run: |
+          python3 -m py_compile tools/collect_aqi.py tools/collect_flood.py tools/kv_upload.py
+          echo "syntax OK"
+
+      # Delete checked-out static copies first so a failed collector can never
+      # pass validation against a stale git file and overwrite live KV.
+      - name: Run collectors
+        run: |
+          rm -f public/aqi.json public/flood.json
+          python3 tools/collect_aqi.py || echo "AQI collector failed"
+          python3 tools/collect_flood.py || echo "Flood collector failed"
+
+      - name: Validate outputs
+        id: validate
+        run: |
+          python3 - <<'PY'
+          import datetime as dt, json, os, sys
+
+          now = dt.datetime.now(dt.timezone.utc)
+          ok = []
+
+          def fresh(updated):
+              t = dt.datetime.fromisoformat(str(updated or "").replace("Z", "+00:00"))
+              return abs((now - t).total_seconds()) < 1800
+
+          if os.path.exists('public/aqi.json'):
+              d = json.load(open('public/aqi.json', encoding='utf-8'))
+              assert isinstance(d.get('stations'), list), 'aqi stations missing'
+              assert len(d['stations']) >= 12, f'aqi has only {len(d["stations"])} stations'
+              assert d.get('worst') and d.get('cleanest'), 'aqi worst/cleanest missing'
+              assert fresh(d.get('updated')), f'aqi stale: {d.get("updated")}'
+              ok.append('aqi')
+
+          if os.path.exists('public/flood.json'):
+              d = json.load(open('public/flood.json', encoding='utf-8'))
+              assert isinstance(d.get('stations'), list), 'flood stations missing'
+              assert d.get('at_risk') == len(d['stations']), 'flood count mismatch'
+              assert fresh(d.get('updated')), f'flood stale: {d.get("updated")}'
+              ok.append('flood')
+
+          if not ok:
+              sys.exit('no hazard collector produced a valid output')
+          with open(os.environ['GITHUB_OUTPUT'], 'a', encoding='utf-8') as out:
+              out.write(f"keys={' '.join(ok)}\n")
+          print('OK:', ', '.join(ok))
+          PY
+
+      - name: Upload data to Cloudflare KV
+        env:
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+          CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+        run: python3 tools/kv_upload.py push ${{ steps.validate.outputs.keys }}

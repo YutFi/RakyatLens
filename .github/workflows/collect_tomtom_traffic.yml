@@ -1,0 +1,69 @@
+name: Collect TomTom Traffic Incidents
+
+on:
+  schedule:
+    # Hourly, 06:00-23:00 MYT (UTC+8). The frontend drops anything over two
+    # hours old - the same rule the highway posts follow - so the collection
+    # gap has to stay under that, or the layer hides more often than it shows.
+    # 18 runs x 10 regions = 180 TomTom calls a day, well inside the free tier.
+    # Nothing runs 00:00-05:00 MYT: the roads are empty then, and the layer
+    # going dark is the honest answer rather than serving last night's jams.
+    - cron: '0 22,23,0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  collect-tomtom:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Syntax-check collector
+        run: python3 -m py_compile tools/collect_tomtom_traffic.py tools/kv_upload.py
+
+      - name: Collect TomTom incidents
+        env:
+          TOMTOM_API_KEY: ${{ secrets.TOMTOM_API_KEY }}
+        run: python3 tools/collect_tomtom_traffic.py
+
+      - name: Validate output
+        run: |
+          python3 - <<'PY'
+          import json
+          d = json.load(open('public/traffic_incidents.json'))
+          assert d.get('regions'), 'no regions in output'
+          assert d.get('total', 0) >= 0, 'total missing'
+          assert all(isinstance(r.get('incidents'), list) for r in d['regions'].values()), \
+              'region incidents not a list'
+          # Every category name must come from TomTom's published v5 taxonomy.
+          # A hand-rolled map here once relabelled every jam as an accident.
+          VALID = {'Accident', 'Dangerous conditions', 'Jam', 'Lane closed',
+                   'Road closed', 'Road works', 'Flooding', 'Broken down vehicle'}
+          bad = {i['catName'] for r in d['regions'].values()
+                 for i in r['incidents']} - VALID
+          assert not bad, f'unknown category names: {bad}'
+          assert not any('polyline' in i for r in d['regions'].values()
+                         for i in r['incidents']), 'polyline must not be shipped'
+          failed = [k for k, r in d['regions'].items() if not r.get('ok')]
+          assert len(failed) < len(d['regions']), f'every region failed: {failed}'
+          if failed:
+              print('WARN: regions that failed to fetch:', ', '.join(failed))
+          import os
+          print('OK:', d['total'], 'incidents across', len(d['regions']), 'regions |',
+                round(os.path.getsize('public/traffic_incidents.json') / 1024), 'KB |',
+                ', '.join(f"{k}:{v}" for k, v in (d.get('byCat') or {}).items()))
+          PY
+
+      - name: Upload data to Cloudflare KV
+        env:
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+          CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+        run: python3 tools/kv_upload.py push traffic_incidents
