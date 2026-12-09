@@ -12,7 +12,7 @@ released version yet; everything is under Unreleased until the first deployment.
 - Shared components (`public/rl/components.css`): glass surface with opaque fallback, cards, hero card, stat, buttons, EN/BM and theme segmented control, status chips, search field, tab bar, offline banner, skeleton, and four small animations.
 - Self-hosted Lucide icon subset (`public/rl/icons.svg`, 43 icons, ISC licence in `public/rl/LUCIDE-LICENSE`).
 - Live style guide (`public/rl/styleguide.html`) with working language, theme and "Simple look" switches.
-- Tools: `tools/brand/check_contrast.mjs` (150 WCAG contrast checks), `build_icons.mjs`, `build_logos.py`, `make_wordmark.py`, `build_icon_sprite.py`.
+- Tools: `tools/brand/check_contrast.mjs` (152 WCAG contrast checks), `build_icons.mjs`, `build_logos.py`, `make_wordmark.py`, `build_icon_sprite.py`.
 - Docs: PRODUCT, FEATURES, ARCHITECTURE, DATA_SOURCES, ROADMAP, CHANGELOG, STYLE_GUIDE.
 
 ### Changed
