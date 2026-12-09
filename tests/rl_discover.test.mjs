@@ -222,10 +222,10 @@ test("Discover opens its content in the shared pop-up and builds nothing from st
   for (const id of ["population", "gdp", "jobs", "states", "districts", "tourism", "transport"]) assert.match(view, new RegExp(`${id}: \\(\\) =>`));
 });
 
-test("the service worker precaches the pop-up module and the cache version was bumped past v96", () => {
+test("the service worker precaches the pop-up module and the cache version was bumped past v98", () => {
   const sw = text("sw.js");
   assert.match(sw, /"\/rl\/sheet\.js"/);
-  assert.ok(Number(/VERSION\s*=\s*"rakyatlens-v(\d+)"/.exec(sw)[1]) >= 98);
+  assert.ok(Number(/VERSION\s*=\s*"rakyatlens-v(\d+)"/.exec(sw)[1]) >= 99);
 });
 
 test("the address-only change guard is in place so closing a pop-up with Back does not rebuild the screen", () => {

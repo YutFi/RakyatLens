@@ -310,10 +310,12 @@
    the app shell is served cache-first from the versioned cache (no network round trip on slow phones); install fails and
    retries rather than activating half a precache; location lookups are not stored; /explorer is network-first with a
    4 s limit before the saved copy is used. New module pwa.js.
-   v97: pop-up sheet (sheet.js, styles in components.css) and the Living hero cards that open it.
-   v98: Discover is a grid of hero cards that open their content in that pop-up; app.js skips rebuilding a screen when only the
-   address was edited in place. */
-const VERSION    = "rakyatlens-v98";
+   v97: grocery prices accept the collector's real shape (the basket index is null for the month still being collected).
+   v98 (Stage 7): the Explorer page says "RakyatLens Explorer" instead of the original product name; canonical and
+   Open Graph URLs point at the workers.dev address.
+   v99: pop-up sheet (sheet.js, styles in components.css); Discover is a grid of hero cards that open their content in that
+   pop-up; app.js skips rebuilding a screen when only the address was edited in place. */
+const VERSION    = "rakyatlens-v99";
 const SHELL      = `${VERSION}-shell`;
 const API_CACHE  = `${VERSION}-api`;
 const KEEP       = new Set([SHELL, API_CACHE]);
