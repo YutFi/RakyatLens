@@ -319,8 +319,6 @@
    v101: Living hero cards (petrol cost calculator, pay vs prices, grocery prices) open in the shared pop-up; sheet.js keeps the
    scrollbar gutter only when the page had one, and accepts a function for returnFocusTo. */
 const VERSION    = "rakyatlens-v101";
-   v98: <brief summary of your shell change>. */
-const VERSION    = "rakyatlens-v98";
 const SHELL      = `${VERSION}-shell`;
 const API_CACHE  = `${VERSION}-api`;
 const KEEP       = new Set([SHELL, API_CACHE]);
