@@ -311,8 +311,10 @@
    retries rather than activating half a precache; location lookups are not stored; /explorer is network-first with a
    4 s limit before the saved copy is used. New module pwa.js.
    v97: grocery prices accept the collector's real shape (the basket index is null for the month still being collected).
-   v98: pop-up sheet (sheet.js, styles in components.css) and the Living hero cards that open it. */
-const VERSION    = "rakyatlens-v98";
+   v98 (Stage 7): the Explorer page says "RakyatLens Explorer" instead of the original product name; canonical and
+   Open Graph URLs point at the workers.dev address.
+   v99: pop-up sheet (sheet.js, styles in components.css) and the Living hero cards that open it. */
+const VERSION    = "rakyatlens-v99";
 const SHELL      = `${VERSION}-shell`;
 const API_CACHE  = `${VERSION}-api`;
 const KEEP       = new Set([SHELL, API_CACHE]);

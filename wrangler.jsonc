@@ -49,13 +49,22 @@
   "assets": {
     "directory": "./public",
     "binding": "ASSETS",
-    // The Worker runs first and handles /api/*; anything else falls through
-    // to a static file, and unknown paths return the SPA shell. run_worker_first
-    // is required: without it the asset router serves existing files directly
-    // and the Worker's KV + SEO-splice branches never run.
-    // (Stage 7 will narrow this to a path list to save free-tier requests.)
+    // Only the paths the Worker itself handles run it first: /api/*, the KV-backed data files, the minified
+    // /app.js and /styles.css swap, and the Explorer page (SEO splice). Everything else (the app shell, its ~40
+    // modules, icons, manifest, service worker) is a plain static asset, which Cloudflare serves without
+    // counting a Worker request. Before this list, one first visit cost about 47 Worker requests; now about 3.
+    // Unknown paths still get the single-page shell from not_found_handling.
+    // KEEP THIS LIST IN STEP with src/index.js: tests/worker_data.test.mjs fails if a KV_FILES path, /api/ route
+    // or the Explorer is missing here.
     "not_found_handling": "single-page-application",
-    "run_worker_first": true
+    "run_worker_first": [
+      "/api/*",
+      "/slow.json", "/series.json", "/prices.json", "/geo.json", "/tourism.json", "/health.json", "/radar.json",
+      "/insights.json", "/forecasts.json", "/cars.json", "/hotel.json", "/election.json", "/aqi.json",
+      "/travel.json", "/traffic.json", "/traffic_incidents.json", "/rapid_alerts.json", "/feed.xml",
+      "/app.js", "/styles.css", "/index.html",
+      "/explorer", "/explorer/", "/explorer.html"
+    ]
   },
   "observability": { "enabled": true },
   // Collector data lives in KV. GitHub Actions collectors write it; the Worker

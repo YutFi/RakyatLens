@@ -11,7 +11,7 @@
      and the DataCatalog JSON-LD in index.html instead. -->
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://rakyatlens.example/</loc>
+    <loc>https://rakyatlens.arifflutfi003.workers.dev/</loc>
     <changefreq>daily</changefreq>
     <priority>1.0</priority>
   </url>
