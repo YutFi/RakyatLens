@@ -70,7 +70,7 @@ export default {
   method_labels: "Setiap angka boleh mempunyai label. Ia sentiasa ikon dan perkataan, bukan warna sahaja:",
   legend_live: "Diukur sekarang.", legend_latest: "Angka terbitan terbaru, dalam jadual kemas kini biasa.",
   legend_historical: "Lebih lama daripada dijangka, atau salinan tersimpan. Dipaparkan dengan tarikhnya.",
-  legend_estimate: "Dikira oleh kami daripada angka lain, dengan input dipaparkan. Digunakan oleh kalkulator, akan datang.",
+  legend_estimate: "Dikira oleh kami daripada angka lain, dengan input dipaparkan. Digunakan oleh kalkulator dan perbandingan barang runcit.",
   legend_warning: "Amaran rasmi, daripada pihak berkuasa yang mengeluarkannya.",
   legend_unavailable: "Kami tiada angka yang boleh digunakan. Kami berterus terang dan tidak meneka.",
   method_fresh: "Setiap sumber mempunyai had umur sendiri, mengikut kekerapan ia diterbitkan. Melepasi had itu, angka dipaparkan sebagai sejarah dengan tarikhnya, dan melepasi had yang lebih panjang ia tidak dipaparkan. Umur dinilai daripada tarikh yang angka itu merujuk, bukan bila sistem kami terakhir berjalan.",

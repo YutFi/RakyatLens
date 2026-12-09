@@ -52,9 +52,9 @@ try {
     // ask box
     await page.fill("#ask-input", "How much is petrol?");
     await page.press("#ask-input", "Enter");
-    await page.waitForSelector(".rl-soon");
+    await page.waitForSelector("#lv-fuel");
     check("question routes to Living with the topic and the words", /topic=fuel/.test(page.url()) && /q=How/.test(page.url()), page.url());
-    check("placeholder keeps the question and says soon", /You asked/.test(await text(page, "#view")) && /Soon/.test(await text(page, "#view")));
+    check("Living keeps the question and shows the petrol topic", /You asked: “How much is petrol\?”/.test(await text(page, "#view")));
     await page.goto("http://localhost:8131/#/home");
     await page.fill("#ask-input", "zzz qqq");
     await page.press("#ask-input", "Enter");
@@ -95,7 +95,7 @@ try {
 
     await page.locator("summary", { hasText: "Lihat semua sumber data" }).click();
     await page.waitForSelector(".rl-src h3");
-    check("data sources list covers every source with licence and period", (await page.locator(".rl-src").count()) === 12 && /Lesen/.test(await text(page, ".rl-src")));
+    check("data sources list covers every source with licence and period", (await page.locator(".rl-src").count()) === 14 && /Lesen/.test(await text(page, ".rl-src")));
     await page.click('[data-focus-id="clear"]');
     check("clearing needs a second tap", await page.evaluate(() => localStorage.getItem("rl.area") !== null));
     await page.click('[data-focus-id="clear"]');

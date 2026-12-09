@@ -45,6 +45,20 @@ export const SOURCES = {
     licence: "CC BY 4.0, free for non-commercial use",
     fresh: 0, stale: 0, collector: 0,
   },
+  income: {
+    file: "slow",
+    source: "OpenDOSM",
+    url: "https://open.dosm.gov.my/data-catalogue/hh_income",
+    licence: "CC BY 4.0",
+    fresh: 1100, stale: 1700, collector: 4,      // a household survey, published about every two years
+  },
+  groceries: {
+    file: "prices",
+    source: "PriceCatcher (KPDN, via data.gov.my)",
+    url: "https://data.gov.my/data-catalogue/pricecatcher",
+    licence: "CC BY 4.0",
+    fresh: 10, stale: 60, collector: 4,
+  },
   districts: {
     file: "geo",
     source: "OpenDOSM",
@@ -102,5 +116,5 @@ Object.assign(SOURCES, {
 });
 
 /* The order they appear on the Data sources page. */
-export const SOURCE_ORDER = ["fuel", "cpi", "jobs", "weather", "holidays", "districts",
+export const SOURCE_ORDER = ["fuel", "cpi", "jobs", "income", "groceries", "weather", "holidays", "districts",
   "population", "states", "gdp", "labour", "tourism", "vehicles"];

@@ -3,10 +3,13 @@
  * tests/rl_i18n.test.mjs fails if the two files do not have exactly the same keys. */
 import en from "./i18n/en.js";
 import ms from "./i18n/ms.js";
+import livingEn from "./i18n/living.en.js";
+import livingMs from "./i18n/living.ms.js";
 import enDiscover from "./i18n/discover.en.js";
 import msDiscover from "./i18n/discover.ms.js";
 
-export const DICTS = { en: { ...en, ...enDiscover }, ms: { ...ms, ...msDiscover } };   // the Discover screen keeps its text in its own files
+// each screen keeps its text in its own files (Living: lv_ keys, Discover: its own)
+export const DICTS = { en: { ...en, ...livingEn, ...enDiscover }, ms: { ...ms, ...livingMs, ...msDiscover } };
 let current = "en";
 
 export const getLang = () => current;

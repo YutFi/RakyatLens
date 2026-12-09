@@ -292,8 +292,11 @@
    file in public/rl/ (except the style guide), index.html or explorer.html
    changes; tests/rl_shell.test.mjs checks the list below covers every module.
    v93: Discover screen (Stage 3B): population, economy, jobs, states, districts, tourism and new vehicles, with
-   on-demand charts. Chart.js is cached cache-first the first time a chart is opened. */
-const VERSION    = "mygov-v93";
+   on-demand charts. Chart.js is cached cache-first the first time a chart is opened.
+   v94: Living screen (Stage 3B): fuel prices and cost calculator, inflation, household income, pay-versus-prices,
+   grocery prices. New modules calc.js, derive-living.js, share.js, views/living.js, living.css and the two
+   living.* dictionaries are precached. */
+const VERSION    = "mygov-v94";
 const SHELL      = `${VERSION}-shell`;
 const API_CACHE  = `${VERSION}-api`;
 const KEEP       = new Set([SHELL, API_CACHE]);
@@ -308,6 +311,10 @@ const SHELL_ASSETS = [
   "/rl/components.css",
   "/rl/icons.svg",
   "/rl/areas.js",
+  "/rl/calc.js",
+  "/rl/derive-living.js",
+  "/rl/living.css",
+  "/rl/share.js",
   "/rl/ask.js",
   "/rl/data.js",
   "/rl/derive.js",
@@ -315,6 +322,8 @@ const SHELL_ASSETS = [
   "/rl/i18n.js",
   "/rl/i18n/en.js",
   "/rl/i18n/ms.js",
+  "/rl/i18n/living.en.js",
+  "/rl/i18n/living.ms.js",
   "/rl/meta.js",
   "/rl/router.js",
   "/rl/store.js",
@@ -329,6 +338,7 @@ const SHELL_ASSETS = [
   "/rl/version.js",
   "/rl/weather.js",
   "/rl/views/home.js",
+  "/rl/views/living.js",
   "/rl/views/settings.js",
   "/rl/views/soon.js",
   "/brand/logo-horizontal.svg",

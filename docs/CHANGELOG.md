@@ -5,6 +5,17 @@ released version yet; everything is under Unreleased until the first deployment.
 
 ## [Unreleased]
 
+### Added (Stage 3B: Living screen)
+
+- Living (`rl/views/living.js`, replaces the placeholder): petrol prices (market RON95 and BUDI95 side by side, dated, weekly history, no eligibility claim), petrol cost calculator (a fill-up or a trip; the price is the market price, the BUDI95 price, or one the person types), inflation (headline year-on-year, plus the chosen state's rate as a rate over time only), household income (national median and mean; the chosen district's median), "Is pay keeping up with prices?" (an estimate from official income and prices, and a calculator for the person's own pay), and grocery prices (fixed-basket change over time, one item's national price by month, and a district price-level comparison with the lowest-basket shops, always with the data date).
+- Three kinds of figure are marked and never mixed: an "Official figure" tag, a "You entered" tag, and the amber "Estimate" chip. Every statistic carries source, period, coverage and last updated, and an "Explain this" panel (what it means, why you might care, how it compares) written from fixed rules in the dictionaries; the comparisons are picked by rules in `rl/derive-living.js`, never generated.
+- Grocery honesty rules (see DATA_SOURCES.md): the data has no date per shop or per price, so only the month and the "data up to" date are shown; a shop list is called "lowest basket price level in the data", never "cheapest today"; a district is compared only with at least 100 basket items and 3 shops; the month still being collected is left out of the basket change and shown apart. There is no cost-of-living score or ranking of states.
+- Native share for calculator results (`rl/share.js`): the phone's share sheet, else copy of the result and link, else the text shown to copy by hand. A petrol link restores its inputs; the pay calculator's link carries no amounts.
+- Home: the quick-tool links no longer say "Soon" and open the calculators (`#/living?calc=fuel` and `calc=pay`); a question routed to Living scrolls to its topic.
+- Data layer: `fuelDetail`, `cpiDetail`, `income`, `groceries`, `stateCpi`, `districtIncome`; two new sources (household income, grocery prices) registered in `meta.js`, listed in Settings > Data sources, with their own age limits. EN and BM text in `rl/i18n/living.en.js` and `living.ms.js` (keys start with `lv_`).
+- Tests: `tests/rl_living.test.mjs` (derivations on the real cold-start files and synthetic cases, calculators, share fallbacks, text keys, honesty wording, wiring) and `tests/rl_living_data.test.mjs` (data layer with a fake network), and `tests/e2e/living.e2e.mjs` (56 browser checks: both languages, light and dark, empty data, shared links, share fallbacks, tap targets, CSP). The preview server now serves sample grocery data too.
+- Service worker `mygov-v94` precaches the new modules.
+
 ### Added (Stage 3B: Discover)
 
 - Discover screen (`rl/views/discover.js`) replacing the placeholder: seven short cards (population, the economy, jobs, compare states, districts, tourism, new vehicles). Each opens with one plain sentence and one comparison line, then its source line (source, period, coverage, last updated, with the Historical label when older than expected), then **Explain this** (what it means, why you may care, how it compares: written rules, no AI, only what the dataset holds), **See the chart** (Chart.js loaded on demand; light and dark; text alternative and table) and **Share** (native share sheet, else copy the link, else show it).
@@ -16,12 +27,14 @@ released version yet; everything is under Unreleased until the first deployment.
 
 ### Changed (Stage 3B)
 
-- Service worker `mygov-v93` precaches the Discover files. `rl/i18n.js` merges the Discover strings from their own files. `rl/ask.js` splits the old "economy" intent into GDP, jobs, tourism and transport. Settings > Data sources lists 12 sources.
+- Service worker `mygov-v93` precaches the Discover files (Living follows as `mygov-v94`). `rl/i18n.js` merges the Discover strings from their own files. `rl/ask.js` splits the old "economy" intent into GDP, jobs, tourism and transport. Settings > Data sources lists 12 sources.
+- `legend_estimate` no longer says the calculators are "coming soon". The Settings data-sources list shows the two new sources next to the others.
 
 ### Known gaps (Stage 3B)
 
+
 - The tourism collector is off in the core set, so the Tourism card shows "not available" on a fresh deployment until it is switched on.
-- District income, poverty and inequality are not shown: `geo.json` does not record the survey year, so they cannot be dated. Public transport (GTFS, KTMB ridership) stays in the Explorer.
+- Discover leaves out district income, poverty and inequality: `geo.json` does not record the survey year, so they cannot be dated. Living shows the district median income as "latest survey wave", without a year. Public transport (GTFS, KTMB ridership) stays in the Explorer.
 - Bahasa Melayu text was written by the assistant and needs a native-speaker review.
 
 ### Added (Stage 3A: app shell, Home and Settings)

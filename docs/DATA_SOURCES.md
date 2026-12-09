@@ -48,8 +48,20 @@ Days after the date a figure is about. Latest up to `fresh`; Historical (shown w
 | CPI headline, unemployment (monthly, published about two months behind) | 90 | 200 | 4 |
 | Public holidays (judged on when the feed was collected) | 120 | 400 | 7 |
 | District list (yearly) | 800 | 1500 | 400 |
+| Household income (survey, about every two years; judged on the survey year) | 1100 | 1700 | 4 |
+| Grocery prices (judged on the "data up to" date of the whole set) | 10 | 60 | 4 |
 
 Weather is live from Open-Meteo; a saved copy is used for up to 6 hours when the network fails. The holiday line needs the `HOLIDAY_API_BASE` variable (see the collector); without it the line is left out.
+
+## How the Living screen uses the data (Stage 3B)
+
+- **Petrol:** the weekly history in `slow.json` has the market RON95 price only. BUDI95 exists for the latest two weeks, so it has no history in the app. Both prices are shown, dated; no sentence says who qualifies.
+- **Inflation:** the headline CPI index (`series.json`, name `headline`) and, for a chosen state, that state's overall index (`economy.states`). Both are used only as a change over twelve months. The `cpi` list also holds core CPI by division (names `overall`, `01` to `13`); it is not shown, because those divisions are core CPI and would be mistaken for the headline.
+- **Household income:** national mean and median come from `slow.fuel.hh` (survey years 2022, 2024). The district median comes from `geo.json` (`district.list[].inc`). The collector stores the newest survey wave but **not its year**, so the screen says "latest survey wave" and judges freshness on when the collector ran. A small collector change (store the year) would let it show the year.
+- **Household purchasing power:** median income growth between the last two survey years against growth of the average headline CPI of those two calendar years (needs all twelve months of each year). An estimate from official figures only, labelled as one.
+- **Pay calculator:** the person's two pay figures against the headline CPI index of the chosen month and the newest month. The estimate is shown with the official price change and the person's own change side by side. Pay amounts are never put into a shared link.
+- **Groceries:** the fixed-basket change uses the national Jevons series from the first month to the last **complete** month; the month still being collected (`partial`) is reported apart. An item's trend is its national monthly middle price (`items[].p`), with the latest month flagged if partial; month-on-month and since-the-first-month changes are recomputed from the prices, not taken from the file. Places: a district is offered only with at least **100** basket items and **3** shops (the collector's own floor is 30 items and no shop floor; one-shop districts gave levels such as 114.8 from a single shop). Shops listed are the collector's `cheapest` rows (at least 15 basket items each), shown as published with their relative level, and called "lowest basket price level in the data", never "cheapest today". `itemGeo` (cheapest and dearest district per item) exists only in a collector run, not in the committed copy, and is not used.
+- **Not claimed:** the cheapest shop today, a cost-of-living level or ranking by state, who qualifies for BUDI95, household expenses.
 
 ## What Discover shows, and how old is too old (Stage 3B, `public/rl/meta.js`)
 

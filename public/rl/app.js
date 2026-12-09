@@ -11,11 +11,10 @@ const data = createData({ store });
 const root = document.documentElement;
 const view = document.getElementById("view");
 
-/* Route -> module. Living is a placeholder until its own stage; it keeps the route, the tab and
- * the question, so nothing needs rewiring when the real screen arrives. */
+/* Route -> module. Living and Discover each have their own screen module. */
 const ROUTE_VIEWS = {
   home: () => import("./views/home.js").then((m) => m.mount),
-  living: () => import("./views/soon.js").then((m) => m.mountSoon("living")),
+  living: () => import("./views/living.js").then(async (m) => { await m.ready; return m.mount; }),   // waits for its own stylesheet
   discover: () => import("./views/discover.js").then((m) => m.mount),
   settings: () => import("./views/settings.js").then((m) => m.mount),
 };

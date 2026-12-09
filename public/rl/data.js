@@ -10,6 +10,7 @@
  * fails, always comes back as status "historical" with meta.saved = true, and is dropped once too old. */
 import { SOURCES } from "./meta.js";
 import { deriveFuel, deriveInflation, deriveJobs, nextHoliday, statusFor } from "./derive.js";
+import { deriveFuelDetail, deriveCpiDetail, deriveStateCpi, deriveIncome, deriveDistrictIncome, deriveGroceries } from "./derive-living.js";
 import { districtsFor, stateById } from "./areas.js";
 import { deriveWeather, weatherUrl } from "./weather.js";
 import { todayMY } from "./format.js";
@@ -77,6 +78,45 @@ export function createData({ fetchFn = (...a) => globalThis.fetch(...a), store =
     fuel: () => dated("fuel", "fuel", deriveFuel, (v) => v.date, (j) => j.generated),
     cpi: () => dated("cpi", "cpi", deriveInflation, (v) => v.month, (j) => j.generated),
     jobs: () => dated("jobs", "jobs", deriveJobs, (v) => v.month, (j) => j.generated),
+
+    /* Living screen: the same sources as above with more detail, each judged and saved under its own key. */
+    fuelDetail: () => dated("fuel", "fueldetail", deriveFuelDetail, (v) => v.date, (j) => j.generated),
+    cpiDetail: () => dated("cpi", "cpidetail", deriveCpiDetail, (v) => v.month, (j) => j.generated),
+    income: () => dated("income", "income", deriveIncome, (v) => v.date, (j) => j.generated),
+    groceries: () => dated("groceries", "groceries", deriveGroceries, (v) => v.asOf, (j) => j.generated),
+
+    /* Year-on-year change of one state's CPI (a rate over time, never a price level). Needs a chosen state. */
+    async stateCpi(stateId) {
+      const today = todayMY(now());
+      const st = stateById(stateId);
+      if (!st) return unavailable("cpi", "no_area");
+      const file = await loadFile("series");
+      if (!file.ok) return unavailable("cpi", file.reason);
+      const value = deriveStateCpi(file.json, st.geo);
+      const updated = file.json && file.json.generated ? String(file.json.generated).slice(0, 10) : null;
+      const url = "https://open.dosm.gov.my/data-catalogue/cpi_state";
+      if (!value) return unavailable("cpi", "no_data", { url, updated });
+      const status = statusFor("cpi", value.month, updated, today);
+      if (status === "unavailable") return unavailable("cpi", "too_old", { url, observed: value.month, updated });
+      return { id: "cpi", value: { ...value, name: st.name }, status, reason: null, meta: meta("cpi", { url, observed: value.month, updated }) };
+    },
+
+    /* Median household income of one district. The data carries the survey wave but not its year, so freshness is
+     * judged on when the collector last ran and the screen says the year is not recorded. */
+    async districtIncome(stateId, district) {
+      const today = todayMY(now());
+      const st = stateById(stateId);
+      if (!st || !district) return unavailable("districts", "no_area");
+      const file = await loadFile("geo");
+      if (!file.ok) return unavailable("districts", file.reason);
+      const value = deriveDistrictIncome(file.json, st.geo, district);
+      const updated = file.json && file.json.generated ? String(file.json.generated).slice(0, 10) : null;
+      const url = "https://open.dosm.gov.my/data-catalogue/hh_income_district";
+      if (!value) return unavailable("districts", "no_data", { url, updated });
+      const status = statusFor("districts", updated, updated, today);
+      if (status === "unavailable") return unavailable("districts", "too_old", { url, updated });
+      return { id: "districts", value, status, reason: null, meta: meta("districts", { url, updated }) };
+    },
 
     /* Next public holiday for the area (national holidays only when no state is chosen). Empty data is "unavailable",
      * and the screen leaves the line out rather than guess. */
