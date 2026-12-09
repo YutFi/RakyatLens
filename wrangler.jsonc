@@ -19,7 +19,7 @@
       // Staging shares the data namespace by default. To isolate it, create a
       // second KV namespace and put its id here instead.
       "kv_namespaces": [
-        { "binding": "RAKYATLENS_DATA", "id": "REPLACE_WITH_KV_NAMESPACE_ID" }
+        { "binding": "RAKYATLENS_DATA", "id": "1dd3b2851e2b4686b58d4c955b731b8b" }
       ],
       "ratelimits": [
         {
@@ -49,7 +49,7 @@
   // The id below is a placeholder. Replace it with the id of your own KV
   // namespace (docs/SETUP_CLOUDFLARE.md, step 3). The id is not a secret.
   "kv_namespaces": [
-    { "binding": "RAKYATLENS_DATA", "id": "REPLACE_WITH_KV_NAMESPACE_ID" }
+    { "binding": "RAKYATLENS_DATA", "id": "1dd3b2851e2b4686b58d4c955b731b8b" }
   ],
   // Abuse cap on /api/* (see guard() in src/index.js), keyed on client IP +
   // path. 120/min per path is far above what the dashboard itself asks for -
