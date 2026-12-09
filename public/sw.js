@@ -309,8 +309,10 @@
    v96 (Stage 6): cache names renamed to rakyatlens-*; no automatic skipWaiting (the page offers the update);
    the app shell is served cache-first from the versioned cache (no network round trip on slow phones); install fails and
    retries rather than activating half a precache; location lookups are not stored; /explorer is network-first with a
-   4 s limit before the saved copy is used. New module pwa.js. */
-const VERSION    = "rakyatlens-v96";
+   4 s limit before the saved copy is used. New module pwa.js.
+   v97 (Stage 7): Groceries accept the collector's null index for the month still being collected (derive-living.js);
+   the Explorer page says "RakyatLens Explorer" instead of the original product name. */
+const VERSION    = "rakyatlens-v97";
 const SHELL      = `${VERSION}-shell`;
 const API_CACHE  = `${VERSION}-api`;
 const KEEP       = new Set([SHELL, API_CACHE]);

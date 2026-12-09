@@ -190,6 +190,22 @@ test("groceries: the real prices.json parses, and the shape is compact", () => {
   assert.equal(deriveGroceries(raw2), null);
 });
 
+test("groceries: the collector's null index for the month still being collected is accepted, other nulls are not", () => {
+  // collect_prices.py documents "null for a partial", and its workflow validator allows one trailing null. Real output on 2026-12-09
+  // had exactly that, and the Groceries card said "not available" because the shape check wanted every value to be a number.
+  const raw = json("prices.json"); const last = raw.months.length - 1;
+  raw.basket.national[last] = null;
+  const g = deriveGroceries(raw);
+  assert.ok(g, "a null for the partial month is a normal file");
+  const b = basketChange(g);
+  assert.ok(b && Number.isFinite(b.pct), "the change is still worked out from the complete months");
+  assert.equal(b.partialMonth, null); assert.equal(b.partialPct, null, "a missing partial index is not reported as NaN");
+  const gap = json("prices.json"); gap.basket.national[3] = null;
+  assert.equal(deriveGroceries(gap), null, "a null before the end is a real gap");
+  const notPartial = json("prices.json"); notPartial.basket.national[last - 1] = null; notPartial.basket.national[last] = null;
+  assert.equal(deriveGroceries(notPartial), null, "more than the partial month missing is refused");
+});
+
 test("groceries: the basket change leaves out the month still being collected and reports it apart", () => {
   const g = groc();
   const b = basketChange(g);
