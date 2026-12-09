@@ -13,6 +13,7 @@ import { deriveFuel, deriveInflation, deriveJobs, nextHoliday, statusFor } from 
 import { districtsFor, stateById } from "./areas.js";
 import { deriveWeather, weatherUrl } from "./weather.js";
 import { todayMY } from "./format.js";
+import { discoverApi } from "./discover-data.js";
 
 const TIMEOUT_MS = 12000;
 const WEATHER_SAVED_MAX_MS = 6 * 3600 * 1000;
@@ -124,5 +125,6 @@ export function createData({ fetchFn = (...a) => globalThis.fetch(...a), store =
       return { id: "districts", value: list, status, reason: null, meta: meta("districts", { observed, updated }) };
     },
   };
+  Object.assign(api, discoverApi({ dated, unavailable }));   // Discover screen figures (discover-data.js)
   return api;
 }
