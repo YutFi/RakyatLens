@@ -7,14 +7,14 @@ All class and variable names start with `rl-` / `--rl-` so they cannot clash wit
 
 ## 1. Direction
 
-Modern, calm, glossy in the way recent iPhone interfaces are: frosted-glass bars, soft depth, rounded shapes, smooth short motion.
+Modern, calm, glossy in the way recent iPhone interfaces are: frosted-glass bars, soft highlights across the top of surfaces, rounded shapes, smooth short motion. Colours are the blue, red and yellow of the Malaysian flag (colours only; see section 3).
 It must read as a consumer app, not a statistics site. The owner's rules: user friendly, not over-complicated, not redundant.
 In practice: one idea per card, one primary action per screen, no repeated numbers, no decoration that does not help.
 
 ## 2. Logo
 
-A lens ring with three rising bars inside, on a navy tile. Original artwork; it does not use any government emblem, flag
-element, or the original site's branding. Wordmark: "Rakyat" plus "Lens" in a second colour, Inter SemiBold drawn as outlines.
+A yellow lens ring with a red handle and three rising white bars inside, on a glossy flag-blue tile. Original artwork; it does not use any government emblem, flag
+element, or the original site's branding. Wordmark: "Rakyat" in deep blue (cream on dark) plus "Lens" in red (yellow on dark), Inter SemiBold drawn as outlines.
 
 | File | Use |
 |---|---|
@@ -27,7 +27,7 @@ element, or the original site's branding. Wordmark: "Rakyat" plus "Lens" in a se
 | `brand/og-image.png` | Link previews (1200 x 630) |
 
 Rules: keep clear space of at least half the mark's width; do not recolour, stretch, add shadows or put it on a busy photo;
-the dark lockup has a thin outline so the navy tile stays visible on dark surfaces. Always call the app "RakyatLens", one word.
+the dark lockup has a thin light outline so the blue tile stays visible on dark surfaces. Always call the app "RakyatLens", one word.
 Where the app might be mistaken for an official source, add "Independent. Not a government service." (Settings > About, social card).
 
 To regenerate: `python3 tools/brand/make_wordmark.py <Inter-SemiBold.otf> | python3 tools/brand/build_logos.py`, then `node tools/brand/build_icons.mjs`.
@@ -36,23 +36,26 @@ To regenerate: `python3 tools/brand/make_wordmark.py <Inter-SemiBold.otf> | pyth
 
 | Role | Light | Dark |
 |---|---|---|
-| Page background `--rl-bg` | warm cream `#faf7f2` | deep navy `#0b121c` |
-| Card surface `--rl-surface` | `#fffdf9` | `#121c2a` |
-| Sunken / input `--rl-surface-2` | `#f3eee5` | `#182436` |
-| Text `--rl-text` | navy ink `#12213b` | warm white `#f2eee6` |
-| Secondary / hint text | `#4b5565` / `#666054` | `#bcc4cf` / `#929dac` |
-| Primary (links, buttons, active tab) | teal `#0f766e` | bright teal `#2dd4bf` |
-| Hero card (the one big answer) | navy `#0b2545` | `#12335f` |
+| Page background `--rl-bg` | warm cream `#f8f6f1` | deep blue-black `#070a1c` |
+| Card surface `--rl-surface` | `#fffefb` | `#0f1431` |
+| Sunken / input `--rl-surface-2` | `#f0ede6` | `#171d45` |
+| Text `--rl-text` | deep blue ink `#0d1233` | warm white `#f4f1ea` |
+| Secondary / hint text | `#474b63` / `#5a5c72` | `#c0c4dc` / `#9298bb` |
+| Primary (links, buttons, active tab) | blue `#1a2fa8` | light blue `#8ea6ff` |
+| Hero card (the one big answer) | blue gradient `#1a2fa8` to `#010066`, yellow accents | `#2434b0` to `#0a1163` |
+| Highlight on the hero card | flag yellow `#ffcc00` | same |
 
-Brand palette: navy 950/900/800, teal 700/600/400, emerald 700/400, cream 50/100/200 (raw `--rl-navy-*` etc.). Components use only the
-semantic tokens, so dark mode needs no extra rules. Emerald is for "good / live" meanings and the logo handle; do not add more hues.
-Dark mode uses deep navy rather than pure black, so cream text and teal accents stay soft.
+**The palette comes from the Malaysian flag, as colours only.** Blue is the main colour (flag blue `#010066` for the deepest tone), yellow (`#ffcc00`) is the highlight, red (`#c8161d`, `#ff3b3f`) is a small accent in the logo and for official warnings. White and warm cream carry the surfaces. The app does not use the flag, the crescent and star, the stripes, or any official emblem, and must not be arranged so it reads as the flag or as an official service. There is no green anywhere in the palette.
 
-**Data status chips** (always icon + word, never colour alone): Live (radio), Latest (check), Historical (history),
-Estimate (calculator), Official warning (triangle-alert), Not available (dashed outline). They map to the status values in ARCHITECTURE.md.
+Brand palette in tokens: blue 950/900/800/700/400, red 700/600/500, yellow 400/300, cream 50/100/200 (raw `--rl-blue-*` etc.). Components use only the
+semantic tokens, so dark mode needs no extra rules. Red is not used for body text or large areas; yellow is not used for text on light surfaces (it fails contrast), only on blue or dark areas.
+Dark mode uses deep blue-black rather than pure black, so cream text and the light-blue primary stay soft.
 
-**Contrast.** Run `node tools/brand/check_contrast.mjs` after any colour change. It checks 82 pairs in both themes: all text at 4.5:1 or better
-(including text on glass over the strongest background glow and on the hero card's sheen), focus ring and input edges at 3:1 or better.
+**Data status chips** (always icon + word, never colour alone): Live (radio, blue), Latest (check, pale blue), Historical (history, grey),
+Estimate (calculator, yellow), Official warning (triangle-alert, red), Not available (dashed outline). They map to the status values in ARCHITECTURE.md.
+
+**Contrast.** Run `node tools/brand/check_contrast.mjs` after any colour change. It checks 116 pairs in both themes: all text at 4.5:1 or better
+(including text on glass over each background glow, on cards with their gloss, on the top of a button, and on the hero card's lightest corner with gloss and yellow glow), focus ring and input edges at 3:1 or better.
 Last run: all pass. This is a calculation from the token values; screen testing on real devices is Stage 6.
 
 ## 4. Type
@@ -79,7 +82,9 @@ It switches itself off, leaving a solid surface, when any of these is true:
 2. the device asks for reduced transparency or more contrast;
 3. the user turns on **Simple look** (`<html data-glass="off">`, saved as `rl.glass`).
 
-The soft teal and blue glow behind the page (`--rl-glow`) is the only gradient in the layout; it is what gives the glass something to blur.
+The faint blue, red and yellow glow behind the page (`--rl-glow`) is what gives the glass something to blur.
+
+**Gloss.** To get the polished iOS finish without extra weight, three surfaces carry a soft white highlight band across their top half (a CSS gradient, no images): the hero card (`--rl-gloss-hero`), primary buttons (`--rl-gloss-btn`) and ordinary cards (`--rl-gloss-card`, very faint in dark mode). Each also has a 1 px light top edge. Gloss is decoration only: text contrast is checked against the glossed colour, and it stays on when blur is off because it is just a gradient.
 If the app feels slow on a device, Simple look removes all blur at once.
 
 ## 7. Controls every screen needs
@@ -112,7 +117,7 @@ To add an icon: add its name to `tools/brand/build_icon_sprite.py`, run it, comm
 ## 10. Accessibility checklist for every new screen
 
 - Contrast per section 3; no information by colour alone.
-- Visible focus ring on everything focusable (`:focus-visible`, 3 px, blue distinct from the brand teal).
+- Visible focus ring on everything focusable (`:focus-visible`, 3 px: blue in light mode, yellow in dark mode and on the hero card).
 - Landmarks (`header`, `main`, `nav`), one `h1`, headings in order; `aria-pressed` on toggle buttons, `aria-current="page"` on the active tab.
 - Works at 200% zoom and in BM; no text smaller than 13 px; input font 16 px or larger so iOS does not zoom.
 - Respects reduced motion, reduced transparency and dark mode without extra code (use the tokens).

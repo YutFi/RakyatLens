@@ -41,12 +41,19 @@ const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p);
 let fail = 0, n = 0;
 for (const [name, v] of Object.entries(themes)) {
   const C = k => parse(v[k], v);
-  // Worst-case colour behind glass: page background with the strongest glow colour on top.
-  const glowRgb = name === "light" ? [45, 212, 191, 0.24] : [46, 105, 190, 0.30];
-  const behind = { bg: C("--rl-bg"), "bg+glow": over(glowRgb, C("--rl-bg")) };
+  // Worst-case colour behind glass: the page background with each glow colour on top (blue, red, yellow).
+  const rgbaIn = (str) => [...str.matchAll(/rgb\((\d+) (\d+) (\d+) \/ ([\d.]+)\)/g)].map(m => [+m[1], +m[2], +m[3], +m[4]]);
+  const glows = rgbaIn(v["--rl-glow"]);
+  const behind = { bg: C("--rl-bg") };
+  glows.forEach((g, i) => { behind["bg+glow" + (i + 1)] = over(g, C("--rl-bg")); });
   const glass = Object.fromEntries(Object.entries(behind).map(([k, b]) => ["glass over " + k, over(C("--rl-glass-bg"), b)]));
-  const surfaces = { bg: C("--rl-bg"), surface: C("--rl-surface"), "surface-2": C("--rl-surface-2"), ...glass };
-  const heroSheen = over([45, 212, 191, 0.28], C("--rl-hero-bg"));
+  const cardGloss = rgbaIn(v["--rl-gloss-card"])[0];
+  const surfaces = { bg: C("--rl-bg"), surface: C("--rl-surface"), "surface-2": C("--rl-surface-2"),
+    "card gloss": over(cardGloss, C("--rl-surface")), ...glass };
+  // Hero card: lightest corner of the gradient, plus the white gloss band, plus the yellow glow on top of both.
+  const heroGloss = over(rgbaIn(v["--rl-gloss-hero"])[0], C("--rl-hero-top"));
+  const yellowGlow = [255, 204, 0, 0.18];
+  const heroWorst = over(yellowGlow, heroGloss);
   const check = (label, fg, bg, min) => {
     n++; const r = ratio(fg, bg);
     if (r < min) { fail++; console.log(`FAIL [${name}] ${label}: ${r.toFixed(2)} < ${min}`); }
@@ -57,14 +64,17 @@ for (const [name, v] of Object.entries(themes)) {
   check("on-primary on primary", C("--rl-on-primary"), C("--rl-primary"), 4.5);
   check("on-primary on primary-hover", C("--rl-on-primary"), C("--rl-primary-hover"), 4.5);
   check("primary on surface-2 (active tab)", C("--rl-primary"), C("--rl-surface-2"), 4.5);
+  const btnGloss = over([255, 255, 255, 0.22], C("--rl-primary"));
+  check("on-primary on primary + gloss (button top)", C("--rl-on-primary"), btnGloss, 4.5);
   check("hero text on hero bg", C("--rl-hero-text"), C("--rl-hero-bg"), 4.5);
-  check("hero text on hero sheen", C("--rl-hero-text"), heroSheen, 4.5);
+  check("hero text on hero top + gloss", C("--rl-hero-text"), heroGloss, 4.5);
+  check("hero text on hero top + gloss + yellow glow", C("--rl-hero-text"), heroWorst, 4.5);
   check("hero accent on hero bg", C("--rl-hero-accent"), C("--rl-hero-bg"), 4.5);
   for (const s of ["live", "latest", "historical", "estimate", "warning"])
     check(`chip ${s}`, C(`--rl-${s}-fg`), C(`--rl-${s}-bg`), 4.5);
   for (const sn of ["bg", "surface"]) check(`chip unavailable on ${sn}`, C("--rl-unavailable-fg"), surfaces[sn], 4.5);
   for (const [sn, s] of Object.entries(surfaces)) check(`focus ring on ${sn}`, C("--rl-focus"), s, 3);
-  check("focus ring on hero (uses hero text colour)", C("--rl-hero-text"), C("--rl-hero-bg"), 3);
+  check("focus ring on hero (uses hero accent colour)", C("--rl-hero-accent"), C("--rl-hero-bg"), 3);
   for (const sn of ["bg", "surface"]) check(`input edge on ${sn}`, C("--rl-border-strong"), surfaces[sn], 3);
 }
 console.log(fail ? `${fail} of ${n} pairs FAILED` : `All ${n} contrast pairs pass (light + dark).`);

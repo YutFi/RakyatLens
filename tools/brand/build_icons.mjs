@@ -32,12 +32,13 @@ for (const j of jobs) {
 // Social card 1200x630 (Open Graph / link previews).
 const mark = svg("logo-mark.svg").replace("<svg ", '<svg width="200" height="200" ');
 const page = await browser.newPage({ viewport: { width: 1200, height: 630 } });
-await page.setContent(`<body style="margin:0;width:1200px;height:630px;background:#0b2545;color:#fbf6ec;font-family:Inter,system-ui,sans-serif;position:relative;overflow:hidden">
-  <div style="position:absolute;right:-180px;top:-220px;width:720px;height:720px;border-radius:50%;background:radial-gradient(closest-side,rgba(45,212,191,.35),transparent)"></div>
+await page.setContent(`<body style="margin:0;width:1200px;height:630px;background:linear-gradient(155deg,#1a2fa8 0%,#0d1a8c 55%,#010066 100%);color:#fbf6ec;font-family:Inter,system-ui,sans-serif;position:relative;overflow:hidden">
+  <div style="position:absolute;right:-180px;top:-220px;width:720px;height:720px;border-radius:50%;background:radial-gradient(closest-side,rgba(110,140,255,.4),transparent)"></div>
+  <div style="position:absolute;left:0;top:0;width:1200px;height:300px;background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,0))"></div>
   <div style="position:absolute;left:96px;top:120px">${mark}</div>
-  <div style="position:absolute;left:96px;top:370px;font-size:96px;font-weight:700;letter-spacing:-2px">Rakyat<span style="color:#34d399">Lens</span></div>
-  <div style="position:absolute;left:100px;top:490px;font-size:44px;font-weight:500;color:#cfe9e4">Malaysia, Made Useful.</div>
-  <div style="position:absolute;left:100px;top:566px;font-size:24px;color:#9fb4c9">Independent. Not a government service.</div></body>`);
+  <div style="position:absolute;left:96px;top:370px;font-size:96px;font-weight:700;letter-spacing:-2px">Rakyat<span style="color:#ffcc00">Lens</span></div>
+  <div style="position:absolute;left:100px;top:490px;font-size:44px;font-weight:500;color:#e6ebff">Malaysia, Made Useful.</div>
+  <div style="position:absolute;left:100px;top:566px;font-size:24px;color:#b9c4f5">Independent. Not a government service.</div></body>`);
 await page.screenshot({ path: join(dir, "og-image.png") });
 await browser.close();
 console.log("icons written to", dir);

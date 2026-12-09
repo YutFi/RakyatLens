@@ -82,7 +82,7 @@ a { color: var(--rl-primary); text-underline-offset: 0.2em; }
 /* ---------- Cards ---------- */
 .rl-card {
   position: relative;
-  background: var(--rl-surface);
+  background: var(--rl-gloss-card), var(--rl-surface);   /* a faint highlight across the top, like glass */
   border: 1px solid var(--rl-border);
   border-radius: var(--rl-radius-lg);
   padding: var(--rl-space-4);
@@ -93,22 +93,22 @@ a { color: var(--rl-primary); text-underline-offset: 0.2em; }
 .rl-card__title { display: flex; align-items: center; gap: var(--rl-space-2); font-size: var(--rl-text-sm);
   font-weight: var(--rl-weight-medium); color: var(--rl-text-2); margin: 0 0 var(--rl-space-2); }
 
-/* The navy "answer of the day" card on Home. One per screen. */
+/* The blue "answer of the day" card on Home. One per screen. Glossy: gradient fill plus a highlight band. */
 .rl-hero {
   position: relative; overflow: hidden;
   color: var(--rl-hero-text);
-  background: var(--rl-hero-bg);
+  background: var(--rl-gloss-hero), var(--rl-hero-fill);
   border-radius: var(--rl-radius-xl);
   padding: var(--rl-space-5);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.18), var(--rl-shadow);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.3), inset 0 -1px 0 rgb(0 0 0 / 0.15), 0 10px 28px rgb(1 0 102 / 0.25);
 }
-.rl-hero::after {   /* soft teal sheen, decorative */
+.rl-hero::after {   /* soft yellow glow, decorative */
   content: ""; position: absolute; inset: -40% -20% auto auto; width: 70%; aspect-ratio: 1;
-  background: radial-gradient(closest-side, rgb(45 212 191 / 0.28), transparent);
+  background: radial-gradient(closest-side, rgb(255 204 0 / 0.18), transparent);
   pointer-events: none;
 }
 .rl-hero > * { position: relative; z-index: 1; }
-.rl-hero :focus-visible { outline-color: var(--rl-hero-text); }   /* the blue ring is too dark on navy */
+.rl-hero :focus-visible { outline-color: var(--rl-hero-accent); }   /* the blue ring is too dark on the blue card */
 .rl-hero .rl-card__title { color: inherit; }
 .rl-hero a, .rl-hero .rl-stat__source { color: var(--rl-hero-text); }
 
@@ -125,16 +125,17 @@ a { color: var(--rl-primary); text-underline-offset: 0.2em; }
   display: inline-flex; align-items: center; justify-content: center; gap: var(--rl-space-2);
   min-height: var(--rl-touch); min-width: var(--rl-touch); padding: 0 var(--rl-space-5);
   font: inherit; font-weight: var(--rl-weight-medium); text-decoration: none; cursor: pointer;
-  color: var(--rl-on-primary); background: var(--rl-primary);
+  color: var(--rl-on-primary); background: var(--rl-gloss-btn), var(--rl-primary);   /* glossy pill */
   border: 1px solid transparent; border-radius: var(--rl-radius-pill);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.28), 0 1px 2px rgb(0 0 0 / 0.15);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.4), 0 2px 6px rgb(26 47 168 / 0.3);
   transition: transform var(--rl-dur-fast) var(--rl-ease-out), background-color var(--rl-dur-fast) var(--rl-ease-out);
   -webkit-tap-highlight-color: transparent;
 }
-.rl-btn:hover { background: var(--rl-primary-hover); }
+.rl-btn:hover { background: var(--rl-gloss-btn), var(--rl-primary-hover); }
 .rl-btn:active { transform: scale(0.97); }
-.rl-btn--secondary { color: var(--rl-text); background: var(--rl-surface-2); border-color: var(--rl-border); box-shadow: none; }
+.rl-btn--secondary { color: var(--rl-text); background: var(--rl-surface-2); border-color: var(--rl-border); box-shadow: var(--rl-glass-shine); }
 .rl-btn--secondary:hover { background: var(--rl-border); }
+.rl-btn--secondary:active { background: var(--rl-border); }
 .rl-btn--quiet { color: var(--rl-primary); background: transparent; box-shadow: none; padding: 0 var(--rl-space-3); }
 .rl-btn--quiet:hover { background: var(--rl-surface-2); }
 .rl-btn[disabled], .rl-btn[aria-disabled="true"] { opacity: 0.55; cursor: not-allowed; transform: none; }
