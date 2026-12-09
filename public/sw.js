@@ -313,8 +313,10 @@
    v97: grocery prices accept the collector's real shape (the basket index is null for the month still being collected).
    v98 (Stage 7): the Explorer page says "RakyatLens Explorer" instead of the original product name; canonical and
    Open Graph URLs point at the workers.dev address.
-   v99: Home Today parts (Heads-up strip, groceries card, rain strip, card order); live hazard feeds (cache "no-store") are never intercepted or stored. */
-const VERSION    = "rakyatlens-v99";
+   v99: pop-up sheet (sheet.js, styles in components.css); Discover is a grid of hero cards that open their content in that
+   pop-up; app.js skips rebuilding a screen when only the address was edited in place.
+   v100: Home Today parts (Heads-up strip, groceries card, rain strip, card order); live hazard feeds (cache "no-store") are never intercepted or stored. */
+const VERSION    = "rakyatlens-v100";
 const SHELL      = `${VERSION}-shell`;
 const API_CACHE  = `${VERSION}-api`;
 const KEEP       = new Set([SHELL, API_CACHE]);
@@ -336,6 +338,7 @@ const SHELL_ASSETS = [
   "/rl/ask-answer.js",
   "/rl/ask-view.js",
   "/rl/share-ui.js",
+  "/rl/sheet.js",
   "/rl/area-priority.js",
   "/rl/i18n/ask.en.js",
   "/rl/i18n/ask.ms.js",
