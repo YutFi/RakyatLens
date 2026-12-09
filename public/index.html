@@ -1,587 +1,74 @@
-<!DOCTYPE html>
-<html lang="en-MY">
+<!doctype html>
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Malaysia at a Glance | Live Government Open Data</title>
-<meta name="description" content="Live weather, fuel prices, economic statistics and public transport from Malaysia's Government Open API.">
-<meta name="theme-color" id="tc" content="#0a0c10">
-<meta name="color-scheme" content="dark light">
+<title>RakyatLens | Malaysia, Made Useful</title>
+<meta name="description" content="Plain answers from Malaysia's public data: petrol prices, weather, inflation and more, in English and Bahasa Melayu. Independent and not a government service.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f6f5f2" media="(prefers-color-scheme: light)" data-color="#f6f5f2">
+<meta name="theme-color" content="#121214" media="(prefers-color-scheme: dark)" data-color="#121214">
 <link rel="manifest" href="/manifest.webmanifest">
-<!-- Resource hints: weather + geocoding go to these origins on almost every
-     load; opening the connections early overlaps the ~120ms DNS+TLS with the
-     HTML/CSS download instead of serialising behind first render. -->
-<link rel="preconnect" href="https://api.data.gov.my" crossorigin>
-<link rel="preconnect" href="https://api.open-meteo.com" crossorigin>
-<link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="icon" href="/favicon.ico" sizes="any">
-<link rel="icon" href="/icons/favicon-32.png" type="image/png" sizes="32x32">
-<link rel="icon" href="/icons/icon-192.png" type="image/png" sizes="192x192">
-<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Malaysia at a Glance">
-<!-- The original project shipped a Chrome origin-trial token bound to its own domain. Removed: it only works on that origin. The experimental on-device summary degrades to model defaults without it. -->
-<!-- SEO: canonical + social sharing (OG/Twitter) -->
+<link rel="icon" href="/brand/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/brand/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="/brand/apple-touch-icon.png">
 <link rel="canonical" href="https://rakyatlens.example/">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="Malaysia at a Glance">
-<meta property="og:title" content="Malaysia at a Glance | Live Government Open Data">
-<meta property="og:description" content="Live weather, fuel prices, economic statistics and public transport from Malaysia's Government Open API.">
+<meta property="og:site_name" content="RakyatLens">
+<meta property="og:title" content="RakyatLens | Malaysia, Made Useful">
+<meta property="og:description" content="Plain answers from Malaysia's public data, in English and Bahasa Melayu. Independent and not a government service.">
 <meta property="og:url" content="https://rakyatlens.example/">
-<meta property="og:image" content="https://rakyatlens.example/og-image.png">
+<meta property="og:image" content="https://rakyatlens.example/brand/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:locale" content="en_MY">
 <meta property="og:locale:alternate" content="ms_MY">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Malaysia at a Glance | Live Government Open Data">
-<meta name="twitter:description" content="Live weather, fuel prices, economic statistics and public transport from Malaysia's Government Open API.">
-<meta name="twitter:image" content="https://rakyatlens.example/og-image.png">
-<meta name="robots" content="index, follow, max-image-preview:large">
-<script type="application/ld+json">
-{"@context":"https://schema.org","@type":"WebSite","name":"Malaysia at a Glance","url":"https://rakyatlens.example/","description":"Live weather, fuel prices, economic statistics and public transport from Malaysia's Government Open API.","inLanguage":["en-MY","ms-MY"],"publisher":{"@type":"Organization","name":"Malaysia at a Glance","url":"https://rakyatlens.example/"}}
-</script>
-<!-- DataCatalog: the site is a dashboard over published datasets, so the
-     honest schema type is a catalogue of Datasets, not an Article or a
-     TouristDestination. This is also what Google's dataset vertical reads.
-     Only files actually served at these URLs are listed, each pointing at its
-     own JSON distribution; sourceOrganization credits the upstream publisher
-     rather than implying this site produced the figures. license cites the
-     source portal's terms (data.gov.my publishes under CC BY 4.0) and creator
-     is this site, which assembles and republishes the datasets. -->
-<script type="application/ld+json">
-{"@context":"https://schema.org","@type":"DataCatalog","name":"Malaysia at a Glance","url":"https://rakyatlens.example/","description":"Live Malaysian government open data - weather, fuel prices, groceries, population, economy, elections and public transport - collected from api.data.gov.my and republished as plain JSON.","inLanguage":["en-MY","ms-MY"],"publisher":{"@type":"Organization","name":"Malaysia at a Glance","url":"https://rakyatlens.example/"},"isAccessibleForFree":true,"license":"https://creativecommons.org/licenses/by/4.0/","dataset":[{"@type":"Dataset","name":"Trend radar","description":"Top trending issues in Malaysia with fact-check status, bilingual titles and source links.","url":"https://rakyatlens.example/#radar-band","creator":{"@type":"Organization","name":"Malaysia at a Glance","url":"https://rakyatlens.example/"},"license":"https://creativecommons.org/licenses/by/4.0/","distribution":{"@type":"DataDownload","encodingFormat":"application/json","contentUrl":"https://rakyatlens.example/radar.json"}},{"@type":"Dataset","name":"Population and constituency socioeconomics","description":"State, district and constituency population estimates with median income, poverty, inequality and labour-force figures per parliamentary and state seat.","url":"https://rakyatlens.example/#population","creator":{"@type":"Organization","name":"Malaysia at a Glance","url":"https://rakyatlens.example/"},"license":"https://creativecommons.org/licenses/by/4.0/","distribution":{"@type":"DataDownload","encodingFormat":"application/json","contentUrl":"https://rakyatlens.example/geo.json"},"sourceOrganization":{"@type":"GovernmentOrganization","name":"Department of Statistics Malaysia"}},{"@type":"Dataset","name":"Election results","description":"Latest parliamentary, state assembly and by-election results per seat with candidates, votes, majority and party.","url":"https://rakyatlens.example/#election-sub","creator":{"@type":"Organization","name":"Malaysia at a Glance","url":"https://rakyatlens.example/"},"license":"https://creativecommons.org/licenses/by/4.0/","distribution":{"@type":"DataDownload","encodingFormat":"application/json","contentUrl":"https://rakyatlens.example/election.json"},"sourceOrganization":{"@type":"GovernmentOrganization","name":"Suruhanjaya Pilihan Raya Malaysia"}},{"@type":"Dataset","name":"Retail fuel and grocery prices","description":"Weekly RON95, RON97 and diesel pump prices and the PriceCatcher grocery basket by item, state and district.","url":"https://rakyatlens.example/#fuel","creator":{"@type":"Organization","name":"Malaysia at a Glance","url":"https://rakyatlens.example/"},"license":"https://creativecommons.org/licenses/by/4.0/","distribution":{"@type":"DataDownload","encodingFormat":"application/json","contentUrl":"https://rakyatlens.example/prices.json"},"sourceOrganization":{"@type":"GovernmentOrganization","name":"Ministry of Domestic Trade and Cost of Living"}},{"@type":"Dataset","name":"Daily series forecasts","description":"14-day projections for daily count series that beat a naive baseline in backtesting, each with an 80% band and its measured gain.","url":"https://rakyatlens.example/","creator":{"@type":"Organization","name":"Malaysia at a Glance","url":"https://rakyatlens.example/"},"license":"https://creativecommons.org/licenses/by/4.0/","distribution":{"@type":"DataDownload","encodingFormat":"application/json","contentUrl":"https://rakyatlens.example/forecasts.json"}},{"@type":"Dataset","name":"Rapid KL service alerts","description":"Latest myRapid PULSE LRT, MRT, monorail and bus disruption alert with title, excerpt, link and MYT timestamp.","url":"https://rakyatlens.example/#hazards","creator":{"@type":"Organization","name":"Malaysia at a Glance","url":"https://rakyatlens.example/"},"license":"https://creativecommons.org/licenses/by/4.0/","distribution":{"@type":"DataDownload","encodingFormat":"application/json","contentUrl":"https://rakyatlens.example/rapid_alerts.json"},"sourceOrganization":{"@type":"Organization","name":"Rapid Rail"}}]}
-</script>
-<!-- Chart.js and Leaflet used to load here, deferred. Deferred still means
-     downloaded during load and executed before DOMContentLoaded, so 112 KB
-     compressed (~344 KB parsed) landed inside the window Lighthouse measures
-     as blocking time - for a chart and a map that are always below the fold.
-     They are now injected on first use by loadVendor() in app.js, which keeps
-     the SRI hashes; the service worker still precaches both in SHELL_ASSETS,
-     so the on-demand load is a cache hit and offline use is unaffected. -->
-<link rel="stylesheet" href="/styles.css">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="RakyatLens">
+<link rel="preconnect" href="https://api.open-meteo.com" crossorigin>
+<!-- boot.js applies the saved theme, language and look before the first paint (no flash). -->
+<script src="/rl/boot.js"></script>
+<link rel="stylesheet" href="/rl/tokens.css">
+<link rel="stylesheet" href="/rl/components.css">
+<link rel="stylesheet" href="/rl/app.css">
+<script type="module" src="/rl/app.js"></script>
 </head>
-<body>
-<a class="skip" href="#main" data-i18n="Skip to content">Skip to content</a>
+<body class="rl-app">
+<a class="rl-skip" href="#view" data-i18n="skip">Skip to content</a>
 
-<!-- Icon sprite. Referenced by <use href="#i-…"> via ico() in the script;
-     every symbol is stroke-only so it takes its colour and weight from .ico. -->
-<svg class="ico-sprite" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"><defs>
-  <symbol id="i-weather" viewBox="0 0 24 24"><path d="M17.4 15.6H7.9a4.4 4.4 0 0 1 .3-8.8 5.5 5.5 0 0 1 10.2 1.4 3.6 3.6 0 0 1-1 7.4Z"/><path d="M8.8 18.6v1.9M12.5 18.2v3M16.2 18.6v1.9"/></symbol>
-  <symbol id="i-fuel" viewBox="0 0 24 24"><path d="M3 21h12"/><path d="M4.5 21V5a2 2 0 0 1 2-2h5a2 2 0 0 1 2 2v16"/><path d="M6.5 10h5"/><path d="M13.5 9H16a1.5 1.5 0 0 1 1.5 1.5V16a1.5 1.5 0 0 0 3 0v-5.6L18 7.7"/></symbol>
-  <symbol id="i-basket" viewBox="0 0 24 24"><path d="M3 9h18l-1.7 9.3a2 2 0 0 1-2 1.7H6.7a2 2 0 0 1-2-1.7Z"/><path d="M8.5 9 11 3.8"/><path d="M15.5 9 13 3.8"/><path d="M9.5 13v3"/><path d="M14.5 13v3"/></symbol>
-  <symbol id="i-population" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20a6 6 0 0 1 12 0"/><path d="M16.2 5.6a3.2 3.2 0 0 1 0 6.1"/><path d="M17.6 14.4A6 6 0 0 1 21 20"/></symbol>
-  <symbol id="i-economy" viewBox="0 0 24 24"><path d="M3 17.5 8.6 12l3.5 3.5L21 6.5"/><path d="M15 6.5h6v6"/></symbol>
-  <symbol id="i-vote" viewBox="0 0 24 24"><path d="M7 3h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/><path d="M9 8h6"/><path d="M9 12h6"/><path d="m8 17 2-2 4 4"/></symbol>
-  <symbol id="i-finance" viewBox="0 0 24 24"><path d="M4 8.5h13"/><path d="M14 5.5l3 3-3 3"/><path d="M20 15.5H7"/><path d="M10 12.5l-3 3 3 3"/></symbol>
-  <symbol id="i-health" viewBox="0 0 24 24"><path d="M20.4 6.8a4.9 4.9 0 0 0-7 0L12 8.2l-1.4-1.4a4.9 4.9 0 1 0-7 7l7.7 7.7a1 1 0 0 0 1.4 0l7.7-7.7a4.9 4.9 0 0 0 0-7Z"/></symbol>
-  <symbol id="i-mobility" viewBox="0 0 24 24"><path d="M5 13.6l1.5-4.5a2 2 0 0 1 1.9-1.4h7.2a2 2 0 0 1 1.9 1.4l1.5 4.5"/><path d="M4.6 13.6h14.8a1.6 1.6 0 0 1 1.6 1.6V17a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-1.8a1.6 1.6 0 0 1 1.6-1.6Z"/><circle cx="7.4" cy="18" r="1.5"/><circle cx="16.6" cy="18" r="1.5"/></symbol>
-  <symbol id="i-transport" viewBox="0 0 24 24"><rect x="5" y="3.2" width="14" height="13" rx="3"/><path d="M5 10.2h14"/><path d="M9 13.3h.01M15 13.3h.01"/><path d="M7.5 20l1.8-3.8M16.5 20l-1.8-3.8"/></symbol>
-  <symbol id="i-live" viewBox="0 0 24 24"><path d="M20 10.5c0 5.2-6.3 10.4-7.4 11.3a1 1 0 0 1-1.2 0C10.3 20.9 4 15.7 4 10.5a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10.3" r="2.8"/></symbol>
-  <symbol id="i-traffic" viewBox="0 0 24 24"><path d="M4 18.5 8 4m6 14.5L10 4m8.5 14.5L20.5 4"/><path d="M3.5 18.5h17"/><path d="M8 4h8"/></symbol>
-  <symbol id="i-quake" viewBox="0 0 24 24"><path d="M2 12h3l2.5-7 3.5 14 3-10 2 3h6"/></symbol>
-  <symbol id="i-flood" viewBox="0 0 24 24"><path d="M3 13.5c2.5-1.2 4.5-1.2 7 0s4.5 1.2 7 0 2.5-1.2 4 0"/><path d="M3 18c2.5-1.2 4.5-1.2 7 0s4.5 1.2 7 0 2.5-1.2 4 0"/><path d="M12 3.5 7.2 8.3a3.4 3.4 0 0 0 6.8 0Z"/></symbol>
-  <symbol id="i-temp" viewBox="0 0 24 24"><path d="M14 14.8V5a2 2 0 1 0-4 0v9.8a4.5 4.5 0 1 0 4 0Z"/><path d="M12 9.5v5.8"/></symbol>
-  <symbol id="i-ev" viewBox="0 0 24 24"><path d="M13.2 2.5 4.8 13.4H11l-.9 8.1 8.4-10.9H12.3l.9-8.1Z"/></symbol>
-  <symbol id="i-warn" viewBox="0 0 24 24"><path d="M10.3 4.4 2.7 17.5A2 2 0 0 0 4.4 20.5h15.2a2 2 0 0 0 1.7-3L13.7 4.4a2 2 0 0 0-3.4 0Z"/><path d="M12 9.5v4.2"/><path d="M12 17.2h.01"/></symbol>
-  <symbol id="i-air" viewBox="0 0 24 24"><path d="M4 9.5h8.2a3.2 3.2 0 1 0-3.2-3.2"/><path d="M4 14h13a3 3 0 1 1-3 3"/><path d="M4 18.5h5.5"/></symbol>
-  <symbol id="i-share" viewBox="0 0 24 24"><circle cx="18" cy="5.2" r="2.8"/><circle cx="6" cy="12" r="2.8"/><circle cx="18" cy="18.8" r="2.8"/><path d="m8.5 10.6 7-4M8.5 13.4l7 4"/></symbol>
-  <symbol id="i-pin" viewBox="0 0 24 24"><line x1="12" y1="17" x2="12" y2="22"/><path d="M5 17h14v-1.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V6h1a1 1 0 0 0 0-2H8a1 1 0 0 0 0 2h1v4.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24Z"/></symbol>
-  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.3"/><path d="M15.4 15.4 20 20"/></symbol>
-  <symbol id="i-bus" viewBox="0 0 24 24"><rect x="4" y="3.5" width="16" height="13" rx="2.5"/><path d="M4 10.2h16"/><path d="M8 13.4h.01M16 13.4h.01"/><path d="M6.8 16.5V19M17.2 16.5V19"/></symbol>
-  <symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 21.8a6.5 6.5 0 0 1-6.5-6.5c0-2.4 1.1-4.4 2.3-5.9.4-.5 1.2-.3 1.3.4.1 1 .5 1.8 1.1 2.3.4-2.6 1.7-5 3.7-7 .4-.4 1.1-.2 1.2.4.5 3.2 3.4 5.3 3.4 9.8a6.5 6.5 0 0 1-6.5 6.5Z"/><path d="M12 21.8a3 3 0 0 1-3-3c0-1.6 1.2-2.6 2.1-4.1.3-.6 1.1-.6 1.4 0 .9 1.5 2.5 2.5 2.5 4.1a3 3 0 0 1-3 3Z"/></symbol>
-  <symbol id="i-tourism" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a13.5 13.5 0 0 1 0 18 13.5 13.5 0 0 1 0-18Z"/><path d="m10.4 12.6 4.4-1.4-1.4 4.4-2-1.5-1.4-1.5 2-1.4Z"/></symbol>
-  <symbol id="i-map" viewBox="0 0 24 24"><path d="M12 21s-7-5.6-7-11a7 7 0 1 1 14 0c0 5.4-7 11-7 11Z"/><circle cx="12" cy="10" r="2.7"/></symbol>
-  <!-- Today in brief: a written summary of numbers already on the page, so a
-       document with a couple of lines of copy rather than a chart or a bell. -->
-  <symbol id="i-brief" viewBox="0 0 24 24"><path d="M6.5 3.5h8.2L19 7.8v12.7H6.5Z"/><path d="M14.4 3.6v4.3h4.4"/><path d="M9.4 12.4h6.2M9.4 15.6h6.2M9.4 18.8h3.6"/></symbol>
-  <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol>
-  <!-- Travel Outlook. It borrowed i-flame from the Trend Radar, which reads
-       as "trending" and collided with the radar band directly below it. -->
-  <symbol id="i-suitcase" viewBox="0 0 24 24"><rect x="3" y="7.5" width="18" height="12.5" rx="2.5"/><path d="M9 7.5V5.4a1.6 1.6 0 0 1 1.6-1.6h2.8A1.6 1.6 0 0 1 15 5.4v2.1"/><path d="M3 13.2h18"/><path d="M9.6 13.2v1.6M14.4 13.2v1.6"/></symbol>
-  <!-- Condition icons for the "Next few hours" card. One per WMO class (see
-       WMO_SPRITE in app.js); i-weather stays as the section icon and the
-       fallback. Same stroke-only construction as every other symbol here, so
-       they inherit colour and weight from .ico, and the cloud body is the
-       same path across the cloudy states so the icon reads as one family. -->
-  <symbol id="i-wx-clear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.8v2.4M12 18.8v2.4M21.2 12h-2.4M5.2 12H2.8M18.5 5.5l-1.7 1.7M7.2 16.8l-1.7 1.7M18.5 18.5l-1.7-1.7M7.2 7.2 5.5 5.5"/></symbol>
-  <symbol id="i-wx-partly" viewBox="0 0 24 24"><circle cx="8.6" cy="8.1" r="3.1"/><path d="M8.6 3.1v1.4M8.6 11.7v.5M13.6 8.1h-1.4M5 8.1H3.6M12.1 4.6l-1 1M5.1 11.6l-1 1M4.1 4.6l1 1"/><path d="M18.4 20.4h-7.9a3.7 3.7 0 0 1 .2-7.4 4.6 4.6 0 0 1 8.5 1.2 3 3 0 0 1-.8 6.2Z"/></symbol>
-  <symbol id="i-wx-overcast" viewBox="0 0 24 24"><path d="M15.6 12.4a4.6 4.6 0 0 0-8.5-1.2"/><path d="M17.4 18.6H7.9a4.4 4.4 0 0 1 .3-8.8 5.5 5.5 0 0 1 10.2 1.4 3.6 3.6 0 0 1-1 7.4Z"/></symbol>
-  <symbol id="i-wx-fog" viewBox="0 0 24 24"><path d="M17.4 13.6H7.9a4.4 4.4 0 0 1 .3-8.8 5.5 5.5 0 0 1 10.2 1.4 3.6 3.6 0 0 1-1 7.4Z"/><path d="M5 17h14M7 20.2h10"/></symbol>
-  <symbol id="i-wx-drizzle" viewBox="0 0 24 24"><path d="M17.4 15.6H7.9a4.4 4.4 0 0 1 .3-8.8 5.5 5.5 0 0 1 10.2 1.4 3.6 3.6 0 0 1-1 7.4Z"/><path d="M9.6 18.8v1.5M14.4 18.8v1.5"/></symbol>
-  <symbol id="i-wx-rain" viewBox="0 0 24 24"><path d="M17.4 15.6H7.9a4.4 4.4 0 0 1 .3-8.8 5.5 5.5 0 0 1 10.2 1.4 3.6 3.6 0 0 1-1 7.4Z"/><path d="M8.8 18.6v2.6M12.5 18.2v3.3M16.2 18.6v2.6"/></symbol>
-  <symbol id="i-wx-showers" viewBox="0 0 24 24"><path d="M17.4 14.4H7.9a4.4 4.4 0 0 1 .3-8.8 5.5 5.5 0 0 1 10.2 1.4 3.6 3.6 0 0 1-1 7.4Z"/><path d="m9.4 17.4-1.2 3.4M13 17.4l-1.2 3.4M16.6 17.4l-1.2 3.4"/></symbol>
-  <symbol id="i-wx-storm" viewBox="0 0 24 24"><path d="M17.4 14.2H7.9a4.4 4.4 0 0 1 .3-8.8 5.5 5.5 0 0 1 10.2 1.4 3.6 3.6 0 0 1-1 7.4Z"/><path d="M13.4 15.8 9.8 20.4h3.1l-.7 3"/></symbol>
-  <symbol id="i-wx-snow" viewBox="0 0 24 24"><path d="M17.4 14.4H7.9a4.4 4.4 0 0 1 .3-8.8 5.5 5.5 0 0 1 10.2 1.4 3.6 3.6 0 0 1-1 7.4Z"/><path d="M9.2 18.4h.01M12.5 20.4h.01M15.8 18.4h.01M12.5 17.4h.01"/></symbol>
-  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16M15 4v16"/></symbol>
-</defs></svg>
-
-<header>
-  <div class="hd">
-    <div class="brand">
-      <img class="mark" src="/icons/icon.svg" alt="" width="42" height="42">
-      <div>
-        <h1>Malaysia at a Glance</h1>
-        <p>Malaysia Open Data · api.data.gov.my</p>
-      </div>
-    </div>
-    <div class="hd-r">
-      <span class="badge" id="net" hidden><span class="pulse"></span><span id="net-t">Online</span></span>
-      <span class="badge" id="stamp"><span class="pulse"></span><span id="stamp-t">Loading…</span></span>
-      <button class="btn" id="lang" aria-label="BM - Bahasa Melayu">BM</button>
-      <button class="btn" id="textsize" aria-label="A⁺ - Larger text">A⁺</button>
-      <button class="btn" id="theme" aria-label="Theme">🌓</button>
-      <button class="btn" id="install" aria-label="Install Malaysia at a Glance as an app">⬇ <span data-i18n="Install app">Install app</span></button>
-      <button class="btn btn-a btn-ico" id="refresh" aria-label="Refresh all data" title="Refresh all data">
-        <span id="ref-ico">↻</span>
-      </button>
-    </div>
+<header class="rl-header rl-glass">
+  <a class="rl-header__brand" href="#/home" aria-label="RakyatLens">
+    <img class="rl-logo rl-logo--light" src="/brand/logo-horizontal.svg" alt="RakyatLens" width="160" height="32">
+    <img class="rl-logo rl-logo--dark" src="/brand/logo-horizontal-dark.svg" alt="" width="160" height="32">
+  </a>
+  <!-- Language switch: shows both languages and marks the current one; the label is bilingual on purpose. -->
+  <div class="rl-header__lang rl-seg" role="group" aria-label="Language / Bahasa">
+    <button class="rl-seg__btn" type="button" lang="en" data-lang="en" aria-pressed="true">EN</button>
+    <button class="rl-seg__btn" type="button" lang="ms" data-lang="ms" aria-pressed="false">BM</button>
   </div>
-  <div id="bar"><i></i></div>
 </header>
 
-<nav class="sections" aria-label="Sections">
-  <ul id="navlist">
-    <li hidden><a href="#radar-band" id="nav-radar-band"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-flame"/></svg> Trending</a></li>
-    <li><a href="#hazards" id="nav-hazards"><span class="dot" id="dot-hazards"></span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-warn"/></svg> Warnings<span class="nav-badge" id="badge-hazards" hidden></span></a></li>
-    <li><a href="#weather" id="nav-weather"><span class="dot" id="dot-weather"></span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-weather"/></svg> Weather</a></li>
-    <li><a href="#fuel" id="nav-fuel"><span class="dot" id="dot-fuel"></span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-fuel"/></svg> Household</a></li>
-    <li><a href="#population" id="nav-population"><span class="dot" id="dot-population"></span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-population"/></svg> People</a></li>
-    <li><a href="#economy" id="nav-economy"><span class="dot" id="dot-economy"></span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-economy"/></svg> Economy</a></li>
-    <li><a href="#finance" id="nav-finance"><span class="dot" id="dot-finance"></span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-finance"/></svg> Finance</a></li>
-    <li><a href="#mobility" id="nav-mobility"><span class="dot" id="dot-mobility"></span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-mobility"/></svg> Vehicles</a></li>
-    <li><a href="#transport" id="nav-transport"><span class="dot" id="dot-transport"></span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-transport"/></svg> Transport</a></li>
-  </ul>
-</nav>
-
-<!-- Live traffic marquee: crowd-sourced road reports scrolling under the
-     nav. Loaded independently (not a section sub-block); hidden until data
-     arrives. -->
-<div class="traffic-band" id="traffic-band">
-  <span class="traffic-tag" aria-hidden="true"><svg class="ico"><use href="#i-traffic"/></svg></span>
-  <div class="traffic-mq" id="traffic-mq" role="marquee" aria-label="Live traffic reports"><span class="skel" style="display:block;width:46%;height:13px;margin:0"></span></div>
-  <!-- WCAG 2.2.2 (Pause, Stop, Hide): anything that moves automatically for
-       more than five seconds needs a mechanism to stop it. Hovering pauses the
-       ticker, but hover does not exist on touch and does not help someone who
-       simply finds the movement hard to read past - so the control has to be a
-       real, reachable button. State lives in data-paused on the band. -->
-  <button type="button" class="traffic-pause" id="traffic-pause"
-          aria-pressed="false" aria-label="Pause the traffic ticker" title="Pause">
-    <span aria-hidden="true">⏸</span>
-  </button>
-</div>
-
-<div class="wrap">
-  <div class="hero">
-    <div class="hero-copy">
-      <h2 data-i18n="Today in Malaysia">Today in Malaysia</h2>
-      <p data-i18n="hero">Weather, fuel prices, warnings and transport updates for your area - fetched live
-         from the Malaysian Government Open API.</p>
-      <div class="hero-loc-row">
-        <div class="hero-loc" id="hero-loc" aria-label="Your selected location">
-          <button class="btn btn-a" id="hero-loc-try"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-live"/></svg> <span data-i18n="use my location">use my location</span></button>
-        </div>
-        <span class="sr" id="hero-loc-status" role="status" aria-live="polite"></span>
-        <div class="pos-util">
-          <label class="sr" for="pos-q" data-i18n="Postcode lookup">Postcode lookup</label>
-          <span class="pos-ico" aria-hidden="true"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-search"/></svg></span>
-          <span class="inp-wrap">
-            <input class="inp" id="pos-q" placeholder="Postcode, city or state…" data-i18n-placeholder="Postcode, city or state…" autocomplete="off"
-                   role="combobox" aria-haspopup="listbox" aria-controls="pos-panel" aria-expanded="false">
-            <button type="button" class="inp-x" id="pos-clear" aria-label="Clear postcode search" data-i18n-aria="Clear postcode search" tabindex="-1">✕</button>
-          </span>
-          <span class="pos-count" id="pos-count"></span>
-          <div class="pos-panel" id="pos-panel" hidden></div>
-        </div>
-      </div>
-      <!-- Next-hours weather prose for the detected area. Slim card right under
-           the location row and above the brief - right-now weather before the
-           daily digest. Composed deterministically from the Open-Meteo hourly
-           data (rain probability, WMO code, temperature); hidden until both a
-           location and hourly data exist. -->
-      <section class="brief" id="wx-prose" aria-labelledby="wx-prose-h">
-        <div class="brief-h">
-          <div class="sec-ico" aria-hidden="true"><svg class="ico" style="width:20px;height:20px" aria-hidden="true" focusable="false"><use href="#i-weather"/></svg></div>
-          <h3 id="wx-prose-h" data-i18n="Next few hours">Next few hours</h3>
-          <span class="brief-note" id="wx-prose-note"></span>
-        </div>
-        <p id="wx-prose-body"><span class="skel" style="display:block;width:92%;height:14px;margin:5px 0"></span><span class="skel" style="display:block;width:58%;height:14px;margin:7px 0 0"></span></p>
-      </section>
-      <!-- Daily briefing. Hidden until insights.json produces grounded bullets;
-           a missing, stale or empty file leaves no trace on the page. -->
-      <section class="brief" id="brief-band" aria-labelledby="brief-h">
-        <div class="brief-h">
-          <div class="sec-ico" aria-hidden="true"><svg class="ico" style="width:20px;height:20px" aria-hidden="true" focusable="false"><use href="#i-brief"/></svg></div>
-          <h3 id="brief-h" data-i18n="Today in brief">Today in brief</h3>
-          <span class="brief-note" id="brief-note"></span>
-        </div>
-        <ul class="brief-list" id="brief-list"><li><span class="skel" style="display:block;width:88%;height:18px;margin:0"></span></li><li><span class="skel" style="display:block;width:70%;height:18px;margin:0"></span></li><li><span class="skel" style="display:block;width:79%;height:18px;margin:0"></span></li><li><span class="skel" style="display:block;width:60%;height:18px;margin:0"></span></li><li><span class="skel" style="display:block;width:52%;height:18px;margin:0"></span></li></ul>
-      </section>
-    </div>
-    <!-- Travel Outlook occupies the hero's right column - the slot the 8-card
-         KPI strip used to hold. Those cards were links into sections the nav
-         already reaches; the next peak travel periods are planning info the
-         visitor cannot get anywhere else on the page, and belong above the
-         fold beside the briefing they extend. Fed by travel.json via
-         LOADERS.travel, which loadAll()/primeCached() run eagerly. -->
-    <section class="radar-band travel-band" id="travel-band" aria-labelledby="travel-h">
-    <div class="radar-band-h">
-      <div class="radar-band-t">
-        <div class="sec-ico" aria-hidden="true"><svg class="ico" style="width:20px;height:20px" aria-hidden="true" focusable="false"><use href="#i-suitcase"/></svg></div>
-        <div>
-          <h3 id="travel-h" data-i18n="Travel Outlook">Travel Outlook</h3>
-          <p data-i18n="Upcoming peak travel windows for Malaysia - school breaks, public holidays and long weekends - with what to expect and how to plan around them.">Upcoming peak travel windows for Malaysia - school breaks, public holidays and long weekends - with what to expect and how to plan around them.</p>
-          <details class="meta">
-            <summary data-i18n="Data source &amp; methodology">Data source &amp; methodology</summary>
-            <p data-i18n="Peak periods are derived from the official holiday calendar (JPM BKPP gazette via the mycal API, mirrored into slow.json) and the KPM school calendar. The dates themselves are never guessed: a weekly collector sends only the upcoming holidays and school breaks to Gemini, which writes the plain-language outlook and tips; if the model is unavailable a deterministic fallback from the same calendar is served instead, so the card always renders.">Peak periods are derived from the official holiday calendar (JPM BKPP gazette via the mycal API, mirrored into slow.json) and the KPM school calendar. The dates themselves are never guessed: a weekly collector sends only the upcoming holidays and school breaks to Gemini, which writes the plain-language outlook and tips; if the model is unavailable a deterministic fallback from the same calendar is served instead, so the card always renders.</p>
-            <ul><li><code>holiday calendar (source not configured yet)</code></li><li><code>travel.json (KV, collector off)</code></li></ul>
-          </details>
-        </div>
-      </div>
-    </div>
-    <span class="sec-time" id="time-travel"></span>
-    <!-- Holiday + school chips, part of the travel band: the same calendar
-         the outlook is built from. Shown once slow.json loads; "today"
-         highlights, otherwise the next holiday applying to the visitor's
-         state (fallback: national), and whether KPM schools are on break. -->
-    <!-- The "next holiday" and school chips open a small list: the chip
-         answers "when is the next one", the panel answers "and after that?"
-         without sending anyone to a calendar. Buttons, not spans, so they are
-         keyboard reachable and announce their expanded state. -->
-    <div class="hol-row" id="hol-band">
-      <span class="hol-chip" id="hol-today" hidden></span>
-      <span class="hol-pop">
-        <button type="button" class="hol-chip hol-next" id="hol-next" hidden
-                aria-expanded="false" aria-controls="hol-next-panel"></button>
-        <div class="hol-panel" id="hol-next-panel" hidden></div>
-      </span>
-      <span class="hol-pop">
-        <button type="button" class="hol-chip hol-school" id="hol-school" hidden
-                aria-expanded="false" aria-controls="hol-school-panel"></button>
-        <div class="hol-panel" id="hol-school-panel" hidden></div>
-      </span>
-    </div>
-    <div id="body-travel"><div class="card"><div class="card-b"><div class="skel-travel-track"><span class="skel" style="display:block;width:26%;height:14px;margin:2px 0 8px"></span><span class="skel" style="display:block;width:86%;height:13px;margin:8px 0"></span><span class="skel" style="display:block;width:62%;height:13px;margin:8px 0 0"></span></div><div class="skel-travel-ctl"><span class="skel" style="display:block;width:48px;height:44px;margin:0"></span><span class="skel" style="display:block;width:48px;height:44px;margin:0"></span></div><div class="skel skel-travel-tips"></div></div></div></div>
-    </section>
+<div class="rl-wrap" id="rl-offline-wrap">
+  <div class="rl-banner" id="rl-offline" role="status" hidden>
+    <svg class="rl-icon" aria-hidden="true"><use href="/rl/icons.svg#wifi-off"/></svg>
+    <span data-i18n="offline">You are offline. Showing saved data where we have it.</span>
   </div>
-
-  <section class="radar-band is-folded" id="radar-band" aria-labelledby="radar-h">
-    <div class="radar-band-h">
-      <div class="radar-band-t">
-        <div class="sec-ico" aria-hidden="true"><svg class="ico" style="width:20px;height:20px" aria-hidden="true" focusable="false"><use href="#i-flame"/></svg></div>
-        <div>
-          <h3 id="radar-h" data-i18n="Trend Radar">Trend Radar</h3>
-          <p id="radar-desc" data-i18n="The hottest issues and viral claims circulating in Malaysia right now - each verified against real sources.">The hottest issues and viral claims circulating in Malaysia right now - each verified against real sources.</p>
-        </div>
-      </div>
-      <div class="radar-band-ctl">
-        <span class="radar-count" id="radar-when"></span>
-        <span class="radar-count" id="radar-count" aria-live="polite"></span>
-        <button class="btn" id="radar-prev" aria-label="Previous issues">‹</button>
-        <button class="btn" id="radar-next" aria-label="Next issues">›</button>
-        <!-- Trending is 430px of cards sitting between the nav and the first
-             data section, so it starts folded to its headline and remembers
-             whichever way you leave it. -->
-        <button class="btn" id="radar-toggle" aria-expanded="false"
-                aria-controls="radar-track">Show</button>
-      </div>
-    </div>
-    <p class="radar-fold-note" data-i18n="Folded - trending issues and breaking news load with the page; Show opens the carousel.">Folded - trending issues and breaking news load with the page; Show opens the carousel.</p>
-    <div class="radar-subbar">
-      <div class="radar-modes" id="radar-modes" role="tablist" aria-label="Trend radar view mode">
-        <button class="rm-btn active" id="rm-viral" role="tab" aria-selected="true" data-mode="viral"><span class="rm-icon" aria-hidden="true">🔥</span> <span data-i18n="Viral &amp; Fact-Checks">Viral &amp; Fact-Checks</span></button>
-        <button class="rm-btn" id="rm-breaking" role="tab" aria-selected="false" data-mode="breaking"><span class="rm-icon" aria-hidden="true">⚡</span> <span data-i18n="Breaking News">Breaking News</span></button>
-      </div>
-      <div class="radar-filters" id="radar-filters" role="group" aria-label="Filter trend radar"></div>
-    </div>
-    <div class="radar-track" id="radar-track" tabindex="0" aria-label="Trending issues carousel">
-      <div class="card" style="flex:0 0 320px;min-height:200px"><div class="card-b">
-        <div class="skel" style="width:86%"></div><div class="skel" style="width:64%"></div>
-        <div class="skel" style="width:72%"></div>
-      </div></div>
-    </div>
-  </section>
-
-  <main id="main">
-    <section id="hazards" aria-labelledby="h-hazards">
-      <div class="sec-h">
-        <div class="sec-ico" aria-hidden="true"><svg class="ico" style="width:20px;height:20px" aria-hidden="true" focusable="false"><use href="#i-warn"/></svg></div>
-        <div><h2 id="h-hazards">Warnings &amp; Hazards</h2>
-          <p>Everything currently on issue for Malaysia - severe-weather warnings, earthquakes within 500 km, river gauges above their flood thresholds, the latest Rapid KL service alert, and live air quality across the major cities. Live only; nothing here is historical.</p>
-          <details class="meta">
-            <summary>Data source &amp; methodology</summary>
-            <p>Six feeds in one view. MET publishes severe-weather warnings and a global earthquake list, and USGS publishes a worldwide M2.5+ feed; earthquakes from both are filtered to within 500 km of Malaysia and to the last 24 hours. Both sources are needed: MET's list stopped updating (on 15 Aug 2026 its newest event was six days old and it was missing that morning's M6.9 in North Sumatra, 268 km from the Perak coast), while USGS is live within minutes but has no notion of distance-to-Malaysia, which is computed here against a list of coastal anchors. Duplicates - the same rupture reported by both - are collapsed, MET's row winning because it carries the local bearing. The window is 24 hours, the same promise the rest of this section makes: if nothing has happened, the section says so rather than keeping an older event on screen. Measured against USGS over the year to 17 Aug 2026, 88 events fall inside 500 km on 76 separate days, so that window has something to show roughly one day in five. Warnings and earthquakes share one card carousel - filterable by weather, earthquakes, your area or marine - with flood-risk stations riding in the same deck under All Malaysia. Flood risk is JPS gauge telemetry, counting only stations that reported within 24 hours, and keeps its own tile because it mounts a map. The latest Rapid KL service alert (myrapid.com.my PULSE, behind Incapsula, fetched through the r.jina.ai reader) rides in the deck as one card, newest post only. Air quality is Open-Meteo's hourly model (free, open, keyless - the official APIMS feed blocks non-browser clients) polled for 18 major cities: every city always shows as a comparison card in its own tile, and the deck only gains an alert card when the worst city is Unhealthy (US AQI 101+).</p>
-            <ul><li><code>GET /weather/warning</code></li><li><code>GET /weather/warning/earthquake</code></li><li><code>GET earthquake.usgs.gov 2.5_week.geojson (via /api/quakes)</code></li><li><code>GET publicinfobanjir.water.gov.my latestreadingstrendabc.json (via /api/flood)</code></li><li><code>GET myrapid.com.my PULSE via r.jina.ai (via /api/rapid-alerts)</code></li><li><code>GET air-quality-api.open-meteo.com (via /api/aqi)</code></li></ul>
-          </details>
-        </div>
-        <span class="sec-time" id="time-hazards"></span>
-      </div>
-      <div id="body-hazards"><div class="hz-strip"><div class="hz-tile"><div class="card-b"><div class="skel" style="width:70%"></div><div class="skel" style="width:46%"></div></div></div><div class="hz-tile"><div class="card-b"><div class="skel" style="width:70%"></div><div class="skel" style="width:46%"></div></div></div><div class="hz-tile"><div class="card-b"><div class="skel" style="width:70%"></div><div class="skel" style="width:46%"></div></div></div></div></div>
-      
-    </section>
-    <section id="weather" aria-labelledby="h-weather">
-      <div class="sec-h">
-        <div class="sec-ico" aria-hidden="true"><svg class="ico" style="width:20px;height:20px" aria-hidden="true" focusable="false"><use href="#i-weather"/></svg></div>
-        <div><h2 id="h-weather">Weather</h2>
-          <p>Live current conditions at your location on a map, plus the seven-day MET outlook for every state, district and town in Malaysia.</p>
-          <details class="meta">
-            <summary>Data source &amp; methodology</summary>
-            <p>Live conditions come from Open-Meteo (free, open data, no key) at the selected location's coordinates, with the map pinning that location; when it is unreachable the card falls back to MET's day-0 forecast, honestly labelled. The seven-day outlook comes from MET Malaysia, covering 360 locations from states down to individual towns and highland resorts. Warnings and earthquakes moved to the Warnings &amp; Hazards section above.</p>
-            <ul><li><code>GET /weather/forecast</code></li><li><code>GET api.open-meteo.com (current conditions)</code></li></ul>
-          </details>
-        </div>
-        <span class="sec-time" id="time-weather"></span>
-      </div>
-      <div id="body-weather"><div class="mb"><div class="card"><div class="card-h"><div class="skel" style="width:32%"></div></div><div class="card-b"><div class="skel" style="width:94%"></div><div class="skel" style="width:72%"></div></div></div></div><div class="grid g2 mb"><div class="card"><div class="card-h"><div class="skel" style="width:38%"></div></div><div class="card-b"><div class="skel skel-chart"></div><div class="skel skel-table"></div></div></div><div class="card"><div class="card-h"><div class="skel" style="width:42%"></div></div><div class="card-b"><div class="skel" style="width:94%"></div><div class="skel" style="width:72%"></div><div class="skel skel-table"></div></div></div></div><div class="card"><div class="card-h"><div class="skel" style="width:30%"></div></div><div class="card-b"><div class="skel" style="width:94%"></div><div class="skel" style="width:72%"></div><div class="skel skel-table"></div></div></div></div>
-      
-    </section>
-    <section id="fuel" aria-labelledby="h-fuel">
-      <div class="sec-h">
-        <div class="sec-ico" aria-hidden="true"><svg class="ico" style="width:20px;height:20px" aria-hidden="true" focusable="false"><use href="#i-fuel"/></svg></div>
-        <div><h2 id="h-fuel">Household</h2>
-          <p>What a household pays - weekly retail fuel prices, the PriceCatcher groceries basket, and how Malaysian household income has grown over time.</p>
-          <details class="meta">
-            <summary>Data source &amp; methodology</summary>
-            <p>Fuel prices are set weekly by the Ministry of Finance and take effect every Thursday; they are fetched server-side-filtered to the price level series. Groceries are a fixed basket of everyday items priced daily by KPDN enumerators - the Groceries block below carries the full methodology. Household income comes from the Household Income Survey.</p>
-            <ul><li><code>GET /data-catalogue?id=fuelprice</code></li><li><code>GET /data-catalogue?id=hh_income</code></li></ul>
-          </details>
-        </div>
-        <span class="sec-time" id="time-fuel"></span>
-      </div>
-      <div id="body-fuel"><div class="grid g2 mb"><div class="card"><div class="card-h"><div class="skel" style="width:40%"></div></div><div class="card-b"><div class="skel skel-chart"></div><div class="skel skel-table"></div></div></div><div class="card"><div class="card-h"><div class="skel" style="width:34%"></div></div><div class="card-b"><div class="skel" style="width:94%"></div><div class="skel" style="width:72%"></div><div class="skel" style="width:86%"></div><div class="skel skel-table"></div></div></div></div><div class="card"><div class="card-h"><div class="skel" style="width:28%"></div></div><div class="card-b"><div class="skel" style="width:94%"></div><div class="skel" style="width:72%"></div><div class="skel" style="width:86%"></div><div class="skel skel-table"></div></div></div></div>
-            <!-- Groceries: a merged sub-block of its parent section. -->
-      <div class="sec-sub" id="prices-sub" aria-labelledby="h-prices">
-        <div class="sec-h">
-          <div class="sec-ico" aria-hidden="true"><svg class="ico" style="width:20px;height:20px" aria-hidden="true" focusable="false"><use href="#i-basket"/></svg></div>
-          <div><h3 id="h-prices" style="font-size:17px" data-i18n="Groceries">Groceries</h3>
-            <p data-i18n="What food actually costs on the shelf - a fixed basket of everyday items priced daily by KPDN enumerators at supermarkets, mini markets and wet markets in every district.">What food actually costs on the shelf - a fixed basket of everyday items priced daily by KPDN enumerators at supermarkets, mini markets and wet markets in every district.</p>
-            <details class="meta">
-              <summary data-i18n="Data source &amp; methodology">Data source &amp; methodology</summary>
-              <p data-i18n="PriceCatcher records the shelf price of ~340 items at ~2,100 premises nationwide. It is not on the OpenAPI (id=pricecatcher returns 404) - it is published only as monthly Parquet, so a daily GitHub Action aggregates 13 months of it into prices.json. The trend is a Jevons index (geometric mean of price relatives) over items priced in every month, so the basket cannot drift. It is equal-weighted, not CPI: DOSM publishes no per-item expenditure weights at this granularity. The district figure is a spatial price level - each item's local median over its national median - so a district is not penalised for stocking a different slice of the basket.">PriceCatcher records the shelf price of ~340 items at ~2,100 premises nationwide. It is not on the OpenAPI (id=pricecatcher returns 404) - it is published only as monthly Parquet, so a daily GitHub Action aggregates 13 months of it into prices.json. The trend is a Jevons index (geometric mean of price relatives) over items priced in every month, so the basket cannot drift. It is equal-weighted, not CPI: DOSM publishes no per-item expenditure weights at this granularity. The district figure is a spatial price level - each item's local median over its national median - so a district is not penalised for stocking a different slice of the basket.</p>
-              <ul><li><code>GET storage.data.gov.my/pricecatcher/pricecatcher_YYYY-MM.parquet</code></li><li><code>GET storage.data.gov.my/pricecatcher/lookup_item.parquet</code></li><li><code>GET storage.data.gov.my/pricecatcher/lookup_premise.parquet</code></li></ul>
-            </details>
-          </div>
-          <span class="sec-time" id="time-prices"></span>
-        </div>
-        <div id="body-prices"><div class="card"><div class="card-b"><div class="skel" style="width:94%"></div><div class="skel" style="width:72%"></div><div class="skel" style="width:86%"></div><div class="skel" style="width:60%"></div><div class="skel skel-chart"></div></div></div></div>
-      </div>
-    </section>
-    <section id="population" aria-labelledby="h-population">
-      <div class="sec-h">
-        <div class="sec-ico" aria-hidden="true"><svg class="ico" style="width:20px;height:20px" aria-hidden="true" focusable="false"><use href="#i-population"/></svg></div>
-        <div><h2 id="h-population">People</h2>
-          <p>Who lives in Malaysia and how they are doing - DOSM population estimates from 1970 to now, broken down by state, district and constituency with per-seat income, poverty, inequality and unemployment, plus the Health block below on blood donations, organ pledges and PeKa B40 screenings.</p>
-          <details class="meta">
-            <summary>Data source &amp; methodology</summary>
-            <p>DOSM's annual population estimates, published to 1 January each year in thousands of people. The national series comes over OpenDOSM; state, district and constituency estimates are Parquet-only on DOSM's storage host and arrive through geo.json, which a weekly GitHub Action regenerates. The constituency tables carry no age bands, so the citizen count is a proxy for an electorate, not a voting-age population. Income, poverty, inequality and labour-force figures per seat come from the Household Income Survey and Labour Force Survey through the OpenAPI.</p>
-            <ul><li><code>GET /opendosm?id=population_malaysia&amp;filter=overall@age</code></li><li><code>GET storage.dosm.gov.my/population/population_state.parquet</code></li><li><code>GET storage.dosm.gov.my/population/population_district.parquet</code></li><li><code>GET storage.dosm.gov.my/population/population_parlimen.parquet</code></li><li><code>GET storage.dosm.gov.my/population/population_dun.parquet</code></li><li><code>GET /data-catalogue?id=hh_income_parlimen</code></li><li><code>GET /data-catalogue?id=hh_income_dun</code></li><li><code>GET /data-catalogue?id=hh_poverty_parlimen</code></li><li><code>GET /data-catalogue?id=hh_poverty_dun</code></li><li><code>GET /data-catalogue?id=hh_inequality_parlimen</code></li><li><code>GET /data-catalogue?id=hh_inequality_dun</code></li><li><code>GET /data-catalogue?id=lfs_parlimen</code></li><li><code>GET /data-catalogue?id=lfs_dun</code></li></ul>
-          </details>
-        </div>
-        <span class="sec-time" id="time-population"></span>
-      </div>
-      <div id="body-places"><div class="card"><div class="card-b"><div class="skel" style="width:94%"></div><div class="skel" style="width:72%"></div><div class="skel" style="width:86%"></div><div class="skel" style="width:60%"></div><div class="skel skel-chart"></div></div></div></div>
-            <!-- Election Results: a merged sub-block of its parent section. -->
-      <div class="sec-sub" id="election-sub" aria-labelledby="h-election">
-        <div class="sec-h">
-          <div class="sec-ico" aria-hidden="true"><svg class="ico" style="width:20px;height:20px" aria-hidden="true" focusable="false"><use href="#i-vote"/></svg></div>
-          <div><h3 id="h-election" style="font-size:17px" data-i18n="Election Results">Election Results</h3>
-            <p data-i18n="Latest results from the Election Commission's MySPRSemak portal - the most recent general election, state election and by-election, with every constituency's winner, votes and party colour.">Latest results from the Election Commission's MySPRSemak portal - the most recent general election, state election and by-election, with every constituency's winner, votes and party colour.</p>
-            <details class="meta">
-              <summary data-i18n="Data source &amp; methodology">Data source &amp; methodology</summary>
-              <p data-i18n="Results are crawled from the Election Commission's official MySPRSemak lookup (mysprsemak.spr.gov.my) - its own JSON API behind the constituency search. The collector keeps only the latest election per category (parliamentary, state assembly, by-election) since published results never change; it runs manually after each new election. Parliamentary and state seats shown by party colour; the winner carries a check.">Results are crawled from the Election Commission's official MySPRSemak lookup (mysprsemak.spr.gov.my) - its own JSON API behind the constituency search. The collector keeps only the latest election per category (parliamentary, state assembly, by-election) since published results never change; it runs manually after each new election. Parliamentary and state seats shown by party colour; the winner carries a check.</p>
-              <ul><li><code>POST mysprsemak.spr.gov.my/semakan/keputusan/keputusanPru</code></li>
-              <li><code>POST mysprsemak.spr.gov.my/semakan/keputusan/keputusanPruDun</code></li>
-              <li><code>POST mysprsemak.spr.gov.my/semakan/keputusan/keputusanPrk</code></li></ul>
-            </details>
-          </div>
-          <span class="sec-time" id="time-election"></span>
-        </div>
-        <div id="body-election"><div class="card"><div class="card-b"><div class="skel" style="width:94%"></div><div class="skel" style="width:72%"></div><div class="skel" style="width:86%"></div><div class="skel" style="width:60%"></div></div></div></div>
-      </div>
-            <!-- Health & Donations: a merged sub-block of its parent section. -->
-
-      <div class="sec-sub" id="health-sub" aria-labelledby="h-health">
-        <div class="sec-h">
-          <div class="sec-ico" aria-hidden="true"><svg class="ico" style="width:20px;height:20px" aria-hidden="true" focusable="false"><use href="#i-health"/></svg></div>
-          <div><h3 id="h-health" style="font-size:17px" data-i18n="Health & Donations">Health &amp; Donations</h3>
-            <p data-i18n="Blood donations by blood type, organ pledges and PeKa B40 health screenings - published daily by the Ministry of Health.">Blood donations by blood type, organ pledges and PeKa B40 health screenings - published daily by the Ministry of Health.</p>
-            <details class="meta">
-              <summary data-i18n="Data source &amp; methodology">Data source &amp; methodology</summary>
-              <p data-i18n="The Ministry of Health publishes these three daily series through the government data catalogue. Donations carry a blood-type breakdown and are charted for the last three years; organ pledges run from 2009 and PeKa B40 screenings from 2019, both shown in full.">The Ministry of Health publishes these three daily series through the government data catalogue. Donations carry a blood-type breakdown and are charted for the last three years; organ pledges run from 2009 and PeKa B40 screenings from 2019, both shown in full.</p>
-              <ul><li><code>GET /data-catalogue?id=blood_donations</code></li><li><code>GET /data-catalogue?id=organ_pledges</code></li><li><code>GET /data-catalogue?id=pekab40_screenings</code></li></ul>
-            </details>
-          </div>
-          <span class="sec-time" id="time-health"></span>
-        </div>
-        <div id="body-health"><div class="card"><div class="card-b"><div class="skel" style="width:94%"></div><div class="skel" style="width:72%"></div><div class="skel" style="width:86%"></div><div class="skel" style="width:60%"></div><div class="skel skel-chart"></div></div></div></div>
-      </div>
-    </section>
-    <section id="economy" aria-labelledby="h-economy">
-      <div class="sec-h">
-        <div class="sec-ico" aria-hidden="true"><svg class="ico" style="width:20px;height:20px" aria-hidden="true" focusable="false"><use href="#i-economy"/></svg></div>
-        <div><h2 id="h-economy">Economy</h2>
-          <p>Department of Statistics Malaysia - headline and core inflation, inflation by state, the monthly unemployment rate, quarterly real GDP, and foreign direct investment.</p>
-          <details class="meta">
-            <summary>Data source &amp; methodology</summary>
-            <p>Headline and core CPI are monthly national indices; the state series is each state's overall index, shown here as year-on-year inflation. Labour-force figures are monthly, real GDP and FDI flows are quarterly - all from OpenDOSM. The EPF dividend card comes from the general data catalogue.</p>
-            <ul><li><code>GET /opendosm?id=cpi_core</code></li><li><code>GET /opendosm?id=cpi_headline&amp;filter=overall@division</code></li><li><code>GET /opendosm?id=cpi_state&amp;filter=overall@division</code></li><li><code>GET /opendosm?id=lfs_month</code></li><li><code>GET /opendosm?id=gdp_qtr_real</code></li><li><code>GET /opendosm?id=fdi_flows</code></li><li><code>GET /data-catalogue?id=epf_dividend</code></li></ul>
-          </details>
-        </div>
-        <span class="sec-time" id="time-economy"></span>
-      </div>
-      <div id="body-economy"><div class="card"><div class="card-b"><div class="skel" style="width:94%"></div><div class="skel" style="width:72%"></div><div class="skel" style="width:86%"></div><div class="skel" style="width:60%"></div><div class="skel skel-chart"></div></div></div></div>
-            <!-- Tourism: a merged sub-block of its parent section. -->
-      <div class="sec-sub" id="tourism-sub" aria-labelledby="h-tourism">
-        <div class="sec-h">
-          <div class="sec-ico" aria-hidden="true"><svg class="ico" style="width:20px;height:20px" aria-hidden="true" focusable="false"><use href="#i-tourism"/></svg></div>
-          <div><h3 id="h-tourism" style="font-size:17px" data-i18n="Tourism">Tourism</h3>
-            <p data-i18n="Monthly international visitor arrivals to Malaysia - the top 51 countries of nationality, with year-on-year growth and the year-to-date picture - plus quarterly hotel performance by state (occupancy rate, average room rate, guests).">Monthly international visitor arrivals to Malaysia - the top 51 countries of nationality, with year-on-year growth and the year-to-date picture - plus quarterly hotel performance by state (occupancy rate, average room rate, guests).</p>
-            <details class="meta">
-              <summary data-i18n="Data source &amp; methodology">Data source &amp; methodology</summary>
-              <p data-i18n="Tourism Malaysia publishes a monthly top-51 arrivals table as a PDF on data.tourism.gov.my. The files are public - no login - and a monthly GitHub Action extracts the table with pymupdf into tourism.json. Growth columns compare against the same month in 2025 and 2019 (pre-pandemic). Hotel data comes from the quarterly Paid Accommodation Survey infographic (occupancy rate, room rate and guests for all 16 states, current quarter vs a year earlier), extracted by a quarterly collector into hotel.json. Data provided by Tourism Malaysia.">Tourism Malaysia publishes a monthly top-51 arrivals table as a PDF on data.tourism.gov.my. The files are public - no login - and a monthly GitHub Action extracts the table with pymupdf into tourism.json. Growth columns compare against the same month in 2025 and 2019 (pre-pandemic). Hotel data comes from the quarterly Paid Accommodation Survey infographic (occupancy rate, room rate and guests for all 16 states, current quarter vs a year earlier), extracted by a quarterly collector into hotel.json. Data provided by Tourism Malaysia.</p>
-              <ul><li><code>GET data.tourism.gov.my/frontend/pdf/{year}/visitor_arrivals/top_51_{m}_{year}_visitor.pdf</code></li><li><code>GET data.tourism.gov.my/frontend/pdf/{year}/hotel_survey/paid_accommodation/infografik_hotel_Q{q}_{year}.pdf</code></li></ul>
-            </details>
-          </div>
-          <span class="sec-time" id="time-tourism"></span>
-        </div>
-        <div id="body-tourism"><div class="card"><div class="card-b"><div class="skel" style="width:94%"></div><div class="skel" style="width:72%"></div><div class="skel" style="width:86%"></div><div class="skel" style="width:60%"></div><div class="skel skel-chart"></div></div></div></div>
-        <!-- Hotel block ships hidden: it renders only when hotel.json lands
-             (renderHotel un-hides it), so the resting layout is unchanged. -->
-        <div id="body-hotel" hidden><div class="card"><div class="card-b"><div class="skel" style="width:94%"></div><div class="skel" style="width:72%"></div><div class="skel" style="width:86%"></div><div class="skel" style="width:60%"></div></div></div></div>
-      </div>
-    </section>
-    <section id="finance" aria-labelledby="h-finance">
-      <div class="sec-h">
-        <div class="sec-ico" aria-hidden="true"><svg class="ico" style="width:20px;height:20px" aria-hidden="true" focusable="false"><use href="#i-finance"/></svg></div>
-        <div><h2 id="h-finance">Finance</h2>
-          <p>Exchange rates, interest rates and Kijang Emas gold coin prices from Bank Negara Malaysia, plus the pulse of online payments from PayNet - the daily FPX totals and monthly value by payment instrument.</p>
-          <details class="meta">
-            <summary>Data source &amp; methodology</summary>
-            <p>Exchange rates are Bank Negara's reference rates, published four times a trading day (09:00, 11:30, 12:00 and 17:00 MYT). The headline number is the newest published middle reference; the daily chart plots the 12:00 mid-day series; the monthly view is the published monthly average. The 11:30 best-counter rates carry no official midpoint and are not charted. Interest rates cover commercial and investment banks; the OPR comes from Bank Negara's own OpenAPI, which publishes every Monetary Policy Committee decision, so the policy rate is charted beside the commercial base rate that tracks it. FPX figures are PayNet's daily transaction value and volume; payment instruments are the monthly value and count split by debit, credit, charge, cheque and e-money.</p>
-            <ul><li><code>GET /data-catalogue?id=exchangerates</code></li><li><code>GET /data-catalogue?id=exchangerates_daily_0900&amp;filter=middle@rate_type</code></li><li><code>GET /data-catalogue?id=exchangerates_daily_1200&amp;filter=middle@rate_type</code></li><li><code>GET /data-catalogue?id=exchangerates_daily_1700&amp;filter=middle@rate_type</code></li><li><code>GET /data-catalogue?id=interestrates</code></li><li><code>GET /api/bnm?series=opr</code></li><li><code>GET /api/bnm?series=gold</code></li><li><code>GET /data-catalogue?id=trnsc_daily_fpx&amp;filter=both@model</code></li><li><code>GET /data-catalogue?id=payment_instruments</code></li></ul>
-          </details>
-        </div>
-        <span class="sec-time" id="time-finance"></span>
-      </div>
-      <div id="body-finance"><div class="card"><div class="card-b"><div class="skel" style="width:94%"></div><div class="skel" style="width:72%"></div><div class="skel" style="width:86%"></div><div class="skel" style="width:60%"></div><div class="skel skel-chart"></div></div></div></div>
-      
-    </section>
-    <section id="mobility" aria-labelledby="h-mobility">
-      <div class="sec-h">
-        <div class="sec-ico" aria-hidden="true"><svg class="ico" style="width:20px;height:20px" aria-hidden="true" focusable="false"><use href="#i-mobility"/></svg></div>
-        <div><h2 id="h-mobility">Vehicles &amp; Ridership</h2>
-          <p>New vehicle registrations split by fuel type - the EV adoption curve - and daily passenger numbers on every KTMB rail service.</p>
-          <details class="meta">
-            <summary>Data source &amp; methodology</summary>
-            <p>Registrations are counted by the Road Transport Department (JPJ) at first registration and published monthly by fuel type; only all-vehicle totals are charted here. Ridership is KTMB's own daily passenger count per service, published to the previous day.</p>
-            <ul><li><code>GET /data-catalogue?id=registrations_type_fuel&amp;filter=all_types@type</code></li><li><code>GET /data-catalogue?id=ridership_ktmb_daily</code></li></ul>
-          </details>
-        </div>
-        <span class="sec-time" id="time-mobility"></span>
-      </div>
-      <div id="body-mobility"><div class="card"><div class="card-b"><div class="skel" style="width:94%"></div><div class="skel" style="width:72%"></div><div class="skel" style="width:86%"></div><div class="skel" style="width:60%"></div><div class="skel skel-chart"></div></div></div></div>
-      
-    </section>
-    <section id="transport" aria-labelledby="h-transport">
-      <div class="sec-h">
-        <div class="sec-ico" aria-hidden="true"><svg class="ico" style="width:20px;height:20px" aria-hidden="true" focusable="false"><use href="#i-transport"/></svg></div>
-        <div><h2 id="h-transport">Public Transport</h2>
-          <p>Scheduled bus and train routes for KTMB, Rapid KL and Rapid Penang - the busiest lines, how many stops and trips each network runs, and how many trips people actually take every day.</p>
-          <details class="meta">
-            <summary>Data source &amp; methodology</summary>
-            <p>Schedules come from GTFS-static feeds published by each operator. They arrive as ZIP archives and are parsed in your browser - only routes, trips, stops and the calendar are read, never the largest file. Trip counts are departures on one ordinary weekday. Every feed ships its weekday, Saturday and Sunday patterns together, so counting the file's rows would add separate days into a total nobody can travel on; both Rapid KL feeds are also frequency-based, listing one template per direction plus a headway, so the Kelana Jaya line appears in the file as 6 trips rather than the ~350 it runs. Penang's bus feed is the opposite - a plain row per trip, so its count reads directly. Daily ridership by service comes from the government data catalogue's ridership_headline series - anonymous tap-in/out totals from the operators' ticketing systems, published by Prasarana and the Ministry of Transport. It counts journeys taken, not unique passengers, and is audited monthly before release.</p>
-            <ul><li><code>GET /gtfs-static/ktmb</code></li><li><code>GET /gtfs-static/prasarana?category=rapid-bus-kl</code></li><li><code>GET /data-catalogue?id=ridership_headline</code></li></ul>
-          </details>
-        </div>
-        <span class="sec-time" id="time-transport"></span>
-      </div>
-      <div id="body-transport"><div class="card"><div class="card-b"><div class="skel" style="width:94%"></div><div class="skel" style="width:72%"></div><div class="skel" style="width:86%"></div><div class="skel" style="width:60%"></div><div class="skel skel-chart"></div></div></div></div>
-            <!-- Live Vehicles: a merged sub-block of its parent section. -->
-      <div class="sec-sub" id="live-sub" aria-labelledby="h-live">
-        <div class="sec-h">
-          <div class="sec-ico" aria-hidden="true"><svg class="ico" style="width:20px;height:20px" aria-hidden="true" focusable="false"><use href="#i-live"/></svg></div>
-          <div><h3 id="h-live" style="font-size:17px" data-i18n="Live Vehicles">Live Vehicles</h3>
-            <p data-i18n="Trains and buses currently reporting their position, straight from the operators' live feeds.">Trains and buses currently reporting their position, straight from the operators' live feeds.</p>
-            <details class="meta">
-              <summary data-i18n="Data source &amp; methodology">Data source &amp; methodology</summary>
-              <p data-i18n="Trains come from KTM's GTFS-realtime feed, decoded in your browser by a small wire-format reader; it is intermittently empty even mid-service, which is why buses use a different source. Buses come from Prasarana's official live kiosk feed - the same data the myrapidbus site shows - for both the Klang Valley (800+ buses) and Penang (200+). The section opens on the Klang Valley feed, with KTMB trains and Rapid Penang one chip away (or All for the full board). Route codes in the live feeds are matched against the operators' published schedules to name each route and its endpoints; the Klang Valley matches on route id, Penang on route number. A vehicle whose last reported position is over 15 minutes old is left off the map and the counts, and noted underneath. Buses are aggregated into route chips and the map clusters positions until you zoom in.">Trains come from KTM's GTFS-realtime feed, decoded in your browser by a small wire-format reader; it is intermittently empty even mid-service, which is why buses use a different source. Buses come from Prasarana's official live kiosk feed - the same data the myrapidbus site shows - for both the Klang Valley (800+ buses) and Penang (200+). The section opens on the Klang Valley feed, with KTMB trains and Rapid Penang one chip away (or All for the full board). Route codes in the live feeds are matched against the operators' published schedules to name each route and its endpoints; the Klang Valley matches on route id, Penang on route number. A vehicle whose last reported position is over 15 minutes old is left off the map and the counts, and noted underneath. Buses are aggregated into route chips and the map clusters positions until you zoom in.</p>
-              <ul><li><code>GET /gtfs-realtime/vehicle-position/ktmb</code></li><li><code>GET myrapidbus.prasarana.com.my kiosk feed (via /api/rapid)</code></li></ul>
-            </details>
-          </div>
-          <span class="sec-time" id="time-live"></span>
-        </div>
-        <div id="body-live"><div class="card"><div class="card-b"><div class="skel" style="width:94%"></div><div class="skel" style="width:72%"></div><div class="skel" style="width:86%"></div><div class="skel" style="width:60%"></div><div class="skel skel-chart"></div></div></div></div>
-      </div>
-    </section>
-    <!-- Static fallback: rendered before the app script runs, and visible to
-         browsers/crawlers without JavaScript. buildShell() replaces #main's
-         contents when the script executes, so JS users never see this. -->
-    <noscript>
-      <div class="shell-seo">
-        <section class="sec">
-          <div class="card"><div class="card-b">
-            <h2>Malaysia at a Glance - Malaysia Open Data</h2>
-            <p>A live dashboard of Malaysian government open data, refreshed
-               automatically from <a href="https://api.data.gov.my/">api.data.gov.my</a>.
-               This page requires JavaScript for the interactive charts, tables
-               and live feeds; the underlying data is published as plain JSON
-               below and is always accessible.</p>
-            <h3>Live snapshot</h3>
-            <ul>
-            <!-- SEO:SNAP -->
-<li><strong>Fuel</strong> - RON95 RM3.77, RON97 RM4.35, diesel RM4.57 (2026-08-06).</li>
-<li><strong>Finance</strong> - USD/MYR 4.09 (business-day rate, 2026-08-10).</li>
-<li><strong>Economy</strong> - CPI 137.1 points (2026-06-01).</li>
-<li><strong>Health</strong> - blood donations 1,094 units (2026-08-08).</li>
-<li><strong>Trending now</strong> - Pertikaian Status Keahlian Bersatu dalam Perikatan Nasional Antara Samsuri dan Hadi Awang · Isu Kenderaan Dipandu Warga Asing Menggunakan Logo Jabatan Imigresen Malaysia (JIM) · Kenyataan Palsu Dikaitkan dengan Timbalan Ketua Polis Negara Tersebar di Facebook.</li>
-<!-- /SEO:SNAP -->
-            </ul>
-            <h3>Sections</h3>
-            <ul>
-              <li><strong>Warnings &amp; Hazards</strong> - everything currently on issue: severe-weather warnings, earthquakes within 500 km in the last 24 hours (MET and USGS), and river gauges above their flood thresholds.</li>
-              <li><strong>Weather</strong> - seven-day forecast for every state, district and town in Malaysia.</li>
-              <li><strong>Household</strong> - weekly RON95/RON97/diesel pump prices, the PriceCatcher groceries basket and household income statistics.</li>
-              <li><strong>Population</strong> - national totals by year and composition, plus state, district and constituency population and living standards.</li>
-              <li><strong>Economy</strong> - CPI inflation, unemployment, GDP and EPF contributions.</li>
-              <li><strong>Finance</strong> - exchange rates, FPX payments and interest rates.</li>
-              <li><strong>Health</strong> - blood donations, organ pledges and PeKa B40 (KKM).</li>
-              <li><strong>Vehicles</strong> - new vehicle registrations and public-transport ridership.</li>
-              <li><strong>Transport</strong> - KTMB and Rapid KL LRT/MRT/Monorail stops, lines and schedules (GTFS).</li>
-              <li><strong>Live</strong> - live vehicle positions and airport flight boards.</li>
-            </ul>
-            <h3>Raw data files</h3>
-            <ul>
-              <li><a href="/radar.json">radar.json</a> - today's trending topics and fact-checked claims.</li>
-              <li><a href="/health.json">health.json</a> - KKM health statistics.</li>
-              <li><a href="/slow.json">slow.json</a> - fuel, finance, mobility, economy and population series.</li>
-              <li><a href="/geo.json">geo.json</a> - state, district and constituency population and socioeconomics.</li>
-            </ul>
-            <p>Data sources: <a href="https://api.data.gov.my/">Malaysia Government Open API</a>,
-               <a href="https://www.met.gov.my/">Malaysian Meteorological Department</a>,
-               <a href="https://www.openstreetmap.org/">OpenStreetMap</a>.</p>
-            <p><a href="https://github.com/YutFi/RakyatLens">Source code on GitHub</a>.</p>
-          </div></div>
-        </section>
-      </div>
-    </noscript>
-  </main>
-
-  <footer>
-    <div class="foot">
-      <div>
-        <span data-i18n="footerA">Data: </span><a href="https://developer.data.gov.my" target="_blank" rel="noopener">Malaysian Government Open API</a>
-        <span data-i18n="footerB"> (MET Malaysia · MOF · DOSM · BNM · MoH · Immigration · KTMB · Prasarana). Reverse geocoding by </span>
-        <a href="https://openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>
-        <span data-i18n="footerC"> contributors. Data is fetched directly by your browser and cached locally for 15 minutes to respect the API's 4-requests-per-minute limit. No analytics, no tracking.</span>
-        <br><a href="https://github.com/YutFi/RakyatLens" target="_blank" rel="noopener">Source on GitHub</a>
-      </div>
-    </div>
-  </footer>
 </div>
 
-<button id="topbtn" aria-label="Back to top" title="Back to top">↑</button>
+<main id="view" class="rl-main" tabindex="-1">
+  <noscript>
+    <h1>RakyatLens</h1>
+    <p>RakyatLens needs JavaScript to show its figures. / RakyatLens memerlukan JavaScript untuk memaparkan angkanya.</p>
+    <p><a href="/explorer">Open the full data explorer / Buka penjelajah data penuh</a></p>
+  </noscript>
+</main>
 
-<script src="/app.js" defer></script>
+<nav class="rl-tabbar rl-glass" data-i18n-label="nav_label" aria-label="Main">
+  <a class="rl-tabbar__item" href="#/home" data-route="home"><svg class="rl-icon rl-icon--lg" aria-hidden="true"><use href="/rl/icons.svg#house"/></svg><span data-i18n="tab_home">Home</span></a>
+  <a class="rl-tabbar__item" href="#/living" data-route="living"><svg class="rl-icon rl-icon--lg" aria-hidden="true"><use href="/rl/icons.svg#shopping-basket"/></svg><span data-i18n="tab_living">Living</span></a>
+  <a class="rl-tabbar__item" href="#/discover" data-route="discover"><svg class="rl-icon rl-icon--lg" aria-hidden="true"><use href="/rl/icons.svg#compass"/></svg><span data-i18n="tab_discover">Discover</span></a>
+  <a class="rl-tabbar__item" href="#/settings" data-route="settings"><svg class="rl-icon rl-icon--lg" aria-hidden="true"><use href="/rl/icons.svg#settings"/></svg><span data-i18n="tab_settings">Settings</span></a>
+</nav>
 </body>
 </html>

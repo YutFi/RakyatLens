@@ -38,6 +38,19 @@ News radar and trends (RSS, Google Trends, Sebenarnya.my), rapid-bus alerts (scr
 6. **Freshness.** The JSON files in git are cold-start copies from August 2026. Live data exists only in Workers KV after collectors have run. The app labels or hides anything past its maximum age.
 7. **Upstream limits** (not verified): data.gov.my 4 requests per minute per API family; Open-Meteo and Nominatim have fair-use limits.
 
+## How old is too old (Stage 3A, `public/rl/meta.js`)
+
+Days after the date a figure is about. Latest up to `fresh`; Historical (shown with its date) up to `stale`; hidden after that. The collector's own `generated` date must also be within `collector` days or the figure is shown as Historical.
+
+| Figure | fresh | stale | collector |
+|---|---|---|---|
+| Petrol prices (weekly rows) | 10 | 45 | 4 |
+| CPI headline, unemployment (monthly, published about two months behind) | 90 | 200 | 4 |
+| Public holidays (judged on when the feed was collected) | 120 | 400 | 7 |
+| District list (yearly) | 800 | 1500 | 400 |
+
+Weather is live from Open-Meteo; a saved copy is used for up to 6 hours when the network fails. The holiday line needs the `HOLIDAY_API_BASE` variable (see the collector); without it the line is left out.
+
 ## Attribution
 
 Data from the publishers above is shown with a "Source" line on every figure and a Data sources page in Settings. Wording of the attribution (for example the CC BY 4.0 notice) is to be confirmed in Stage 3 against each publisher's page. Code credit to `mfaizalzain/mygov` (MIT) is in the repository's credits and licence files.

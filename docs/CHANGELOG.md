@@ -5,12 +5,38 @@ released version yet; everything is under Unreleased until the first deployment.
 
 ## [Unreleased]
 
+### Added (Stage 3A: app shell, Home and Settings)
+
+- New app shell at `/` (`public/index.html` plus ES modules in `public/rl/`): floating glass tab bar (Home, Living, Discover, Settings), hash router (`#/home` and so on, optional `?topic=&q=`), EN | BM switch in the header, light, dark and auto theme, "Simple look" (glass off), reduced-motion support, and an offline banner. No framework, no build step; `boot.js` applies the saved theme and language before first paint.
+- Home: greeting and chosen state; "Ask about Malaysia..." box (rule-based keyword routing in English and Bahasa Melayu, it says it is not AI, and for now only chooses the screen); petrol hero card showing the market RON95 price and the BUDI95 price side by side with the effective date and the weekly change; weather for the state capital (Open-Meteo); "In brief" card with inflation, unemployment rate and next public holiday; quick-tool links (marked Soon).
+- Settings: language, theme, Simple look, state and district (saved in this browser, no GPS, district offered only where the district dataset has it), data sources and methodology (per-source publisher, licence, coverage, last updated, with a legend of the status labels), about and credits, privacy, and a two-tap "clear saved data".
+- Data layer (`rl/data.js`, `rl/derive.js`, `rl/meta.js`): every figure comes back as `{value, status, meta}` with source, observation date and collection date. Freshness is judged on the date a figure is about: past a source's limit it is shown as Historical with its date, past a longer limit it is not shown at all and the card says why. The last good copy is kept in the browser and used only when the network fails, always labelled "Saved copy from ...".
+- Living and Discover are placeholders with their routes and tabs in place (`rl/views/soon.js`; swap the entry in `ROUTE_VIEWS` in `rl/app.js` to build them). Discover links to the explorer.
+- Tests: `tests/rl_derive.test.mjs`, `rl_data.test.mjs`, `rl_core.test.mjs` (freshness rules, data layer with a fake network, store, router, question routing, EN/BM key parity, service-worker precache list, icon and CSP rules), new Worker cases for `/` and `/explorer`, and a browser suite `tests/e2e/shell.e2e.mjs` (run by hand; needs Playwright; includes a real offline reload through the service worker). `tests/e2e/preview_server.mjs` serves the app locally with sample dates for a visual check.
+- 14 more Lucide icons in the sprite (weather, calendar, lock and others).
+
+### Changed (Stage 3A)
+
+- The original dashboard moved from `public/index.html` to `public/explorer.html` and is served at `/explorer` (noindex), linked from Settings > About and from Discover, and its logo links back to the app. The dashboard code (`app.js`, `styles.css`) is untouched.
+- Worker: the SEO snapshot splice (and fold/brief handling) now applies to `/explorer`, not `/`. `/` is served straight from assets with no KV read. `/explorer`, `/explorer/` and `/explorer.html` all serve the same document.
+- Service worker `mygov-v92`: precaches the new shell only (the explorer's files are cached on first visit); navigations are cached per page instead of all under `/index.html`.
+- Web manifest renamed to RakyatLens with the new icons (including a maskable one) and light colours.
+- CI: the "bump the service worker VERSION" rule now also covers `public/explorer.html` and `public/rl/` (except the style guide).
+- `tools/embed_seo.py` and `tools/prerender_shells.py` read and write `public/explorer.html`; `tools/set_site_url.py` also rewrites it.
+
+### Known gaps (Stage 3A)
+
+- Holidays depend on the `HOLIDAY_API_BASE` repository variable; unset, the holiday line is simply left out.
+- Bahasa Melayu text was written by the assistant and needs a native-speaker review.
+- Weather is a forecast model for the state capital; official MET warnings are not shown yet.
+- Licence and attribution wording is still the portal's stated CC BY 4.0 and has not been confirmed per publisher.
+
 ### Added (Stage 2B: identity, design system, docs)
 
 - Brand: RakyatLens mark (a ring of eight people around an open lens with a blue focus star, on a bright pearl rounded tile), horizontal logo in light and dark variants, favicon, app icons (192, 512, maskable 512, Apple touch 180, favicon 32), and a 1200 x 630 social card, all under `public/brand/`. Tagline "Malaysia, Made Useful."; the logo is original and uses no government symbols or the original site's branding.
 - Design tokens (`public/rl/tokens.css`): warm off-white and soft-charcoal neutrals with one electric blue accent and a blue hero card; layered glass and gloss; large radii; rounded heavy numerals; system-font type scale; spacing, radii and 48 px touch size; light, dark and system themes; frosted-glass tokens; motion tokens with reduced-motion overrides; status colours for live, latest, historical, estimate, warning and unavailable.
 - Shared components (`public/rl/components.css`): glass surface with opaque fallback, cards, hero card, stat, buttons, EN/BM and theme segmented control, status chips, search field, tab bar, offline banner, skeleton, and four small animations.
-- Self-hosted Lucide icon subset (`public/rl/icons.svg`, 43 icons, ISC licence in `public/rl/LUCIDE-LICENSE`).
+- Self-hosted Lucide icon subset (`public/rl/icons.svg`, 43 icons at the time, ISC licence in `public/rl/LUCIDE-LICENSE`).
 - Live style guide (`public/rl/styleguide.html`) with working language, theme and "Simple look" switches.
 - Tools: `tools/brand/check_contrast.mjs` (152 WCAG contrast checks), `build_icons.mjs`, `build_logos.py`, `make_wordmark.py`, `build_icon_sprite.py`.
 - Docs: PRODUCT, FEATURES, ARCHITECTURE, DATA_SOURCES, ROADMAP, CHANGELOG, STYLE_GUIDE.

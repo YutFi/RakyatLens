@@ -1,0 +1,171 @@
+// Browser checks for the app shell, Home and Settings. Needs Playwright and a Chromium (not part of CI):
+//   NODE_PATH=$(npm root -g) node tests/e2e/shell.e2e.mjs
+// The weather card calls Open-Meteo live, so the sandbox or machine needs internet for that one card.
+import { createRequire } from "node:module";
+const { chromium } = createRequire(import.meta.url)("playwright");   // CommonJS lookup honours NODE_PATH
+import { start } from "./preview_server.mjs";
+
+const results = [];
+const check = (name, ok, extra = "") => { results.push([name, !!ok]); console.log((ok ? "PASS " : "FAIL ") + name + (ok ? "" : "  " + extra)); };
+
+const fresh = await start(8131, "fresh");
+const down = await start(8132, "down");
+const browser = await chromium.launch();
+
+async function open(port, hash, prefs = {}, opts = {}) {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: "block", ...opts });
+  await ctx.addInitScript((p) => { if (!sessionStorage.getItem("seeded")) { for (const [k, v] of Object.entries(p)) localStorage.setItem("rl." + k, typeof v === "string" ? v : JSON.stringify(v)); sessionStorage.setItem("seeded", "1"); } }, prefs);
+  const page = await ctx.newPage();
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  // 503s are the "down" server on purpose; Open-Meteo is a live third party (it can be blocked or slow here), and the
+  // card handles that by saying "not available", so a failed request to it is not an app error.
+  page.on("console", (m) => { if (m.type() === "error" && !/status of 503|open-meteo|ERR_FAILED/.test(m.text())) errors.push(m.text()); });
+  await page.goto(`http://localhost:${port}/${hash}`);
+  await page.waitForSelector("#view h1");
+  return { ctx, page, errors };
+}
+const text = (page, sel) => page.locator(sel).first().innerText();
+
+try {
+  // ---- Home, English, light, state chosen
+  {
+    const { ctx, page, errors } = await open(8131, "", { lang: "en", theme: "light", area: { state: "selangor" } });
+    await page.waitForSelector(".rl-hero");
+    const hero = await text(page, ".rl-hero");
+    check("hero shows market RON95 and BUDI95 side by side", /RON95 market price/.test(hero) && /BUDI95 price/.test(hero) && /3\.77/.test(hero) && /1\.99/.test(hero), hero);
+    check("hero is dated and sourced", /Effective \d/.test(hero) && /Source: data\.gov\.my/.test(hero) && /Updated/.test(hero) && /Malaysia/.test(hero), hero);
+    check("hero says it does not check eligibility", /does not check whether you do/.test(await page.locator(".rl-hero .rl-more__body").innerText().catch(() => "") || await page.locator(".rl-hero").evaluate((e) => e.textContent)));
+    await page.waitForSelector(".rl-brief", { timeout: 8000 });
+    const brief = await page.locator(".rl-brieflist").innerText();
+    check("economy lines show source, period, coverage, updated", /OpenDOSM/.test(brief) && /Malaysia \(national\)/.test(brief) && /Updated/.test(brief) && /higher than a year ago|lower than a year ago|about the same/.test(brief), brief);
+    check("holiday line shows when the data has one", /Sample Holiday/.test(brief));
+    await page.waitForSelector(".rl-wx", { timeout: 15000 }).catch(() => {});
+    const wx = await page.locator("#wx-anchor").innerText();
+    check("weather card names the capital or says it is unavailable", /Near Shah Alam, Selangor/.test(wx) || /not available right now/.test(wx), wx);
+    check("no inline style attributes (CSP)", (await page.locator("[style]").count()) === 0);
+    check("exactly one h1", (await page.locator("h1").count()) === 1);
+    check("active tab is marked", (await page.getAttribute('.rl-tabbar__item[data-route="home"]', "aria-current")) === "page");
+    check("no horizontal scroll at 390px", await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
+    check("no console errors on Home", errors.length === 0, errors.join(" | "));
+
+    // ask box
+    await page.fill("#ask-input", "How much is petrol?");
+    await page.press("#ask-input", "Enter");
+    await page.waitForSelector(".rl-soon");
+    check("question routes to Living with the topic and the words", /topic=fuel/.test(page.url()) && /q=How/.test(page.url()), page.url());
+    check("placeholder keeps the question and says soon", /You asked/.test(await text(page, "#view")) && /Soon/.test(await text(page, "#view")));
+    await page.goto("http://localhost:8131/#/home");
+    await page.fill("#ask-input", "zzz qqq");
+    await page.press("#ask-input", "Enter");
+    check("unmatched question gets an honest message", /cannot match/.test(await text(page, ".rl-ask__msg")));
+
+    // language
+    await page.click('.rl-header [data-lang="ms"]');
+    await page.waitForFunction(() => document.documentElement.lang === "ms" && /Harga pasaran RON95/.test(document.querySelector(".rl-hero")?.textContent || ""));
+    check("BM switch updates the page without reload", /Selamat/.test(await text(page, "h1")) && /Harga pasaran RON95/.test(await text(page, ".rl-hero")) && (await text(page, '.rl-tabbar__item[data-route="home"]')) === "Utama");
+    check("BM choice is saved", (await page.evaluate(() => localStorage.getItem("rl.lang"))) === "ms");
+    await ctx.close();
+  }
+
+  // ---- Settings
+  {
+    const { ctx, page, errors } = await open(8131, "#/settings", { lang: "en", theme: "light" });
+    check("language switch is not duplicated in the header on Settings", !(await page.locator(".rl-header__lang").isVisible()));
+    await page.waitForSelector("#state-select");
+    await page.selectOption("#state-select", "johor");
+    await page.waitForFunction(() => document.querySelectorAll("#district-select option").length > 2);
+    check("state saved", JSON.parse(await page.evaluate(() => localStorage.getItem("rl.area"))).state === "johor");
+    check("district list offered for a state with district data", !(await page.locator("#district-select").isDisabled()));
+    const d = await page.locator("#district-select option").nth(1).getAttribute("value");
+    await page.selectOption("#district-select", d);
+    check("district saved", JSON.parse(await page.evaluate(() => localStorage.getItem("rl.area"))).district === d);
+    await page.selectOption("#state-select", "wp-kuala-lumpur");
+    await page.waitForFunction(() => /no districts/i.test(document.getElementById("district-note").textContent));
+    check("federal territory shows no district choice", await page.locator("#district-select").isDisabled());
+    check("changing state clears the district", JSON.parse(await page.evaluate(() => localStorage.getItem("rl.area"))).district === null);
+
+    await page.click('[data-focus-id="theme-dark"]');
+    check("dark theme applied and saved", (await page.getAttribute("html", "data-theme")) === "dark" && (await page.evaluate(() => localStorage.getItem("rl.theme"))) === "dark");
+    await page.click('[data-focus-id="simple"]');
+    check("simple look turns the glass off", (await page.getAttribute("html", "data-glass")) === "off");
+    await page.click('[data-focus-id="lang-ms"]');
+    await page.waitForFunction(() => document.documentElement.lang === "ms");
+    check("language buttons keep focus after the screen redraws", await page.evaluate(() => document.activeElement && document.activeElement.dataset.focusId === "lang-ms"));
+
+    await page.locator("summary", { hasText: "Lihat semua sumber data" }).click();
+    await page.waitForSelector(".rl-src h3");
+    check("data sources list covers every source with licence and period", (await page.locator(".rl-src").count()) === 6 && /Lesen/.test(await text(page, ".rl-src")));
+    await page.click('[data-focus-id="clear"]');
+    check("clearing needs a second tap", await page.evaluate(() => localStorage.getItem("rl.area") !== null));
+    await page.click('[data-focus-id="clear"]');
+    await page.waitForFunction(() => localStorage.getItem("rl.area") === null);
+    check("clear removes everything this app saved", (await page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith("rl.")).length)) === 0);
+    check("no console errors on Settings", errors.length === 0, errors.join(" | "));
+    await ctx.close();
+  }
+
+  // ---- Data down: honest empty states, no numbers
+  {
+    const { ctx, page } = await open(8132, "", { lang: "en", theme: "light", area: { state: "perak" } });
+    await page.waitForSelector(".rl-empty");
+    await page.waitForFunction(() => document.querySelectorAll(".rl-card--loading").length === 0, null, { timeout: 15000 });
+    const body = await text(page, "#view");
+    check("fuel says unavailable and shows no price", /Fuel prices are not available right now/.test(body) && !/3\.\d\d/.test(await page.locator("#view .rl-slot").first().innerText()));
+    check("economy says unavailable, never a placeholder number", /Inflation and unemployment figures are not available/.test(body));
+    check("a retry button is offered", (await page.locator("button", { hasText: "Try again" }).count()) >= 1);
+    await ctx.close();
+  }
+
+  // ---- Offline banner, reduced motion, narrow phone
+  {
+    const { ctx, page } = await open(8131, "", { lang: "en" }, { reducedMotion: "reduce", viewport: { width: 320, height: 640 } });
+    await page.waitForSelector(".rl-hero");
+    check("no horizontal scroll at 320px", await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
+    const dur = await page.locator(".rl-hero").evaluate((e) => parseFloat(getComputedStyle(e).animationDuration));
+    check("reduced motion removes the card animation time", dur < 0.001, String(dur));
+    await ctx.setOffline(true);
+    await page.evaluate(() => window.dispatchEvent(new Event("offline")));
+    check("offline banner appears", await page.locator("#rl-offline").isVisible());
+    await ctx.close();
+  }
+
+  // ---- Offline with the real service worker: the shell loads from the precache and saved figures are labelled
+  {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    await ctx.addInitScript(() => { if (!sessionStorage.getItem("seeded")) { localStorage.setItem("rl.lang", "en"); localStorage.setItem("rl.area", JSON.stringify({ state: "selangor" })); sessionStorage.setItem("seeded", "1"); } });
+    const page = await ctx.newPage();
+    await page.goto("http://localhost:8131/");
+    await page.waitForSelector(".rl-hero");
+    await page.evaluate(() => navigator.serviceWorker.ready);
+    await page.waitForFunction(async () => (await caches.keys()).some((k) => k.endsWith("-shell")) && (await (await caches.open((await caches.keys()).find((k) => k.endsWith("-shell")))).keys()).length > 20);
+    await page.reload();                                    // now controlled by the worker
+    await page.waitForSelector(".rl-hero");
+    await ctx.setOffline(true);
+    await page.reload();
+    await page.waitForSelector("#view h1", { timeout: 15000 });
+    await page.waitForSelector(".rl-hero", { timeout: 15000 });
+    const off = await text(page, "#view");
+    check("offline reload still opens the app shell", /Good|Selamat/.test(off));
+    check("offline fuel card shows the saved copy, labelled as saved and historical", /Saved copy from/.test(await text(page, ".rl-hero")) && /Historical/.test(await text(page, ".rl-hero")), await text(page, ".rl-hero"));
+    check("offline banner is visible after a reload", await page.locator("#rl-offline").isVisible());
+    await ctx.close();
+  }
+
+  // ---- Explorer still reachable
+  {
+    const { ctx, page } = await open(8131, "explorer", {}).catch(() => ({}));
+    if (ctx) await ctx.close();
+    const ctx2 = await browser.newContext({ serviceWorkers: "block" });
+    const p2 = await ctx2.newPage();
+    const r = await p2.goto("http://localhost:8131/explorer");
+    check("/explorer serves the original dashboard", r.ok() && /Malaysia at a Glance/.test(await p2.title()), await p2.title());
+    await ctx2.close();
+  }
+} finally {
+  await browser.close();
+  fresh.close(); down.close();
+}
+const failed = results.filter(([, ok]) => !ok).length;
+console.log(`\n${results.length - failed}/${results.length} checks passed`);
+process.exit(failed ? 1 : 0);

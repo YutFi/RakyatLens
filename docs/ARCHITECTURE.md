@@ -39,14 +39,16 @@ public/
     components.css       base + shared components                              (Stage 2, done)
     icons.svg            self-hosted Lucide subset (ISC licence)               (Stage 2, done)
     styleguide.html/.css/.js   live style guide, not linked from the app       (Stage 2, done)
-    app.js, store.js, data.js, meta.js, i18n/, views/, calc/, explain/, ask/, share.js, ui/   (Planned, Stages 3 to 5)
+    boot.js app.js app.css router.js store.js i18n.js i18n/{en,ms}.js format.js areas.js meta.js derive.js data.js weather.js ask.js ui.js version.js
+                         views/{home,settings,soon}.js                                 (Stage 3A, done)
+    views/{living,discover}.js, calc/, explain/, share.js                              (Planned, Stages 3B to 5)
 tools/brand/             logo, icon, sprite and contrast scripts               (Stage 2, done)
 docs/                    this documentation set
 ```
 
-Planned shell layout (from AUDIT.md section 5): a new small `public/index.html` loads the RakyatLens app; the original dashboard moves to `public/explorer.html` unchanged and is linked from Discover. Both shells use the same data files and Worker routes, so no collector change is needed for the redesign. The cost is that two bundles live in the repo and the service worker precache grows.
+Shell layout (built in Stage 3A): the small `public/index.html` loads the RakyatLens app; the original dashboard is `public/explorer.html`, served at `/explorer`, linked from Settings and Discover. Both shells use the same data files and Worker routes, so no collector change is needed for the redesign. The cost is that two bundles live in the repo and the service worker precache grows.
 
-## 4. Data flow and the data contract (Planned)
+## 4. Data flow and the data contract (built in Stage 3A for fuel, inflation, jobs, holidays, weather, districts)
 
 Every figure in the new app comes through one function in `rl/data.js` that returns:
 
@@ -59,11 +61,12 @@ status = "live" | "latest" | "historical" | "estimate" | "warning" | "unavailabl
 - `meta` for each dataset lives in one registry (`rl/meta.js`), which also feeds the Data sources page in Settings and DATA_SOURCES.md.
 - `data.js` compares each dataset's `generated`/`asOf` with a maximum age. Data older than its limit is labelled historical or hidden; the August 2026 cold-start JSON in git must never render as current.
 - A failed fetch returns `status: "unavailable"` and the UI shows an honest empty state, never a placeholder number.
+- Implemented in `rl/data.js` (network, saving, status), `rl/derive.js` (pure rules, tested) and `rl/meta.js` (registry and age limits). The age limits per source are in `meta.js`; each is `fresh` (latest up to this many days after the date the figure is about), `stale` (historical up to here, then hidden) and `collector` (the collector's own file must be this recent). The last good copy of each figure is kept in `localStorage` (`rl.saved.*`) and used only when the network fails.
 - Calculators return `status: "estimate"` and show the inputs used.
 
-## 5. Frontend (Planned for Stage 3 onward)
+## 5. Frontend (shell, Home and Settings built in Stage 3A)
 
-- Hash router: `#/home`, `#/living`, `#/discover`, `#/settings`. Views are native ES modules; `script-src 'self'` already allows them.
+- Hash router: `#/home`, `#/living`, `#/discover`, `#/settings` (`rl/router.js`). Views are native ES modules exporting `mount(ctx)`, which returns a DOM element built with `createElement` and `textContent` (never `innerHTML`); `script-src 'self'` already allows them. `ROUTE_VIEWS` in `rl/app.js` maps a route to its module: Living and Discover currently point at `views/soon.js`.
 - i18n: `i18n/en.json` and `ms.json` keyed by id. A CI check fails if the key sets differ.
 - State in `localStorage` under the `rl.` prefix: `rl.lang`, `rl.theme`, `rl.glass`, `rl.area`. No account, no server-side profile.
 - Charts (Chart.js) and maps (Leaflet) are loaded on demand, only on Discover and the Explorer.

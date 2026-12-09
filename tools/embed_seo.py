@@ -4,13 +4,13 @@
 Runs after any collector (radar / health / slow). Reads the three static
 data bundles and:
 
-1. Replaces the `<!-- SEO:SNAP -->` block inside public/index.html's
+1. Replaces the `<!-- SEO:SNAP -->` block inside public/explorer.html's
    <noscript> fallback with the CURRENT headline values (fuel prices,
    USD/MYR, CPI, population, top radar issues) so crawlers that never
    execute JS still see real, fresh numbers on first pass.
 2. Writes public/feed.xml - an RSS 2.0 feed of today's top radar issues.
 
-Idempotent: if index.html already carries the same snapshot it writes
+Idempotent: if explorer.html already carries the same snapshot it writes
 nothing (so the collector's commit stays clean). Never crashes on missing
 files - a missing bundle just yields fewer items.
 
@@ -24,7 +24,7 @@ import re
 import sys
 import xml.sax.saxutils as sax
 
-INDEX = "public/index.html"
+INDEX = "public/explorer.html"
 FEED = "public/feed.xml"
 # Public base URL. Set the SITE_URL repository variable (docs/SETUP_CLOUDFLARE.md);
 # the placeholder host is reserved (RFC 2606) and never resolves.
@@ -153,7 +153,7 @@ def embed(radar, health, slow):
     body = "\n".join(lines)
     block = f"{MARK_START}\n{body}\n{MARK_END}"
     if MARK_START not in src:
-        sys.stderr.write("[seo] no SEO:SNAP markers in index.html\n")
+        sys.stderr.write("[seo] no SEO:SNAP markers in explorer.html\n")
         return False
 
     new_src = re.sub(

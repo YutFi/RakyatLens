@@ -1000,19 +1000,14 @@ export default {
       return env.ASSETS.fetch(new Request(request));
     }
     /* Explorer: the original full-page dashboard, kept as a secondary page.
-     * RakyatLens will get a new home shell at "/" in Stage 3; until then the
-     * dashboard is "/" and this route serves the very same document, so the
-     * address that Discover will link to already works and keeps working after
-     * the shell is swapped (the dashboard markup then moves to explorer.html).
-     * Marked noindex so search engines do not see two copies of one page. */
-    if (url.pathname === "/explorer" || url.pathname === "/explorer/" ||
-        url.pathname === "/explorer.html") {
-      const res = await env.ASSETS.fetch(new Request(new URL("/", request.url), request));
-      const headers = new Headers(res.headers);
-      headers.set("x-robots-tag", "noindex");
-      return new Response(res.body, { status: res.status, headers });
-    }
-    if (url.pathname === "/" || url.pathname === "/index.html") {
+     * The RakyatLens app shell is "/" (public/index.html); the dashboard now
+     * lives in public/explorer.html. The asset router serves that file at
+     * /explorer (and redirects /explorer.html there), so every spelling is
+     * folded onto "/explorer" here. Marked noindex: it is a tool page, and
+     * search engines should index the app, not two dashboards. */
+    const isExplorer = url.pathname === "/explorer" || url.pathname === "/explorer/" ||
+        url.pathname === "/explorer.html";
+    if (isExplorer) {
       /* The two KV reads below are independent - fetch them in parallel so
          the critical path is one KV round-trip, not two sequential ones
          (~50-100ms off TTFB on the homepage, which is the LCP element). */
@@ -1022,18 +1017,14 @@ export default {
           env.RAKYATLENS_DATA.get("seo_snap"),
           env.RAKYATLENS_DATA.get("insights"),
         ]);
-      } catch { /* transient KV error - fall through to static index.html */ }
+      } catch { /* transient KV error - serve the static explorer.html */ }
+      /* Always fetch the ASSET for "/explorer", whichever spelling was asked
+       * for: the asset router answers /explorer.html with a redirect. */
+      const assetReq = new Request(new URL("/explorer", request.url), request);
+      const res = await env.ASSETS.fetch(assetReq);
+      const noindex = new Headers(res.headers);
+      noindex.set("x-robots-tag", "noindex");
       if (snap != null) {
-        /* Fetch the ASSET for "/" even when asked for "/index.html": the
-         * static-assets handler answers /index.html with a 307 to "/", and
-         * Google flags 307 (temporary semantics) on an indexed URL as "Page
-         * with redirect". Serving "/" content directly keeps the canonical
-         * URL the crawler sees identical to the one that renders. */
-        const assetReq = new Request(
-          url.pathname === "/" ? request : new URL("/", request.url),
-          request,
-        );
-        const res = await env.ASSETS.fetch(assetReq);
         if (res.ok && (res.headers.get("content-type") || "").includes("text/html")) {
           const html = await res.text();
           /* Two things worth keeping here:
@@ -1092,14 +1083,14 @@ export default {
           // Preserve the asset's headers (CSP, HSTS, X-Frame-Options, and the
           // _headers cache-control) - building a fresh Response here used to
           // drop every security header from the served homepage.
-          const headers = new Headers(res.headers);
+          const headers = new Headers(noindex);
           headers.delete("content-length");  // body changes; length is stale
           headers.append("vary", "Cookie");
           headers.set("cache-control", "private, no-cache");
           return new Response(outBrief, { status: 200, headers });
         }
-        return res;
       }
+      return new Response(res.body, { status: res.status, headers: noindex });
     }
 
     // Everything else is a static asset. Security headers for those come from
