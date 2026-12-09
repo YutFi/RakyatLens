@@ -1,14 +1,19 @@
+# DISABLED in RakyatLens (Stage 2). Not part of the core collector set, so its
+# schedule is commented out and it never runs on its own. It still exists and
+# can be started by hand from the Actions tab. To enable it again, uncomment the
+# trigger below and check docs/SETUP_CLOUDFLARE.md ("Collectors") first:
+# every enabled schedule spends KV writes (free plan: 1,000 per day).
 name: Collect TomTom Traffic Incidents
 
 on:
-  schedule:
+  # schedule:
     # Hourly, 06:00-23:00 MYT (UTC+8). The frontend drops anything over two
     # hours old - the same rule the highway posts follow - so the collection
     # gap has to stay under that, or the layer hides more often than it shows.
     # 18 runs x 10 regions = 180 TomTom calls a day, well inside the free tier.
     # Nothing runs 00:00-05:00 MYT: the roads are empty then, and the layer
     # going dark is the honest answer rather than serving last night's jams.
-    - cron: '0 22,23,0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15 * * *'
+  #   - cron: '0 22,23,0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15 * * *'
   workflow_dispatch:
 
 permissions:
@@ -66,4 +71,5 @@ jobs:
         env:
           CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
           CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+          KV_NAMESPACE_ID: ${{ vars.KV_NAMESPACE_ID }}
         run: python3 tools/kv_upload.py push traffic_incidents

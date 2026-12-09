@@ -278,8 +278,12 @@
    flood chip timestamps, hotel KPI modes, election vote-share bar, horizontal
    bar chart crosshair, header .badge rule, async race guards, AQI fallback
    cleanup, and /election.json + /aqi.json added to the never-intercept list
-   (retiring unused /transport_history.json). */
-const VERSION    = "mygov-v90";
+   (retiring unused /transport_history.json).
+   v91: RakyatLens import (Stage 2) - donation link and the original owner's
+   domain-bound origin-trial token removed from index.html, holiday source label
+   neutralised in app.js, URLs moved to a placeholder host. Cache prefix is
+   still "mygov-" until Stage 6 renames it. */
+const VERSION    = "mygov-v91";
 const SHELL      = `${VERSION}-shell`;
 const API_CACHE  = `${VERSION}-api`;
 const KEEP       = new Set([SHELL, API_CACHE]);

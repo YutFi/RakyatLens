@@ -26,7 +26,9 @@ import xml.sax.saxutils as sax
 
 INDEX = "public/index.html"
 FEED = "public/feed.xml"
-SITE = "https://malaysia-at-a-glance.com"
+# Public base URL. Set the SITE_URL repository variable (docs/SETUP_CLOUDFLARE.md);
+# the placeholder host is reserved (RFC 2606) and never resolves.
+SITE = (os.environ.get("SITE_URL") or "https://rakyatlens.example").rstrip("/")
 MARK_START = "<!-- SEO:SNAP -->"
 MARK_END = "<!-- /SEO:SNAP -->"
 

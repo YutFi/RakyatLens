@@ -1,3 +1,8 @@
+# DISABLED in RakyatLens (Stage 2). Not part of the core collector set, so its
+# schedule is commented out and it never runs on its own. It still exists and
+# can be started by hand from the Actions tab. To enable it again, uncomment the
+# trigger below and check docs/SETUP_CLOUDFLARE.md ("Collectors") first:
+# every enabled schedule spends KV writes (free plan: 1,000 per day).
 name: Update Trend Radar
 
 on:
@@ -9,8 +14,8 @@ on:
   # morning where it belongs. Times here are best-effort, never guaranteed -
   # collect_insights therefore chains off this run's completion rather than
   # assuming a fixed offset.
-  schedule:
-    - cron: '19 21 * * *'
+  # schedule:
+  #   - cron: '19 21 * * *'
   # Manual trigger so a delayed/skipped cron can be caught up instantly
   workflow_dispatch:
 
@@ -48,6 +53,7 @@ jobs:
         env:
           CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
           CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+          KV_NAMESPACE_ID: ${{ vars.KV_NAMESPACE_ID }}
         run: python3 tools/kv_upload.py pull --allow-missing radar_history tools/radar_history.json
 
       - name: Run collector (Gemini clustering)
@@ -66,6 +72,7 @@ jobs:
         env:
           CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
           CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+          KV_NAMESPACE_ID: ${{ vars.KV_NAMESPACE_ID }}
         run: |
           python3 tools/kv_upload.py push radar feed
           python3 - <<'EOF'

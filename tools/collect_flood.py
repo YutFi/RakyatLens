@@ -19,7 +19,7 @@ import time
 import urllib.request
 from datetime import datetime, timedelta, timezone
 
-UA = "mygov-dashboard/1.0 (+https://malaysia-at-a-glance.com)"
+UA = "RakyatLens/0.1 (+https://github.com/YutFi/RakyatLens)"
 FEED = "https://publicinfobanjir.water.gov.my/wp-content/themes/enlighten/data/latestreadingstrendabc.json"
 OUT = os.environ.get("FLOOD_OUT", "public/flood.json")
 

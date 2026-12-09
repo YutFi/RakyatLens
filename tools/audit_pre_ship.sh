@@ -9,7 +9,7 @@ echo "(clean if empty)"
 echo "=== em/en dash scan ==="
 python3 - <<'PY'
 import re
-for f in ['README.md', 'public/index.html', 'public/sw.js', 'src/index.js', 'docs/', '.hermes/plans/']:
+for f in ['README.md', 'public/index.html', 'public/sw.js', 'src/index.js', 'docs/']:
     if f.endswith('/'):
         import os
         for root, _, files in os.walk(f):

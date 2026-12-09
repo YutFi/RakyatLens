@@ -30,6 +30,7 @@ series four times a day.
 """
 import datetime as dt
 import json
+import os
 import sys
 import time
 import urllib.parse
@@ -120,7 +121,13 @@ def days_back(n):
 # used previously was federal-only and had no school data.
 # Mirrored into slow.json at collect time so the dashboard never hot-links
 # the third-party Worker from the browser.
-MYCAL = "https://mycal-api.huijun00100101.workers.dev/v1"
+# RakyatLens: the original project read holidays from a third party's free
+# Worker, with no agreement behind it. That dependency was removed. Set the
+# HOLIDAY_API_BASE repository variable to a mycal-compatible /v1 base URL you
+# are allowed to use (for example your own copy of the MIT-licensed mycal
+# project). Unset means "no holiday data": holidays and school stay empty and
+# the page shows that honestly. Stage 4 will look for an official source.
+MYCAL = os.environ.get("HOLIDAY_API_BASE", "").rstrip("/")
 NOT_HOLIDAYS = {"Valentine's Day", "Easter Sunday", "Christmas Eve",
                 "New Year's Eve", "Mother's Day", "Father's Day"}
 # The ones that visibly move intercity travel get emphasis in the UI.
@@ -134,7 +141,7 @@ def mycal(path, params):
     qs = "&".join(f"{k}={urllib.parse.quote(str(v))}" for k, v in params.items())
     req = urllib.request.Request(f"{MYCAL}/{path}?{qs}",
                                  headers={"Accept": "application/json",
-                                          "User-Agent": "mygov/1.0 (+https://malaysia-at-a-glance.com)"})
+                                          "User-Agent": "RakyatLens/0.1 (+https://github.com/YutFi/RakyatLens)"})
     with urllib.request.urlopen(req, timeout=60) as r:
         return json.loads(r.read().decode("utf-8"))
 
@@ -168,6 +175,9 @@ def holidays():
     (federal entries list all states), so the app can filter to the
     visitor's location. `major` is the UI-emphasis flag (travel-moving)."""
     out = []
+    if not MYCAL:
+        sys.stderr.write("  holidays: HOLIDAY_API_BASE not set - skipped\n")
+        return out
     for year in range(HOL_FROM, dt.date.today().year + 2):
         try:
             d = mycal("holidays", {"year": year})
@@ -186,6 +196,8 @@ def school_holidays():
     (Kumpulan A = Kedah/Kelantan/Terengganu Fri-Sat weekend; B = the rest).
     School breaks ARE travel peak seasons, so the chart shades them."""
     out = []
+    if not MYCAL:
+        return out
     for year in range(dt.date.today().year - 1, dt.date.today().year + 2):
         try:
             d = mycal("school/holidays", {"year": year})
