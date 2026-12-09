@@ -68,5 +68,53 @@ export const SOURCES = {
   },
 };
 
+/* Discover screen sources (Stage 3B). Months and quarters are dated on their first day; yearly data on 1 January.
+ * GDP is released about 7 weeks after a quarter ends, so a quarter stays "latest" until the next release is due. */
+Object.assign(SOURCES, {
+  population: {
+    file: "slow",
+    source: "OpenDOSM",
+    url: "https://open.dosm.gov.my/data-catalogue/population_malaysia",
+    licence: "CC BY 4.0",
+    fresh: 800, stale: 1500, collector: 4,
+  },
+  states: {
+    file: "geo",
+    source: "OpenDOSM",
+    url: "https://open.dosm.gov.my/data-catalogue/population_state",
+    licence: "CC BY 4.0",
+    fresh: 800, stale: 1500, collector: 400,
+  },
+  gdp: {
+    file: "series",
+    source: "OpenDOSM",
+    url: "https://open.dosm.gov.my/data-catalogue/gdp_qtr_real",
+    licence: "CC BY 4.0",
+    fresh: 240, stale: 450, collector: 4,
+  },
+  labour: {
+    file: "series",
+    source: "OpenDOSM",
+    url: "https://open.dosm.gov.my/data-catalogue/lfs_month",
+    licence: "CC BY 4.0",
+    fresh: 90, stale: 200, collector: 4,
+  },
+  tourism: {
+    file: "tourism",
+    source: "Tourism Malaysia",
+    url: "https://data.tourism.gov.my/",
+    licence: "see publisher terms",
+    fresh: 100, stale: 220, collector: 45,
+  },
+  vehicles: {
+    file: "series",
+    source: "data.gov.my (JPJ)",
+    url: "https://data.gov.my/data-catalogue/registrations_type_fuel",
+    licence: "CC BY 4.0",
+    fresh: 75, stale: 200, collector: 4,
+  },
+});
+
 /* The order they appear on the Data sources page. */
-export const SOURCE_ORDER = ["fuel", "cpi", "jobs", "income", "groceries", "weather", "holidays", "districts"];
+export const SOURCE_ORDER = ["fuel", "cpi", "jobs", "income", "groceries", "weather", "holidays", "districts",
+  "population", "states", "gdp", "labour", "tourism", "vehicles"];

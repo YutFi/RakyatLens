@@ -14,11 +14,28 @@ released version yet; everything is under Unreleased until the first deployment.
 - Home: the quick-tool links no longer say "Soon" and open the calculators (`#/living?calc=fuel` and `calc=pay`); a question routed to Living scrolls to its topic.
 - Data layer: `fuelDetail`, `cpiDetail`, `income`, `groceries`, `stateCpi`, `districtIncome`; two new sources (household income, grocery prices) registered in `meta.js`, listed in Settings > Data sources, with their own age limits. EN and BM text in `rl/i18n/living.en.js` and `living.ms.js` (keys start with `lv_`).
 - Tests: `tests/rl_living.test.mjs` (derivations on the real cold-start files and synthetic cases, calculators, share fallbacks, text keys, honesty wording, wiring) and `tests/rl_living_data.test.mjs` (data layer with a fake network), and `tests/e2e/living.e2e.mjs` (56 browser checks: both languages, light and dark, empty data, shared links, share fallbacks, tap targets, CSP). The preview server now serves sample grocery data too.
-- Service worker `mygov-v93` precaches the new modules.
+- Service worker `mygov-v94` precaches the new modules.
+
+### Added (Stage 3B: Discover)
+
+- Discover screen (`rl/views/discover.js`) replacing the placeholder: seven short cards (population, the economy, jobs, compare states, districts, tourism, new vehicles). Each opens with one plain sentence and one comparison line, then its source line (source, period, coverage, last updated, with the Historical label when older than expected), then **Explain this** (what it means, why you may care, how it compares: written rules, no AI, only what the dataset holds), **See the chart** (Chart.js loaded on demand; light and dark; text alternative and table) and **Share** (native share sheet, else copy the link, else show it).
+- State comparison uses the states the person picks (up to 4; their My area state is preselected) and shows people, change in a year and share aged 65+ with a trend chart; with one state it ranks it among the 16. District list for any state, biggest first. No cost-of-living claim anywhere; the screen says so.
+- Deep links: `#/discover?topic=gdp`, `?states=selangor,johor`, `?dstate=perak`. The Ask box now sends population, states, GDP, jobs, tourism and vehicle questions to the right card.
+- Data layer: `population`, `states`, `gdp`, `labour`, `vehicles`, `tourism`, `districtPopulation` with freshness rules per source (see DATA_SOURCES.md), the same saved-copy-only-when-offline rule as Home. Six new rows on Settings > Data sources.
+- Tests: `tests/rl_discover.test.mjs` (14 cases: derivations, explain rules, topic and address parsing, share fallbacks, freshness through a fake network, EN/BM text) and `tests/e2e/discover.e2e.mjs` (49 browser checks: cards, explain, charts, state limit, districts, share, deep link, BM and dark, outage, 320 px, reduced motion). The preview server now also serves sample tourism data and more months of jobs data.
+- Five more Lucide icons (briefcase, plane, chart-column, scale, lightbulb).
 
 ### Changed (Stage 3B)
 
-- `legend_estimate` no longer says the calculators are "coming soon". The Settings data-sources list shows eight sources.
+- Service worker `mygov-v93` precaches the Discover files (Living follows as `mygov-v94`). `rl/i18n.js` merges the Discover strings from their own files. `rl/ask.js` splits the old "economy" intent into GDP, jobs, tourism and transport. Settings > Data sources lists 12 sources.
+- `legend_estimate` no longer says the calculators are "coming soon". The Settings data-sources list shows the two new sources next to the others.
+
+### Known gaps (Stage 3B)
+
+
+- The tourism collector is off in the core set, so the Tourism card shows "not available" on a fresh deployment until it is switched on.
+- Discover leaves out district income, poverty and inequality: `geo.json` does not record the survey year, so they cannot be dated. Living shows the district median income as "latest survey wave", without a year. Public transport (GTFS, KTMB ridership) stays in the Explorer.
+- Bahasa Melayu text was written by the assistant and needs a native-speaker review.
 
 ### Added (Stage 3A: app shell, Home and Settings)
 

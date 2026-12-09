@@ -63,6 +63,23 @@ Weather is live from Open-Meteo; a saved copy is used for up to 6 hours when the
 - **Groceries:** the fixed-basket change uses the national Jevons series from the first month to the last **complete** month; the month still being collected (`partial`) is reported apart. An item's trend is its national monthly middle price (`items[].p`), with the latest month flagged if partial; month-on-month and since-the-first-month changes are recomputed from the prices, not taken from the file. Places: a district is offered only with at least **100** basket items and **3** shops (the collector's own floor is 30 items and no shop floor; one-shop districts gave levels such as 114.8 from a single shop). Shops listed are the collector's `cheapest` rows (at least 15 basket items each), shown as published with their relative level, and called "lowest basket price level in the data", never "cheapest today". `itemGeo` (cheapest and dearest district per item) exists only in a collector run, not in the committed copy, and is not used.
 - **Not claimed:** the cheapest shop today, a cost-of-living level or ranking by state, who qualifies for BUDI95, household expenses.
 
+## What Discover shows, and how old is too old (Stage 3B, `public/rl/meta.js`)
+
+| Card | File | Dataset | fresh | stale | collector | Notes |
+|---|---|---|---|---|---|---|
+| Population | `slow` | OpenDOSM `population_malaysia` (all residents, citizens and non-citizens) | 800 | 1500 | 4 | Yearly; the current year is an estimate |
+| States and districts | `geo` | OpenDOSM population by state and by district | 800 | 1500 | 400 | Yearly. Federal territories have no districts in the data. 160 of 164 districts have a row for the newest year |
+| Economy | `series` | OpenDOSM `gdp_qtr_real` (real GDP, RM million) | 240 | 450 | 4 | Quarterly, dated on the quarter's first day; stays Latest until the next release is due |
+| Jobs | `series` | OpenDOSM `lfs_month` | 90 | 200 | 4 | Monthly; the rate, participation rate and people in work (thousands) |
+| Tourism | `tourism` | Tourism Malaysia monthly arrivals (PDF collector) | 100 | 220 | 45 | **Collector is off in the core set**, so this card says "not available" until it is switched on. Licence wording unverified |
+| New vehicles | `series` | data.gov.my `registrations_type_fuel` (JPJ), all vehicle types | 75 | 200 | 4 | Monthly; shows how many were fully electric |
+
+Rules the screen follows: every figure shows source, period, coverage and last updated; Historical is labelled; a missing figure shows
+the reason and no number; percent changes are found by date (the same month or quarter a year earlier), never by counting rows; the
+"Explain this" text is a fixed set of written rules and only restates what the dataset holds. State comparison shows people, change and age
+only: **no cost-of-living-by-state claim is made**, and state CPI is not used on this screen because it is an index, not a price level.
+District household income, poverty and inequality are in `geo.json` but the survey year is not recorded there, so Discover leaves them out until the collector stores it.
+
 ## Attribution
 
 Data from the publishers above is shown with a "Source" line on every figure and a Data sources page in Settings. Wording of the attribution (for example the CC BY 4.0 notice) is to be confirmed in Stage 3 against each publisher's page. Code credit to `mfaizalzain/mygov` (MIT) is in the repository's credits and licence files.

@@ -12,7 +12,8 @@ ICONS = """house shopping-basket compass settings fuel wallet trending-up trendi
 sun-moon map-pin languages info triangle-alert wifi-off share-2 search calculator droplets wind users landmark bus
 chevron-right chevron-down x check refresh-cw circle-help download shield-check radio clock history circle-dashed
 car-front waves percent copy bell-off eye-off cloud cloud-sun cloud-lightning cloud-drizzle cloud-fog calendar
-arrow-up-right arrow-down-right minus external-link trash-2 lock file-text thermometer""".split()
+arrow-up-right arrow-down-right minus external-link trash-2 lock file-text thermometer
+briefcase plane chart-column scale lightbulb""".split()
 
 src = sys.argv[1]
 out = os.path.join(os.path.dirname(__file__), "..", "..", "public", "rl", "icons.svg")

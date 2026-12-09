@@ -95,7 +95,7 @@ try {
 
     await page.locator("summary", { hasText: "Lihat semua sumber data" }).click();
     await page.waitForSelector(".rl-src h3");
-    check("data sources list covers every source with licence and period", (await page.locator(".rl-src").count()) === 8 && /Lesen/.test(await text(page, ".rl-src")));
+    check("data sources list covers every source with licence and period", (await page.locator(".rl-src").count()) === 14 && /Lesen/.test(await text(page, ".rl-src")));
     await page.click('[data-focus-id="clear"]');
     check("clearing needs a second tap", await page.evaluate(() => localStorage.getItem("rl.area") !== null));
     await page.click('[data-focus-id="clear"]');

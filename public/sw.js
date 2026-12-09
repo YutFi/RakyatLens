@@ -291,11 +291,12 @@
    per page instead of all under "/index.html". CI bumps this VERSION when any
    file in public/rl/ (except the style guide), index.html or explorer.html
    changes; tests/rl_shell.test.mjs checks the list below covers every module.
-   v93: RakyatLens Living screen (Stage 3B): fuel prices and cost calculator,
-   inflation, household income, pay-versus-prices, grocery prices. New modules
-   calc.js, derive-living.js, share.js, views/living.js, living.css and the two
+   v93: Discover screen (Stage 3B): population, economy, jobs, states, districts, tourism and new vehicles, with
+   on-demand charts. Chart.js is cached cache-first the first time a chart is opened.
+   v94: Living screen (Stage 3B): fuel prices and cost calculator, inflation, household income, pay-versus-prices,
+   grocery prices. New modules calc.js, derive-living.js, share.js, views/living.js, living.css and the two
    living.* dictionaries are precached. */
-const VERSION    = "mygov-v93";
+const VERSION    = "mygov-v94";
 const SHELL      = `${VERSION}-shell`;
 const API_CACHE  = `${VERSION}-api`;
 const KEEP       = new Set([SHELL, API_CACHE]);
@@ -327,6 +328,13 @@ const SHELL_ASSETS = [
   "/rl/router.js",
   "/rl/store.js",
   "/rl/ui.js",
+  "/rl/discover.js",
+  "/rl/discover-chart.js",
+  "/rl/discover-data.js",
+  "/rl/discover.css",
+  "/rl/i18n/discover.en.js",
+  "/rl/i18n/discover.ms.js",
+  "/rl/views/discover.js",
   "/rl/version.js",
   "/rl/weather.js",
   "/rl/views/home.js",

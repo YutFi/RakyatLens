@@ -9,7 +9,7 @@ Owner decisions so far (2026-12-09): import the original with full history and c
 | 2A Foundation: repository | Import source with history on `main`, `staging` branch, new KV namespace and Worker name, remove the original owner's identifiers, credits and licence notice, Worker path list and Cache API, `requirements.txt`, disable non-core collectors | In progress (separate thread) |
 | 2B Foundation: identity and docs | Logo, icons, design tokens and components, style guide, the six documentation files | In progress, this branch (see CHANGELOG.md) |
 | 3A Frontend shell, Home, Settings | Router, four tabs, data layer with provenance and status, EN/BM, theme and simple look, empty and unavailable states, Explorer link, Home and Settings screens | Done on this branch (see CHANGELOG.md) |
-| 3B Living and Discover | Replace the two placeholder screens (`rl/views/soon.js`) | Living done on its own branch (see CHANGELOG.md); Discover not started (separate thread) |
+| 3B Living and Discover | Replace the two placeholder screens (`rl/views/soon.js`) | Both screens done (see CHANGELOG.md) |
 | 4 Everyday features | Fuel (both prices), grocery (dated, located), CPI and inflation, weather, calculators, My Area | Not started |
 | 5 Explain and compare | Explain This, Ask RakyatLens (rule-based), state comparisons, sharing | Not started |
 | 6 PWA and quality | Manifest with maskable icon, update prompt, saved-data rule (needs approval), accessibility, performance, language and phone testing | Not started |

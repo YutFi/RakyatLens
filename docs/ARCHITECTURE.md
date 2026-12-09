@@ -67,7 +67,7 @@ status = "live" | "latest" | "historical" | "estimate" | "warning" | "unavailabl
 
 ## 5. Frontend (shell, Home and Settings built in Stage 3A)
 
-- Hash router: `#/home`, `#/living`, `#/discover`, `#/settings` (`rl/router.js`). Views are native ES modules exporting `mount(ctx)`, which returns a DOM element built with `createElement` and `textContent` (never `innerHTML`); `script-src 'self'` already allows them. `ROUTE_VIEWS` in `rl/app.js` maps a route to its module: Living is `views/living.js` (it loads its own `living.css` on first open and `app.js` waits for it); Discover still points at `views/soon.js`.
+- Hash router: `#/home`, `#/living`, `#/discover`, `#/settings` (`rl/router.js`). Views are native ES modules exporting `mount(ctx)`, which returns a DOM element built with `createElement` and `textContent` (never `innerHTML`); `script-src 'self'` already allows them. `ROUTE_VIEWS` in `rl/app.js` maps a route to its module: Living is `views/living.js` (it loads its own `living.css` on first open and `app.js` waits for it); Discover is `views/discover.js` (its figures come from `rl/discover.js` for the pure derivations and written explain rules, `rl/discover-data.js` for the data-layer methods, `rl/discover-chart.js` for the on-demand charts; its text is in `rl/i18n/discover.en.js` and `discover.ms.js`).
 - i18n: `i18n/en.json` and `ms.json` keyed by id. A CI check fails if the key sets differ.
 - State in `localStorage` under the `rl.` prefix: `rl.lang`, `rl.theme`, `rl.glass`, `rl.area`. No account, no server-side profile.
 - Charts (Chart.js) and maps (Leaflet) are loaded on demand, only on Discover and the Explorer.

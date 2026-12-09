@@ -107,7 +107,7 @@ function sourcesCard(ctx) {
       districts: () => ctx.data.districts(area ? area.state : "johor"),
       weather: async () => null,                       // live, loaded by the Home card; nothing to look up here
     };
-    const results = await Promise.all(SOURCE_ORDER.map((id) => fetchers[id]().catch(() => null)));
+    const results = await Promise.all(SOURCE_ORDER.map((id) => (fetchers[id] ? fetchers[id]() : ctx.data.sourceCheck(id)).catch(() => null)));
     if (!ctx.alive()) return;
     list.replaceChildren(...SOURCE_ORDER.map((id, i) => sourceItem(id, results[i], lang)));
   }
@@ -139,7 +139,7 @@ function sourceItem(id, r, lang) {
       h("dt", {}, t("dl_coverage")), h("dd", {}, t("src_" + id + "_coverage")),
       h("dt", {}, t("dl_frequency")), h("dd", {}, t("src_" + id + "_freq")),
       h("dt", {}, t("dl_updated")), h("dd", {}, upd || (id === "weather" ? t("src_weather_updated") : t("not_available"))),
-      r && r.meta && r.meta.observed && id !== "weather" ? [h("dt", {}, t("dl_period")), h("dd", {}, id === "fuel" || id === "holidays" ? fmtDate(r.meta.observed, lang) : id === "districts" ? r.meta.observed.slice(0, 4) : fmtMonth(r.meta.observed, lang))] : null,
+      r && r.meta && r.meta.observed && id !== "weather" ? [h("dt", {}, t("dl_period")), h("dd", {}, id === "fuel" || id === "holidays" ? fmtDate(r.meta.observed, lang) : id === "districts" || id === "states" || id === "population" ? r.meta.observed.slice(0, 4) : fmtMonth(r.meta.observed, lang))] : null,
       h("dt", {}, t("dl_licence")), h("dd", {}, s.licence)));
 }
 

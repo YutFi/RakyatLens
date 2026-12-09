@@ -44,12 +44,18 @@ Stage numbers refer to ROADMAP.md. Nothing in this file is built yet except the 
 
 | Feature | Status |
 |---|---|
-| Population, states, districts | Reuse data, Stage 3 |
-| Economy, GDP, employment | Reuse data, Stage 3 |
-| Tourism, vehicles | Reuse data, Stage 3 (collectors optional) |
-| Transport (GTFS) | Reuse, Stage 3 |
-| State and district comparisons | New, Stage 5, only where the dataset supports the comparison |
-| **Explorer**: the original full dashboard with its charts, kept intact as an optional link | Reuse, Stage 3 |
+| Population (national), with a trend chart | Built, Stage 3B |
+| Compare states (the person picks up to 4): people, one-year change, share aged 65+, trend chart | Built, Stage 3B |
+| Districts of one state, biggest first, with one-year change | Built, Stage 3B |
+| The economy (real GDP growth), jobs (unemployment, participation, people in work) | Built, Stage 3B |
+| Tourism arrivals | Built, Stage 3B; shows "not available" until the tourism collector is switched on |
+| New vehicle registrations and the fully electric share | Built, Stage 3B |
+| "Explain this" on every card (what it means, why you may care, how it compares): written rules, no AI | Built, Stage 3B |
+| "See the chart" (Chart.js loaded on demand), share with copy-link fallback, deep links (`#/discover?topic=gdp`) | Built, Stage 3B |
+| District income, poverty and inequality | Later: the data has no survey year recorded, so it cannot yet be dated honestly |
+| Public transport (GTFS, KTMB ridership) | Later: stays in the Explorer for now |
+| Cost of living by state | Not offered: no dataset gives prices by state |
+| **Explorer**: the original full dashboard with its charts, kept intact as an optional link | Linked from Discover and Settings |
 
 ## Settings
 
