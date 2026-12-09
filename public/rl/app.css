@@ -43,7 +43,6 @@ h1[tabindex="-1"]:focus { outline: none; }
 .rl-card--reserve-s { min-height: 15rem; }     /* Home weather */
 .rl-card--reserve-a { min-height: 26.5rem; }   /* Home petrol */
 .rl-card--reserve-b { min-height: 32.5rem; }   /* Living petrol prices */
-.rl-card--reserve-c { min-height: 25rem; }     /* Discover population */
 
 /* Home: greeting and question box */
 .rl-greet { margin-bottom: var(--rl-space-4); }

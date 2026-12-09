@@ -336,6 +336,7 @@ const SHELL_ASSETS = [
   "/rl/ask-answer.js",
   "/rl/ask-view.js",
   "/rl/share-ui.js",
+  "/rl/sheet.js",
   "/rl/area-priority.js",
   "/rl/i18n/ask.en.js",
   "/rl/i18n/ask.ms.js",

@@ -141,4 +141,5 @@ export default {
   src_income_coverage: "Malaysia (seluruh negara), dan mengikut daerah", src_income_freq: "Kira-kira setiap dua tahun",
   src_groceries_name: "Harga barang runcit", src_groceries_measures: "Harga barang harian di kedai yang direkod oleh KPDN (PriceCatcher), diringkaskan oleh RakyatLens kepada indeks bakul dan paras harga daerah. Bukan indeks harga pengguna rasmi.",
   src_groceries_coverage: "Malaysia, mengikut daerah (jika cukup kedai direkod)", src_groceries_freq: "Dikumpulkan setiap hari, dipaparkan mengikut bulan",
+  sheet_close: "Tutup",
 };
