@@ -177,12 +177,12 @@ export const MIN_DISTRICT_PREMISES = 3;    // shops sampled in a district before
 export function deriveGroceries(p) {
   if (!p || !isDay(p.asOf) || !Array.isArray(p.months) || !p.months.length) return null;
   const b = p.basket;
-  // The collector leaves the index of a month that is still being collected as null (see collect_prices.py: "null for a partial"),
-  // so one null is fine at the position of the partial month and nowhere else. A null anywhere else is a real gap.
-  const partialAt = typeof p.partial === "string" ? p.months.indexOf(p.partial) : -1;
-  if (!b || !Array.isArray(b.national) || b.national.length !== p.months.length) return null;
-  if (!b.national.every((v, i) => finite(v) || (v == null && i === partialAt))) return null;
-  if (b.national.filter(finite).length < 1) return null;
+  /* The collector builds the index over completed months only, so the month still being collected is null in
+   * basket.national (kept so the series lines up with `months`). Any other gap means the file is not what we know. */
+  const partial = typeof p.partial === "string" ? p.partial : null;
+  if (!b || !Array.isArray(b.national) || b.national.length !== p.months.length
+      || !b.national.every((v, i) => finite(v) || (v == null && p.months[i] === partial))
+      || b.national.filter(finite).length < 2) return null;
   const items = (Array.isArray(p.items) ? p.items : [])
     .filter((i) => i && typeof i.n === "string" && i.n && Array.isArray(i.p) && i.p.length === p.months.length && i.p.every((x) => x == null || finite(x)) && i.p.some(finite))
     .map((i) => ({ n: i.n, u: String(i.u || ""), g: String(i.g || ""), p: i.p }));
@@ -192,7 +192,7 @@ export function deriveGroceries(p) {
   }
   if (!items.length) return null;
   return {
-    asOf: String(p.asOf).slice(0, 10), months: p.months, partial: typeof p.partial === "string" ? p.partial : null,
+    asOf: String(p.asOf).slice(0, 10), months: p.months, partial,
     basket: { n: finite(b.nIndex) ? b.nIndex : (finite(b.n) ? b.n : null), national: b.national },
     items, districts, cheapest: p.cheapest && typeof p.cheapest === "object" ? p.cheapest : {},
   };
@@ -208,7 +208,11 @@ export function basketChange(g) {
   const a = full[0], z = full[full.length - 1];
   const out = { fromMonth: g.months[a], toMonth: g.months[z], pct: round1((g.basket.national[z] / g.basket.national[a] - 1) * 100), partialMonth: null, partialPct: null };
   const pi = g.months.indexOf(g.partial);
-  if (pi > z && finite(g.basket.national[pi])) { out.partialMonth = g.partial; out.partialPct = round1((g.basket.national[pi] / g.basket.national[a] - 1) * 100); }
+  if (pi > z) {
+    out.partialMonth = g.partial;
+    /* The collector leaves the index null for a month still being collected, so there may be no figure to report. */
+    if (finite(g.basket.national[pi])) out.partialPct = round1((g.basket.national[pi] / g.basket.national[a] - 1) * 100);
+  }
   return out;
 }
 

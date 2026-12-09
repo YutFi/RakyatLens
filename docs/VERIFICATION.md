@@ -1,14 +1,14 @@
 # RakyatLens: Stage 7 verification
 
-Run on 2026-12-09 from a cloud sandbox against the code on `main` (`a5464e8`) plus the fixes in the pull request that carries this file.
+Run on 2026-12-09 from a cloud sandbox against the code on `main` (`a5464e8`, before the Groceries fix) plus the fixes in the pull request that carries this file.
 Pass means "checked and it works as described". Fail means "checked and it was broken". Not tested means "could not be checked from here"; those are listed at the end and are not claimed as passing.
 
 ## Summary
 
 | | |
 |---|---|
-| Bugs found | 1 serious, 4 small. All fixed in this PR. |
-| Serious | **Groceries said "not available" on real collector output.** The collector leaves the basket index of the month still being collected as `null` (its own workflow validator allows that), and the app refused any `null`. The sample data in the tests had no null, so every suite passed while the live card was broken. Fixed in `public/rl/derive-living.js`, with a test that reproduces it. |
+| Bugs found | 1 serious, 4 small. The serious one was fixed on `main` by PR #10/#11 while this report was being written (a separate live-data thread found the same cause); the rest are fixed in this PR. |
+| Serious | **Groceries said "not available" on real collector output.** The collector leaves the basket index of the month still being collected as `null` (its own workflow validator allows that), and the app refused any `null`. The sample data in the tests had no null, so every suite passed while the live card was broken. Fixed in `public/rl/derive-living.js` (PR #10/#11); this PR adds a second regression test for the cases that fix does not cover. |
 | Not verified | The live site (`rakyatlens.arifflutfi003.workers.dev`): the sandbox network blocks `workers.dev`. Everything below was run against the same Worker code, locally, with real collector output. |
 | Why live data was empty | No collector workflow had ever run (zero non-CI runs in Actions until 06:30 UTC today). The four core collectors then ran and uploaded to KV successfully. |
 
@@ -76,7 +76,7 @@ Collector hygiene found: `tools/collect_fids.py` carried a default flight-board 
 
 | Check | Result |
 |---|---|
-| Version bump gate in CI | Pass. This PR bumps `rakyatlens-v96` to `v97` because shell files changed |
+| Version bump gate in CI | Pass. This PR bumps `rakyatlens-v97` to `v98` because shell files changed |
 | Install, offline reload, update bar, "Update" reloads once on the new version, old caches deleted | Pass (`pwa.e2e.mjs`, 30 checks) |
 | Figures never cached by the worker; location lookups never stored | Pass |
 | Registration works under the real CSP through the real Worker | Pass (one registration) |

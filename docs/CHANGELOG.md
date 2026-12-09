@@ -7,12 +7,12 @@ released version yet; everything is under Unreleased until the first deployment.
 
 ### Fixed and changed (Stage 7: final verification, see VERIFICATION.md)
 
-- Groceries card said "not available" on real collector output: the collector leaves the basket index of the month still being collected as `null`, and the app refused any null. A null is now accepted at the partial month only (`derive-living.js`); a null anywhere else is still refused. Regression test added.
+- Groceries card said "not available" on real collector output (null basket index for the month still being collected). Fixed by PR #10/#11; this PR adds a second regression test.
 - `/explorer` and `llms.txt` no longer carry the original product name; the explorer's social image points at the new brand image. `tools/make_og.py` text updated.
 - `tools/collect_fids.py` no longer has a default flight-board key; it needs `FIDS_API_KEY` or stops with a message.
 - Canonical, Open Graph, sitemap and robots URLs set to the workers.dev address (were the `rakyatlens.example` placeholder).
 - Removed the unknown `battery` feature from `Permissions-Policy` (Chrome logged a warning on every page).
-- Service worker `rakyatlens-v97`.
+- Service worker `rakyatlens-v98`.
 - Worker: `assets.run_worker_first` is now a path list instead of `true`, so static files (the app shell, modules, icons) no longer count as Worker requests (about 47 down to 3 for a first visit). Test added that fails if a Worker route is missing from the list.
 
 ### Added (Stage 6: PWA and quality)

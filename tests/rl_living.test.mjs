@@ -190,7 +190,7 @@ test("groceries: the real prices.json parses, and the shape is compact", () => {
   assert.equal(deriveGroceries(raw2), null);
 });
 
-test("groceries: the collector's null index for the month still being collected is accepted, other nulls are not", () => {
+test("groceries: only the partial month may have a null index; two nulls or one elsewhere are refused", () => {
   // collect_prices.py documents "null for a partial", and its workflow validator allows one trailing null. Real output on 2026-12-09
   // had exactly that, and the Groceries card said "not available" because the shape check wanted every value to be a number.
   const raw = json("prices.json"); const last = raw.months.length - 1;
@@ -199,11 +199,22 @@ test("groceries: the collector's null index for the month still being collected 
   assert.ok(g, "a null for the partial month is a normal file");
   const b = basketChange(g);
   assert.ok(b && Number.isFinite(b.pct), "the change is still worked out from the complete months");
-  assert.equal(b.partialMonth, null); assert.equal(b.partialPct, null, "a missing partial index is not reported as NaN");
+  assert.equal(b.partialPct, null, "a missing partial index is not reported as NaN");
   const gap = json("prices.json"); gap.basket.national[3] = null;
   assert.equal(deriveGroceries(gap), null, "a null before the end is a real gap");
   const notPartial = json("prices.json"); notPartial.basket.national[last - 1] = null; notPartial.basket.national[last] = null;
   assert.equal(deriveGroceries(notPartial), null, "more than the partial month missing is refused");
+});
+
+test("groceries: the collector's real shape (index null for the month still being collected) is accepted", () => {
+  const raw = json("prices.json");
+  raw.basket.national[raw.basket.national.length - 1] = null;      // what collect_prices.py writes for a partial month
+  const g = deriveGroceries(raw);
+  assert.ok(g, "a null index in the partial month must not make the whole file unreadable");
+  const b = basketChange(g);
+  assert.equal(b.partialMonth, "2026-08"); assert.equal(b.partialPct, null); assert.equal(b.toMonth, "2026-07");
+  const gap = json("prices.json"); gap.basket.national[3] = null;
+  assert.equal(deriveGroceries(gap), null, "a gap in a completed month is still refused");
 });
 
 test("groceries: the basket change leaves out the month still being collected and reports it apart", () => {
