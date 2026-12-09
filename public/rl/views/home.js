@@ -5,8 +5,11 @@ import { h, icon, chip, sourceLine, explain, unavailableBox, skeleton } from "..
 import { fmtDate, fmtMonth, fmtDayMonth, fmtWeekdayDate, fmtRM, fmtNum, hourMY, todayMY } from "../format.js";
 import { stateById } from "../areas.js";
 import { describeCode } from "../weather.js";
-import { routeQuestion } from "../ask.js";
 import { buildHash } from "../router.js";
+import { createAsk } from "../ask-view.js";
+import { shareBar, absoluteLink } from "../share-ui.js";
+import { fuelInsightText } from "../ask-answer.js";
+import { orderCards, placeLabel, validArea } from "../area-priority.js";
 
 function greetingKey(hour) {
   if (hour >= 5 && hour < 12) return "greet_morning";
@@ -66,7 +69,48 @@ async function fuelCard(ctx, retry) {
     h("div", { class: "rl-figs" }, fig("fuel_market", v.ron95, "fuel_market_hint"), fig("fuel_budi", v.budi95, "fuel_budi_hint")),
     plain ? h("p", { class: "rl-stat__plain" }, plain) : null,
     sourceLine(r, { period: t("fuel_effective", { date: fmtDate(v.date, lang) }), coverage: t("cov_national") }),
-    explain([t("fuel_explain_1"), t("fuel_explain_2")], r));
+    explain([t("fuel_explain_1"), t("fuel_explain_2")], r),
+    shareBar(() => ({ title: t("aq_share_title"), text: fuelInsightText(r), url: absoluteLink(buildHash("living", { topic: "fuel" })) }), { labelKey: "aq_share_figure" }));
+}
+
+/* ---- Your area: only what the data supports for the saved state and district ---- */
+async function areaCard(ctx, retry) {
+  const area = validArea(ctx.store.getArea()), st = area && stateById(area.state), lang = getLang();
+  if (!st) return null;
+  const [cpi, states, dist] = await Promise.all([ctx.data.stateCpi(st.id), ctx.data.states(), area.district ? ctx.data.districtPopulation(st.id) : Promise.resolve(null)]);
+  const rows = [], notes = [];
+  const people = (k) => (k >= 1000 ? fmtNum(k / 1000, k >= 10000 ? 1 : 2, lang) + " " + t("dc_million") : fmtNum(Math.round(k * 1000), 0, lang));
+  const row = (iconName, text, r, period, coverage) => rows.push(h("li", { class: "rl-brief" },
+    h("span", { class: "rl-brief__icon" }, icon(iconName)),
+    h("div", { class: "rl-brief__body" }, h("p", { class: "rl-brief__text" }, text, r.status === "latest" ? null : [" ", chip(r.status)]), sourceLine(r, { period, coverage }))));
+  if (cpi.status !== "unavailable") {
+    const p = cpi.value.pct;
+    row(p < 0 ? "trending-down" : "trending-up", t(p > 0 ? "lv_cpi_state_up" : p < 0 ? "lv_cpi_state_down" : "lv_cpi_state_flat", { state: st.name, pct: fmtNum(Math.abs(p), 1, lang) }),
+      cpi, fmtMonth(cpi.value.month, lang), t("lv_cov_state", { state: st.name }));
+  }
+  const sRow = states.status !== "unavailable" ? states.value.rows.find((x) => x.id === st.id) : null;
+  if (sRow) row("users", t("ar_pop_state", { people: people(sRow.pop), state: st.name }), states, t("dc_period_year", { year: states.value.year }), t("lv_cov_state", { state: st.name }));
+  if (area.district && dist) {
+    if (dist.status === "unavailable") { /* district figures not available: say nothing about the district rather than guess */ }
+    else if (!dist.value.rows.length) notes.push(t("ar_no_districts", { state: st.name }));
+    else {
+      const d = dist.value.rows.find((x) => x.name === area.district);
+      if (!d) notes.push(t("ar_district_missing", { district: area.district }));
+      else {
+        const growth = d.yearChangePct == null ? null : (d.yearChangePct > 0 ? "+" : d.yearChangePct < 0 ? "−" : "") + fmtNum(Math.abs(d.yearChangePct), 1, lang) + "%";
+        row("map-pin", growth ? t("ar_pop_district_change", { district: d.name, people: people(d.pop), growth }) : t("ar_pop_district", { district: d.name, people: people(d.pop) }),
+          dist, t("dc_period_year", { year: dist.value.year }), t("lv_cov_district", { district: d.name }));
+      }
+    }
+  }
+  if (!rows.length && cpi.status === "unavailable" && states.status === "unavailable") {
+    return h("section", { class: "rl-card" }, h("h2", { class: "rl-card__title" }, icon("map-pin"), t("ar_title")), unavailableBox("ar_unavailable", cpi.reason, retry));
+  }
+  return h("section", { class: "rl-card rl-rise rl-delay-1", id: "area-card" },
+    h("div", { class: "rl-card__head" }, h("h2", { class: "rl-card__title" }, icon("map-pin"), t("ar_title"), ": ", placeLabel(area))),
+    rows.length ? h("ul", { class: "rl-arealist" }, rows) : null,
+    notes.map((n) => h("p", { class: "rl-stat__source" }, n)),
+    h("p", { class: "rl-stat__source" }, t("ar_nocost")));
 }
 
 /* ---- Weather for the state's capital ---- */
@@ -165,35 +209,23 @@ export function mount(ctx) {
       : h("p", { class: "rl-greet__sub" }, t("tagline"), " ",
           h("a", { href: buildHash("settings") }, t("choose_state"))));
 
-  /* Ask box. Rule-based, and it says so. */
-  const msg = h("p", { class: "rl-ask__msg", role: "status" });
-  const input = h("input", { id: "ask-input", type: "search", enterkeyhint: "search", autocomplete: "off", autocapitalize: "off",
-    spellcheck: "false", maxlength: "120", placeholder: t("ask_placeholder") });
-  const form = h("form", { class: "rl-ask", role: "search", onsubmit: (e) => {
-    e.preventDefault();
-    const q = input.value.trim();
-    if (!q) { msg.textContent = t("ask_empty"); return; }
-    const hit = routeQuestion(q);
-    if (!hit) { msg.textContent = t("ask_nomatch"); return; }
-    msg.textContent = "";
-    if (hit.route === "home") {                       // weather lives on this screen: go to it
-      const wx = document.getElementById("wx-anchor");
-      if (wx) { wx.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); msg.textContent = t("ask_weather_here"); }
-      return;
-    }
-    ctx.navigate(buildHash(hit.route, { topic: hit.topic, q }));
-  } },
-    h("label", { class: "rl-sr-only", for: "ask-input" }, t("ask_label")),
-    h("div", { class: "rl-field" }, icon("search"), input,
-      h("button", { class: "rl-ask__go", type: "submit", "aria-label": t("ask_go") }, icon("chevron-right"))),
-    h("p", { class: "rl-stat__source" }, t("ask_note")), msg);
+  /* Ask box: reads the question with fixed rules and answers from the data layer, under the box (see ask-view.js). */
+  const ask = createAsk(ctx);
 
-  const fuelSlot = slot(ctx, loadingCard("fuel_title", "fuel", "a"), (retry) => fuelCard(ctx, retry));
-  const wxSlot = slot(ctx, loadingCard("wx_title", "cloud-sun", "s"), (retry) => weatherCard(ctx, retry));
-  const briefSlot = slot(ctx, loadingCard("brief_title", "landmark"), (retry) => briefCard(ctx, retry));
+  const cards = {
+    fuel: slot(ctx, loadingCard("fuel_title", "fuel", "a"), (retry) => fuelCard(ctx, retry)),
+    weather: h("div", { id: "wx-anchor" }, slot(ctx, loadingCard("wx_title", "cloud-sun", "s"), (retry) => weatherCard(ctx, retry))),
+    brief: slot(ctx, loadingCard("brief_title", "landmark"), (retry) => briefCard(ctx, retry)),
+    tools: toolsCard(),
+  };
+  // With a saved area, the cards that use it come first: the weather and a card of figures for the area. Without one, the weather
+  // card (only an invitation to choose a state) moves below the economy.
+  const hasArea = !!validArea(ctx.store.getArea());
+  if (hasArea) cards.area = slot(ctx, loadingCard("ar_title", "map-pin"), (retry) => areaCard(ctx, retry));
+  const order = orderCards("home", Object.keys(cards), ctx.store.getArea());
 
   return h("div", { class: "rl-view rl-view-enter" },
-    greeting, form,
-    h("div", { class: "rl-stack" }, fuelSlot, h("div", { id: "wx-anchor" }, wxSlot), briefSlot, toolsCard()),
+    greeting, ask.form, ask.answer,
+    h("div", { class: "rl-stack" }, order.map((id) => cards[id])),
     h("p", { class: "rl-stat__source rl-foot" }, t("foot_independent")));
 }

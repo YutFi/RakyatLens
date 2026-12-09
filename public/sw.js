@@ -304,11 +304,13 @@
    v94: Living screen (Stage 3B): fuel prices and cost calculator, inflation, household income, pay-versus-prices,
    grocery prices. New modules calc.js, derive-living.js, share.js, views/living.js, living.css and the two
    living.* dictionaries are precached.
-   v95 (Stage 6): cache names renamed to rakyatlens-*; no automatic skipWaiting (the page offers the update);
+   v95: Ask RakyatLens (Stage 5): rule-based question reader and answers (ask.js, ask-answer.js, ask-view.js), shared
+   share button (share-ui.js), My Area card order (area-priority.js), the ask.* dictionaries.
+   v96 (Stage 6): cache names renamed to rakyatlens-*; no automatic skipWaiting (the page offers the update);
    the app shell is served cache-first from the versioned cache (no network round trip on slow phones); install fails and
    retries rather than activating half a precache; location lookups are not stored; /explorer is network-first with a
-   4 s limit before the saved copy is used. */
-const VERSION    = "rakyatlens-v95";
+   4 s limit before the saved copy is used. New module pwa.js. */
+const VERSION    = "rakyatlens-v96";
 const SHELL      = `${VERSION}-shell`;
 const API_CACHE  = `${VERSION}-api`;
 const KEEP       = new Set([SHELL, API_CACHE]);
@@ -327,6 +329,12 @@ const SHELL_ASSETS = [
   "/rl/living.css",
   "/rl/share.js",
   "/rl/ask.js",
+  "/rl/ask-answer.js",
+  "/rl/ask-view.js",
+  "/rl/share-ui.js",
+  "/rl/area-priority.js",
+  "/rl/i18n/ask.en.js",
+  "/rl/i18n/ask.ms.js",
   "/rl/data.js",
   "/rl/derive.js",
   "/rl/format.js",

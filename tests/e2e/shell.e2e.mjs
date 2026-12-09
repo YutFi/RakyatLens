@@ -52,13 +52,15 @@ try {
     // ask box
     await page.fill("#ask-input", "How much is petrol?");
     await page.press("#ask-input", "Enter");
-    await page.waitForSelector("#lv-fuel");
-    check("question routes to Living with the topic and the words", /topic=fuel/.test(page.url()) && /q=How/.test(page.url()), page.url());
-    check("Living keeps the question and shows the petrol topic", /You asked: “How much is petrol\?”/.test(await text(page, "#view")));
-    await page.goto("http://localhost:8131/#/home");
+    await page.waitForSelector(".rl-answer:not(.rl-card--loading)");
+    const ans = await text(page, ".rl-answer");
+    check("question is answered on Home with both prices, source and date", /RON95 market price is RM 3\.77/.test(ans) && /BUDI95 price is RM 1\.99/.test(ans) && /Source: data\.gov\.my/.test(ans) && /3 Dec|Effective/.test(ans) || /Effective \d/.test(ans), ans);
+    check("answer says it is rule-based, not AI", /rule-based answer, not AI/i.test(ans));
+    check("the question stays in the address so it can be shared", /#\/home\?ask=How/.test(page.url()), page.url());
     await page.fill("#ask-input", "zzz qqq");
     await page.press("#ask-input", "Enter");
-    check("unmatched question gets an honest message", /cannot match/.test(await text(page, ".rl-ask__msg")));
+    await page.waitForFunction(() => /can't answer that yet/.test(document.querySelector(".rl-answer")?.textContent || ""));
+    check("unmatched question gets an honest message and suggestions", /Try asking/.test(await text(page, ".rl-answer")) && (await page.locator(".rl-answer [data-suggest]").count()) === 8);
 
     // language
     await page.click('.rl-header [data-lang="ms"]');

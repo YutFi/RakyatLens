@@ -84,13 +84,15 @@ try {
       await page.keyboard.press("Tab");
       const s = await page.evaluate(() => {
         const e = document.activeElement; if (!e || e === document.body) return null;
+        if (e.getAttribute('tabindex') === '-1') return null;   // headings and #view take focus from code, not from Tab
         const cs = getComputedStyle(e), field = e.closest(".rl-field");
         const fcs = field ? getComputedStyle(field) : null;
         const ring = (cs.outlineStyle !== "none" && parseFloat(cs.outlineWidth) > 0) || (cs.boxShadow !== "none") || (fcs && fcs.boxShadow !== "none") || (e.closest(".rl-choice") && getComputedStyle(e.closest(".rl-choice")).outlineStyle !== "none");
         return { k: e.tagName + (e.textContent || "").trim().slice(0, 15) + Math.round(e.getBoundingClientRect().x) + "," + Math.round(e.getBoundingClientRect().y + scrollY), tab: !!e.closest(".rl-tabbar"), ring: !!ring, name: e.tagName + ' "' + (e.textContent || "").trim().slice(0, 15) + '"' };
       });
-      if (!s) continue; if (stops.has(s.k)) break; stops.add(s.k);
+      if (!s) continue; stops.add(s.k);
       if (s.tab) tabbar = true; if (!s.ring) ringless.push(s.name);
+      if (tabbar && s.tab && /Settings|Tetapan/.test(s.name)) break;   // the last stop of the page
     }
     check("Tab reaches the bottom tab bar (no keyboard trap)", tabbar, [...stops].join(","));
     check("every focused control shows a focus ring", ringless.length === 0, ringless.join(", "));
