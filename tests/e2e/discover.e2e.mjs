@@ -114,8 +114,11 @@ try {
     const b = await open(8141, "#/home", { lang: "en" });
     await b.page.fill("#ask-input", "unemployment rate");
     await b.page.press("#ask-input", "Enter");
+    await b.page.waitForSelector(".rl-answer:not(.rl-card--loading)");
+    check("Ask box answers an unemployment question on Home, with a link to the Jobs card", /unemployed in/.test(await text(b.page, ".rl-answer")) && /topic=jobs/.test(await b.page.getAttribute('.rl-answer a[href*="discover"]', "href")));
+    await b.page.click('.rl-answer a[href*="discover"]');
     await b.page.waitForSelector("#dc-jobs");
-    check("Ask box sends an unemployment question to the Jobs card", /topic=jobs/.test(b.page.url()));
+    check("the link opens the Jobs card", /#\/discover\?topic=jobs/.test(b.page.url()));
     await b.ctx.close();
   }
 

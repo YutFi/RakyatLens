@@ -25,7 +25,6 @@ export default {
   showing_state: "Showing {state}", change: "Change", choose_state: "Choose your state",
   ask_placeholder: "Ask about Malaysia...", ask_label: "Ask a question", ask_go: "Ask",
   ask_note: "Matches your words to our data. Rule-based, not AI.", ask_empty: "Type a question first.",
-  ask_nomatch: "I cannot match that yet. Try: petrol price, will it rain, inflation.", ask_weather_here: "The weather is on this screen.",
   fuel_title: "Petrol today", fuel_market: "RON95 market price", fuel_market_hint: "standard pump price",
   fuel_budi: "BUDI95 price", fuel_budi_hint: "if you qualify", fuel_unit: "RM per litre",
   fuel_budi_missing: "The BUDI95 price is not in the data right now.",

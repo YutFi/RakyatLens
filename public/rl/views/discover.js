@@ -13,6 +13,7 @@ import {
   MAX_COMPARE, parseStates, topicFrom, shareOrCopy,
 } from "../discover.js";
 import { loadChartJs, drawChart, recolor } from "../discover-chart.js";
+import { orderCards, placeLabel, validArea } from "../area-priority.js";
 
 let liveCharts = [];          // charts on the screen now; destroyed when the screen is built again
 let scrolledHash = null;      // a deep link scrolls to its card once, not again when the language changes
@@ -371,14 +372,19 @@ export function mount(ctx) {
   const statesInit = ctx.params.states !== undefined ? parseStates(ctx.params.states) : area ? [area.state] : [];
   const distInit = ctx.params.dstate || (area ? area.state : "");
 
+  // With a saved area, "Compare states" and "Districts" (both start from that state) come right after the national population card.
+  const CARDS = {
+    population: () => slot(ctx, "population", loadingCard("dc_pop_title", "users"), (retry) => populationCard(ctx, retry), wanted),
+    gdp: () => slot(ctx, "gdp", loadingCard("dc_gdp_title", "landmark"), (retry) => gdpCard(ctx, retry), wanted),
+    jobs: () => slot(ctx, "jobs", loadingCard("dc_jobs_title", "briefcase"), (retry) => jobsCard(ctx, retry), wanted),
+    states: () => slot(ctx, "states", loadingCard("dc_states_title", "map-pin"), (retry) => statesCard(ctx, retry, statesInit), wanted),
+    districts: () => districtsCard(ctx, distInit),
+    tourism: () => slot(ctx, "tourism", loadingCard("dc_tour_title", "plane"), (retry) => tourismCard(ctx, retry), wanted),
+    transport: () => slot(ctx, "transport", loadingCard("dc_veh_title", "car-front"), (retry) => vehiclesCard(ctx, retry), wanted),
+  };
+  const order = orderCards("discover", Object.keys(CARDS), area);
   const stack = h("div", { class: "rl-stack" },
-    slot(ctx, "population", loadingCard("dc_pop_title", "users"), (retry) => populationCard(ctx, retry), wanted),
-    slot(ctx, "gdp", loadingCard("dc_gdp_title", "landmark"), (retry) => gdpCard(ctx, retry), wanted),
-    slot(ctx, "jobs", loadingCard("dc_jobs_title", "briefcase"), (retry) => jobsCard(ctx, retry), wanted),
-    slot(ctx, "states", loadingCard("dc_states_title", "map-pin"), (retry) => statesCard(ctx, retry, statesInit), wanted),
-    districtsCard(ctx, distInit),
-    slot(ctx, "tourism", loadingCard("dc_tour_title", "plane"), (retry) => tourismCard(ctx, retry), wanted),
-    slot(ctx, "transport", loadingCard("dc_veh_title", "car-front"), (retry) => vehiclesCard(ctx, retry), wanted),
+    order.map((k) => CARDS[k]()),
     h("section", { class: "rl-card" },
       h("h2", { class: "rl-card__title" }, icon("info"), t("dc_not_title")),
       h("p", {}, t("dc_not_body")),
@@ -393,6 +399,7 @@ export function mount(ctx) {
   return h("div", { class: "rl-view rl-view-enter" },
     h("h1", { tabindex: "-1" }, t("tab_discover")),
     h("p", { class: "rl-dc__intro" }, t("dc_intro")),
+    h("p", { class: "rl-stat__source", id: "dc-area-note" }, validArea(area) ? t("ar_first", { place: placeLabel(area) }) : t("ar_choose"), " ", h("a", { href: buildHash("settings") }, t("ar_change"))),
     ctx.params.q ? h("p", { class: "rl-stat__source" }, t("dc_asked", { q: ctx.params.q })) : null,
     stack,
     h("p", { class: "rl-stat__source rl-foot" }, t("foot_independent")));

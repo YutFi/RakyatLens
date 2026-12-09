@@ -66,9 +66,9 @@ Language, theme, simple look, state and district (no GPS needed), location prefe
 | Feature | Status | How it works |
 |---|---|---|
 | **Explain This** | New, Stage 5 | Three short parts per statistic: What does this mean? Why should I care? How does it compare? Written rules and calculations in EN and BM, each tied to dataset fields. No generated text |
-| **Ask RakyatLens** | New, Stage 5 | Keyword intent router that opens the right card, calculator or screen. Labelled rule-based. Does not answer from numbers baked into code (the original removed such an assistant after it stated stale figures) |
-| **My Area** | New, Stage 4 | State and district chosen by the user, saved in `localStorage`, used to prioritise cards |
-| **Share** | New, Stage 5 | Native share sheet where supported, copy-link otherwise. Shares a calculation or comparison, never personal data |
+| **Ask RakyatLens** | Done, Stage 5 | Rule-based question reader (`rl/ask.js`) and answer builder (`rl/ask-answer.js`), shown under the Home box. Answers petrol price, fill-up cost for N litres (a labelled calculation), inflation and whether it is moving, "which state is cheaper" (says plainly there is no cost-of-living data by state and shows the supported figures instead), state comparison, today's summary, weather, population, jobs, GDP, household income, pay against prices, groceries, tourism, vehicles. English and Bahasa Melayu, typo tolerant, honest "I can't answer that yet" with suggestions. Every figure comes from the data layer with source and date, or the answer says it is unavailable. No AI, no external API |
+| **My Area** | Done, Stages 4 and 5 | State and district chosen by the user, saved in `localStorage`. With an area saved, the cards that use it come first on Home (a "Your area" card, then the weather), Living (state inflation, district income, district groceries) and Discover (compare states, districts); the saved state also feeds Ask answers. District figures appear only for districts the data has; federal territories have none |
+| **Share** | Done, Stage 5 | One share button (`rl/share-ui.js`): native share sheet, else copy text and link, else the text is shown to copy by hand. On Ask answers, the petrol and inflation cards, the petrol calculator, the pay calculator and the Discover cards. The link opens the same screen and state (calculator inputs, compared states, a topic card, or the question itself). Never shares personal data; the pay calculator link carries no amounts |
 
 ## Not planned (original features left switched off)
 
