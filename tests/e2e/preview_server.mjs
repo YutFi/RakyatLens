@@ -1,4 +1,4 @@
-// LOCAL PREVIEW ONLY. Serves public/ the way Cloudflare would, but with the three data files (slow, series, geo)
+// LOCAL PREVIEW ONLY. Serves public/ the way Cloudflare would, but with the four data files (slow, series, geo, tourism)
 // built from the August 2026 cold-start copies with their dates moved to "now" so every card shows its normal state.
 // The numbers are therefore OLD numbers wearing new dates. Never deploy anything produced by this, and never use it
 // to check a real figure. mode "down" answers 503 data_unavailable instead, to see the honest empty states.
@@ -28,15 +28,23 @@ function rebased() {
   const last = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth() - 2, 1));
   const vals = cpi.pts.slice(-14).map((p) => p[1]);
   cpi.pts = vals.map((v, i) => [day(new Date(Date.UTC(last.getUTCFullYear(), last.getUTCMonth() - (13 - i), 1))), v]);
-  series.economy.lfs = series.economy.lfs.slice(-3).map((r, i) => [day(new Date(Date.UTC(last.getUTCFullYear(), last.getUTCMonth() - (2 - i), 1))), ...r.slice(1)]);
-  return { slow, series, geo };
+  series.economy.lfs = series.economy.lfs.slice(-40).map((r, i) => [day(new Date(Date.UTC(last.getUTCFullYear(), last.getUTCMonth() - (39 - i), 1))), ...r.slice(1)]);
+  // Discover: GDP quarter about 4 months old, monthly vehicle registrations ending last month, tourism two months back.
+  const q0 = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth() - 4, 1)); q0.setUTCMonth(q0.getUTCMonth() - (q0.getUTCMonth() % 3));
+  series.economy.gdp = series.economy.gdp.slice(-20).map((r, i) => [day(new Date(Date.UTC(q0.getUTCFullYear(), q0.getUTCMonth() - 3 * (19 - i), 1))), r[1]]);
+  const n = series.mobility.months.length;
+  series.mobility.months = series.mobility.months.map((_, i) => day(new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth() - 1 - (n - 1 - i), 1))));
+  const tourism = read("tourism.json");
+  const tm = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth() - 2, 1));
+  tourism.generated = day(today); tourism.asOf = { year: tm.getUTCFullYear(), month: tm.getUTCMonth() + 1, label: "sample" };
+  return { slow, series, geo, tourism };
 }
 
 export function start(port = 8123, mode = "fresh") {
   const data = rebased();
   const server = http.createServer((req, res) => {
     let p = new URL(req.url, "http://x").pathname;
-    const m = /^\/(slow|series|geo)\.json$/.exec(p);
+    const m = /^\/(slow|series|geo|tourism)\.json$/.exec(p);
     if (m) {
       if (mode === "down") { res.writeHead(503, { "content-type": "application/json" }); return res.end(JSON.stringify({ error: "data_unavailable", reason: "no_data_yet" })); }
       res.writeHead(200, { "content-type": "application/json" }); return res.end(JSON.stringify(data[m[1]]));

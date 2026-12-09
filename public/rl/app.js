@@ -11,12 +11,12 @@ const data = createData({ store });
 const root = document.documentElement;
 const view = document.getElementById("view");
 
-/* Route -> module. Living and Discover are placeholders until their own stages; they keep the route, the tab and
- * the question, so nothing needs rewiring when the real screens arrive. */
+/* Route -> module. Living is a placeholder until its own stage; it keeps the route, the tab and
+ * the question, so nothing needs rewiring when the real screen arrives. */
 const ROUTE_VIEWS = {
   home: () => import("./views/home.js").then((m) => m.mount),
   living: () => import("./views/soon.js").then((m) => m.mountSoon("living")),
-  discover: () => import("./views/soon.js").then((m) => m.mountSoon("discover")),
+  discover: () => import("./views/discover.js").then((m) => m.mount),
   settings: () => import("./views/settings.js").then((m) => m.mount),
 };
 
