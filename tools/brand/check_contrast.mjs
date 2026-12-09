@@ -50,25 +50,30 @@ for (const [name, v] of Object.entries(themes)) {
   const cardGloss = rgbaIn(v["--rl-gloss-card"])[0];
   const surfaces = { bg: C("--rl-bg"), surface: C("--rl-surface"), "surface-2": C("--rl-surface-2"),
     "card gloss": over(cardGloss, C("--rl-surface")), ...glass };
-  // Hero card: lightest corner of the gradient, plus the white gloss band, plus the yellow glow on top of both.
+  // Hero card: lightest corner of the gradient, plus the white gloss band, plus every warm glow stacked on top.
   const heroGloss = over(rgbaIn(v["--rl-gloss-hero"])[0], C("--rl-hero-top"));
-  const yellowGlow = [255, 204, 0, 0.18];
-  const heroWorst = over(yellowGlow, heroGloss);
+  const heroGlows = rgbaIn(v["--rl-hero-fill"]);
+  // Each glow sits in a different corner, so test each one alone over the lightest base (a deliberate worst case).
+  // Active tab: a tinted bubble on top of the glass.
+  const bubble = Object.fromEntries(Object.entries(glass).map(([k, g]) => ["tab bubble on " + k, over(C("--rl-bubble"), g)]));
+  Object.assign(surfaces, bubble);   // only text, text-2 and primary appear on the tab bar; see the pair list below
   const check = (label, fg, bg, min) => {
     n++; const r = ratio(fg, bg);
     if (r < min) { fail++; console.log(`FAIL [${name}] ${label}: ${r.toFixed(2)} < ${min}`); }
     else if (process.argv.includes("-v")) console.log(`ok   [${name}] ${label}: ${r.toFixed(2)}`);
   };
   for (const [sn, s] of Object.entries(surfaces))
-    for (const t of ["--rl-text", "--rl-text-2", "--rl-text-3", "--rl-primary"]) check(`${t} on ${sn}`, C(t), s, 4.5);
+    for (const t of ["--rl-text", "--rl-text-2", "--rl-text-3", "--rl-primary"]) {
+      if (sn.startsWith("tab bubble") && t === "--rl-text-3") continue;   // hints never sit on the tab bar
+      check(`${t} on ${sn}`, C(t), s, 4.5);
+    }
   check("on-primary on primary", C("--rl-on-primary"), C("--rl-primary"), 4.5);
   check("on-primary on primary-hover", C("--rl-on-primary"), C("--rl-primary-hover"), 4.5);
   check("primary on surface-2 (active tab)", C("--rl-primary"), C("--rl-surface-2"), 4.5);
-  const btnGloss = over([255, 255, 255, 0.22], C("--rl-primary"));
-  check("on-primary on primary + gloss (button top)", C("--rl-on-primary"), btnGloss, 4.5);
+  check("on-primary on button top", C("--rl-on-primary"), C("--rl-btn-top"), 4.5);
   check("hero text on hero bg", C("--rl-hero-text"), C("--rl-hero-bg"), 4.5);
   check("hero text on hero top + gloss", C("--rl-hero-text"), heroGloss, 4.5);
-  check("hero text on hero top + gloss + yellow glow", C("--rl-hero-text"), heroWorst, 4.5);
+  heroGlows.forEach((g, i) => check("hero text on hero top + gloss + glow " + (i + 1), C("--rl-hero-text"), over(g, heroGloss), 4.5));
   check("hero accent on hero bg", C("--rl-hero-accent"), C("--rl-hero-bg"), 4.5);
   for (const s of ["live", "latest", "historical", "estimate", "warning"])
     check(`chip ${s}`, C(`--rl-${s}-fg`), C(`--rl-${s}-bg`), 4.5);

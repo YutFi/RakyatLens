@@ -7,28 +7,32 @@ All class and variable names start with `rl-` / `--rl-` so they cannot clash wit
 
 ## 1. Direction
 
-Modern, calm, glossy in the way recent iPhone interfaces are: frosted-glass bars, soft highlights across the top of surfaces, rounded shapes, smooth short motion. Colours are the blue, red and yellow of the Malaysian flag (colours only; see section 3).
+Modern, calm and layered, in the spirit of recent iPhone interfaces: translucent glass bars that float above the content, big rounded
+shapes, deep soft shadows, a luminous colour gradient on the one hero card, large bold titles, rounded numerals, and short springy motion.
 It must read as a consumer app, not a statistics site. The owner's rules: user friendly, not over-complicated, not redundant.
 In practice: one idea per card, one primary action per screen, no repeated numbers, no decoration that does not help.
+Colours are modern, lighter relatives of the Malaysian flag's blue, red and yellow (colours only; see section 3).
 
 ## 2. Logo
 
-A yellow lens ring with a red handle and three rising white bars inside, on a glossy flag-blue tile. Original artwork; it does not use any government emblem, flag
-element, or the original site's branding. Wordmark: "Rakyat" in deep blue (cream on dark) plus "Lens" in red (yellow on dark), Inter SemiBold drawn as outlines.
+**The mark is an "R" whose bowl is a lens.** A white R built from three strokes (stem, ring, leg): the ring is the lens, with a sunny-yellow
+"pupil" in the middle, and the leg doubles as the lens handle. It sits on a rounded tile with a blue-to-indigo gradient, a warm coral glow in the
+bottom-right corner, a soft highlight top-left and a thin light rim. It is original artwork: no government emblem, no flag elements, nothing from
+the original site. The wordmark is "Rakyat" in deep indigo (cream on dark) plus "Lens" in coral red (sunny yellow on dark), Inter SemiBold drawn as outlines.
 
 | File | Use |
 |---|---|
 | `brand/logo-mark.svg` | App tile, avatars |
 | `brand/logo-horizontal.svg` / `-dark.svg` | Headers on light / dark backgrounds |
-| `brand/favicon.svg`, `favicon-32.png` | Browser tab (thicker strokes for small sizes) |
+| `brand/favicon.svg`, `favicon-32.png` | Browser tab (heavier strokes for small sizes) |
 | `brand/icon-192.png`, `icon-512.png` | Manifest icons, purpose `any` |
 | `brand/icon-maskable.svg`, `icon-maskable-512.png` | Manifest icon, purpose `maskable` (artwork inside the central 80%) |
 | `brand/apple-touch-icon.png` | iOS home screen (full-bleed; iOS rounds the corners) |
 | `brand/og-image.png` | Link previews (1200 x 630) |
 
-Rules: keep clear space of at least half the mark's width; do not recolour, stretch, add shadows or put it on a busy photo;
-the dark lockup has a thin light outline so the blue tile stays visible on dark surfaces. Always call the app "RakyatLens", one word.
-Where the app might be mistaken for an official source, add "Independent. Not a government service." (Settings > About, social card).
+Rules: keep clear space of at least half the mark's width; do not recolour, stretch, rotate, outline or put it on a busy photo.
+Always call the app "RakyatLens", one word. Where the app might be mistaken for an official source, add "Independent. Not a government service."
+(Settings > About, social card). At 16 px the yellow pupil disappears and the R alone remains: that is expected.
 
 To regenerate: `python3 tools/brand/make_wordmark.py <Inter-SemiBold.otf> | python3 tools/brand/build_logos.py`, then `node tools/brand/build_icons.mjs`.
 
@@ -36,45 +40,54 @@ To regenerate: `python3 tools/brand/make_wordmark.py <Inter-SemiBold.otf> | pyth
 
 | Role | Light | Dark |
 |---|---|---|
-| Page background `--rl-bg` | warm cream `#f8f6f1` | deep blue-black `#070a1c` |
-| Card surface `--rl-surface` | `#fffefb` | `#0f1431` |
-| Sunken / input `--rl-surface-2` | `#f0ede6` | `#171d45` |
-| Text `--rl-text` | deep blue ink `#0d1233` | warm white `#f4f1ea` |
-| Secondary / hint text | `#474b63` / `#5a5c72` | `#c0c4dc` / `#9298bb` |
-| Primary (links, buttons, active tab) | blue `#1a2fa8` | light blue `#8ea6ff` |
-| Hero card (the one big answer) | blue gradient `#1a2fa8` to `#010066`, yellow accents | `#2434b0` to `#0a1163` |
-| Highlight on the hero card | flag yellow `#ffcc00` | same |
+| Page background `--rl-bg` | warm off-white `#f7f5f1` | blue-black `#05070f` |
+| Card surface `--rl-surface` | white `#ffffff` | `#0e1224` |
+| Sunken / input `--rl-surface-2` | `#eeebe5` | `#161b36` |
+| Text `--rl-text` | deep indigo ink `#0b1030` | warm white `#f5f3ee` |
+| Secondary / hint text | `#454a66` / `#5b5f78` | `#c3c7de` / `#959bbd` |
+| Primary (links, active tab) | blue `#2336c9` | light blue `#8da2ff` |
+| Primary button | gradient `#3d56e8` to `#2336c9`, white text | `#b3c1ff` to `#8da2ff`, dark text |
+| Hero card | blue gradient `#2b3fd1` to `#0e1260`, coral and yellow glows | `#2f41d4` to `#0d1166` |
+| Accent | coral `#ff5a64` (logo, small highlights) and sunny yellow `#ffc93c` (on blue areas) | same |
 
-**The palette comes from the Malaysian flag, as colours only.** Blue is the main colour (flag blue `#010066` for the deepest tone), yellow (`#ffcc00`) is the highlight, red (`#c8161d`, `#ff3b3f`) is a small accent in the logo and for official warnings. White and warm cream carry the surfaces. The app does not use the flag, the crescent and star, the stripes, or any official emblem, and must not be arranged so it reads as the flag or as an official service. There is no green anywhere in the palette.
+**Where the colours come from.** They are modern, brighter relatives of the Malaysian flag's blue, red and yellow: electric blue and deep indigo
+instead of the flag's heavy royal blue, coral instead of pure red, sunny amber instead of pure yellow. Colours only: the app does not use the flag,
+the crescent and star, the stripes or any official emblem, and must not be arranged so it reads as the flag or as an official service. There is no
+green anywhere in the palette.
 
-Brand palette in tokens: blue 950/900/800/700/400, red 700/600/500, yellow 400/300, cream 50/100/200 (raw `--rl-blue-*` etc.). Components use only the
-semantic tokens, so dark mode needs no extra rules. Red is not used for body text or large areas; yellow is not used for text on light surfaces (it fails contrast), only on blue or dark areas.
-Dark mode uses deep blue-black rather than pure black, so cream text and the light-blue primary stay soft.
+Brand palette in tokens: indigo 950/900/700, blue 600/500/300, coral 600/500, sun 500/300, cream 50/100/200 (raw `--rl-indigo-*` etc.). Components use only the
+semantic tokens, so dark mode needs no extra rules. Coral is not used for body text or large areas; yellow is never text on a light surface
+(it fails contrast), only on blue or dark areas. Dark mode is blue-black, not pure black, so cream text and the light-blue primary stay soft.
 
 **Data status chips** (always icon + word, never colour alone): Live (radio, blue), Latest (check, pale blue), Historical (history, grey),
 Estimate (calculator, yellow), Official warning (triangle-alert, red), Not available (dashed outline). They map to the status values in ARCHITECTURE.md.
 
-**Contrast.** Run `node tools/brand/check_contrast.mjs` after any colour change. It checks 116 pairs in both themes: all text at 4.5:1 or better
-(including text on glass over each background glow, on cards with their gloss, on the top of a button, and on the hero card's lightest corner with gloss and yellow glow), focus ring and input edges at 3:1 or better.
-Last run: all pass. This is a calculation from the token values; screen testing on real devices is Stage 6.
+**Contrast.** Run `node tools/brand/check_contrast.mjs` after any colour change. It checks 150 pairs in both themes: all text at 4.5:1 or better
+(including text on glass over each background glow, on cards with their gloss, on the active-tab bubble, on the top of the primary button, and on the
+hero card's lightest corner with each glow), focus ring and input edges at 3:1 or better. Last run: all pass. This is a calculation from the token
+values; the style guide's tab-bar demo deliberately puts saturated bars behind the glass, which real screens will not. Real-device checks are Stage 6.
 
 ## 4. Type
 
-System font stack (`system-ui`, San Francisco on Apple devices, Roboto on Android). No web font is downloaded: faster, offline-safe, no new CSP host.
-Sizes: 13 px captions and source lines (the minimum), 15 secondary, 17 body, 20 card titles, fluid 24 to 30 screen titles, fluid 32 to 44 for the one big number.
-Body line height 1.5. Numbers use tabular figures. Write short sentences; a card has at most one plain-language sentence plus its source line.
+System font stack (`system-ui`: San Francisco on Apple devices, Roboto on Android). Big numbers use `ui-rounded` (SF Pro Rounded) where available, for a friendlier
+look, and fall back to the normal system font elsewhere. No web font is downloaded: faster, offline-safe, no new CSP host.
+Sizes: 13 px captions and source lines (the minimum), 15 secondary, 17 body, 21 card titles, fluid 30 to 36 for the large screen title (heavy weight, tight tracking, like an iOS
+large title), fluid 44 to 56 for the one big number on a card (heavy, tabular figures). Body line height 1.5.
+Write short sentences; a card has at most one plain-language sentence plus its source line.
 Malay text runs longer than English: leave room in buttons and tabs (labels may wrap to two lines) and test every screen in BM.
 
 ## 5. Shape, space, depth
 
-- 4 px spacing scale (`--rl-space-1` to `-7`). Cards 20 px radius, hero and sheets 28 px, buttons and chips fully round.
-- Minimum tap target 48 x 48 px (`--rl-touch`); keep 8 px between targets.
-- Depth is soft: a faint shadow plus a 1 px top highlight (`--rl-glass-shine`). No hard borders on cards, no heavy shadows.
+- 4 px spacing scale (`--rl-space-1` to `-7`). Cards 28 px radius, hero and the floating tab bar 36 px, buttons, chips and fields fully round, icon tiles 10 px.
+- Minimum tap target 48 x 48 px (`--rl-touch`); primary buttons and fields are 52 to 56 px tall. Keep 8 px between targets.
+- Depth is layered: a faint 1 px top highlight, a tight shadow and a wide soft shadow on cards; the hero card also gets a blue-tinted shadow so it looks lit from within. No hard borders as decoration.
+- The tab bar **floats**: a rounded capsule inset 12 px from the screen edges and the bottom safe area, with the active tab shown as a tinted bubble that scales its icon slightly. Content scrolls under and past it (the page leaves room for it).
 - Reading column is 40 rem wide, centred, so tablets and desktops look intentional.
 
 ## 6. Glass (the "iOS" look) with a fast fallback
 
-`.rl-glass` makes a frosted surface: translucent fill, `backdrop-filter` blur and saturation, a bright inner edge. It is used on **at most three layers at a time**: the header, the tab bar and one open sheet. Never on list cards (blur is costly on slow phones).
+`.rl-glass` makes a frosted surface: translucent fill, `backdrop-filter` blur (28 px) with boosted saturation, a bright inner edge and a soft shadow. It is used on **at most three layers at a time**:
+the header, the floating tab bar and one open sheet. Glass chips on the coloured hero card (`.rl-pill`) use a lighter blur. Never on list cards: blur costs GPU time on slow phones.
 
 It switches itself off, leaving a solid surface, when any of these is true:
 
@@ -82,10 +95,11 @@ It switches itself off, leaving a solid surface, when any of these is true:
 2. the device asks for reduced transparency or more contrast;
 3. the user turns on **Simple look** (`<html data-glass="off">`, saved as `rl.glass`).
 
-The faint blue, red and yellow glow behind the page (`--rl-glow`) is what gives the glass something to blur.
+The soft aurora behind the page (`--rl-glow`: blue, coral and sunny yellow, all faint) is what gives the glass something to refract.
 
-**Gloss.** To get the polished iOS finish without extra weight, three surfaces carry a soft white highlight band across their top half (a CSS gradient, no images): the hero card (`--rl-gloss-hero`), primary buttons (`--rl-gloss-btn`) and ordinary cards (`--rl-gloss-card`, very faint in dark mode). Each also has a 1 px light top edge. Gloss is decoration only: text contrast is checked against the glossed colour, and it stays on when blur is off because it is just a gradient.
-If the app feels slow on a device, Simple look removes all blur at once.
+**Gloss.** The polished finish comes from CSS gradients only, no images: a white highlight band across the top of the hero card (`--rl-gloss-hero`), a glossy gradient on primary
+buttons (from `--rl-btn-top` to `--rl-primary`) with a bright top edge, a faint highlight on ordinary cards (`--rl-gloss-card`, very faint in dark mode), and a thin light rim around the
+hero card. Gloss is decoration only: text contrast is checked against the glossed colour, and it stays on when blur is off because it is just a gradient.
 
 ## 7. Controls every screen needs
 
@@ -99,10 +113,10 @@ Four moves, all short and small:
 
 | Move | Class | Duration | Use |
 |---|---|---|---|
-| Rise | `.rl-rise` (+ `.rl-delay-1..6`) | 360 ms, ease-out | Cards arrive one after another on a screen (max 6 steps of 45 ms) |
-| Fade | `.rl-view-enter` | 220 ms | New tab content |
-| Press | built into buttons and tabs | 120 ms | Scale to 0.95 to 0.97 on tap |
-| Slide up | `.rl-sheet-enter` | 360 ms | Bottom sheets |
+| Rise | `.rl-rise` (+ `.rl-delay-1..6`) | 400 ms, ease-out | Cards arrive one after another on a screen (max 6 steps of 50 ms), rising 14 px and settling from 98.5% size |
+| Fade | `.rl-view-enter` | 240 ms | New tab content |
+| Press | built into buttons, segments and tabs | 240 ms with a small spring overshoot on release | Scale to 0.93 to 0.96 on tap; the active tab's icon grows 8% |
+| Slide up | `.rl-sheet-enter` | 400 ms | Bottom sheets |
 
 Plus a slow pulse on the "Live" chip and a shimmer on loading skeletons. Nothing else loops. With `prefers-reduced-motion: reduce`, durations
 and delays become zero, the pulse and shimmer stop, and press scaling is removed; every state change still happens, it just does not move.

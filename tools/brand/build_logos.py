@@ -10,23 +10,29 @@ import json, os, sys
 OUT = os.path.join(os.path.dirname(__file__), "..", "..", "public", "brand")
 wm = json.load(sys.stdin)
 
-BLUE_TOP, BLUE_BOTTOM = "#1a2fa8", "#010066"   # tile gradient: flag blue
-YELLOW, RED, CREAM = "#ffcc00", "#ff3b3f", "#fbf6ec"
-INK, RED_TEXT = "#010066", "#c8161d"
+SUN, WHITE = "#ffc93c", "#ffffff"
+INK, CORAL_TEXT, CREAM = "#0e1260", "#d92b33", "#fbf9f6"
 
-DEFS = (f'<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="{BLUE_TOP}"/>'
-        f'<stop offset="1" stop-color="{BLUE_BOTTOM}"/></linearGradient>'
-        '<linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".34"/>'
-        '<stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>')
+# Tile: blue-to-indigo gradient, a warm coral glow bottom-right, a soft highlight top-left, a thin light rim.
+DEFS = (
+    '<defs><linearGradient id="g" x1="0.1" y1="0" x2="0.9" y2="1"><stop offset="0" stop-color="#5b72ff"/>'
+    '<stop offset=".55" stop-color="#2336c9"/><stop offset="1" stop-color="#0e1260"/></linearGradient>'
+    '<radialGradient id="c" cx="0.95" cy="1" r="0.75"><stop offset="0" stop-color="#ff5a64" stop-opacity=".7"/>'
+    '<stop offset="1" stop-color="#ff5a64" stop-opacity="0"/></radialGradient>'
+    '<radialGradient id="s" cx="0.22" cy="0" r="0.9"><stop offset="0" stop-color="#fff" stop-opacity=".42"/>'
+    '<stop offset=".6" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>'
+)
 
 
-def mark_body(ring=36, handle=40, bar=28):
-    """Lens ring (yellow) + handle (red) + three rising white bars, drawn on a 512 grid."""
+def mark_body(w=48, dot=22):
+    """The monogram: an R whose bowl is a lens (ring with a yellow 'pupil') and whose leg is the lens handle.
+    White strokes with a soft shadow copy underneath, drawn on a 512 grid and centred."""
+    parts = (f'<path d="M172 120V392"/><circle cx="242" cy="190" r="70"/><path d="M290 248L376 392"/>')
     return (
-        f'<circle cx="232" cy="232" r="118" fill="none" stroke="{YELLOW}" stroke-width="{ring}"/>'
-        f'<path d="M318 318 L390 390" stroke="{RED}" stroke-width="{handle}" stroke-linecap="round"/>'
-        f'<g stroke="{CREAM}" stroke-width="{bar}" stroke-linecap="round">'
-        '<path d="M196 276 V250"/><path d="M232 276 V218"/><path d="M268 276 V186"/></g>'
+        '<g transform="translate(-14 0)" fill="none" stroke-linecap="round" stroke-linejoin="round">'
+        f'<g stroke="#0a0e4a" stroke-opacity=".3" transform="translate(0 12)" stroke-width="{w}">{parts}</g>'
+        f'<g stroke="{WHITE}" stroke-width="{w}">{parts}</g>'
+        f'<circle cx="242" cy="190" r="{dot}" fill="{SUN}" stroke="none"/></g>'
     )
 
 
@@ -40,14 +46,16 @@ def write(name, text):
         f.write(text)
 
 
-tile = ('<rect width="512" height="512" rx="112" fill="url(#g)"/>'
-        '<path d="M0 112A112 112 0 0 1 112 0H400A112 112 0 0 1 512 112V250Q256 330 0 250Z" fill="url(#s)"/>')
+tile = ('<rect width="512" height="512" rx="120" fill="url(#g)"/><rect width="512" height="512" rx="120" fill="url(#c)"/>'
+        '<rect width="512" height="512" rx="120" fill="url(#s)"/>'
+        '<rect x="1.5" y="1.5" width="509" height="509" rx="118.5" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="3"/>')
 write("logo-mark.svg", svg("0 0 512 512", DEFS + tile + mark_body(), "RakyatLens"))
-write("favicon.svg", svg("0 0 512 512", DEFS + tile + mark_body(ring=48, handle=52, bar=36), "RakyatLens"))
+write("favicon.svg", svg("0 0 512 512", DEFS + tile + mark_body(w=58, dot=26), "RakyatLens"))
 
 # Maskable: full-bleed blue, artwork inside the central 80% safe zone.
-mask = (DEFS + '<rect width="512" height="512" fill="url(#g)"/><rect width="512" height="256" fill="url(#s)"/>'
-        f'<g transform="translate(256 256) scale(0.74) translate(-253 -253)">{mark_body()}</g>')
+mask = (DEFS + '<rect width="512" height="512" fill="url(#g)"/><rect width="512" height="512" fill="url(#c)"/>'
+        '<rect width="512" height="512" fill="url(#s)"/>'
+        f'<g transform="translate(256 256) scale(0.74) translate(-256 -256)">{mark_body()}</g>')
 write("icon-maskable.svg", svg("0 0 512 512", mask, "RakyatLens"))
 
 # Horizontal lockup: tile + outlined wordmark.
@@ -67,6 +75,6 @@ def lockup(ink, accent, stroke):
     return svg(f"0 0 {W:.1f} 96", DEFS + tile_s + text, "RakyatLens")
 
 
-write("logo-horizontal.svg", lockup(INK, RED_TEXT, False))
-write("logo-horizontal-dark.svg", lockup(CREAM, YELLOW, True))
+write("logo-horizontal.svg", lockup(INK, CORAL_TEXT, False))
+write("logo-horizontal-dark.svg", lockup(CREAM, SUN, False))
 print("wrote", sorted(os.listdir(OUT)))
