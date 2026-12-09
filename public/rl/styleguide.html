@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="robots" content="noindex">
+<title>RakyatLens style guide</title>
+<link rel="icon" href="/brand/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/rl/tokens.css">
+<link rel="stylesheet" href="/rl/components.css">
+<link rel="stylesheet" href="/rl/styleguide.css">
+<script src="/rl/styleguide.js" defer></script>
+</head>
+<body class="rl-app">
+
+<header class="sg-header rl-glass">
+  <img src="/brand/logo-horizontal.svg" alt="RakyatLens" class="rl-logo rl-logo--light" height="36">
+  <img src="/brand/logo-horizontal-dark.svg" alt="" class="rl-logo rl-logo--dark" height="36">
+  <div class="sg-controls">
+    <!-- Language switch: shows both languages, marks the current one. Label is bilingual on purpose. -->
+    <div class="rl-seg" role="group" aria-label="Language / Bahasa">
+      <button class="rl-seg__btn" type="button" lang="en" data-lang="en" aria-pressed="true">EN</button>
+      <button class="rl-seg__btn" type="button" lang="ms" data-lang="ms" aria-pressed="false">BM</button>
+    </div>
+    <div class="rl-seg" role="group" aria-label="Theme">
+      <button class="rl-seg__btn" type="button" data-theme-btn="auto" aria-pressed="true"><svg class="rl-icon" aria-hidden="true"><use href="/rl/icons.svg#sun-moon"/></svg><span class="rl-sr-only" data-i18n="theme_auto">Auto</span></button>
+      <button class="rl-seg__btn" type="button" data-theme-btn="light" aria-pressed="false"><svg class="rl-icon" aria-hidden="true"><use href="/rl/icons.svg#sun"/></svg><span class="rl-sr-only" data-i18n="theme_light">Light</span></button>
+      <button class="rl-seg__btn" type="button" data-theme-btn="dark" aria-pressed="false"><svg class="rl-icon" aria-hidden="true"><use href="/rl/icons.svg#moon"/></svg><span class="rl-sr-only" data-i18n="theme_dark">Dark</span></button>
+    </div>
+    <button class="rl-btn rl-btn--secondary" id="glass-toggle" type="button" aria-pressed="false"><span data-i18n="simple">Simple look</span></button>
+  </div>
+</header>
+
+<main class="rl-main">
+  <h1 data-i18n="guide">Style guide</h1>
+  <p class="rl-stat__source"><span data-i18n="tagline">Malaysia, Made Useful.</span> · RakyatLens is independent and not a government service.</p>
+
+  <section class="sg-section" aria-labelledby="h-brand">
+    <h2 id="h-brand" data-i18n="brand">Logo</h2>
+    <div class="sg-brand">
+      <img src="/brand/logo-mark.svg" alt="RakyatLens app icon" width="96" height="96">
+      <img src="/brand/logo-horizontal.svg" alt="RakyatLens logo, light background" height="48">
+      <div class="sg-dark"><img src="/brand/logo-horizontal-dark.svg" alt="RakyatLens logo, dark background" height="48"></div>
+    </div>
+  </section>
+
+  <section class="sg-section" aria-labelledby="h-colour">
+    <h2 id="h-colour" data-i18n="colour">Colour</h2>
+    <div class="sg-swatches">
+      <div class="sg-sw"><i class="sg-navy-950"></i><span>navy-950 #07162b</span></div>
+      <div class="sg-sw"><i class="sg-navy-900"></i><span>navy-900 #0b2545</span></div>
+      <div class="sg-sw"><i class="sg-navy-800"></i><span>navy-800 #12335f</span></div>
+      <div class="sg-sw"><i class="sg-teal-700"></i><span>teal-700 #0f766e</span></div>
+      <div class="sg-sw"><i class="sg-teal-600"></i><span>teal-600 #0d9488</span></div>
+      <div class="sg-sw"><i class="sg-teal-400"></i><span>teal-400 #2dd4bf</span></div>
+      <div class="sg-sw"><i class="sg-emerald-700"></i><span>emerald-700 #047857</span></div>
+      <div class="sg-sw"><i class="sg-emerald-400"></i><span>emerald-400 #34d399</span></div>
+      <div class="sg-sw"><i class="sg-cream-50"></i><span>cream-50 #fbf8f3</span></div>
+      <div class="sg-sw"><i class="sg-cream-100"></i><span>cream-100 #f3eee5</span></div>
+      <div class="sg-sw"><i class="sg-cream-200"></i><span>cream-200 #e4dccd</span></div>
+    </div>
+    <p class="sg-note">Semantic tokens (these switch with the theme):</p>
+    <div class="sg-swatches">
+      <div class="sg-sw"><i class="sg-bg"></i><span>--rl-bg</span></div>
+      <div class="sg-sw"><i class="sg-surface"></i><span>--rl-surface</span></div>
+      <div class="sg-sw"><i class="sg-surface-2"></i><span>--rl-surface-2</span></div>
+    </div>
+  </section>
+
+  <section class="sg-section" aria-labelledby="h-type">
+    <h2 id="h-type" data-i18n="type">Type</h2>
+    <p class="sg-type-xl">Malaysia, Made Useful.</p>
+    <p>Body text, 17 px. Plain sentences, one idea each. System font, so it loads instantly and works offline.</p>
+    <p class="sg-note">Caption and source line, 13 px: the smallest size we use.</p>
+  </section>
+
+  <section class="sg-section" aria-labelledby="h-cards">
+    <h2 id="h-cards" data-i18n="cards">Cards and a number</h2>
+    <article class="rl-hero rl-rise">
+      <h3 class="rl-card__title"><svg class="rl-icon" aria-hidden="true"><use href="/rl/icons.svg#fuel"/></svg><span data-i18n="hero_title">Petrol today</span></h3>
+      <div class="rl-stat"><div class="rl-stat__value">RM 3.42<span class="rl-stat__unit">/ L</span></div>
+        <p class="rl-stat__plain" data-i18n="hero_plain">RON95 is RM 3.42 a litre.</p>
+        <p class="rl-stat__source" data-i18n="source">Source</p></div>
+    </article>
+    <article class="rl-card rl-rise rl-delay-1">
+      <h3 class="rl-card__title"><svg class="rl-icon" aria-hidden="true"><use href="/rl/icons.svg#shopping-basket"/></svg><span data-i18n="card_n">Card</span> 2</h3>
+      <div class="sg-row"><span class="rl-chip rl-chip--latest"><svg class="rl-icon" aria-hidden="true"><use href="/rl/icons.svg#check"/></svg><span data-i18n="s_latest">Latest</span></span></div>
+      <p class="rl-stat__source" data-i18n="demo_note">Sample text only.</p>
+    </article>
+  </section>
+
+  <section class="sg-section" aria-labelledby="h-status">
+    <h2 id="h-status" data-i18n="status">Data status</h2>
+    <div class="sg-row">
+      <span class="rl-chip rl-chip--live"><svg class="rl-icon" aria-hidden="true"><use href="/rl/icons.svg#radio"/></svg><span data-i18n="s_live">Live</span></span>
+      <span class="rl-chip rl-chip--latest"><svg class="rl-icon" aria-hidden="true"><use href="/rl/icons.svg#check"/></svg><span data-i18n="s_latest">Latest</span></span>
+      <span class="rl-chip rl-chip--historical"><svg class="rl-icon" aria-hidden="true"><use href="/rl/icons.svg#history"/></svg><span data-i18n="s_historical">Historical</span></span>
+      <span class="rl-chip rl-chip--estimate"><svg class="rl-icon" aria-hidden="true"><use href="/rl/icons.svg#calculator"/></svg><span data-i18n="s_estimate">Estimate</span></span>
+      <span class="rl-chip rl-chip--warning"><svg class="rl-icon" aria-hidden="true"><use href="/rl/icons.svg#triangle-alert"/></svg><span data-i18n="s_warning">Official warning</span></span>
+      <span class="rl-chip rl-chip--unavailable"><svg class="rl-icon" aria-hidden="true"><use href="/rl/icons.svg#circle-dashed"/></svg><span data-i18n="s_unavailable">Not available</span></span>
+    </div>
+  </section>
+
+  <section class="sg-section" aria-labelledby="h-buttons">
+    <h2 id="h-buttons" data-i18n="buttons">Buttons and inputs</h2>
+    <div class="sg-row">
+      <button class="rl-btn" type="button"><svg class="rl-icon" aria-hidden="true"><use href="/rl/icons.svg#calculator"/></svg><span data-i18n="b_primary">Calculate</span></button>
+      <button class="rl-btn rl-btn--secondary" type="button"><svg class="rl-icon" aria-hidden="true"><use href="/rl/icons.svg#share-2"/></svg><span data-i18n="b_secondary">Share</span></button>
+      <button class="rl-btn rl-btn--quiet" type="button"><span data-i18n="b_quiet">How is this worked out?</span></button>
+    </div>
+    <p></p>
+    <label class="rl-field"><svg class="rl-icon" aria-hidden="true"><use href="/rl/icons.svg#search"/></svg>
+      <span class="rl-sr-only" data-i18n="ask_label">Ask a question</span>
+      <input type="search" data-i18n-placeholder="ask" placeholder="Ask about Malaysia..."></label>
+  </section>
+
+  <section class="sg-section" aria-labelledby="h-feedback">
+    <h2 id="h-feedback" data-i18n="feedback">Loading and offline</h2>
+    <div class="rl-card"><span class="rl-skeleton">&nbsp;</span><p></p><span class="rl-skeleton">&nbsp;</span></div>
+    <p></p>
+    <div class="rl-banner"><svg class="rl-icon" aria-hidden="true"><use href="/rl/icons.svg#wifi-off"/></svg><span data-i18n="offline">You are offline.</span></div>
+  </section>
+
+  <section class="sg-section" aria-labelledby="h-motion">
+    <h2 id="h-motion" data-i18n="motion">Motion</h2>
+    <p data-i18n="motion_note">Cards rise in one after another.</p>
+    <p data-i18n="glass_note">Frosted glass note.</p>
+    <button class="rl-btn rl-btn--secondary" id="replay" type="button"><svg class="rl-icon" aria-hidden="true"><use href="/rl/icons.svg#refresh-cw"/></svg><span data-i18n="replay">Replay</span></button>
+  </section>
+
+  <section class="sg-section" aria-labelledby="h-nav">
+    <h2 id="h-nav" data-i18n="nav">Tab bar</h2>
+    <div class="sg-tabbar-demo">
+      <nav class="rl-tabbar rl-glass" aria-label="Main">
+        <a class="rl-tabbar__item" href="#h-nav" aria-current="page"><svg class="rl-icon rl-icon--lg" aria-hidden="true"><use href="/rl/icons.svg#house"/></svg><span data-i18n="tab_home">Home</span></a>
+        <a class="rl-tabbar__item" href="#h-nav"><svg class="rl-icon rl-icon--lg" aria-hidden="true"><use href="/rl/icons.svg#wallet"/></svg><span data-i18n="tab_living">Living</span></a>
+        <a class="rl-tabbar__item" href="#h-nav"><svg class="rl-icon rl-icon--lg" aria-hidden="true"><use href="/rl/icons.svg#compass"/></svg><span data-i18n="tab_discover">Discover</span></a>
+        <a class="rl-tabbar__item" href="#h-nav"><svg class="rl-icon rl-icon--lg" aria-hidden="true"><use href="/rl/icons.svg#settings"/></svg><span data-i18n="tab_settings">Settings</span></a>
+      </nav>
+    </div>
+  </section>
+</main>
+</body>
+</html>

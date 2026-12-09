@@ -1,0 +1,27 @@
+/* Only for styleguide.html. Not part of the app. */
+.sg-header { position: sticky; top: 0; z-index: 10; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: var(--rl-space-3); padding: var(--rl-space-3) var(--rl-space-4); border-width: 0 0 1px; }
+@media (max-width: 600px) { .sg-header { position: static; } }
+.sg-controls { display: flex; flex-wrap: wrap; gap: var(--rl-space-2); align-items: center; }
+.sg-section { margin-top: var(--rl-space-6); }
+.sg-section > h2 { margin-bottom: var(--rl-space-3); }
+.sg-row { display: flex; flex-wrap: wrap; gap: var(--rl-space-2); align-items: center; }
+.sg-swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr)); gap: var(--rl-space-3); }
+.sg-sw { border-radius: var(--rl-radius-md); border: 1px solid var(--rl-border); overflow: hidden; font-size: var(--rl-text-xs); background: var(--rl-surface); }
+.sg-sw i { display: block; height: 3rem; }
+.sg-sw span { display: block; padding: var(--rl-space-2); color: var(--rl-text-2); }
+.sg-navy-950 { background: var(--rl-navy-950); } .sg-navy-900 { background: var(--rl-navy-900); } .sg-navy-800 { background: var(--rl-navy-800); }
+.sg-teal-700 { background: var(--rl-teal-700); } .sg-teal-600 { background: var(--rl-teal-600); } .sg-teal-400 { background: var(--rl-teal-400); }
+.sg-emerald-700 { background: var(--rl-emerald-700); } .sg-emerald-400 { background: var(--rl-emerald-400); }
+.sg-cream-50 { background: var(--rl-cream-50); } .sg-cream-100 { background: var(--rl-cream-100); } .sg-cream-200 { background: var(--rl-cream-200); }
+.sg-bg { background: var(--rl-bg); } .sg-surface { background: var(--rl-surface); } .sg-surface-2 { background: var(--rl-surface-2); }
+.sg-note { color: var(--rl-text-3); font-size: var(--rl-text-xs); }
+.sg-type-xl { font-size: var(--rl-text-xl); font-weight: var(--rl-weight-bold); }
+.sg-brand { display: flex; flex-wrap: wrap; gap: var(--rl-space-4); align-items: center; }
+.sg-brand img { display: block; }
+.sg-brand .sg-dark { background: #0b121c; padding: var(--rl-space-3); border-radius: var(--rl-radius-md); }
+.sg-tabbar-demo { position: relative; height: calc(var(--rl-tabbar-h) + 1rem); border-radius: var(--rl-radius-lg); overflow: hidden;
+  background: var(--rl-bg) var(--rl-glow); border: 1px solid var(--rl-border); }
+.sg-tabbar-demo .rl-tabbar { position: absolute; }
+.sg-tabbar-demo .sg-fill { position: absolute; inset: 0 0 auto 0; padding: var(--rl-space-2) var(--rl-space-4); }
+.rl-icon-sm { width: 1.25rem; height: 1.25rem; }

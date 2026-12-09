@@ -1,0 +1,180 @@
+/* RakyatLens design tokens. Plain CSS custom properties, no build step.
+ * Every name starts with --rl- so it cannot clash with the original dashboard's styles.css.
+ * Theme: <html data-theme="light|dark"> forces a theme; without the attribute the system setting applies.
+ * Contrast is checked by tools/brand/check_contrast.mjs (run it after changing any colour here).
+ * Docs: docs/STYLE_GUIDE.md
+ */
+
+:root {
+  /* ---- Brand palette (raw values; use the semantic tokens below in components) ---- */
+  --rl-navy-950: #07162b;
+  --rl-navy-900: #0b2545;
+  --rl-navy-800: #12335f;
+  --rl-teal-700: #0f766e;
+  --rl-teal-600: #0d9488;
+  --rl-teal-400: #2dd4bf;
+  --rl-emerald-700: #047857;
+  --rl-emerald-400: #34d399;
+  --rl-cream-50: #fbf8f3;
+  --rl-cream-100: #f3eee5;
+  --rl-cream-200: #e4dccd;
+
+  /* ---- Type ---- */
+  /* System fonts only: no web-font download (low bandwidth, works offline, no new CSP host). */
+  --rl-font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+  --rl-font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --rl-text-xs: 0.8125rem;   /* 13: captions, source lines (never smaller) */
+  --rl-text-sm: 0.9375rem;   /* 15: secondary text */
+  --rl-text-md: 1.0625rem;   /* 17: body (>= 16 stops iOS zooming into inputs) */
+  --rl-text-lg: 1.25rem;     /* 20: card titles */
+  --rl-text-xl: clamp(1.5rem, 1.2rem + 1.4vw, 1.875rem);   /* screen titles */
+  --rl-text-2xl: clamp(2rem, 1.5rem + 2.4vw, 2.75rem);     /* the one big answer on a card */
+  --rl-leading: 1.5;
+  --rl-leading-tight: 1.2;
+  --rl-weight-regular: 400;
+  --rl-weight-medium: 500;
+  --rl-weight-bold: 700;
+
+  /* ---- Space (4 px base), radius, touch ---- */
+  --rl-space-1: 0.25rem;
+  --rl-space-2: 0.5rem;
+  --rl-space-3: 0.75rem;
+  --rl-space-4: 1rem;
+  --rl-space-5: 1.5rem;
+  --rl-space-6: 2rem;
+  --rl-space-7: 3rem;
+  --rl-radius-sm: 0.5rem;
+  --rl-radius-md: 0.75rem;
+  --rl-radius-lg: 1.25rem;   /* cards */
+  --rl-radius-xl: 1.75rem;   /* sheets, hero */
+  --rl-radius-pill: 999px;
+  --rl-touch: 3rem;          /* 48 px minimum target for anything tappable */
+  --rl-content-max: 40rem;   /* reading column; the app is a phone layout first */
+  --rl-tabbar-h: 4.25rem;
+
+  /* ---- Motion ---- */
+  --rl-ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --rl-ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+  --rl-dur-fast: 120ms;      /* press feedback, colour changes */
+  --rl-dur: 220ms;           /* default */
+  --rl-dur-slow: 360ms;      /* sheets and view changes, the longest we go */
+  --rl-stagger: 45ms;        /* delay step when a list of cards rises in */
+
+  /* ---- Semantic colours: LIGHT (default) ---- */
+  color-scheme: light;
+  --rl-bg: #faf7f2;
+  --rl-surface: #fffdf9;
+  --rl-surface-2: #f3eee5;          /* sunken areas, inputs, skeletons */
+  --rl-border: #e4dccd;
+  --rl-border-strong: #8a8271;      /* edges of inputs: >= 3:1 so a control is findable without colour */
+  --rl-text: #12213b;
+  --rl-text-2: #4b5565;
+  --rl-text-3: #666054;             /* hints and source lines; AA on every surface */
+  --rl-primary: #0f766e;
+  --rl-primary-hover: #115e59;
+  --rl-on-primary: #ffffff;
+  --rl-hero-bg: #0b2545;            /* navy band: the Home overview card, header */
+  --rl-hero-text: #fbf6ec;
+  --rl-hero-accent: #2dd4bf;
+  --rl-focus: #0b57d0;              /* focus ring: distinct from brand colour, >= 3:1 on all surfaces */
+  --rl-shadow: 0 1px 2px rgb(18 33 59 / 0.06), 0 4px 14px rgb(18 33 59 / 0.06);
+  --rl-shadow-up: 0 -2px 16px rgb(18 33 59 / 0.08);
+  --rl-scrim: rgb(7 22 43 / 0.45);
+  /* Glass (frosted surfaces). Used only through .rl-glass in components.css, which falls back to opaque. */
+  --rl-glass-bg: rgb(255 253 249 / 0.74);
+  --rl-glass-edge: rgb(255 255 255 / 0.7);
+  --rl-glass-shine: inset 0 1px 0 rgb(255 255 255 / 0.85), inset 0 -1px 0 rgb(18 33 59 / 0.05);
+  --rl-glass-filter: saturate(180%) blur(20px);
+  --rl-glow: radial-gradient(46rem 26rem at 90% -8%, rgb(45 212 191 / 0.24), transparent 62%),
+             radial-gradient(40rem 26rem at -12% 6%, rgb(18 51 95 / 0.12), transparent 62%);
+
+  /* Data status chips (one pair per state in docs/AUDIT.md 5.4; always shown with an icon and a word) */
+  --rl-live-bg: #d8f3e7;          --rl-live-fg: #065f46;
+  --rl-latest-bg: #d6efec;        --rl-latest-fg: #0b5a54;
+  --rl-historical-bg: #ece6d8;    --rl-historical-fg: #4a4536;
+  --rl-estimate-bg: #fbe9c4;      --rl-estimate-fg: #7a4a00;
+  --rl-warning-bg: #fde0d9;       --rl-warning-fg: #9b1c0c;
+  --rl-unavailable-bg: transparent; --rl-unavailable-fg: #5a5446;
+}
+
+/* ---- DARK: system preference, unless the user forced light ---- */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --rl-bg: #0b121c;
+    --rl-surface: #121c2a;
+    --rl-surface-2: #182436;
+    --rl-border: #26354b;
+    --rl-border-strong: #5f7088;
+    --rl-text: #f2eee6;
+    --rl-text-2: #bcc4cf;
+    --rl-text-3: #929dac;
+    --rl-primary: #2dd4bf;
+    --rl-primary-hover: #5eead4;
+    --rl-on-primary: #04211e;
+    --rl-hero-bg: #12335f;
+    --rl-hero-text: #fbf6ec;
+    --rl-hero-accent: #5eead4;
+    --rl-focus: #7fb0ff;
+    --rl-shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 4px 14px rgb(0 0 0 / 0.3);
+    --rl-shadow-up: 0 -2px 16px rgb(0 0 0 / 0.5);
+    --rl-scrim: rgb(0 0 0 / 0.6);
+    --rl-glass-bg: rgb(24 36 54 / 0.66);
+    --rl-glass-edge: rgb(255 255 255 / 0.12);
+    --rl-glass-shine: inset 0 1px 0 rgb(255 255 255 / 0.16), inset 0 -1px 0 rgb(0 0 0 / 0.3);
+    --rl-glass-filter: saturate(160%) blur(22px);
+    --rl-glow: radial-gradient(46rem 26rem at 90% -8%, rgb(45 212 191 / 0.18), transparent 62%),
+               radial-gradient(40rem 26rem at -12% 6%, rgb(46 105 190 / 0.30), transparent 62%);
+    --rl-live-bg: #0f3a2c;          --rl-live-fg: #86efc3;
+    --rl-latest-bg: #0f3a38;        --rl-latest-fg: #8ee9df;
+    --rl-historical-bg: #2a3040;    --rl-historical-fg: #c9cfda;
+    --rl-estimate-bg: #4a3510;      --rl-estimate-fg: #fcd58a;
+    --rl-warning-bg: #4d1f18;       --rl-warning-fg: #ffb4a6;
+    --rl-unavailable-fg: #b0b9c6;
+  }
+}
+
+/* ---- DARK: user forced dark (must repeat the block above; CSS cannot share it) ---- */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --rl-bg: #0b121c;
+  --rl-surface: #121c2a;
+  --rl-surface-2: #182436;
+  --rl-border: #26354b;
+  --rl-border-strong: #5f7088;
+  --rl-text: #f2eee6;
+  --rl-text-2: #bcc4cf;
+  --rl-text-3: #929dac;
+  --rl-primary: #2dd4bf;
+  --rl-primary-hover: #5eead4;
+  --rl-on-primary: #04211e;
+  --rl-hero-bg: #12335f;
+  --rl-hero-text: #fbf6ec;
+  --rl-hero-accent: #5eead4;
+  --rl-focus: #7fb0ff;
+  --rl-shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 4px 14px rgb(0 0 0 / 0.3);
+  --rl-shadow-up: 0 -2px 16px rgb(0 0 0 / 0.5);
+  --rl-scrim: rgb(0 0 0 / 0.6);
+  --rl-glass-bg: rgb(24 36 54 / 0.66);
+  --rl-glass-edge: rgb(255 255 255 / 0.12);
+  --rl-glass-shine: inset 0 1px 0 rgb(255 255 255 / 0.16), inset 0 -1px 0 rgb(0 0 0 / 0.3);
+  --rl-glass-filter: saturate(160%) blur(22px);
+  --rl-glow: radial-gradient(46rem 26rem at 90% -8%, rgb(45 212 191 / 0.18), transparent 62%),
+             radial-gradient(40rem 26rem at -12% 6%, rgb(46 105 190 / 0.30), transparent 62%);
+  --rl-live-bg: #0f3a2c;          --rl-live-fg: #86efc3;
+  --rl-latest-bg: #0f3a38;        --rl-latest-fg: #8ee9df;
+  --rl-historical-bg: #2a3040;    --rl-historical-fg: #c9cfda;
+  --rl-estimate-bg: #4a3510;      --rl-estimate-fg: #fcd58a;
+  --rl-warning-bg: #4d1f18;       --rl-warning-fg: #ffb4a6;
+  --rl-unavailable-fg: #b0b9c6;
+}
+
+/* ---- Reduced motion: keep every state change, drop the movement ---- */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --rl-dur-fast: 0.01ms;
+    --rl-dur: 0.01ms;
+    --rl-dur-slow: 0.01ms;
+    --rl-stagger: 0ms;
+  }
+}
