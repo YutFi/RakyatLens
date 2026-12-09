@@ -1,12 +1,17 @@
+# DISABLED in RakyatLens (Stage 2). Not part of the core collector set, so its
+# schedule is commented out and it never runs on its own. It still exists and
+# can be started by hand from the Actions tab. To enable it again, uncomment the
+# trigger below and check docs/SETUP_CLOUDFLARE.md ("Collectors") first:
+# every enabled schedule spends KV writes (free plan: 1,000 per day).
 name: Collect Live Traffic
 
 on:
-  schedule:
+  # schedule:
     # Every 15 minutes. The frontend drops any post older than two hours - the
     # same rule the TomTom layer follows - so a 15-minute collection gap is
     # invisible against that window, while */5 was 288 scrapes a day of a
     # Telegram channel that posts a few dozen times.
-    - cron: '*/15 * * * *'
+  #   - cron: '*/15 * * * *'
   workflow_dispatch:
 
 permissions:
@@ -37,5 +42,6 @@ jobs:
         env:
           CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
           CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+          KV_NAMESPACE_ID: ${{ vars.KV_NAMESPACE_ID }}
         run: |
           python3 tools/kv_upload.py push traffic
