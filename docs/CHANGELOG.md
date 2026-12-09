@@ -7,7 +7,7 @@ released version yet; everything is under Unreleased until the first deployment.
 
 ### Added (Stage 2B: identity, design system, docs)
 
-- Brand: RakyatLens mark (a friendly person holding a magnifying glass, on a glossy blue-to-indigo tile with a coral glow), horizontal logo in light and dark variants, favicon, app icons (192, 512, maskable 512, Apple touch 180, favicon 32), and a 1200 x 630 social card, all under `public/brand/`. Tagline "Malaysia, Made Useful."; the logo is original and uses no government symbols or the original site's branding.
+- Brand: RakyatLens mark (a cute round-faced character looking through a magnifying glass, on a glossy blue-to-indigo tile with a coral glow), horizontal logo in light and dark variants, favicon, app icons (192, 512, maskable 512, Apple touch 180, favicon 32), and a 1200 x 630 social card, all under `public/brand/`. Tagline "Malaysia, Made Useful."; the logo is original and uses no government symbols or the original site's branding.
 - Design tokens (`public/rl/tokens.css`): a palette of electric blue, deep indigo, coral and sunny yellow (lighter relatives of the Malaysian flag's colours; no green) on warm off-white and blue-black surfaces; layered glass and gloss; large radii; rounded heavy numerals; system-font type scale; spacing, radii and 48 px touch size; light, dark and system themes; frosted-glass tokens; motion tokens with reduced-motion overrides; status colours for live, latest, historical, estimate, warning and unavailable.
 - Shared components (`public/rl/components.css`): glass surface with opaque fallback, cards, hero card, stat, buttons, EN/BM and theme segmented control, status chips, search field, tab bar, offline banner, skeleton, and four small animations.
 - Self-hosted Lucide icon subset (`public/rl/icons.svg`, 43 icons, ISC licence in `public/rl/LUCIDE-LICENSE`).
@@ -19,7 +19,7 @@ released version yet; everything is under Unreleased until the first deployment.
 
 - Palette revised after owner feedback: from navy/teal/emerald, to flag-colour blue, yellow and red, to a more modern set of electric blue, indigo, coral and sunny yellow. No green remains.
 - Look revised twice after owner feedback ("looks old"): larger radii, floating glass tab bar with an active bubble, layered shadows, aurora background, gradient hero card with glass chips, glossy primary buttons, rounded heavy numerals, springy press feedback.
-- Logo redesigned twice after owner feedback: from a generic magnifier, to an "R" whose bowl is a lens, to a friendly person holding a magnifying glass (the owner's request).
+- Logo redesigned twice after owner feedback: from a generic magnifier, to an "R" whose bowl is a lens, to a faceless person holding a magnifying glass, to a cuter, more modern round-faced character with a magnified eye (both the owner's requests).
 
 ### Notes
 

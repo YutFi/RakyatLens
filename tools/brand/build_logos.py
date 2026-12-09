@@ -14,7 +14,7 @@ SUN, CORAL, INDIGO = "#ffc93c", "#ff5a64", "#2336c9"
 INK, CORAL_TEXT, CREAM = "#0e1260", "#d92b33", "#fbf9f6"
 
 # Tile: blue-to-indigo gradient, a warm coral glow bottom-right, a soft highlight top-left, a thin light rim.
-# "p" is the soft white-to-lavender fill of the person; "t" clips the person to the rounded tile.
+# "p" is the soft white-to-lavender fill of the body, "f" the warm yellow of the face; "t" clips the person to the rounded tile.
 DEFS = (
     '<defs><linearGradient id="g" x1="0.1" y1="0" x2="0.9" y2="1"><stop offset="0" stop-color="#5b72ff"/>'
     '<stop offset=".55" stop-color="#2336c9"/><stop offset="1" stop-color="#0e1260"/></linearGradient>'
@@ -24,25 +24,42 @@ DEFS = (
     '<stop offset=".6" stop-color="#fff" stop-opacity="0"/></radialGradient>'
     '<linearGradient id="p" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/>'
     '<stop offset="1" stop-color="#d5ddff"/></linearGradient>'
+    '<radialGradient id="f" cx="0.35" cy="0.25" r="0.85"><stop offset="0" stop-color="#ffe98f"/>'
+    '<stop offset=".6" stop-color="#ffd24a"/><stop offset="1" stop-color="#ffb52e"/></radialGradient>'
     '<clipPath id="t"><rect width="512" height="512" rx="120"/></clipPath></defs>'
 )
 
 
 def mark_body(small=False):
-    """A friendly person (head and shoulders) holding up a magnifying glass, drawn on a 512 grid.
+    """A cute round-faced character holding a magnifying glass up to one eye, on a 512 grid.
+    The face is warm yellow (not a skin tone, so anyone can see themselves in it); the lens magnifies one eye.
     The body runs far below the grid so the tile (or the maskable canvas) crops it, like an avatar.
-    small=True: heavier lens and handle, no hand, for 16 to 32 px favicons."""
-    lens_w, handle_w = (40, 50) if small else (30, 38)
-    hand = "" if small else f'<circle cx="298" cy="402" r="30" fill="#fff" stroke="{INDIGO}" stroke-width="10"/>'
+    small=True: heavier lens and handle, bigger eyes, no arm, cheek, or sparkle, for 16 to 32 px favicons."""
+    ring, handle = (34, 44) if small else (26, 34)
+    extras = "" if small else (
+        # arm and hand
+        '<path d="M334 446L372 366" stroke="url(#p)" stroke-width="46" stroke-linecap="round"/>'
+        # sparkle
+        '<path d="M404 118Q404 140 426 140Q404 140 404 162Q404 140 382 140Q404 140 404 118Z" fill="#fff" stroke="#fff" stroke-width="10" stroke-linejoin="round"/>'
+    )
+    hand = "" if small else '<circle cx="376" cy="346" r="28" fill="url(#f)"/>'
+    cheek = "" if small else '<circle cx="148" cy="270" r="21" fill="#ff5a64" fill-opacity=".5"/>'
+    eye = (16, 22) if small else (14, 19)
     return (
-        '<path d="M-10 900V500C-10 360 70 292 190 292C310 292 390 360 390 500V900Z" fill="url(#p)"/>'
-        '<circle cx="190" cy="174" r="80" fill="url(#p)"/>'
-        f'<path d="M334 334L298 404" stroke="#0a0e4a" stroke-opacity=".25" stroke-width="{handle_w + 2}" stroke-linecap="round" transform="translate(0 8)"/>'
-        f'<path d="M334 334L298 404" stroke="{CORAL}" stroke-width="{handle_w}" stroke-linecap="round"/>'
-        '<circle cx="364" cy="264" r="76" fill="#fff" fill-opacity=".22"/>'
-        f'<circle cx="364" cy="264" r="76" fill="none" stroke="{SUN}" stroke-width="{lens_w}"/>'
-        '<path d="M322 242A50 50 0 0 1 358 214" fill="none" stroke="#fff" stroke-width="13" stroke-linecap="round" stroke-opacity=".9"/>'
-        + hand
+        '<path d="M60 700V500C60 410 130 356 220 356C310 356 380 410 380 500V700Z" fill="url(#p)"/>'
+        + extras +
+        '<circle cx="220" cy="226" r="122" fill="url(#f)"/>'
+        '<ellipse cx="170" cy="150" rx="46" ry="26" fill="#fff" fill-opacity=".38" transform="rotate(-28 170 150)"/>'
+        + cheek +
+        f'<ellipse cx="174" cy="232" rx="{eye[0]}" ry="{eye[1]}" fill="{INK}"/><circle cx="179" cy="224" r="5" fill="#fff"/>'
+        f'<path d="M190 278Q220 308 250 278" fill="none" stroke="{INK}" stroke-width="{12 if small else 10}" stroke-linecap="round"/>'
+        f'<path d="M322 268L372 336" stroke="#0a0e4a" stroke-opacity=".25" stroke-width="{handle + 2}" stroke-linecap="round" transform="translate(0 7)"/>'
+        f'<path d="M322 268L372 336" stroke="{CORAL}" stroke-width="{handle}" stroke-linecap="round"/>'
+        + hand +
+        '<circle cx="276" cy="226" r="74" fill="#cfe0ff" fill-opacity=".35"/>'
+        f'<ellipse cx="270" cy="230" rx="24" ry="32" fill="{INK}"/><circle cx="278" cy="218" r="9" fill="#fff"/>'
+        '<circle cx="262" cy="242" r="4" fill="#fff" fill-opacity=".8"/>'
+        f'<circle cx="276" cy="226" r="74" fill="none" stroke="#fff" stroke-width="{ring}"/>'
     )
 
 
@@ -68,10 +85,10 @@ def tile(small=False):
 write("logo-mark.svg", svg("0 0 512 512", DEFS + tile(), "RakyatLens"))
 write("favicon.svg", svg("0 0 512 512", DEFS + tile(small=True), "RakyatLens"))
 
-# Maskable: full-bleed blue; the person is scaled into the central safe zone and runs off the bottom edge.
+# Maskable: full-bleed blue; the character is scaled into the central safe zone and its body runs off the bottom edge.
 mask = (DEFS + '<rect width="512" height="512" fill="url(#g)"/><rect width="512" height="512" fill="url(#c)"/>'
         '<rect width="512" height="512" fill="url(#s)"/>'
-        f'<g transform="translate(256 300) scale(0.76) translate(-256 -300)">{mark_body()}</g>')
+        f'<g transform="translate(256 310) scale(0.74) translate(-256 -310)">{mark_body()}</g>')
 write("icon-maskable.svg", svg("0 0 512 512", mask, "RakyatLens"))
 
 # Horizontal lockup: tile + outlined wordmark.
