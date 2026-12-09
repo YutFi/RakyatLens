@@ -16,6 +16,9 @@ concurrency:
 
 jobs:
   collect-hazards:
+    # Skipped until the KV_NAMESPACE_ID repository variable is set, so a fresh
+    # copy of the repo does not fail every run before Cloudflare is configured.
+    if: ${{ vars.KV_NAMESPACE_ID != '' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -79,4 +82,5 @@ jobs:
         env:
           CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
           CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+          KV_NAMESPACE_ID: ${{ vars.KV_NAMESPACE_ID }}
         run: python3 tools/kv_upload.py push ${{ steps.validate.outputs.keys }}

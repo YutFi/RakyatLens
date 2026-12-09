@@ -1,0 +1,29 @@
+# Files listed here are NOT uploaded by `wrangler deploy`.
+#
+# These are cold-start snapshots of collector output, committed by the original
+# project (August 2026). RakyatLens does not serve them: the Worker answers
+# "data unavailable" until the collectors have written fresh data to KV, so an
+# old figure is never shown as current. The files stay in git because the
+# collectors read and write them as scratch files, and local development can
+# opt back in with ALLOW_STATIC_FALLBACK=1 (see src/index.js).
+aqi.json
+cars.json
+election.json
+feed.xml
+fids.json
+flood.json
+forecasts.json
+geo.json
+health.json
+hotel.json
+insights.json
+prices.json
+radar.json
+rapid_alerts.json
+series.json
+slow.json
+tourism.json
+traffic.json
+traffic_incidents.json
+travel.json
+.assetsignore

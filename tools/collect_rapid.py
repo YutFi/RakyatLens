@@ -38,7 +38,7 @@ def fetch_markdown():
             req = urllib.request.Request(JINA, headers={
                 # jina's free tier is UA-sensitive: a full Chrome UA gets 403,
                 # a plain descriptive UA passes. Keep the app's honest UA.
-                "User-Agent": "mygov-dashboard/1.0 (+https://mygov.faizalmzain.com)",
+                "User-Agent": "RakyatLens/0.1 (+https://github.com/YutFi/RakyatLens)",
             })
             with urllib.request.urlopen(req, timeout=60) as r:
                 return r.read().decode("utf-8", "replace")

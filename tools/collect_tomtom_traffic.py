@@ -92,7 +92,7 @@ REGIONS = [
      [110.20, 1.40, 110.55, 1.70]),
 ]
 MAX_INCIDENTS = int(os.environ.get("TOMMAX_INCIDENTS", "800"))
-UA = "mygov-dashboard/1.0 (+https://malaysia-at-a-glance.com)"
+UA = "RakyatLens/0.1 (+https://github.com/YutFi/RakyatLens)"
 
 # iconCategory -> friendly name. This is TomTom's published Traffic Incident
 # Details v5 taxonomy, not a guess: an earlier hand-written map here had it

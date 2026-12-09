@@ -1,3 +1,8 @@
+# DISABLED in RakyatLens (Stage 2). Not part of the core collector set, so its
+# schedule is commented out and it never runs on its own. It still exists and
+# can be started by hand from the Actions tab. To enable it again, uncomment the
+# trigger below and check docs/SETUP_CLOUDFLARE.md ("Collectors") first:
+# every enabled schedule spends KV writes (free plan: 1,000 per day).
 name: collect bnm
 
 # Bank Negara's own OpenAPI: the OPR decisions and Kijang Emas coin prices.
@@ -10,8 +15,8 @@ name: collect bnm
 # extra run can only add history, never shorten it.
 
 on:
-  schedule:
-    - cron: "40 2 * * *"      # 10:40 MYT, after Bank Negara publishes gold
+  # schedule:
+  #   - cron: "40 2 * * *"      # 10:40 MYT, after Bank Negara publishes gold
   workflow_dispatch:
 
 permissions:
@@ -41,4 +46,5 @@ jobs:
         env:
           CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
           CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+          KV_NAMESPACE_ID: ${{ vars.KV_NAMESPACE_ID }}
         run: python3 tools/collect_bnm.py

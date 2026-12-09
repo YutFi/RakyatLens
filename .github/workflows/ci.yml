@@ -5,7 +5,7 @@ name: CI
 
 on:
   push:
-    branches: [main, dev]
+    branches: [main, staging]
   pull_request:
   workflow_dispatch:
 
@@ -93,7 +93,7 @@ jobs:
           echo "syntax OK"
 
       - name: Run frontend unit tests
-        run: node --test tests/frontend_unit.test.mjs
+        run: node --test tests/*.test.mjs
 
       - name: Verify minified shell assets match source
         run: |

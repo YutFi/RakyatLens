@@ -1,9 +1,14 @@
+# DISABLED in RakyatLens (Stage 2). Not part of the core collector set, so its
+# schedule is commented out and it never runs on its own. It still exists and
+# can be started by hand from the Actions tab. To enable it again, uncomment the
+# trigger below and check docs/SETUP_CLOUDFLARE.md ("Collectors") first:
+# every enabled schedule spends KV writes (free plan: 1,000 per day).
 name: Update Car Sales (JPJ registrations)
 
 on:
-  schedule:
+  # schedule:
     # JPJ data refreshes monthly; run a few days in, after the file lands.
-    - cron: "30 2 6 * *"
+  #   - cron: "30 2 6 * *"
   workflow_dispatch:
 
 jobs:
@@ -33,5 +38,6 @@ jobs:
         env:
           CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
           CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+          KV_NAMESPACE_ID: ${{ vars.KV_NAMESPACE_ID }}
         run: |
           python3 tools/kv_upload.py push cars

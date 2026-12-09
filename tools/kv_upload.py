@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Upload / download mygov collector data to Cloudflare KV.
+"""Upload / download RakyatLens collector data to Cloudflare KV.
 
 Collectors (slow / health / radar) write JSON into public/ and, instead of
 committing to git (which caused constant push races with manual edits), push
@@ -22,8 +22,16 @@ Modes:
 Env:
   CF_API_TOKEN    Cloudflare API token (Workers KV Storage: Edit).
   CF_ACCOUNT_ID   Cloudflare account id.
-  KV_NAMESPACE_ID Optional; defaults to the mygov namespace id below.
+  KV_NAMESPACE_ID Your KV namespace id (GitHub repository variable). Required.
+                  There is deliberately no default: the original project's
+                  namespace id was removed so a copy can never write to it.
+  KV_REFRESH_MINUTES  Optional, default 30. A key whose content is unchanged is
+                  not written again (KV allows 1,000 writes/day on the free
+                  plan). If only the timestamp field changed, the write is
+                  still skipped until the stored copy is this many minutes old,
+                  so freshness checks never see data that is too old.
 """
+import datetime as dt
 import json
 import os
 import sys
@@ -31,7 +39,6 @@ import time
 import urllib.error
 import urllib.request
 
-NAMESPACE_ID = "40812fc5fedb4e1fb66d70f75e707f90"  # MYGOV_DATA
 BASE = "https://api.cloudflare.com/client/v4"
 FILES = {
     "slow": "public/slow.json",
@@ -61,12 +68,12 @@ class KVNotFoundError(Exception):
     """Raised on HTTP 404 when allow_404=True is passed to api()."""
 
 
-def api(method, path, body=None, allow_404=False, retries=3):
+def api(method, path, body=None, allow_404=False, retries=3, parse=True):
     token = os.environ.get("CF_API_TOKEN", "")
     account = os.environ.get("CF_ACCOUNT_ID", "")
-    ns = os.environ.get("KV_NAMESPACE_ID", NAMESPACE_ID)
-    if not token or not account:
-        sys.exit("kv: CF_API_TOKEN and CF_ACCOUNT_ID must be set")
+    ns = os.environ.get("KV_NAMESPACE_ID", "")
+    if not token or not account or not ns:
+        sys.exit("kv: CF_API_TOKEN, CF_ACCOUNT_ID and KV_NAMESPACE_ID must be set")
     url = f"{BASE}/accounts/{account}/storage/kv/namespaces/{ns}/{path}"
     data = None
     if body is not None:
@@ -85,8 +92,8 @@ def api(method, path, body=None, allow_404=False, retries=3):
                 raw = r.read().decode("utf-8", "replace")
                 # PUT/GET envelope vs raw value: KV returns the raw value as the
                 # response body for value GETs. Try JSON first; fall back to raw.
-                if not raw:
-                    return ""
+                if not raw or not parse:
+                    return raw
                 try:
                     return json.loads(raw)
                 except ValueError:
@@ -103,11 +110,78 @@ def api(method, path, body=None, allow_404=False, retries=3):
     sys.exit(last_err or f"kv: {method} {path} failed")
 
 
-def put(key, value):
+# Fields that change on every collector run without the data changing.
+VOLATILE_FIELDS = ("updated", "generated", "fetched", "fetched_at", "ts")
+
+
+def _stamp(doc):
+    """Return the newest timestamp-like field of a JSON object as an aware
+    datetime, or None. A bare date counts as midnight UTC."""
+    if not isinstance(doc, dict):
+        return None
+    for f in VOLATILE_FIELDS:
+        raw = doc.get(f)
+        if not isinstance(raw, str):
+            continue
+        try:
+            t = dt.datetime.fromisoformat(raw.replace("Z", "+00:00"))
+        except ValueError:
+            continue
+        return t if t.tzinfo else t.replace(tzinfo=dt.timezone.utc)
+    return None
+
+
+def unchanged(old, new, now=None, refresh_minutes=30):
+    """True when writing `new` over `old` would add nothing.
+
+    Pure. Byte-identical content is always skipped. For JSON objects that
+    differ only in volatile timestamp fields, the write is skipped only while
+    the stored copy is younger than `refresh_minutes`, so a downstream
+    freshness check can never see data that is older than that window."""
+    if old is None:
+        return False
+    if old == new:
+        return True
+    try:
+        a, b = json.loads(old), json.loads(new)
+    except (TypeError, ValueError):
+        return False
+    if not isinstance(a, dict) or not isinstance(b, dict):
+        return False
+    strip = lambda d: {k: v for k, v in d.items() if k not in VOLATILE_FIELDS}
+    if strip(a) != strip(b):
+        return False
+    stamp = _stamp(a)
+    if stamp is None:
+        return False
+    now = now or dt.datetime.now(dt.timezone.utc)
+    return (now - stamp) < dt.timedelta(minutes=refresh_minutes)
+
+
+def get_raw(key):
+    """Current value of a KV key as text, exactly as stored, or None if the
+    key does not exist."""
+    try:
+        return api("GET", f"values/{key}", allow_404=True, parse=False)
+    except KVNotFoundError:
+        return None
+
+
+def put(key, value, force=False):
+    if not force:
+        try:
+            old = get_raw(key)
+            refresh = int(os.environ.get("KV_REFRESH_MINUTES", "30"))
+            if unchanged(old, value, refresh_minutes=refresh):
+                print(f"kv: skipped {key} (unchanged, KV write saved)")
+                return False
+        except (Exception, SystemExit) as e:  # a failed comparison must never block a write
+            print(f"kv: compare {key} failed ({e}); writing anyway")
     resp = api("PUT", f"values/{key}", value)
     if isinstance(resp, dict) and not resp.get("success"):
         sys.exit(f"kv: upload {key} failed: {resp.get('errors')}")
     print(f"kv: uploaded {key} ({len(value)} bytes)")
+    return True
 
 
 def push(include_snap=False, only=None):

@@ -24,7 +24,7 @@ the retry and the pacing between year calls.
 Env:
   CF_API_TOKEN     Cloudflare API token (Workers KV Storage: Edit)
   CF_ACCOUNT_ID    Cloudflare account id
-  KV_NAMESPACE_ID  Optional override of the mygov namespace id
+  KV_NAMESPACE_ID  Your KV namespace id (required; no default)
 
 Usage:
   python3 tools/collect_bnm.py            # fetch, merge, push to KV
@@ -43,7 +43,7 @@ from datetime import date
 
 BASE = "https://api.bnm.gov.my/public"
 ACCEPT = "application/vnd.BNM.API.v1+json"
-UA = "mygov-dashboard/1.0 (+https://malaysia-at-a-glance.com)"
+UA = "RakyatLens/0.1 (+https://github.com/YutFi/RakyatLens)"
 KEY_OPR = "bnm_opr"
 KEY_GOLD = "bnm_gold"
 OPR_YEARS = 6          # how far back the chart's history reaches

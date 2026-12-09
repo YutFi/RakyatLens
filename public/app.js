@@ -10139,7 +10139,7 @@ const META = {
   travel:{ title:"Travel Outlook",
     desc:"Upcoming peak travel windows for Malaysia - school breaks, public holidays and long weekends - with what to expect and how to plan around them.",
     how:"Peak periods are derived from the official holiday calendar (JPM BKPP gazette via the mycal API, mirrored into slow.json) and the KPM school calendar. The dates themselves are never guessed: a weekly collector sends only the upcoming holidays and school breaks to Gemini, which writes the plain-language outlook and tips; if the model is unavailable a deterministic fallback from the same calendar is served instead, so the card always renders.",
-    eps:["mycal-api.huijun00100101.workers.dev/v1/holidays","mycal-api.huijun00100101.workers.dev/v1/school/holidays","travel.json (KV)"] },
+    eps:["holiday calendar (source not configured yet)","travel.json (KV, collector off)"] },
 };
 const LOADERS = {
   hazards:  { load:loadHazards,  render:renderHazards },
