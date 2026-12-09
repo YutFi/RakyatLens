@@ -134,7 +134,7 @@ test("shell: only sprite icons that exist are used, and the page has no inline s
 
 test("shell: the dashboard moved to explorer.html and the new shell is at index.html", () => {
   assert.match(read("index.html"), /RakyatLens/); assert.match(read("index.html"), /type="module" src="\/rl\/app\.js"/);
-  assert.match(read("explorer.html"), /Malaysia at a Glance/); assert.match(read("explorer.html"), /src="\/app\.js"/);
+  assert.match(read("explorer.html"), /RakyatLens Explorer/); assert.match(read("explorer.html"), /src="\/app\.js"/);
   const man = JSON.parse(read("manifest.webmanifest"));
   assert.equal(man.short_name, "RakyatLens");
   for (const i of man.icons) assert.ok(fs.existsSync(path.join(PUB, i.src)), i.src);
