@@ -30,7 +30,7 @@ test("sheet source: native modal dialog, named by its title, Escape and close bu
   assert.match(src, /"aria-labelledby": titleId/);
   assert.match(src, /e\.key === "Escape"/);
   assert.match(src, /"aria-label": t\("sheet_close"\)/);
-  assert.match(src, /opener\.isConnected/);
+  assert.match(src, /op\.isConnected/);
   assert.match(src, /history\.pushState\(\{ rlSheet/);
   assert.match(src, /addEventListener\("popstate"/);
   assert.match(src, /addEventListener\("hashchange"/);

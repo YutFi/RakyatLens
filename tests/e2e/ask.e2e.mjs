@@ -184,13 +184,13 @@ try {
   // ---- My Area: card order and district support
   {
     const none = await open(8151, "#/living", { lang: "en" });
-    await none.page.waitForSelector("#lv-groceries");
-    check("Living with no area: usual order", (await order(none.page, ".rl-stack > .rl-slot > section")).join() === "lv-fuel,lv-fuelcalc,lv-inflation,lv-income,lv-pay,lv-groceries", (await order(none.page, ".rl-stack > .rl-slot > section")).join());
+    await none.page.waitForSelector("#lv-hero-groceries");
+    check("Living with no area: usual order", (await order(none.page, ".rl-stack > .rl-slot > section")).join() === "lv-fuel,lv-hero-fuelcalc,lv-inflation,lv-income,lv-hero-pay,lv-hero-groceries", (await order(none.page, ".rl-stack > .rl-slot > section")).join());
     check("Living with no area invites choosing a state", /Choose your state in Settings/.test(await text(none.page, "#lv-area-note")));
     await none.ctx.close();
     const mine = await open(8151, "#/living", { lang: "en", area: { state: "selangor", district: "Petaling" } });
-    await mine.page.waitForSelector("#lv-groceries");
-    check("Living with an area: cards that use it come right after petrol", (await order(mine.page, ".rl-stack > .rl-slot > section")).join() === "lv-fuel,lv-inflation,lv-income,lv-groceries,lv-fuelcalc,lv-pay", (await order(mine.page, ".rl-stack > .rl-slot > section")).join());
+    await mine.page.waitForSelector("#lv-hero-groceries");
+    check("Living with an area: cards that use it come right after petrol", (await order(mine.page, ".rl-stack > .rl-slot > section")).join() === "lv-fuel,lv-inflation,lv-income,lv-hero-groceries,lv-hero-fuelcalc,lv-hero-pay", (await order(mine.page, ".rl-stack > .rl-slot > section")).join());
     check("Living jump links follow the same order", (await mine.page.$$eval(".rl-jump button", (b) => b.length)) === 6);
     check("Living says which place put those cards first", /Selangor, Petaling/.test(await text(mine.page, "#lv-area-note")));
     check("Living income shows the district figure only where the data has it", /Petaling, Selangor, the median household income/.test(await text(mine.page, "#lv-income")) || /not available right now/.test(await text(mine.page, "#lv-income")));
