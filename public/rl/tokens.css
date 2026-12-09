@@ -1,0 +1,246 @@
+/* RakyatLens design tokens. Plain CSS custom properties, no build step.
+ * Every name starts with --rl- so it cannot clash with the original dashboard's styles.css.
+ * Palette (from 2026 UI colour guidance: elevated neutrals, ONE vivid accent used sparingly, layered charcoal dark mode,
+ * soft glass gradients): warm off-white and soft charcoal neutrals, a single electric "lens" blue accent, and amber and red
+ * kept only for estimate and warning status. No green. Blue is the trust and utility colour; it is not the flag.
+ * Status is always an icon, a word and an edge style as well as a colour.
+ * Theme: <html data-theme="light|dark"> forces a theme; without the attribute the system setting applies.
+ * Contrast is checked by tools/brand/check_contrast.mjs (run it after changing any colour here).
+ * Docs: docs/STYLE_GUIDE.md
+ */
+
+:root {
+  /* ---- Brand palette (raw values; use the semantic tokens below in components) ---- */
+  --rl-ink-950: #0b0c10;
+  --rl-ink-900: #14161c;
+  --rl-ink-700: #2a2b31;
+  --rl-grey-600: #5c606b;
+  --rl-sand-50: #f6f5f2;
+  --rl-sand-100: #eeece8;
+  --rl-sand-200: #e2dfd9;
+  --rl-white: #ffffff;
+  --rl-blue-700: #1a40b8;
+  --rl-blue-600: #1f4fe0;
+  --rl-blue-500: #3b66f0;
+  --rl-blue-300: #8fa8ff;
+  --rl-blue-100: #e3eaff;
+
+  /* ---- Type ---- */
+  /* System fonts only: no web-font download (low bandwidth, works offline, no new CSP host). */
+  --rl-font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+  /* Rounded numerals on Apple devices (ui-rounded); other platforms fall back to the normal system font. */
+  --rl-font-display: ui-rounded, "SF Pro Rounded", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --rl-font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --rl-text-xs: 0.8125rem;   /* 13: captions, source lines (never smaller) */
+  --rl-text-sm: 0.9375rem;   /* 15: secondary text */
+  --rl-text-md: 1.0625rem;   /* 17: body (>= 16 stops iOS zooming into inputs) */
+  --rl-text-lg: 1.3125rem;   /* 21: card titles */
+  --rl-text-xl: clamp(1.875rem, 1.5rem + 1.6vw, 2.25rem);  /* 30 to 36: large screen title, like an iOS large title */
+  --rl-text-2xl: clamp(2.75rem, 2rem + 3vw, 3.5rem);       /* 44 to 56: the one big answer on a card */
+  --rl-leading: 1.5;
+  --rl-leading-tight: 1.15;
+  --rl-weight-regular: 400;
+  --rl-weight-medium: 500;
+  --rl-weight-bold: 700;
+  --rl-weight-heavy: 800;
+
+  /* ---- Space (4 px base), radius, touch ---- */
+  --rl-space-1: 0.25rem;
+  --rl-space-2: 0.5rem;
+  --rl-space-3: 0.75rem;
+  --rl-space-4: 1rem;
+  --rl-space-5: 1.5rem;
+  --rl-space-6: 2rem;
+  --rl-space-7: 3rem;
+  --rl-radius-sm: 0.625rem;
+  --rl-radius-md: 1rem;
+  --rl-radius-lg: 1.75rem;   /* cards */
+  --rl-radius-xl: 2.25rem;   /* hero, sheets, floating tab bar */
+  --rl-radius-pill: 999px;
+  --rl-touch: 3rem;          /* 48 px minimum target for anything tappable */
+  --rl-content-max: 40rem;   /* reading column; the app is a phone layout first */
+  --rl-tabbar-h: 4.5rem;
+  --rl-tabbar-gap: 0.75rem;  /* the tab bar floats this far from the screen edges */
+
+  /* ---- Motion ---- */
+  --rl-ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --rl-ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+  --rl-ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);   /* a small, soft overshoot for taps and the tab bubble */
+  --rl-dur-fast: 120ms;      /* press feedback, colour changes */
+  --rl-dur: 240ms;           /* default */
+  --rl-dur-slow: 400ms;      /* sheets and view changes, the longest we go */
+  --rl-stagger: 50ms;        /* delay step when a list of cards rises in */
+
+  /* ---- Semantic colours: LIGHT (default) ---- */
+  color-scheme: light;
+  --rl-bg: #f6f5f2;
+  --rl-surface: #ffffff;
+  --rl-surface-2: #eeece8;          /* sunken areas, inputs, skeletons */
+  --rl-border: #e2dfd9;
+  --rl-border-strong: #78756f;      /* edges of inputs: >= 3:1 so a control is findable without colour */
+  --rl-text: #14161c;
+  --rl-text-2: #444853;
+  --rl-text-3: #5c606b;             /* hints and source lines; AA on every surface */
+  --rl-primary: #1f4fe0;            /* links, active tab, primary button: the one accent */
+  --rl-primary-hover: #1a40b8;
+  --rl-on-primary: #ffffff;
+  --rl-btn-top: #3b66f0;            /* primary button is a gradient from this down to --rl-btn-bottom */
+  --rl-btn-bottom: #1f4fe0;
+  --rl-btn-shadow: 0 8px 20px rgb(31 79 224 / 0.30), inset 0 1px 0 rgb(255 255 255 / 0.45);
+  --rl-accent: #1f4fe0;
+  --rl-bubble: rgb(31 79 224 / 0.10);   /* the active-tab bubble on the glass tab bar */
+  --rl-hero-bg: #1f4fe0;            /* middle of the hero gradient: the colour contrast is judged on */
+  --rl-hero-top: #264fdb;           /* lightest part of the hero gradient (top-left) */
+  /* Hero: a bright blue gradient with a soft white sheen top-right and a faint one bottom-left. */
+  --rl-hero-fill: radial-gradient(55% 65% at 100% -5%, rgb(255 255 255 / 0.08), transparent 70%),
+                  radial-gradient(60% 70% at 0% 100%, rgb(255 255 255 / 0.05), transparent 70%),
+                  linear-gradient(155deg, #264fdb 0%, #1f4fe0 50%, #1a40b8 100%);
+  --rl-hero-text: #ffffff;
+  --rl-hero-accent: #ffffff;
+  --rl-hero-rim: inset 0 1px 0 rgb(255 255 255 / 0.4), inset 0 0 0 1px rgb(255 255 255 / 0.14);
+  --rl-pill-edge: rgb(255 255 255 / 0.24);
+  --rl-focus: #1f4fe0;              /* focus ring; white on the hero card, light blue in dark mode */
+  --rl-shadow: 0 1px 2px rgb(20 22 28 / 0.05), 0 8px 24px rgb(20 22 28 / 0.08);
+  --rl-shadow-lift: 0 2px 4px rgb(20 22 28 / 0.06), 0 16px 40px rgb(31 79 224 / 0.22);
+  --rl-shadow-up: 0 8px 32px rgb(20 22 28 / 0.16);
+  --rl-scrim: rgb(11 12 16 / 0.45);
+
+  /* Gloss: a soft white highlight on the top half of a surface, like glass catching light. Decorative only. */
+  --rl-gloss-hero: linear-gradient(180deg, rgb(255 255 255 / 0.10), rgb(255 255 255 / 0) 48%);
+  --rl-gloss-card: linear-gradient(180deg, rgb(255 255 255 / 0.9), rgb(255 255 255 / 0) 50%);
+
+  /* Glass (frosted surfaces). Used only through .rl-glass in components.css, which falls back to opaque. */
+  --rl-glass-bg: rgb(255 255 255 / 0.66);
+  --rl-glass-edge: rgb(255 255 255 / 0.9);
+  --rl-glass-shine: inset 0 1px 0 rgb(255 255 255 / 0.95), inset 0 -1px 0 rgb(20 22 28 / 0.05);
+  --rl-glass-filter: saturate(180%) blur(28px);
+  /* Glass on the blue hero card (a chip over it): white tint. */
+  --rl-glass-on-color: rgb(255 255 255 / 0.18);
+  /* A soft pastel glow behind the page, so the glass has something to blur (blue and warm sand, both faint). */
+  --rl-glow: radial-gradient(46rem 28rem at 94% -10%, rgb(59 102 240 / 0.16), transparent 62%),
+             radial-gradient(40rem 26rem at -14% 2%, rgb(255 255 255 / 0.9), transparent 62%),
+             radial-gradient(32rem 22rem at 58% 22%, rgb(59 102 240 / 0.07), transparent 62%);
+
+  /* Data status chips (states in docs/AUDIT.md 5.4). Always an icon, a word and a different edge style
+     (see components.css), so no state relies on colour alone. */
+  --rl-live-bg: #1f4fe0;          --rl-live-fg: #ffffff;
+  --rl-latest-bg: #e3eaff;        --rl-latest-fg: #1a3a9e;
+  --rl-historical-bg: #eeece8;    --rl-historical-fg: #444853;
+  --rl-estimate-bg: #fff1c9;      --rl-estimate-fg: #5c3d00;
+  --rl-warning-bg: #ffe3e3;       --rl-warning-fg: #9c1017;
+  --rl-unavailable-bg: transparent; --rl-unavailable-fg: #5c606b;
+}
+
+/* ---- DARK: system preference, unless the user forced light ---- */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --rl-bg: #121214;
+    --rl-surface: #1c1d21;
+    --rl-surface-2: #2a2b31;
+    --rl-border: #34363d;
+    --rl-border-strong: #868a95;
+    --rl-text: #f5f6f8;
+    --rl-text-2: #c4c7d0;
+    --rl-text-3: #9a9ea9;
+    --rl-primary: #8fa8ff;
+    --rl-primary-hover: #b3c3ff;
+    --rl-on-primary: #0b1233;
+    --rl-btn-top: #b3c3ff;
+    --rl-btn-bottom: #8fa8ff;
+    --rl-btn-shadow: 0 6px 16px rgb(0 0 0 / 0.5), inset 0 1px 0 rgb(255 255 255 / 0.6);
+    --rl-accent: #8fa8ff;
+    --rl-bubble: rgb(143 168 255 / 0.18);
+    --rl-hero-bg: #1f4fe0;
+    --rl-hero-top: #264fdb;
+    --rl-hero-fill: radial-gradient(55% 65% at 100% -5%, rgb(255 255 255 / 0.08), transparent 70%),
+                    radial-gradient(60% 70% at 0% 100%, rgb(255 255 255 / 0.05), transparent 70%),
+                    linear-gradient(155deg, #264fdb 0%, #1f4fe0 50%, #1a40b8 100%);
+    --rl-hero-text: #ffffff;
+    --rl-hero-accent: #ffffff;
+    --rl-hero-rim: inset 0 1px 0 rgb(255 255 255 / 0.4), inset 0 0 0 1px rgb(255 255 255 / 0.14);
+    --rl-pill-edge: rgb(255 255 255 / 0.24);
+    --rl-focus: #b3c3ff;
+    --rl-shadow: 0 1px 2px rgb(0 0 0 / 0.5), 0 8px 24px rgb(0 0 0 / 0.4);
+    --rl-shadow-lift: 0 2px 4px rgb(0 0 0 / 0.5), 0 16px 40px rgb(0 0 0 / 0.5);
+    --rl-shadow-up: 0 8px 32px rgb(0 0 0 / 0.6);
+    --rl-scrim: rgb(0 0 0 / 0.62);
+    --rl-gloss-hero: linear-gradient(180deg, rgb(255 255 255 / 0.10), rgb(255 255 255 / 0) 48%);
+    --rl-glass-on-color: rgb(255 255 255 / 0.18);
+    --rl-gloss-card: linear-gradient(180deg, rgb(255 255 255 / 0.07), rgb(255 255 255 / 0) 50%);
+    --rl-glass-bg: rgb(36 37 42 / 0.62);
+    --rl-glass-edge: rgb(255 255 255 / 0.16);
+    --rl-glass-shine: inset 0 1px 0 rgb(255 255 255 / 0.18), inset 0 -1px 0 rgb(0 0 0 / 0.4);
+    --rl-glass-filter: saturate(170%) blur(30px);
+    --rl-glow: radial-gradient(46rem 28rem at 94% -10%, rgb(59 102 240 / 0.28), transparent 62%),
+               radial-gradient(40rem 26rem at -14% 2%, rgb(255 255 255 / 0.05), transparent 62%),
+               radial-gradient(32rem 22rem at 58% 22%, rgb(59 102 240 / 0.10), transparent 62%);
+    --rl-live-bg: #8fa8ff;          --rl-live-fg: #0b1233;
+    --rl-latest-bg: #1f2a5c;        --rl-latest-fg: #c9d5ff;
+    --rl-historical-bg: #2a2b31;    --rl-historical-fg: #c4c7d0;
+    --rl-estimate-bg: #3d3000;      --rl-estimate-fg: #ffe08a;
+    --rl-warning-bg: #4a1519;       --rl-warning-fg: #ffb9bd;
+    --rl-unavailable-fg: #9a9ea9;
+  }
+}
+
+/* ---- DARK: user forced dark (must repeat the block above; CSS cannot share it) ---- */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --rl-bg: #121214;
+  --rl-surface: #1c1d21;
+  --rl-surface-2: #2a2b31;
+  --rl-border: #34363d;
+  --rl-border-strong: #868a95;
+  --rl-text: #f5f6f8;
+  --rl-text-2: #c4c7d0;
+  --rl-text-3: #9a9ea9;
+  --rl-primary: #8fa8ff;
+  --rl-primary-hover: #b3c3ff;
+  --rl-on-primary: #0b1233;
+  --rl-btn-top: #b3c3ff;
+  --rl-btn-bottom: #8fa8ff;
+  --rl-btn-shadow: 0 6px 16px rgb(0 0 0 / 0.5), inset 0 1px 0 rgb(255 255 255 / 0.6);
+  --rl-accent: #8fa8ff;
+  --rl-bubble: rgb(143 168 255 / 0.18);
+  --rl-hero-bg: #1f4fe0;
+  --rl-hero-top: #264fdb;
+  --rl-hero-fill: radial-gradient(55% 65% at 100% -5%, rgb(255 255 255 / 0.08), transparent 70%),
+                  radial-gradient(60% 70% at 0% 100%, rgb(255 255 255 / 0.05), transparent 70%),
+                  linear-gradient(155deg, #264fdb 0%, #1f4fe0 50%, #1a40b8 100%);
+  --rl-hero-text: #ffffff;
+  --rl-hero-accent: #ffffff;
+  --rl-hero-rim: inset 0 1px 0 rgb(255 255 255 / 0.4), inset 0 0 0 1px rgb(255 255 255 / 0.14);
+  --rl-pill-edge: rgb(255 255 255 / 0.24);
+  --rl-focus: #b3c3ff;
+  --rl-shadow: 0 1px 2px rgb(0 0 0 / 0.5), 0 8px 24px rgb(0 0 0 / 0.4);
+  --rl-shadow-lift: 0 2px 4px rgb(0 0 0 / 0.5), 0 16px 40px rgb(0 0 0 / 0.5);
+  --rl-shadow-up: 0 8px 32px rgb(0 0 0 / 0.6);
+  --rl-scrim: rgb(0 0 0 / 0.62);
+  --rl-gloss-hero: linear-gradient(180deg, rgb(255 255 255 / 0.10), rgb(255 255 255 / 0) 48%);
+  --rl-glass-on-color: rgb(255 255 255 / 0.18);
+  --rl-gloss-card: linear-gradient(180deg, rgb(255 255 255 / 0.07), rgb(255 255 255 / 0) 50%);
+  --rl-glass-bg: rgb(36 37 42 / 0.62);
+  --rl-glass-edge: rgb(255 255 255 / 0.16);
+  --rl-glass-shine: inset 0 1px 0 rgb(255 255 255 / 0.18), inset 0 -1px 0 rgb(0 0 0 / 0.4);
+  --rl-glass-filter: saturate(170%) blur(30px);
+  --rl-glow: radial-gradient(46rem 28rem at 94% -10%, rgb(59 102 240 / 0.28), transparent 62%),
+             radial-gradient(40rem 26rem at -14% 2%, rgb(255 255 255 / 0.05), transparent 62%),
+             radial-gradient(32rem 22rem at 58% 22%, rgb(59 102 240 / 0.10), transparent 62%);
+  --rl-live-bg: #8fa8ff;          --rl-live-fg: #0b1233;
+  --rl-latest-bg: #1f2a5c;        --rl-latest-fg: #c9d5ff;
+  --rl-historical-bg: #2a2b31;    --rl-historical-fg: #c4c7d0;
+  --rl-estimate-bg: #3d3000;      --rl-estimate-fg: #ffe08a;
+  --rl-warning-bg: #4a1519;       --rl-warning-fg: #ffb9bd;
+  --rl-unavailable-fg: #9a9ea9;
+}
+
+/* ---- Reduced motion: keep every state change, drop the movement ---- */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --rl-dur-fast: 0.01ms;
+    --rl-dur: 0.01ms;
+    --rl-dur-slow: 0.01ms;
+    --rl-stagger: 0ms;
+  }
+}
