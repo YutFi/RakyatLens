@@ -91,8 +91,8 @@ class TestRadar(unittest.TestCase):
                            "fixtures fell outside breaking_score's recency ramp, "
                            "so ranking is decided by corroboration alone")
 
-        # Pin the editor offline. gemini_key() falls back to ~/.hermes/.env,
-        # so on a developer machine that has one this test would post the
+        # Pin the editor offline. gemini_key() reads GOOGLE_API_KEY, so on a
+        # developer machine that sets one this test would post the
         # fixtures to Gemini and assert against whatever the model returned -
         # a network call and a non-deterministic ranking, where CI (no key)
         # silently ran the deterministic path instead. The assertions below

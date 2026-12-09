@@ -19,7 +19,7 @@ import time
 import urllib.parse
 import urllib.request
 
-UA = "mygov-dashboard/1.0 (+https://malaysia-at-a-glance.com)"
+UA = "RakyatLens/0.1 (+https://github.com/YutFi/RakyatLens)"
 BASE = "https://air-quality-api.open-meteo.com/v1/air-quality"
 OUT = os.environ.get("AQI_OUT", "public/aqi.json")
 

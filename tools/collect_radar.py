@@ -9,7 +9,7 @@ and writes public/radar.json for the mygov dashboard.
 Run:  python3 tools/collect_radar.py
 Output: public/radar.json  (fetched by the dashboard's Trend Radar section)
 
-Gemini key: read from GOOGLE_API_KEY in ~/.hermes/.env (or env).
+Gemini key: read from the GOOGLE_API_KEY environment variable. (The radar is switched off in RakyatLens.)
 Fallback: keyword-frequency clustering if the API call fails — never crash.
 """
 import json, os, re, html, sys, time, datetime, email.utils, urllib.request, urllib.error
@@ -19,7 +19,7 @@ from collections import Counter
 OUT = "public/radar.json"
 HISTORY = "tools/radar_history.json"
 HISTORY_DAYS = 7
-UA = {"User-Agent": "mygov-radar/0.1 (+https://malaysia-at-a-glance.com)"}
+UA = {"User-Agent": "RakyatLens/0.1 (+https://github.com/YutFi/RakyatLens)"}
 GEMINI_MODEL = "gemini-flash-latest"
 
 NEWS_FEEDS = [
@@ -354,12 +354,6 @@ def gemini_key():
     k = os.environ.get("GOOGLE_API_KEY")
     if k:
         return k
-    try:
-        for line in open(os.path.expanduser("~/.hermes/.env")):
-            if line.startswith("GOOGLE_API_KEY="):
-                return line.strip().split("=", 1)[1]
-    except Exception:
-        pass
     return None
 
 

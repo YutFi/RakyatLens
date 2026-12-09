@@ -42,7 +42,7 @@ import urllib.request
 from datetime import date
 
 BASE = "https://data.tourism.gov.my/frontend/pdf"
-UA = {"User-Agent": "mygov-tourism/1.0 (+https://malaysia-at-a-glance.com)"}
+UA = {"User-Agent": "RakyatLens/0.1 (+https://github.com/YutFi/RakyatLens)"}
 
 OUT = os.path.join(os.path.dirname(__file__), "..", "public", "hotel.json")
 

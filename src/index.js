@@ -1,5 +1,5 @@
 /**
- * mygov Worker.
+ * RakyatLens Worker (derived from the mygov Worker by Faizal Zain, MIT; see NOTICE.md).
  *
  * Serves the static site from public/ (via the ASSETS binding) and adds one
  * tiny API route:
@@ -18,7 +18,8 @@
  */
 
 const NOMINATIM = "https://nominatim.openstreetmap.org/reverse";
-const UA = "mygov-dashboard/1.0 (+https://malaysia-at-a-glance.com)";
+// Nominatim's usage policy requires an identifying User-Agent. Point this at your own repo or site.
+const UA = "RakyatLens/0.1 (+https://github.com/YutFi/RakyatLens)";
 const CACHE_TTL = 86400;   // a coordinate's town doesn't change; cache a day
 
 
@@ -100,43 +101,11 @@ export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
 
-    /* www -> apex 301. Both hosts are custom domains on this worker (see
-     * wrangler.jsonc), so without a redirect Google indexes www as an
-     * "alternate page with proper canonical tag" and reports it under
-     * "not indexed" reasons. One hop to the canonical host kills that class
-     * of GSC warning. Preserve path + query; keep 301 (permanent) so the
-     * crawler drops www entirely. */
-    if (url.hostname === "www.malaysia-at-a-glance.com") {
-      const target = new URL(request.url);
-      target.hostname = "malaysia-at-a-glance.com";
-      return new Response(null, {
-        status: 301,
-        headers: {
-          location: target.toString(),
-          "cache-control": "public, max-age=3600",
-        },
-      });
-    }
-
-    // MCP, SSE, and OpenAPI proxy to the dedicated MCP worker (mcp.malaysia-at-a-glance.com)
-    if (
-      url.pathname === "/mcp" ||
-      url.pathname === "/sse" ||
-      url.pathname === "/openapi.json" ||
-      url.pathname === "/openapi.yaml" ||
-      url.pathname.startsWith("/api/mygov_") ||
-      url.pathname.startsWith("/tools/mygov_") ||
-      (request.method === "POST" && url.pathname === "/") ||
-      (request.method === "GET" && (request.headers.get("accept") || "").includes("text/event-stream"))
-    ) {
-      const mcpUrl = new URL(request.url);
-      mcpUrl.hostname = "mcp.malaysia-at-a-glance.com";
-      try {
-        return await fetch(mcpUrl.toString(), request);
-      } catch {
-        return json({ error: "mcp_unreachable" }, 502);
-      }
-    }
+    /* The original project proxied /mcp, /sse, /openapi.* and /api/mygov_* to its
+     * author's own MCP worker, and redirected www to the apex host. Both were
+     * specific to the original owner's domain and infrastructure and were removed
+     * in the RakyatLens import (see docs/SETUP_CLOUDFLARE.md). Those paths now
+     * fall through to the static assets like any other unknown path. */
 
     if (url.pathname === "/api/reverse") {
       if (request.method !== "GET")
@@ -463,7 +432,7 @@ export default {
          per-request filter/summary pass; the live fetch below is only the
          fallback. */
       try {
-        const kv = await env.MYGOV_DATA.get("flood");
+        const kv = await env.RAKYATLENS_DATA.get("flood");
         if (kv != null) {
           const parsed = JSON.parse(kv);
           if (parsed && Array.isArray(parsed.stations)) {
@@ -569,7 +538,7 @@ export default {
 
       /* KV copy first - fresh, reliable, unmetered by jina. */
       try {
-        const kv = await env.MYGOV_DATA.get("rapid");
+        const kv = await env.RAKYATLENS_DATA.get("rapid");
         if (kv != null) {
           const parsed = JSON.parse(kv);
           if (parsed && parsed.latest) {
@@ -649,7 +618,7 @@ export default {
          stores the ranked result. The live fan-out below remains the fallback
          for cold starts / KV cleared. */
       try {
-        const kv = await env.MYGOV_DATA.get("aqi");
+        const kv = await env.RAKYATLENS_DATA.get("aqi");
         if (kv != null) {
           const parsed = JSON.parse(kv);
           if (parsed && Array.isArray(parsed.stations) && parsed.stations.length) {
@@ -755,7 +724,7 @@ export default {
       const kvKey = `${code}|${terminal}`;
       if (dayKey === "0") {
         try {
-          const kvRaw = await env.MYGOV_DATA.get("fids");
+          const kvRaw = await env.RAKYATLENS_DATA.get("fids");
           if (kvRaw != null) {
             const kv = JSON.parse(kvRaw);
             const board = (kv.boards || {})[kvKey];
@@ -782,6 +751,12 @@ export default {
        * always dropped the END of the day. KLIA arrivals run to ~291 flights,
        * so the board stopped at roughly 17:45 and read as though it had frozen
        * mid-afternoon. Page until we have the count the upstream reports. */
+      /* Flight boards are not part of RakyatLens. The key comes from the airport
+         site's own JS bundle and the collector is switched off, so without a
+         configured FIDS_API_KEY the route answers "disabled" instead of sending
+         an unauthenticated request upstream. */
+      if (!env.FIDS_API_KEY) return json({ error: "fids_disabled" }, 503, { "cache-control": "no-store" });
+
       const PAGE = 200, MAX_PAGES = 6;
       const fidsUrl = skip => {
         const u = new URL(
@@ -924,7 +899,7 @@ export default {
 
       let payload = null;
       try {
-        const v = await env.MYGOV_DATA.get(key);
+        const v = await env.RAKYATLENS_DATA.get(key);
         if (v != null) payload = JSON.parse(v);
       } catch { /* corrupt or missing value */ }
       if (!payload || !payload.series) return json({ error: "no_data" }, 502);
@@ -972,12 +947,12 @@ export default {
       "/traffic_incidents.json": { key: "traffic_incidents", type: "json" },
       "/feed.xml":    { key: "feed",   type: "text" },
     };
-    if (KV_FILES[url.pathname]) {
+    if (KV_FILES[url.pathname] && (request.method === "GET" || request.method === "HEAD")) {
       const { key, type } = KV_FILES[url.pathname];
-      let v = null;
+      let v = null, kvError = false;
       try {
-        v = await env.MYGOV_DATA.get(key);
-      } catch { /* transient KV outage - fall back to static asset */ }
+        v = await env.RAKYATLENS_DATA.get(key);
+      } catch { kvError = true; /* transient KV outage */ }
       if (v != null) {
         const headers = {
           "access-control-allow-origin": "*",
@@ -989,9 +964,18 @@ export default {
         };
         return new Response(v, { status: 200, headers });
       }
-      // Fall back to the static copy committed in public/ (cold start or KV
-      // cleared). Asset router serves it with its own headers.
-      return env.ASSETS.fetch(request);
+      /* KV has nothing for this key (collector has not run yet, was switched off,
+         or KV is down). The copies of these files committed in public/ are
+         months-old snapshots from the original project, so they are NOT served:
+         showing them would present old figures as current. Answer with an
+         explicit "unavailable" instead; the page shows its error state. Set
+         ALLOW_STATIC_FALLBACK=1 (e.g. in .dev.vars) only for local development. */
+      if (env.ALLOW_STATIC_FALLBACK === "1") return env.ASSETS.fetch(request);
+      return json({
+        error: "data_unavailable",
+        key,
+        reason: kvError ? "kv_error" : "no_data_yet",
+      }, 503, { "cache-control": "no-store", "x-data-status": "unavailable" });
     }
 
     /* index.html SEO snapshot splice.
@@ -1015,6 +999,19 @@ export default {
       if (minRes.ok) return minRes;
       return env.ASSETS.fetch(new Request(request));
     }
+    /* Explorer: the original full-page dashboard, kept as a secondary page.
+     * RakyatLens will get a new home shell at "/" in Stage 3; until then the
+     * dashboard is "/" and this route serves the very same document, so the
+     * address that Discover will link to already works and keeps working after
+     * the shell is swapped (the dashboard markup then moves to explorer.html).
+     * Marked noindex so search engines do not see two copies of one page. */
+    if (url.pathname === "/explorer" || url.pathname === "/explorer/" ||
+        url.pathname === "/explorer.html") {
+      const res = await env.ASSETS.fetch(new Request(new URL("/", request.url), request));
+      const headers = new Headers(res.headers);
+      headers.set("x-robots-tag", "noindex");
+      return new Response(res.body, { status: res.status, headers });
+    }
     if (url.pathname === "/" || url.pathname === "/index.html") {
       /* The two KV reads below are independent - fetch them in parallel so
          the critical path is one KV round-trip, not two sequential ones
@@ -1022,8 +1019,8 @@ export default {
       let snap = null, insightsRaw = null;
       try {
         [snap, insightsRaw] = await Promise.all([
-          env.MYGOV_DATA.get("seo_snap"),
-          env.MYGOV_DATA.get("insights"),
+          env.RAKYATLENS_DATA.get("seo_snap"),
+          env.RAKYATLENS_DATA.get("insights"),
         ]);
       } catch { /* transient KV error - fall through to static index.html */ }
       if (snap != null) {
