@@ -106,6 +106,7 @@ function sourcesCard(ctx) {
       holidays: () => ctx.data.holiday(area ? area.state : null),
       districts: () => ctx.data.districts(area ? area.state : "johor"),
       weather: async () => null,                       // live, loaded by the Home card; nothing to look up here
+      warnings: async () => null, flood: async () => null, aqi: async () => null,   // live, loaded by the Heads-up strip
     };
     const results = await Promise.all(SOURCE_ORDER.map((id) => (fetchers[id] ? fetchers[id]() : ctx.data.sourceCheck(id)).catch(() => null)));
     if (!ctx.alive()) return;
@@ -127,10 +128,11 @@ function sourcesCard(ctx) {
         h("p", {}, t("method_fresh")), h("p", {}, t("method_noai")), h("p", {}, t("method_limits")))));
 }
 
+const LIVE_SOURCES = new Set(["weather", "warnings", "flood", "aqi"]);   // loaded live on Home, so Settings shows no date for them
 function sourceItem(id, r, lang) {
   const s = SOURCES[id];
   const upd = r && r.meta && r.meta.updated ? fmtUpdated(r.meta.updated, lang) : null;
-  const status = r ? r.status : id === "weather" ? "live" : "unavailable";
+  const status = r ? r.status : LIVE_SOURCES.has(id) ? "live" : "unavailable";
   return h("li", { class: "rl-src" },
     h("div", { class: "rl-src__head" }, h("h3", {}, t("src_" + id + "_name")), chip(status)),
     h("dl", { class: "rl-dl" },
@@ -138,8 +140,8 @@ function sourceItem(id, r, lang) {
       h("dt", {}, t("dl_measures")), h("dd", {}, t("src_" + id + "_measures")),
       h("dt", {}, t("dl_coverage")), h("dd", {}, t("src_" + id + "_coverage")),
       h("dt", {}, t("dl_frequency")), h("dd", {}, t("src_" + id + "_freq")),
-      h("dt", {}, t("dl_updated")), h("dd", {}, upd || (id === "weather" ? t("src_weather_updated") : t("not_available"))),
-      r && r.meta && r.meta.observed && id !== "weather" ? [h("dt", {}, t("dl_period")), h("dd", {}, id === "fuel" || id === "holidays" ? fmtDate(r.meta.observed, lang) : id === "districts" || id === "states" || id === "population" ? r.meta.observed.slice(0, 4) : fmtMonth(r.meta.observed, lang))] : null,
+      h("dt", {}, t("dl_updated")), h("dd", {}, upd || (LIVE_SOURCES.has(id) ? t("src_" + id + "_updated") : t("not_available"))),
+      r && r.meta && r.meta.observed && !LIVE_SOURCES.has(id) ? [h("dt", {}, t("dl_period")), h("dd", {}, id === "fuel" || id === "holidays" ? fmtDate(r.meta.observed, lang) : id === "districts" || id === "states" || id === "population" ? r.meta.observed.slice(0, 4) : fmtMonth(r.meta.observed, lang))] : null,
       h("dt", {}, t("dl_licence")), h("dd", {}, licenceText(s.licence))));
 }
 

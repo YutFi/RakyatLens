@@ -10,6 +10,10 @@ import { createAsk } from "../ask-view.js";
 import { shareBar, absoluteLink } from "../share-ui.js";
 import { fuelInsightText } from "../ask-answer.js";
 import { orderCards, placeLabel, validArea } from "../area-priority.js";
+import { headsUpCard, weatherExtras, groceriesCard, scoreHome } from "./home-glance.js";
+import { orderByScore, longWeekend } from "../glance.js";
+
+const TANK_LITRES = 50;       // the same default as the petrol calculator on Living
 
 function greetingKey(hour) {
   if (hour >= 5 && hour < 12) return "greet_morning";
@@ -68,8 +72,9 @@ async function fuelCard(ctx, retry) {
       chip(r.status)),
     h("div", { class: "rl-figs" }, fig("fuel_market", v.ron95, "fuel_market_hint"), fig("fuel_budi", v.budi95, "fuel_budi_hint")),
     plain ? h("p", { class: "rl-stat__plain" }, plain) : null,
+    v.change ? h("p", { class: "rl-stat__plain" }, t(v.change < 0 ? "lv_fuel_cmp_tank_down" : "lv_fuel_cmp_tank_up", { litres: TANK_LITRES, amount: fmtRM(Math.abs(v.change) * TANK_LITRES) })) : null,
     sourceLine(r, { period: t("fuel_effective", { date: fmtDate(v.date, lang) }), coverage: t("cov_national") }),
-    explain([t("fuel_explain_1"), t("fuel_explain_2")], r),
+    explain([t("fuel_explain_1"), t("fuel_explain_2"), t("gl_fuel_tank_note", { litres: TANK_LITRES })], r),
     shareBar(() => ({ title: t("aq_share_title"), text: fuelInsightText(r), url: absoluteLink(buildHash("living", { topic: "fuel" })) }), { labelKey: "aq_share_figure" }));
 }
 
@@ -140,6 +145,7 @@ async function weatherCard(ctx, retry) {
         h("p", { class: "rl-wx__temp" }, v.temp + "°C"),
         h("p", { class: "rl-wx__text" }, t(d.key)))),
     extra.length ? h("p", { class: "rl-stat__plain" }, extra.join(" · ")) : null,
+    weatherExtras(v, lang),
     sourceLine(r, { period: t("wx_period"), coverage: t("wx_coverage", { capital: st.capital, state: st.name }) }),
     explain([t("wx_explain")], r));
 }
@@ -148,10 +154,11 @@ async function weatherCard(ctx, retry) {
 async function briefCard(ctx, retry) {
   const lang = getLang(), area = ctx.store.getArea();
   const [cpi, jobs, hol] = await Promise.all([ctx.data.cpi(), ctx.data.jobs(), ctx.data.holiday(area ? area.state : null)]);
-  const row = (iconName, text, r, period, coverage = t("cov_national")) => h("li", { class: "rl-brief" },
+  const row = (iconName, text, r, period, coverage = t("cov_national"), so = null) => h("li", { class: "rl-brief" },
     h("span", { class: "rl-brief__icon" }, icon(iconName)),
     h("div", { class: "rl-brief__body" },
       h("p", { class: "rl-brief__text" }, text, r.status === "latest" ? null : [" ", chip(r.status)]),
+      so ? h("p", { class: "rl-stat__plain" }, so) : null,
       sourceLine(r, { period, coverage })));
   const missing = (iconName, key, r) => h("li", { class: "rl-brief" },
     h("span", { class: "rl-brief__icon" }, icon(iconName)),
@@ -164,15 +171,18 @@ async function briefCard(ctx, retry) {
   else {
     const p = cpi.value.pct;
     const key = p > 0 ? "cpi_up" : p < 0 ? "cpi_down" : "cpi_flat";
-    rows.push(row(p < 0 ? "trending-down" : "trending-up", t(key, { pct: fmtNum(Math.abs(p), 1, lang) }), cpi, fmtMonth(cpi.value.month, lang)));
+    rows.push(row(p < 0 ? "trending-down" : "trending-up", t(key, { pct: fmtNum(Math.abs(p), 1, lang) }), cpi, fmtMonth(cpi.value.month, lang), t("cov_national"),
+      t("lv_cpi_cmp_basket", { amount: fmtRM(100 * (1 + p / 100)) })));
   }
   if (jobs.status === "unavailable") rows.push(missing("users", "jobs_unavailable", jobs));
   else rows.push(row("users", t("jobs_rate", { rate: fmtNum(jobs.value.rate, 1, lang) }), jobs, fmtMonth(jobs.value.month, lang)));
   if (hol.status !== "unavailable") {
     const n = hol.value.inDays;
     const when = n === 0 ? t("when_today") : n === 1 ? t("when_tomorrow") : t("when_days", { n });
+    const lw = longWeekend(hol.value.date, area ? area.state : null);
     rows.push(row("calendar", t("holiday_next", { name: hol.value.name, date: fmtDayMonth(hol.value.date, lang), when }), hol, null,
-      area ? t("hol_scope_state", { state: stateById(area.state).name }) : t("hol_scope_national")));
+      area ? t("hol_scope_state", { state: stateById(area.state).name }) : t("hol_scope_national"),
+      lw ? t(lw.scope === "most" ? "gl_hol_long_most" : "gl_hol_long", { start: fmtDayMonth(lw.start, lang), end: fmtDayMonth(lw.end, lang) }) : null));
   }
   const bothDown = cpi.status === "unavailable" && jobs.status === "unavailable";
   const head = [h("h2", { class: "rl-card__title" }, icon("landmark"), t("brief_title")),
@@ -215,17 +225,34 @@ export function mount(ctx) {
   const cards = {
     fuel: slot(ctx, loadingCard("fuel_title", "fuel", "a"), (retry) => fuelCard(ctx, retry)),
     weather: h("div", { id: "wx-anchor" }, slot(ctx, loadingCard("wx_title", "cloud-sun", "s"), (retry) => weatherCard(ctx, retry))),
+    groceries: slot(ctx, loadingCard("gl_gro_title", "shopping-basket"), (retry) => groceriesCard(ctx, retry)),
     brief: slot(ctx, loadingCard("brief_title", "landmark"), (retry) => briefCard(ctx, retry)),
     tools: toolsCard(),
   };
-  // With a saved area, the cards that use it come first: the weather and a card of figures for the area. Without one, the weather
-  // card (only an invitation to choose a state) moves below the economy.
+  // With a saved area, the card of figures for the area is added. The petrol hero stays first and the quick tools last; the cards
+  // between go by a fixed score from today's data (rain, a big grocery move, a holiday this week), in glance.js.
   const hasArea = !!validArea(ctx.store.getArea());
   if (hasArea) cards.area = slot(ctx, loadingCard("ar_title", "map-pin"), (retry) => areaCard(ctx, retry));
-  const order = orderCards("home", Object.keys(cards), ctx.store.getArea());
+  const usual = orderCards("home", Object.keys(cards), ctx.store.getArea());
+
+  // First screen: loading placeholders in the usual order. The Heads-up strip and the card order are settled together, once,
+  // when both are ready or after 1.5 s at most, and everything is swapped in at one time so nothing shuffles as cards arrive.
+  // The petrol card and the others have been loading since the page opened, so most are already finished at that moment.
+  const stack = h("div", { class: "rl-stack" },
+    usual.filter((id) => id !== "tools").map((id) => (id === "fuel" ? loadingCard("fuel_title", "fuel", "a") : loadingCard(TITLES[id][0], TITLES[id][1]))));
+  const headsUp = headsUpCard(ctx).catch(() => null);
+  const wait = (p, ms) => Promise.race([p, new Promise((res) => setTimeout(() => res(undefined), ms))]);
+  Promise.all([wait(headsUp, 1500), scoreHome(ctx)]).then(([hu, scores]) => {
+    if (!ctx.alive()) return;
+    const cardsInOrder = orderByScore(usual, scores).map((id) => cards[id]);
+    stack.replaceChildren(...(hu ? [hu] : []), ...cardsInOrder);
+    // a Heads-up that was slow (more than 1.5 s) is added at the top when it arrives
+    if (hu === undefined) headsUp.then((el) => { if (el && ctx.alive()) stack.prepend(el); });
+  }).catch(() => { if (ctx.alive()) stack.replaceChildren(...usual.map((id) => cards[id])); });
 
   return h("div", { class: "rl-view rl-view-enter" },
-    greeting, ask.form, ask.answer,
-    h("div", { class: "rl-stack" }, order.map((id) => cards[id])),
+    greeting, ask.form, ask.answer, stack,
     h("p", { class: "rl-stat__source rl-foot" }, t("foot_independent")));
 }
+
+const TITLES = { weather: ["wx_title", "cloud-sun"], groceries: ["gl_gro_title", "shopping-basket"], brief: ["brief_title", "landmark"], area: ["ar_title", "map-pin"] };

@@ -43,14 +43,21 @@ function rebased() {
   const tourism = read("tourism.json");
   const tm = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth() - 2, 1));
   tourism.generated = day(today); tourism.asOf = { year: tm.getUTCFullYear(), month: tm.getUTCMonth() + 1, label: "sample" };
-  return { slow, series, geo, prices, tourism };
+  // Heads-up strip: the Worker's slim flood and air-quality payloads, stamped a few minutes ago. Sample readings, not real ones.
+  const stamp = new Date(Date.now() - 5 * 60000).toISOString();
+  const flood = { updated: stamp, at_risk: 3, states: [{ state: "Selangor", count: 2 }, { state: "Kelantan", count: 1 }], stations: [
+    { id: "1", name: "Sample Bridge", lat: 3.1, lon: 101.6, district: "Klang", state: "Selangor", river: "Sg. Sample", basin: "x", type: "x", level: 5, dangerLevel: 4.5, margin: -0.5, status: "Danger", trend: "Rising", ts: Date.now() },
+    { id: "2", name: "Sample Weir", lat: 3.2, lon: 101.7, district: "Gombak", state: "Selangor", river: "Sg. Other", basin: "x", type: "x", level: 3, dangerLevel: 4, margin: 1, status: "Alert", trend: "Rising", ts: Date.now() },
+    { id: "3", name: "Sample Gauge", lat: 6, lon: 102, district: "Kota Bharu", state: "Kelantan", river: "Sg. Third", basin: "x", type: "x", level: 4, dangerLevel: 4.2, margin: 0.2, status: "Warning", trend: "Steady", ts: Date.now() }] };
+  const aqi = { updated: stamp, reading_time: null, stations: [{ name: "Kuching", aqi: 160, pm25: "57.5", time: null }, { name: "Shah Alam", aqi: 42, pm25: "9.0", time: null }, { name: "Johor Bahru", aqi: 70, pm25: "20", time: null }] };
+  return { slow, series, geo, prices, tourism, flood, aqi };
 }
 
 export function start(port = 8123, mode = "fresh") {
   const data = rebased();
   const server = http.createServer((req, res) => {
     let p = new URL(req.url, "http://x").pathname;
-    const m = /^\/(slow|series|geo|prices|tourism)\.json$/.exec(p);
+    const m = /^\/(slow|series|geo|prices|tourism)\.json$/.exec(p) || (/^\/api\/(flood|aqi)$/.test(p) ? [p, p.slice(5)] : null);
     if (m) {
       if (mode === "down") { res.writeHead(503, { "content-type": "application/json" }); return res.end(JSON.stringify({ error: "data_unavailable", reason: "no_data_yet" })); }
       res.writeHead(200, { "content-type": "application/json" }); return res.end(JSON.stringify(data[m[1]]));
