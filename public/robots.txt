@@ -6,4 +6,4 @@ Disallow: /api/
 # `python3 tools/set_site_url.py https://your-site` to replace it everywhere.
 # The same file is served from staging, which is deliberate: staging's canonical
 # tag points at production, so every crawl signal stays on one host.
-Sitemap: https://rakyatlens.example/sitemap.xml
+Sitemap: https://rakyatlens.arifflutfi003.workers.dev/sitemap.xml

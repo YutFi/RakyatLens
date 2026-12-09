@@ -161,7 +161,7 @@ try {
     const ctx2 = await browser.newContext({ serviceWorkers: "block" });
     const p2 = await ctx2.newPage();
     const r = await p2.goto("http://localhost:8131/explorer");
-    check("/explorer serves the original dashboard", r.ok() && /Malaysia at a Glance/.test(await p2.title()), await p2.title());
+    check("/explorer serves the original dashboard", r.ok() && /RakyatLens Explorer/.test(await p2.title()), await p2.title());
     await ctx2.close();
   }
 } finally {

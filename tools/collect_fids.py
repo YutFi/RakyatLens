@@ -24,7 +24,8 @@ import sys
 import time
 import urllib.request
 
-KEY = os.environ.get("FIDS_API_KEY", "f02f252a781a4db584d1ae9fce22bed1")
+# No default: the key must come from the FIDS_API_KEY secret / environment, never from the repository.
+KEY = os.environ.get("FIDS_API_KEY", "")
 BASE = "https://api.myairports.com.my/passenger-fids/api/flights/search-flights"
 PAGE = 200
 MAX_PAGES = 6
@@ -95,6 +96,8 @@ def fetch(code, terminal):
 
 
 def main():
+    if not KEY:
+        sys.exit("FIDS_API_KEY is not set. Set it as a GitHub secret (see docs/SETUP_CLOUDFLARE.md); this collector is off in the core set.")
     boards = {}
     fails = 0
     for code in CODES:
