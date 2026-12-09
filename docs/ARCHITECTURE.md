@@ -41,6 +41,7 @@ public/
     styleguide.html/.css/.js   live style guide, not linked from the app       (Stage 2, done)
     boot.js app.js app.css router.js store.js i18n.js i18n/{en,ms}.js format.js areas.js meta.js derive.js data.js weather.js ask.js ui.js version.js
                          views/{home,settings,soon}.js                                 (Stage 3A, done)
+    ask.js ask-answer.js ask-view.js share-ui.js area-priority.js i18n/ask.{en,ms}.js      (Stage 5: Ask, sharing, My Area order)
     views/living.js living.css derive-living.js calc.js share.js i18n/living.{en,ms}.js   (Stage 3B, Living, done)
     views/discover.js, explain/                                                        (Planned)
 tools/brand/             logo, icon, sprite and contrast scripts               (Stage 2, done)
@@ -71,7 +72,7 @@ status = "live" | "latest" | "historical" | "estimate" | "warning" | "unavailabl
 - i18n: `i18n/en.json` and `ms.json` keyed by id. A CI check fails if the key sets differ.
 - State in `localStorage` under the `rl.` prefix: `rl.lang`, `rl.theme`, `rl.glass`, `rl.area`. No account, no server-side profile.
 - Charts (Chart.js) and maps (Leaflet) are loaded on demand, only on Discover and the Explorer.
-- Rule-based Explain This and Ask RakyatLens: pure functions that read the same `{value, meta, status}` objects. No numbers are hard-coded in rules.
+- Rule-based Explain This and Ask RakyatLens: pure functions that read the same `{value, meta, status}` objects. No numbers are hard-coded in rules. Ask is three layers: `ask.js` reads the words (pure), `ask-answer.js` builds an answer from `ctx.data` (no DOM), `ask-view.js` draws it. A question lives in the address (`#/home?ask=...&st=<state>`), so a refresh, a language switch or a shared link answers it again with current data.
 - **Content Security Policy** (inherited, strict): no inline scripts, no inline event handlers, no new hosts without an explicit allowlist change. Written into the design system as well: no inline `style=` attributes (use classes), animation delays are classes, not inline custom properties.
 
 ## 6. Cloudflare Worker and PWA

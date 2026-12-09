@@ -7,9 +7,11 @@ import livingEn from "./i18n/living.en.js";
 import livingMs from "./i18n/living.ms.js";
 import enDiscover from "./i18n/discover.en.js";
 import msDiscover from "./i18n/discover.ms.js";
+import enAsk from "./i18n/ask.en.js";
+import msAsk from "./i18n/ask.ms.js";
 
-// each screen keeps its text in its own files (Living: lv_ keys, Discover: its own)
-export const DICTS = { en: { ...en, ...livingEn, ...enDiscover }, ms: { ...ms, ...livingMs, ...msDiscover } };
+// each screen keeps its text in its own files (Living: lv_ keys, Discover: dc_ keys, Ask and My Area: aq_ and ar_ keys)
+export const DICTS = { en: { ...en, ...livingEn, ...enDiscover, ...enAsk }, ms: { ...ms, ...livingMs, ...msDiscover, ...msAsk } };
 let current = "en";
 
 export const getLang = () => current;

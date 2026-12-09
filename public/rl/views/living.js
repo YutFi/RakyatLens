@@ -20,6 +20,9 @@ import {
 } from "../derive-living.js";
 import { parseAmount, fuelFill, fuelTrip, priceGap, payVsPrices } from "../calc.js";
 import { shareResult } from "../share.js";
+import { shareBar as insightShare, absoluteLink } from "../share-ui.js";
+import { fuelInsightText, cpiInsightText } from "../ask-answer.js";
+import { orderCards, placeLabel, validArea } from "../area-priority.js";
 
 /* This screen's own stylesheet, loaded the first time the screen opens (app.js waits for `ready`). */
 export const ready = new Promise((resolve) => {
@@ -138,7 +141,8 @@ async function fuelCard(ctx, retry) {
         h("p", { class: "rl-stat__source" }, t("lv_fuel_history_note")),
         h("ul", { class: "rl-hist" }, v.recent.map((row) => h("li", {},
           h("span", {}, fmtDate(row.date, lang)), h("span", { class: "rl-hist__price" }, rm(row.ron95)), h("span", { class: "rl-hist__chg" }, changeText(row.change))))))),
-    explain3({ means: [t("fuel_explain_1"), t("fuel_explain_2")], why: [t("lv_fuel_why")], compare: compareFuel(v, TANK_LITRES).map(sentence) }, [r]));
+    explain3({ means: [t("fuel_explain_1"), t("fuel_explain_2")], why: [t("lv_fuel_why")], compare: compareFuel(v, TANK_LITRES).map(sentence) }, [r]),
+    insightShare(() => ({ title: t("aq_share_title"), text: fuelInsightText(r), url: absoluteLink(buildHash("living", { topic: "fuel" })) }), { labelKey: "aq_share_figure" }));
 }
 
 /* ============================== Fuel cost calculator ============================== */
@@ -261,7 +265,8 @@ async function inflationCard(ctx, retry) {
     h("p", { class: "rl-stat__plain" }, t(dirKey, { pct: fmtNum(Math.abs(v.pct), 1, lang) })),
     sourceLine(r, { period: fmtMonth(v.month, lang), coverage: t("cov_national") }),
     stateBlock,
-    explain3({ means: [t("cpi_explain"), t("lv_cpi_means")], why: [t("lv_cpi_why")], compare: compareCpi(v, stateVal).map(sentence) }, [r]));
+    explain3({ means: [t("cpi_explain"), t("lv_cpi_means")], why: [t("lv_cpi_why")], compare: compareCpi(v, stateVal).map(sentence) }, [r]),
+    insightShare(() => ({ title: t("aq_share_title"), text: cpiInsightText(r), url: absoluteLink(buildHash("living", { topic: "inflation" })) }), { labelKey: "aq_share_figure" }));
 }
 
 /* ============================== Household income ============================== */
@@ -494,21 +499,26 @@ export function mount(ctx) {
     const head = el.querySelector("h2"); if (head) head.focus({ preventScroll: true });
   }
 
+  // The cards that use the saved area (state inflation, district income, district groceries) come right after petrol prices.
+  const CARDS = {
+    fuel: { id: "lv-fuel", jump: "lv_j_fuel", build: () => slot("lv_fuel_title", "fuel", (retry) => fuelCard(ctx, retry)) },
+    fuelcalc: { id: "lv-fuelcalc", jump: "lv_j_fuelcalc", build: () => slot("lv_fuelcalc_title", "calculator", (retry) => fuelCalcCard(ctx, retry)) },
+    inflation: { id: "lv-inflation", jump: "lv_j_inflation", build: () => slot("lv_cpi_title", "trending-up", (retry) => inflationCard(ctx, retry)) },
+    income: { id: "lv-income", jump: "lv_j_income", build: () => slot("lv_inc_title", "wallet", (retry) => incomeCard(ctx, retry)) },
+    pay: { id: "lv-pay", jump: "lv_j_pay", build: () => slot("lv_pay_title", "percent", (retry) => payCard(ctx, retry)) },
+    groceries: { id: "lv-groceries", jump: "lv_j_groceries", build: () => slot("lv_gro_title", "shopping-basket", (retry) => groceryCard(ctx, retry)) },
+  };
+  const area = validArea(ctx.store.getArea());
+  const order = orderCards("living", Object.keys(CARDS), area);
+
   const q = ctx.params.q;
   const view = h("div", { class: "rl-view rl-view-enter" },
     h("h1", { tabindex: "-1" }, t("tab_living")),
     h("p", { class: "rl-greet__sub" }, t("lv_intro")),
+    h("p", { class: "rl-stat__source", id: "lv-area-note" }, area ? t("ar_first", { place: placeLabel(area) }) : t("ar_choose"), " ", h("a", { href: buildHash("settings") }, t("ar_change"))),
     q ? h("p", { class: "rl-stat__source" }, t("lv_asked", { q })) : null,
-    h("nav", { class: "rl-jump", "aria-label": t("lv_jump") },
-      jump("lv-fuel", "lv_j_fuel"), jump("lv-fuelcalc", "lv_j_fuelcalc"), jump("lv-inflation", "lv_j_inflation"),
-      jump("lv-income", "lv_j_income"), jump("lv-pay", "lv_j_pay"), jump("lv-groceries", "lv_j_groceries")),
-    h("div", { class: "rl-stack" },
-      slot("lv_fuel_title", "fuel", (retry) => fuelCard(ctx, retry)),
-      slot("lv_fuelcalc_title", "calculator", (retry) => fuelCalcCard(ctx, retry)),
-      slot("lv_cpi_title", "trending-up", (retry) => inflationCard(ctx, retry)),
-      slot("lv_inc_title", "wallet", (retry) => incomeCard(ctx, retry)),
-      slot("lv_pay_title", "percent", (retry) => payCard(ctx, retry)),
-      slot("lv_gro_title", "shopping-basket", (retry) => groceryCard(ctx, retry))),
+    h("nav", { class: "rl-jump", "aria-label": t("lv_jump") }, order.map((k) => jump(CARDS[k].id, CARDS[k].jump))),
+    h("div", { class: "rl-stack" }, order.map((k) => CARDS[k].build())),
     h("p", { class: "rl-stat__source rl-foot" }, t("lv_limits")),
     h("p", { class: "rl-stat__source rl-foot" }, t("foot_independent")));
 

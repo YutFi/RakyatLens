@@ -60,13 +60,6 @@ h4.rl-sub__title { font-size: var(--rl-text-sm); }
 .rl-choice__label { font-weight: var(--rl-weight-bold); }
 .rl-choice__hint { font-size: var(--rl-text-xs); color: var(--rl-text-3); }
 
-/* Share */
-.rl-share { margin-top: var(--rl-space-4); }
-.rl-share__msg { margin-top: var(--rl-space-2); }
-.rl-share__msg:empty { display: none; }
-.rl-share__text { display: block; width: 100%; margin-top: var(--rl-space-2); padding: var(--rl-space-3); font: inherit; font-size: var(--rl-text-sm);
-  color: var(--rl-text); background: var(--rl-surface); border: 1px solid var(--rl-border-strong); border-radius: var(--rl-radius-md); resize: vertical; }
-
 /* Short lists: weekly prices, monthly item prices, shops */
 .rl-hist { list-style: none; margin: var(--rl-space-2) 0 0; padding: 0; }
 .rl-hist li { display: grid; grid-template-columns: 1fr auto 5.5rem; gap: var(--rl-space-3); padding: var(--rl-space-2) 0; border-top: 1px solid var(--rl-border); font-size: var(--rl-text-sm); }

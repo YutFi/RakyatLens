@@ -22,7 +22,6 @@ export default {
   showing_state: "Memaparkan {state}", change: "Tukar", choose_state: "Pilih negeri anda",
   ask_placeholder: "Tanya tentang Malaysia...", ask_label: "Tanya soalan", ask_go: "Tanya",
   ask_note: "Memadankan perkataan anda dengan data kami. Berasaskan peraturan, bukan AI.", ask_empty: "Taip soalan dahulu.",
-  ask_nomatch: "Saya belum dapat memadankannya. Cuba: harga petrol, adakah hujan, inflasi.", ask_weather_here: "Cuaca ada pada skrin ini.",
   fuel_title: "Petrol hari ini", fuel_market: "Harga pasaran RON95", fuel_market_hint: "harga pam biasa",
   fuel_budi: "Harga BUDI95", fuel_budi_hint: "jika anda layak", fuel_unit: "RM seliter",
   fuel_budi_missing: "Harga BUDI95 tiada dalam data buat masa ini.",
