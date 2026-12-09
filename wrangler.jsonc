@@ -30,6 +30,22 @@
       ]
     }
   },
+  // Preview deployments (Cloudflare's Git integration runs `wrangler preview` for pull-request branches). The
+  // Worker only READS this KV namespace (src/index.js never calls put, delete or list), so previews share the data
+  // namespace and show real collector output; they cannot change it. The rate-limit namespace id is just a counter
+  // label, kept different from production's so preview traffic never counts against it.
+  "previews": {
+    "kv_namespaces": [
+      { "binding": "RAKYATLENS_DATA", "id": "1dd3b2851e2b4686b58d4c955b731b8b" }
+    ],
+    "ratelimits": [
+      {
+        "name": "API_RATE_LIMIT",
+        "namespace_id": "1002",
+        "simple": { "limit": 120, "period": 60 }
+      }
+    ]
+  },
   "assets": {
     "directory": "./public",
     "binding": "ASSETS",
