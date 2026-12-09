@@ -309,8 +309,9 @@
    v96 (Stage 6): cache names renamed to rakyatlens-*; no automatic skipWaiting (the page offers the update);
    the app shell is served cache-first from the versioned cache (no network round trip on slow phones); install fails and
    retries rather than activating half a precache; location lookups are not stored; /explorer is network-first with a
-   4 s limit before the saved copy is used. New module pwa.js. */
-const VERSION    = "rakyatlens-v96";
+   4 s limit before the saved copy is used. New module pwa.js.
+   v97: pop-up sheet (sheet.js, styles in components.css) and the Living hero cards that open it. */
+const VERSION    = "rakyatlens-v97";
 const SHELL      = `${VERSION}-shell`;
 const API_CACHE  = `${VERSION}-api`;
 const KEEP       = new Set([SHELL, API_CACHE]);
@@ -332,6 +333,7 @@ const SHELL_ASSETS = [
   "/rl/ask-answer.js",
   "/rl/ask-view.js",
   "/rl/share-ui.js",
+  "/rl/sheet.js",
   "/rl/area-priority.js",
   "/rl/i18n/ask.en.js",
   "/rl/i18n/ask.ms.js",
