@@ -114,7 +114,7 @@ Do not animate layout properties on large lists, and do not use motion to carry 
 
 ## 9. Icons
 
-Lucide (ISC licence), self-hosted as one sprite of the 43 icons in use. Usage:
+Lucide (ISC licence), self-hosted as one sprite of the icons in use. Usage:
 `<svg class="rl-icon" aria-hidden="true"><use href="/rl/icons.svg#fuel"/></svg>` next to a visible text label. An icon-only button needs a visually hidden label (`.rl-sr-only`).
 To add an icon: add its name to `tools/brand/build_icon_sprite.py`, run it, commit the sprite. Do not use another icon set.
 
@@ -136,3 +136,7 @@ To add an icon: add its name to `tools/brand/build_icon_sprite.py`, run it, comm
 | Show the data status chip next to any number that is not plainly current | Show a stale number as if current |
 | Use the tokens | Hard-code a hex value or a duration |
 | Offer "How is this worked out?" as a quiet button | Explain everything up front |
+
+## 12. App screens (Stage 3A)
+
+`public/rl/app.css` holds the screen-level pieces, all from the tokens: `.rl-header` (sticky glass bar, logo and EN | BM), `.rl-greet`, `.rl-ask` (question box), `.rl-figs` / `.rl-fig` (two prices side by side on the hero, aligned with subgrid), `.rl-wx` (weather), `.rl-brieflist` / `.rl-brief` (icon tile, one sentence, its source line), `.rl-link` (tappable row) and `.rl-tag` ("Soon"), `.rl-more` (the quiet "What does this mean?" disclosure, a native `<details>`), `.rl-empty` (the honest unavailable box: dotted edge, chip, reason, optional Try again), `.rl-row` / `.rl-select` / `.rl-src` / `.rl-legend` (Settings). Rules kept: one hero card on Home, glass only on the header and tab bar, every figure followed by one source line (source, period, coverage, updated), the status chip shown only when a figure is not plainly current (the petrol hero always shows its chip), and no inline styles (sizes are classes such as `.rl-skeleton--lg`).
