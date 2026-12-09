@@ -9,9 +9,11 @@ import enDiscover from "./i18n/discover.en.js";
 import msDiscover from "./i18n/discover.ms.js";
 import enAsk from "./i18n/ask.en.js";
 import msAsk from "./i18n/ask.ms.js";
+import enGlance from "./i18n/glance.en.js";
+import msGlance from "./i18n/glance.ms.js";
 
-// each screen keeps its text in its own files (Living: lv_ keys, Discover: dc_ keys, Ask and My Area: aq_ and ar_ keys)
-export const DICTS = { en: { ...en, ...livingEn, ...enDiscover, ...enAsk }, ms: { ...ms, ...livingMs, ...msDiscover, ...msAsk } };
+// each screen keeps its text in its own files (Living: lv_ keys, Discover: dc_ keys, Ask and My Area: aq_ and ar_ keys, Home Today parts: gl_ keys)
+export const DICTS = { en: { ...en, ...livingEn, ...enDiscover, ...enAsk, ...enGlance }, ms: { ...ms, ...livingMs, ...msDiscover, ...msAsk, ...msGlance } };
 let current = "en";
 
 export const getLang = () => current;

@@ -142,4 +142,11 @@ export default {
   src_income_coverage: "Malaysia (national), and by district", src_income_freq: "About every two years",
   src_groceries_name: "Grocery prices", src_groceries_measures: "Shop prices of everyday items recorded by KPDN (PriceCatcher), summarised by RakyatLens into a basket index and district price levels. Not the official consumer price index.",
   src_groceries_coverage: "Malaysia, by district (where enough shops are recorded)", src_groceries_freq: "Collected daily, shown by month",
+  sheet_close: "Close",
+  lv_open: "Open",
+  lv_hero_fuelcalc: "Work out what a fill-up or a trip costs.",
+  lv_hero_pay: "Check whether your pay has kept up with prices.",
+  lv_hero_gro: "Everyday item prices, a fixed basket over time, and places to compare.",
+  lv_hero_gro_upto: "data up to {date}",
+  lv_hero_gro_basket: "Fixed basket of {n} everyday items, {from} to {to}",
 };

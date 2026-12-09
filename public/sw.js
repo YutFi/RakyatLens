@@ -311,8 +311,14 @@
    retries rather than activating half a precache; location lookups are not stored; /explorer is network-first with a
    4 s limit before the saved copy is used. New module pwa.js.
    v97: grocery prices accept the collector's real shape (the basket index is null for the month still being collected).
-   v98: <brief summary of your shell change>. */
-const VERSION    = "rakyatlens-v98";
+   v98 (Stage 7): the Explorer page says "RakyatLens Explorer" instead of the original product name; canonical and
+   Open Graph URLs point at the workers.dev address.
+   v99: pop-up sheet (sheet.js, styles in components.css); Discover is a grid of hero cards that open their content in that
+   pop-up; app.js skips rebuilding a screen when only the address was edited in place.
+   v100: Home Today parts (Heads-up strip, groceries card, rain strip, card order); live hazard feeds (cache "no-store") are never intercepted or stored.
+   v101: Living hero cards (petrol cost calculator, pay vs prices, grocery prices) open in the shared pop-up; sheet.js keeps the
+   scrollbar gutter only when the page had one, and accepts a function for returnFocusTo. */
+const VERSION    = "rakyatlens-v101";
 const SHELL      = `${VERSION}-shell`;
 const API_CACHE  = `${VERSION}-api`;
 const KEEP       = new Set([SHELL, API_CACHE]);
@@ -334,6 +340,7 @@ const SHELL_ASSETS = [
   "/rl/ask-answer.js",
   "/rl/ask-view.js",
   "/rl/share-ui.js",
+  "/rl/sheet.js",
   "/rl/area-priority.js",
   "/rl/i18n/ask.en.js",
   "/rl/i18n/ask.ms.js",
@@ -353,6 +360,11 @@ const SHELL_ASSETS = [
   "/rl/discover.js",
   "/rl/discover-chart.js",
   "/rl/discover-data.js",
+  "/rl/glance.js",
+  "/rl/glance-data.js",
+  "/rl/i18n/glance.en.js",
+  "/rl/i18n/glance.ms.js",
+  "/rl/views/home-glance.js",
   "/rl/discover.css",
   "/rl/i18n/discover.en.js",
   "/rl/i18n/discover.ms.js",
@@ -426,6 +438,11 @@ self.addEventListener("fetch", event => {
   if (!/^https?:$/.test(url.protocol)) return;
 
   if (isPrivate(url)) return;   // straight to the network, nothing kept
+
+  /* Live hazard feeds (weather warnings, river gauges, air quality) from the new app are asked for with cache "no-store"
+   * and are never intercepted or stored here: an old warning or an old "all clear" must never come back from a cache.
+   * (The explorer's own requests for the same paths do not carry it and keep their labelled offline copy.) */
+  if (request.cache === "no-store" && isApi(url)) return;
 
   // Navigations.
   //   The app ("/" or "/index.html"): cache-first from this version's precache, so it opens at once and offline. Hash

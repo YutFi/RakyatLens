@@ -87,3 +87,15 @@ Data from the publishers above is shown with a "Source" line on every figure and
 ## Before adding any new source
 
 Identify the real API or file, read its licence and terms, check update frequency, geographic coverage, historical depth, whether credentials are needed, and whether it works on a free plan. Add a row here in the same change.
+
+## How the Home "Today" parts use the data (Heads-up strip, rain strip, groceries card)
+
+- **Weather warnings:** `https://api.data.gov.my/weather/warning/` (MetMalaysia, CC BY 4.0, CORS open, called from the browser). Only warnings in force right now (start and end times are Malaysia time), on land (sea, cyclone and "no advisory" notices are dropped). The feed has no state field, so with a saved state we keep a warning only if its own text names the state; the screen says "names", never "covers". Not cached, no saved copy.
+- **River gauges:** the Worker's `/api/flood` (JPS Info Banjir; KV key `flood` written by the hazards collector, with a live fallback in the Worker). Gauges at Alert, Warning or Danger for the saved state, counted, with the highest two named. A gauge reading is not a flood forecast, and a gauge that is not listed is only "not at Alert or above".
+- **Air quality:** the Worker's `/api/aqi` (Open-Meteo air-quality model, 18 cities, KV key `aqi`). Shown only above US AQI 100, for the highest city of the saved state. States with no city (Perlis, Labuan) have no reading. It is a model estimate, not the official DOE index.
+- **Live-feed rules:** these three are judged in minutes on the time the feed was written (up to 2 hours "live", up to 6 hours "historical" and labelled, older is hidden). They are requested with `cache: "no-store"`, which the service worker treats as "never intercept or store". A failed request is "unavailable"; it is never replaced by an older copy and never read as an all-clear. The strip says plainly when it could not check.
+- **Three-day rain:** the same Open-Meteo forecast call as the weather card (`forecast_days=3`), the highest rain chance of each day, for the state capital.
+- **Grocery movers:** the last two COMPLETE months of `prices.json` (the month still being collected is never used). Same name and unit counted once; only moves of 5% or more are listed. These are middle shop prices from PriceCatcher, not today's price in any shop.
+- **Long weekend:** a public holiday on a Friday or Monday is a three-day weekend where the weekend is Saturday and Sunday. Not stated for Kedah, Kelantan or Terengganu (their rest days may differ and we do not guess). With no state saved it says "in most states".
+- **Card order on Home:** petrol first, quick tools last; the cards between go by a fixed score (rain likely or storm 80, big grocery rise 70, holiday within 7 days 60, saved area 55, steady cards 30 to 40). No AI. Defined in `public/rl/glance.js` and tested.
+- **Left out on purpose:** Rahmah, SARA and MyKasih eligibility, train or bus status, electricity tariff, rent, live exchange rate and school holidays (the data has one school group only). No reliable free source, so nothing is shown.

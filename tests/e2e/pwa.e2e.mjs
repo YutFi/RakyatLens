@@ -78,6 +78,9 @@ try {
   check("shell precache holds the page, every module and the icons", ["/", "/rl/app.js", "/rl/pwa.js", "/rl/views/living.js", "/rl/views/discover.js", "/rl/icons.svg", "/brand/icon-192.png", "/manifest.webmanifest"].every((u) => list1.some((x) => x.endsWith(" " + u))), list1.length + " entries");
   check("no data file and no location lookup is ever in a cache", !list1.some((x) => /\.json$|\/api\//.test(x) && !/manifest/.test(x)), list1.filter((x) => /\.json$|\/api\//.test(x)).join());
   await page.waitForSelector(".rl-brief", { timeout: 8000 });
+  await page.waitForSelector("#headsup", { timeout: 8000 });
+  const list1b = await cached(page);
+  check("the Heads-up feeds (warnings, river gauges, air quality) are on screen and are never in any cache", (await page.locator("#headsup").count()) === 1 && !list1b.some((x) => /\/api\/(flood|aqi)|weather\/warning/.test(x)), list1b.filter((x) => /api|weather/.test(x)).join());
   check("online Home shows fuel from the live endpoint, not labelled as saved", !/Saved copy/.test(await text(page, ".rl-hero")));
 
   // Offline: reload the app and open every tab.

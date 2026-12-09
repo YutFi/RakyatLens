@@ -78,6 +78,6 @@ Not tested: Lighthouse (not available here), real 3G/4G on a phone, a low-end An
 2. A VoiceOver and TalkBack pass on Home and Living.
 3. Native BM review of the list above.
 4. Store screenshots for the richer Chrome install dialog and iOS launch images. Not added: the preview data is sample data with moved dates and must not be shipped as a screenshot of the app. Take them from a deployment with real data.
-5. `canonical` and `og:` URLs in `index.html` still point at the placeholder `rakyatlens.example`; set them when the address is final.
+5. `canonical` and `og:` URLs now point at the workers.dev address (Stage 7). Run `tools/set_site_url.py <url>` again if a custom domain is added.
 6. Load only the current language and Discover code on demand (see Performance).
 7. The explorer (`/explorer`) was not restyled or audited; it keeps its own service-worker behaviour.

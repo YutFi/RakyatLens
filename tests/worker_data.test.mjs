@@ -161,3 +161,18 @@ test("a KV outage does not break /explorer", async () => {
   assert.deepEqual(assetPaths(assetCalls), ["/explorer"]);
   assert.equal(res.headers.get("x-robots-tag"), "noindex");
 });
+
+test("run_worker_first lists every path the Worker handles, so no route silently bypasses it", async () => {
+  const fs = await import("node:fs");
+  const cfg = JSON.parse(fs.readFileSync(new URL("../wrangler.jsonc", import.meta.url), "utf8").replace(/^\s*\/\/.*$/gm, ""));
+  const first = cfg.assets.run_worker_first;
+  assert.ok(Array.isArray(first), "a path list, not true: static files must not cost a Worker request");
+  const src = fs.readFileSync(new URL("../src/index.js", import.meta.url), "utf8");
+  const kvPaths = [...src.matchAll(/^\s*"(\/[a-z_]+\.(?:json|xml))":\s*\{ key:/gm)].map((m) => m[1]);
+  assert.ok(kvPaths.length >= 15, "found the KV file table");
+  for (const p of kvPaths) assert.ok(first.includes(p), `${p} is a KV file and must run the Worker first`);
+  for (const p of ["/api/*", "/app.js", "/styles.css", "/index.html", "/explorer", "/explorer/", "/explorer.html"]) assert.ok(first.includes(p), `${p} must run the Worker first`);
+  // every /api/ route in the Worker is covered by the /api/* pattern; nothing else under /api is special-cased elsewhere
+  const apiRoutes = [...src.matchAll(/pathname === "(\/[^"]+)"/g)].map((m) => m[1]).filter((p) => !p.startsWith("/api/") && !first.includes(p) && p !== "/explorer/" && p !== "/index.html");
+  assert.deepEqual(apiRoutes, [], "the Worker compares pathname with paths that are not in run_worker_first");
+});

@@ -40,10 +40,9 @@ h1[tabindex="-1"]:focus { outline: none; }
 .rl-card--loading { min-height: 11rem; }
 /* The first card on a screen keeps about the height it will have once loaded (measured at 390 px wide, English and BM),
  * so what is below it does not jump down when the data arrives. Cards further down need no reserve: they start below the fold. */
-.rl-card--reserve-s { min-height: 12rem; }     /* Home weather */
+.rl-card--reserve-s { min-height: 15rem; }     /* Home weather */
 .rl-card--reserve-a { min-height: 26.5rem; }   /* Home petrol */
 .rl-card--reserve-b { min-height: 32.5rem; }   /* Living petrol prices */
-.rl-card--reserve-c { min-height: 25rem; }     /* Discover population */
 
 /* Home: greeting and question box */
 .rl-greet { margin-bottom: var(--rl-space-4); }
@@ -87,6 +86,21 @@ h1[tabindex="-1"]:focus { outline: none; }
 .rl-brief__text { margin: 0; font-size: var(--rl-text-md); font-weight: var(--rl-weight-medium); }
 .rl-brief__body .rl-stat__source { margin-top: var(--rl-space-1); }
 .rl-brief__date { margin: calc(var(--rl-space-2) * -1) 0 var(--rl-space-4); }
+
+/* Heads-up strip (warnings, river gauges, air quality) and the three-day rain strip */
+.rl-headsup { border-inline-start: 6px solid var(--rl-warning-fg); }
+.rl-headsup--calm { border-inline-start-color: var(--rl-primary); }
+.rl-headsup--calm .rl-brief__text { display: flex; gap: var(--rl-space-2); align-items: flex-start; font-weight: var(--rl-weight-regular); }
+.rl-headsup--calm .rl-brief__text .rl-icon { flex: none; margin-top: 0.2em; color: var(--rl-primary); }
+.rl-headsup .rl-stat__plain { margin: var(--rl-space-1) 0 0; }
+.rl-headsup .rl-more { margin-top: var(--rl-space-2); }
+.rl-rainstrip { margin-top: var(--rl-space-3); }
+.rl-rainstrip__list { list-style: none; margin: var(--rl-space-2) 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--rl-space-2); }
+.rl-rainstrip__day { display: flex; flex-direction: column; align-items: center; gap: var(--rl-space-1); padding: var(--rl-space-2) var(--rl-space-1);
+  background: var(--rl-surface-2); border-radius: var(--rl-radius-sm); color: var(--rl-text); }
+.rl-rainstrip__day .rl-icon { color: var(--rl-primary); }
+.rl-rainstrip__name { font-size: var(--rl-text-xs); color: var(--rl-text-2); }
+.rl-rainstrip__pct { font-weight: var(--rl-weight-bold); font-size: var(--rl-text-sm); }
 
 /* Quick tools: link rows */
 .rl-link { display: flex; align-items: center; gap: var(--rl-space-3); min-height: 3.5rem; padding: var(--rl-space-2) 0;

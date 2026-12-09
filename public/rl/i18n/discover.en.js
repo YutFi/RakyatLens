@@ -1,7 +1,7 @@
 /* Discover screen strings, English (merged into the dictionary in i18n.js). Keys start with dc_ (the screen) or
  * src_<id>_ (the Data sources page). Same key set as discover.ms.js (tests/rl_core.test.mjs checks). */
 export default {
-  dc_intro: "Explore Malaysia in plain numbers. Tap “Explain this” on any card to see what a figure means.",
+  dc_intro: "Tap a card to see the numbers, where they come from and what they mean.",
   dc_asked: "You asked: “{q}”. Here is the closest match.",
   dc_explain: "Explain this", dc_chart: "See the chart", dc_share: "Share",
   dc_shared: "Shared.", dc_copied: "Link copied.", dc_manual: "Copy this link:",
@@ -111,6 +111,14 @@ export default {
   dc_not_title: "What Discover does not show",
   dc_not_body: "It does not rank states by cost of living. No dataset gives prices state by state, and inflation by state only shows how prices changed, not how high they are. Housing, transport and service costs are not covered either.",
   dc_explorer: "Want every chart and table? The full data explorer has them.",
+
+  dc_hc_open: "See details",
+  dc_hc_pop: "people in Malaysia · {year}",
+  dc_hc_gdp: "real GDP vs a year earlier · Q{q} {year}", dc_hc_gdp_level: "real GDP in Q{q} {year}",
+  dc_hc_jobs: "unemployed · {month}", dc_hc_tour: "visitors from abroad · {month}", dc_hc_veh: "new vehicles · {month}",
+  dc_hc_states_fig: "Up to {n}", dc_hc_states: "states side by side",
+  dc_hc_dist_fig: "By state", dc_hc_dist: "districts and their people", dc_hc_dist_area: "districts of {state}",
+  dc_hc_off: "Tap to see why, and to try again",
 
   src_population_name: "Population", src_population_measures: "How many people live in Malaysia each year (DOSM population estimates).",
   src_population_coverage: "Malaysia (national)", src_population_freq: "Yearly",

@@ -81,3 +81,24 @@ h4.rl-sub__title { font-size: var(--rl-text-sm); }
 .rl-card .rl-figs { margin-bottom: var(--rl-space-1); }
 .rl-card .rl-fig__unit, .rl-card .rl-fig__hint { color: var(--rl-text-3); }
 .rl-card .rl-fig__label { color: var(--rl-text-2); }
+
+/* Hero cards (petrol cost calculator, pay versus prices, grocery prices): short, the whole card opens the pop-up.
+ * The fixed minimum height is the same while loading and when loaded, so the page does not jump. */
+.rl-lvhero { min-height: 12.5rem; display: flex; flex-direction: column; }
+.rl-lvhero .rl-card__head { align-items: center; }
+.rl-lvhero__lead { margin: 0 0 var(--rl-space-3); font-size: var(--rl-text-md); line-height: 1.4; }
+.rl-lvhero__fig { display: flex; flex-wrap: wrap; align-items: center; gap: var(--rl-space-2); margin: 0 0 var(--rl-space-1); }
+.rl-lvhero .rl-stat__source { margin: 0 0 var(--rl-space-3); }
+.rl-lvhero__btn { margin-top: auto; align-self: flex-start; display: inline-flex; align-items: center; gap: var(--rl-space-1);
+  min-height: var(--rl-touch); padding: 0 var(--rl-space-4); font: inherit; font-weight: var(--rl-weight-bold); color: var(--rl-primary);
+  background: var(--rl-bubble); border: 0; border-radius: var(--rl-radius-pill); cursor: pointer; -webkit-tap-highlight-color: transparent;
+  transition: transform var(--rl-dur) var(--rl-ease-spring); }
+.rl-lvhero__btn::after { content: ""; position: absolute; inset: 0; border-radius: var(--rl-radius-lg); }   /* the whole card is the tap target */
+.rl-lvhero__btn:focus-visible { outline: none; }
+.rl-lvhero__btn:focus-visible::after { outline: 3px solid var(--rl-focus); outline-offset: 2px; }
+.rl-lvhero:active .rl-lvhero__btn { transform: scale(0.96); }
+.rl-lvhero--loading { gap: var(--rl-space-2); }
+.rl-lvhero--loading .rl-skeleton--lg { margin-top: var(--rl-space-3); }
+@media (hover: hover) { .rl-lvhero:hover { box-shadow: var(--rl-glass-shine), var(--rl-shadow-up); } }
+@media (prefers-reduced-motion: reduce) { .rl-lvhero:active .rl-lvhero__btn { transform: none; } }
+.rl-lvhero--data { min-height: 20rem; }   /* the loaded grocery hero (figure, basket line, source line) is about this tall, in English and Malay */
