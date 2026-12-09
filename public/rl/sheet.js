@@ -5,7 +5,8 @@
  *       icon: name of a sprite icon, shown beside the title
  *       status: a node (for example a status chip) shown under the title, or a function returning one
  *       body: a node, a Promise of a node, or a function returning either (called again by refresh())
- *       returnFocusTo: the control to give focus back to (default: whatever had focus when it opened)
+ *       returnFocusTo: the control to give focus back to, or a function that finds it when the sheet closes
+ *                      (default: whatever had focus when it opened)
  *   closeSheet({ immediate? })     closes the open sheet, if any
  *   refreshSheet()                 rebuilds the open sheet's title and body (after a language change)
  *   currentSheet()                 the id of the open sheet, or null
@@ -159,7 +160,8 @@ function teardown(c, { immediate = false, quiet = false, fromHistory = false } =
     if (c.dialog.open && typeof c.dialog.close === "function") c.dialog.close();
     c.dialog.remove();
     if (quiet) return;
-    const back = c.opener && c.opener.isConnected ? c.opener : document.querySelector("#view h1");
+    const op = typeof c.opener === "function" ? c.opener() : c.opener;
+    const back = op && op.isConnected ? op : document.querySelector("#view h1");
     if (back && typeof back.focus === "function") back.focus({ preventScroll: true });
     if (typeof c.onClose === "function") c.onClose();
   };

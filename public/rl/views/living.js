@@ -23,6 +23,7 @@ import { shareResult } from "../share.js";
 import { shareBar as insightShare, absoluteLink } from "../share-ui.js";
 import { fuelInsightText, cpiInsightText } from "../ask-answer.js";
 import { orderCards, placeLabel, validArea } from "../area-priority.js";
+import { openSheet, closeSheet } from "../sheet.js";
 
 /* This screen's own stylesheet, loaded the first time the screen opens (app.js waits for `ready`). */
 export const ready = new Promise((resolve) => {
@@ -34,8 +35,12 @@ export const ready = new Promise((resolve) => {
   setTimeout(resolve, 2000);
 });
 
-const TOPIC_TARGET = { fuel: "lv-fuel", groceries: "lv-groceries", inflation: "lv-inflation", income: "lv-income" };
-const CALC_TARGET = { fuel: "lv-fuelcalc", pay: "lv-pay" };
+/* Links from Home, the question box and shared results name a topic or a calculator. Petrol, inflation and income stay on the
+ * screen, so a link scrolls to them. The calculators, pay-versus-prices and groceries are hero cards that open as a pop-up, so
+ * a link opens that pop-up. */
+const TOPIC_TARGET = { fuel: "lv-fuel", inflation: "lv-inflation", income: "lv-income" };
+const TOPIC_SHEET = { groceries: "groceries" };
+const CALC_SHEET = { fuel: "fuelcalc", pay: "pay" };
 const TANK_LITRES = 50;
 
 /* ---------- small helpers ---------- */
@@ -476,7 +481,32 @@ async function groceryCard(ctx, retry) {
 }
 
 /* ============================== The screen ============================== */
+/* The three heavy cards (petrol cost calculator, pay versus prices, grocery prices) are short hero cards on the screen: a title,
+ * one prompt or key figure, and an "Open" button. The whole card is the tap target. Opening shows the full card, unchanged
+ * (same figures, source lines, Explain this, share links, unavailable states), in the shared pop-up (sheet.js). */
+const SHEETS = {
+  fuelcalc: { titleKey: "lv_fuelcalc_title", icon: "calculator", jump: "lv_j_fuelcalc", leadKey: "lv_hero_fuelcalc", build: fuelCalcCard },
+  pay: { titleKey: "lv_pay_title", icon: "percent", jump: "lv_j_pay", leadKey: "lv_hero_pay", build: payCard },
+  groceries: { titleKey: "lv_gro_title", icon: "shopping-basket", jump: "lv_j_groceries", leadKey: "lv_hero_gro", build: groceryCard, data: true },
+};
+
+/* The key figure on the grocery hero: the fixed-basket change, as an estimate, with a short source line. Never invented:
+ * if the data is missing the hero says so, and if there is no basket figure it falls back to the prompt. */
+async function groceryHeroBody(ctx) {
+  const r = await ctx.data.groceries(), lang = getLang();
+  if (r.status === "unavailable") return { status: null, lead: [h("p", { class: "rl-lvhero__lead" }, chip("unavailable"), " ", t("lv_gro_unavailable"))] };
+  const g = r.value, bc = basketChange(g), when = fmtDate(g.asOf, lang);
+  const src = sourceLine(r, { period: t("lv_hero_gro_upto", { date: when }) });
+  if (!bc) return { status: r.status, lead: [h("p", { class: "rl-lvhero__lead" }, t("lv_hero_gro")), src] };
+  const month = (m) => fmtMonth(m + "-01", lang);
+  return { status: r.status, lead: [
+    h("p", { class: "rl-lvhero__fig" }, h("span", { class: "rl-stat__value" }, signed(bc.pct, 1) + "%"), " ", chip("estimate")),
+    h("p", { class: "rl-lvhero__lead" }, t("lv_hero_gro_basket", { n: g.basket.n || g.items.length, from: month(bc.fromMonth), to: month(bc.toMonth) })),
+    src] };
+}
+
 export function mount(ctx) {
+  closeSheet({ immediate: true });   // a new render of this screen starts without a pop-up
   const pending = [];
   /* A card whose body is filled in later; a failure inside one card never blocks the others. */
   function slot(titleKey, iconName, build, reserve) {
@@ -491,7 +521,54 @@ export function mount(ctx) {
     return host;
   }
 
-  const jump = (id, key) => h("button", { class: "rl-btn rl-btn--secondary rl-btn--small", type: "button", onclick: () => scrollTo(id) }, t(key));
+  /* ---- hero cards and their pop-ups ---- */
+  const built = new Map();     // key -> the card's DOM, kept while this screen is shown so typed numbers survive closing and reopening
+  const heroBtn = (key) => document.querySelector("#lv-hero-" + key + " .rl-lvhero__btn");
+
+  /* The full card, without its own heading (the pop-up's title is the heading); its status chip stays at the top. */
+  async function cardBody(key, retry) {
+    if (built.has(key)) return built.get(key);
+    const el = await SHEETS[key].build(ctx, retry);
+    const head = el.querySelector(".rl-card__head"), title = head && head.querySelector(".rl-card__title");
+    if (title) title.remove();
+    if (head && !head.children.length) head.remove();
+    el.classList.add("rl-card--in-sheet");
+    if (!el.querySelector(".rl-empty")) built.set(key, el);   // an unavailable card is rebuilt each time, so "Try again" and reopening see fresh data
+    return el;
+  }
+
+  function openCard(key) {
+    const def = SHEETS[key];
+    if (!def) return;
+    const heroes = heroRefresh.get(key);
+    const handle = openSheet({ id: key, title: () => t(def.titleKey), icon: def.icon, returnFocusTo: () => heroBtn(key),
+      body: () => cardBody(key, () => { ctx.data.forget(); built.delete(key); handle.refresh(); if (heroes) heroes(); }) });
+  }
+  const heroRefresh = new Map();
+
+  function heroCard(key) {
+    const def = SHEETS[key], host = h("div", { class: "rl-slot" });
+    const titleId = "lv-hero-t-" + key, btnId = "lv-hero-b-" + key;
+    const frame = (status, lead) => h("section", { class: "rl-card rl-lvhero" + (def.data ? " rl-lvhero--data" : ""), id: "lv-hero-" + key },
+      h("div", { class: "rl-card__head" }, h("h2", { class: "rl-card__title", id: titleId }, icon(def.icon), t(def.titleKey)), status ? chip(status) : null),
+      lead,
+      h("button", { class: "rl-lvhero__btn", type: "button", "aria-haspopup": "dialog", "aria-labelledby": btnId + " " + titleId, onclick: () => openCard(key) },
+        h("span", { id: btnId }, t("lv_open")), icon("chevron-right")));
+    const run = () => {
+      if (!def.data) { host.replaceChildren(frame(null, h("p", { class: "rl-lvhero__lead" }, t(def.leadKey)))); return; }
+      host.replaceChildren(h("section", { class: "rl-card rl-lvhero rl-lvhero--data rl-lvhero--loading", "aria-busy": "true" },
+        h("h2", { class: "rl-card__title" }, icon(def.icon), t(def.titleKey)), skeleton("rl-skeleton--lg"), skeleton("rl-skeleton--sm")));
+      const p = groceryHeroBody(ctx).then((b) => { if (ctx.alive()) host.replaceChildren(frame(b.status, b.lead)); })
+        .catch((e) => { console.error(e); if (ctx.alive()) host.replaceChildren(frame(null, h("p", { class: "rl-lvhero__lead" }, chip("unavailable"), " ", t("lv_gro_unavailable")))); });
+      pending.push(p);
+    };
+    heroRefresh.set(key, run);
+    run();
+    return host;
+  }
+
+  const jump = (id, key, sheetKey) => h("button", { class: "rl-btn rl-btn--secondary rl-btn--small", type: "button", "aria-haspopup": sheetKey ? "dialog" : null,
+    onclick: () => (sheetKey ? openCard(sheetKey) : scrollTo(id)) }, t(key));
   function scrollTo(id) {
     const el = document.getElementById(id);
     if (!el) return;
@@ -502,11 +579,11 @@ export function mount(ctx) {
   // The cards that use the saved area (state inflation, district income, district groceries) come right after petrol prices.
   const CARDS = {
     fuel: { id: "lv-fuel", jump: "lv_j_fuel", build: () => slot("lv_fuel_title", "fuel", (retry) => fuelCard(ctx, retry), "b") },
-    fuelcalc: { id: "lv-fuelcalc", jump: "lv_j_fuelcalc", build: () => slot("lv_fuelcalc_title", "calculator", (retry) => fuelCalcCard(ctx, retry)) },
+    fuelcalc: { id: "lv-hero-fuelcalc", jump: "lv_j_fuelcalc", sheet: "fuelcalc", build: () => heroCard("fuelcalc") },
     inflation: { id: "lv-inflation", jump: "lv_j_inflation", build: () => slot("lv_cpi_title", "trending-up", (retry) => inflationCard(ctx, retry)) },
     income: { id: "lv-income", jump: "lv_j_income", build: () => slot("lv_inc_title", "wallet", (retry) => incomeCard(ctx, retry)) },
-    pay: { id: "lv-pay", jump: "lv_j_pay", build: () => slot("lv_pay_title", "percent", (retry) => payCard(ctx, retry)) },
-    groceries: { id: "lv-groceries", jump: "lv_j_groceries", build: () => slot("lv_gro_title", "shopping-basket", (retry) => groceryCard(ctx, retry)) },
+    pay: { id: "lv-hero-pay", jump: "lv_j_pay", sheet: "pay", build: () => heroCard("pay") },
+    groceries: { id: "lv-hero-groceries", jump: "lv_j_groceries", sheet: "groceries", build: () => heroCard("groceries") },
   };
   const area = validArea(ctx.store.getArea());
   const order = orderCards("living", Object.keys(CARDS), area);
@@ -517,13 +594,18 @@ export function mount(ctx) {
     h("p", { class: "rl-greet__sub" }, t("lv_intro")),
     h("p", { class: "rl-stat__source", id: "lv-area-note" }, area ? t("ar_first", { place: placeLabel(area) }) : t("ar_choose"), " ", h("a", { href: buildHash("settings") }, t("ar_change"))),
     q ? h("p", { class: "rl-stat__source" }, t("lv_asked", { q })) : null,
-    h("nav", { class: "rl-jump", "aria-label": t("lv_jump") }, order.map((k) => jump(CARDS[k].id, CARDS[k].jump))),
+    h("nav", { class: "rl-jump", "aria-label": t("lv_jump") }, order.map((k) => jump(CARDS[k].id, CARDS[k].jump, CARDS[k].sheet))),
     h("div", { class: "rl-stack" }, order.map((k) => CARDS[k].build())),
     h("p", { class: "rl-stat__source rl-foot" }, t("lv_limits")),
     h("p", { class: "rl-stat__source rl-foot" }, t("foot_independent")));
 
-  // A question or a Home shortcut names a topic or a calculator: scroll to it once the cards have their real height.
-  const target = CALC_TARGET[ctx.params.calc] || TOPIC_TARGET[ctx.params.topic];
-  if (target) Promise.allSettled(pending).then(() => { if (ctx.alive()) scrollTo(target); });
+  // A link names a calculator or topic. Pop-up cards open at once (after the screen is on the page); the others scroll into view
+  // once the cards have their real height.
+  const sheetKey = CALC_SHEET[ctx.params.calc] || TOPIC_SHEET[ctx.params.topic];
+  if (sheetKey) Promise.resolve().then(() => { if (ctx.alive()) openCard(sheetKey); });
+  else {
+    const target = TOPIC_TARGET[ctx.params.topic];
+    if (target) Promise.allSettled(pending).then(() => { if (ctx.alive()) scrollTo(target); });
+  }
   return view;
 }
