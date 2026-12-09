@@ -82,12 +82,13 @@ export function deriveStates(geo) {
   return { year: st.latest, rows, trend, fiveYear: st.latest - 5, prevYear: st.latest - 1 };
 }
 
-/* geo.json district block -> the districts of one state, biggest first. [] for territories (no districts in the data). */
+/* geo.json district block -> the districts of one state, biggest first. Empty for federal territories, as in Settings. */
 export function deriveDistrictRows(geo, stateId) {
   const st = STATES.find((s) => s.id === stateId);
   const d = geo && geo.district;
   if (!st || !d || !Array.isArray(d.list) || !finite(d.year)) return null;
-  const rows = d.list.filter((x) => x && x.s === st.geo && typeof x.n === "string" && finite(x.p) && x.p > 0).map((x) => ({
+  // A federal territory is one place in this data (its "district" is itself), so it has no districts to list.
+  const rows = st.territory ? [] : d.list.filter((x) => x && x.s === st.geo && typeof x.n === "string" && finite(x.p) && x.p > 0).map((x) => ({
     name: x.n, pop: x.p,
     yearChangePct: finite(x.g) ? x.g : null,
     under15: x.age && finite(x.age.young) ? x.age.young : null,

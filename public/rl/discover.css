@@ -1,0 +1,46 @@
+/* Discover screen (Stage 3B). Built from the tokens only; no inline styles, no hard-coded colours or durations. */
+.rl-dc__intro { margin: 0 0 var(--rl-space-4); color: var(--rl-text-2); }
+.rl-dc__lead { margin: 0; font-size: var(--rl-text-lg); font-weight: var(--rl-weight-bold); line-height: var(--rl-leading-tight); letter-spacing: -0.01em; }
+.rl-dc__facts { list-style: none; margin: var(--rl-space-3) 0 0; padding: 0; display: grid; gap: var(--rl-space-1); color: var(--rl-text-2); }
+.rl-dc__share { display: flex; flex-wrap: wrap; align-items: center; gap: var(--rl-space-3); margin-top: var(--rl-space-3); }
+.rl-dc__status { margin: 0; overflow-wrap: anywhere; }
+.rl-dc__status:empty { display: none; }
+.rl-dc__explain h3 { margin: var(--rl-space-3) 0 var(--rl-space-1); font-size: var(--rl-text-sm); font-weight: var(--rl-weight-bold); letter-spacing: 0; color: var(--rl-text-2); }
+.rl-dc__explain h3:first-child { margin-top: 0; }
+.rl-dc__results { margin-top: var(--rl-space-3); }
+.rl-dc__results > .rl-stat__source { margin-bottom: var(--rl-space-2); }
+
+/* Charts: a fixed-height frame so the page does not jump while the chart draws. */
+.rl-dc__chart { position: relative; height: 15rem; margin-bottom: var(--rl-space-2); }
+.rl-dc__chart--tall { height: 21rem; }
+.rl-dc__chart[hidden] { display: none; }
+
+/* Choose states: pills that show their state with a tick and a heavier edge, not colour alone. */
+.rl-dc__picks { display: flex; flex-wrap: wrap; gap: var(--rl-space-2); margin: var(--rl-space-3) 0; }
+.rl-pick { display: inline-flex; align-items: center; min-height: var(--rl-touch); padding: 0 var(--rl-space-4); font: inherit; font-size: var(--rl-text-sm);
+  color: var(--rl-text-2); background: var(--rl-surface); border: 1px solid var(--rl-border-strong); border-radius: var(--rl-radius-pill); cursor: pointer;
+  -webkit-tap-highlight-color: transparent; transition: background-color var(--rl-dur) var(--rl-ease-out), transform var(--rl-dur) var(--rl-ease-spring); }
+.rl-pick:active { transform: scale(0.95); }
+.rl-pick[aria-pressed="true"] { color: var(--rl-text); font-weight: var(--rl-weight-bold); background: var(--rl-bubble); border: 2px solid var(--rl-primary); }
+.rl-pick[aria-pressed="true"]::before { content: "\2713\00a0"; }
+
+/* Tables: scroll sideways inside their own box on a narrow phone instead of widening the page. */
+.rl-dc__scroll { overflow-x: auto; margin: 0 calc(var(--rl-space-3) * -1); padding: 0 var(--rl-space-3); }
+.rl-table { width: 100%; border-collapse: collapse; font-size: var(--rl-text-sm); }
+.rl-table caption { text-align: left; padding-bottom: var(--rl-space-2); font-size: var(--rl-text-xs); color: var(--rl-text-3); }
+.rl-table th, .rl-table td { padding: var(--rl-space-2) var(--rl-space-2); text-align: right; border-bottom: 1px solid var(--rl-border); font-variant-numeric: tabular-nums; }
+.rl-table th:first-child, .rl-table td:first-child { text-align: left; padding-left: 0; }
+.rl-table thead th { font-weight: var(--rl-weight-bold); color: var(--rl-text-2); vertical-align: bottom; }
+.rl-table tbody th { font-weight: var(--rl-weight-bold); }
+
+/* District list: name on the left, people on the right, the one-year change under the name. */
+.rl-dc__list { list-style: none; margin: 0; padding: 0; }
+.rl-dc__row { display: grid; grid-template-columns: 1fr auto; grid-template-areas: "name val" "sub val"; column-gap: var(--rl-space-3); align-items: center;
+  padding: var(--rl-space-3) 0; border-bottom: 1px solid var(--rl-border); }
+.rl-dc__name { grid-area: name; font-weight: var(--rl-weight-bold); }
+.rl-dc__val { grid-area: val; font-weight: var(--rl-weight-bold); font-variant-numeric: tabular-nums; text-align: right; }
+.rl-dc__sub { grid-area: sub; font-size: var(--rl-text-xs); color: var(--rl-text-3); }
+.rl-dc__sub:empty { display: none; }
+
+/* A deep link scrolls a card to the top, clear of the sticky header. */
+.rl-slot[id^="dc-"] { scroll-margin-top: 5rem; }

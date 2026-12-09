@@ -81,6 +81,8 @@ export default {
 
   dc_states_title: "Compare states",
   dc_states_pick: "Pick up to {n} states or territories. Tap one to add or remove it.", dc_states_group: "States to compare",
+  dc_col_year: "Year", dc_col_period: "Period", dc_col_country: "Country", dc_col_district: "District",
+  dc_states_max: "You can compare up to {n} at a time. Tap a selected one to remove it first.",
   dc_states_none: "Pick a state above to see its figures.",
   dc_states_caption: "Population by state, {year}",
   dc_col_state: "State", dc_col_people: "People", dc_col_change: "Change in a year", dc_col_old: "Aged 65+",

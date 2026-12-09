@@ -290,8 +290,10 @@
    explorer is opened, by the cache-first branch below. Navigations are cached
    per page instead of all under "/index.html". CI bumps this VERSION when any
    file in public/rl/ (except the style guide), index.html or explorer.html
-   changes; tests/rl_shell.test.mjs checks the list below covers every module. */
-const VERSION    = "mygov-v92";
+   changes; tests/rl_shell.test.mjs checks the list below covers every module.
+   v93: Discover screen (Stage 3B): population, economy, jobs, states, districts, tourism and new vehicles, with
+   on-demand charts. Chart.js is cached cache-first the first time a chart is opened. */
+const VERSION    = "mygov-v93";
 const SHELL      = `${VERSION}-shell`;
 const API_CACHE  = `${VERSION}-api`;
 const KEEP       = new Set([SHELL, API_CACHE]);
@@ -317,6 +319,13 @@ const SHELL_ASSETS = [
   "/rl/router.js",
   "/rl/store.js",
   "/rl/ui.js",
+  "/rl/discover.js",
+  "/rl/discover-chart.js",
+  "/rl/discover-data.js",
+  "/rl/discover.css",
+  "/rl/i18n/discover.en.js",
+  "/rl/i18n/discover.ms.js",
+  "/rl/views/discover.js",
   "/rl/version.js",
   "/rl/weather.js",
   "/rl/views/home.js",

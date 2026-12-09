@@ -54,12 +54,14 @@ export function drawChart(Chart, canvas, spec, lang) {
       indexAxis: spec.horizontal ? "y" : "x",
       interaction: { mode: "nearest", axis: spec.horizontal ? "y" : "x", intersect: false },
       plugins: {
-        legend: { display: spec.series.length > 1, labels: { color: c.text, usePointStyle: false, boxWidth: 28 } },
+        legend: { display: spec.series.length > 1, labels: { color: c.text, usePointStyle: false, boxWidth: 28, boxHeight: 3 } },
         tooltip: { callbacks: { label: (it) => (it.dataset.label ? it.dataset.label + ": " : "") + fmt.format(spec.horizontal ? it.parsed.x : it.parsed.y) + (spec.unit || "") } },
       },
       scales: {
-        x: { ticks: { color: c.muted, maxRotation: 0, autoSkip: true, maxTicksLimit: spec.horizontal ? 6 : 6, callback: spec.horizontal ? (v) => fmt.format(v) + (spec.unit || "") : undefined }, grid: { color: spec.horizontal ? c.grid : "transparent" }, border: { color: c.grid } },
-        y: { ticks: { color: c.muted, callback: spec.horizontal ? undefined : (v) => fmt.format(v) + (spec.unit || "") }, grid: { color: spec.horizontal ? "transparent" : c.grid }, border: { color: c.grid }, beginAtZero: spec.type === "bar" && !spec.horizontal },
+        x: { ticks: { color: c.muted, maxRotation: 0, autoSkip: true, maxTicksLimit: 6, ...(spec.horizontal ? { callback: (v) => fmt.format(v) + (spec.unit || "") } : {}) },
+          grid: { color: spec.horizontal ? c.grid : "transparent" }, border: { color: c.grid } },
+        y: { ticks: { color: c.muted, ...(spec.horizontal ? {} : { callback: (v) => fmt.format(v) + (spec.unit || "") }) },
+          grid: { color: spec.horizontal ? "transparent" : c.grid }, border: { color: c.grid }, beginAtZero: spec.type === "bar" && !spec.horizontal },
       },
     },
   });
