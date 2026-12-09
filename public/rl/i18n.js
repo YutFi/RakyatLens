@@ -3,8 +3,10 @@
  * tests/rl_i18n.test.mjs fails if the two files do not have exactly the same keys. */
 import en from "./i18n/en.js";
 import ms from "./i18n/ms.js";
+import livingEn from "./i18n/living.en.js";
+import livingMs from "./i18n/living.ms.js";
 
-export const DICTS = { en, ms };
+export const DICTS = { en: { ...en, ...livingEn }, ms: { ...ms, ...livingMs } };
 let current = "en";
 
 export const getLang = () => current;

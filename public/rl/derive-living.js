@@ -150,7 +150,7 @@ export function deriveDistrictIncome(geo, geoStateName, district) {
 export function compareIncome(v, district) {
   const out = [];
   if (v.medianChange != null) out.push({ key: v.medianChange === 0 ? "lv_inc_cmp_same" : v.medianChange > 0 ? "lv_inc_cmp_up" : "lv_inc_cmp_down", params: { pct: Math.abs(v.medianChange), year: v.prevDate.slice(0, 4), median: v.prevMedian } });
-  out.push({ key: "lv_inc_cmp_gap", params: { pct: v.gapPct } });
+  if (v.gapPct > 0) out.push({ key: "lv_inc_cmp_gap", params: { pct: v.gapPct } });
   if (district) {
     const pct = round1((district.median / v.median - 1) * 100);
     out.push({ key: Math.abs(pct) < 1 ? "lv_inc_cmp_district_near" : pct > 0 ? "lv_inc_cmp_district_above" : "lv_inc_cmp_district_below", params: { district: district.district, pct: Math.abs(pct) } });

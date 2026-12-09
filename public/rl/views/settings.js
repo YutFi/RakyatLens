@@ -102,6 +102,7 @@ function sourcesCard(ctx) {
     const area = ctx.store.getArea();
     const fetchers = {
       fuel: () => ctx.data.fuel(), cpi: () => ctx.data.cpi(), jobs: () => ctx.data.jobs(),
+      income: () => ctx.data.income(), groceries: () => ctx.data.groceries(),
       holidays: () => ctx.data.holiday(area ? area.state : null),
       districts: () => ctx.data.districts(area ? area.state : "johor"),
       weather: async () => null,                       // live, loaded by the Home card; nothing to look up here

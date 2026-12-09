@@ -32,12 +32,12 @@ Stage numbers refer to ROADMAP.md. Nothing in this file is built yet except the 
 
 | Feature | Status |
 |---|---|
-| Fuel prices and history | Reuse data, Stage 4 |
-| **Fuel cost calculator** (tank size or litres; user picks the price that applies to them) | New, Stage 4 |
-| Grocery comparison: district basket price level, per-item monthly trend, dated and with item count | Reuse data, New UI, Stage 4 |
-| Inflation and CPI (headline, core, state CPI as trend only) | Reuse data, Stage 4 |
-| Household income (national, district median where available) | Reuse data, Stage 4 |
-| **Purchasing-power calculator** (CPI plus income; always labelled estimate) | New, Stage 4 |
+| Fuel prices and history (market and BUDI95, dated; history is market price only) | Done, Stage 3B |
+| **Fuel cost calculator** (a fill-up or a trip; user picks the price that applies to them or types one) | Done, Stage 3B |
+| Grocery comparison: district basket price level, per-item monthly trend, dated and with item count | Done, Stage 3B (districts with at least 100 items and 3 shops only) |
+| Inflation and CPI (headline and the chosen state as a rate over time; core CPI is not shown) | Done, Stage 3B |
+| Household income (national, district median where available) | Done, Stage 3B |
+| **Purchasing-power calculator** (CPI plus pay the person types, and an official-only household check; always labelled estimate) | Done, Stage 3B |
 | Household expense estimate | Later: only if a reliable benchmark dataset is found and checked |
 
 ## Discover

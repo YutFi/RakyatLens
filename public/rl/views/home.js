@@ -147,7 +147,6 @@ function toolsCard() {
   const link = (iconName, key, topic) => h("a", { class: "rl-link", href: buildHash("living", { calc: topic }) },
     h("span", { class: "rl-brief__icon" }, icon(iconName)),
     h("span", { class: "rl-link__text" }, t(key)),
-    h("span", { class: "rl-tag" }, t("soon")),
     icon("chevron-right"));
   return h("section", { class: "rl-card rl-rise rl-delay-3" },
     h("h2", { class: "rl-card__title" }, icon("calculator"), t("tools_title")),

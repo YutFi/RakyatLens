@@ -75,7 +75,7 @@ export default {
   method_labels: "Each figure can carry a label. It is always an icon and a word, never colour alone:",
   legend_live: "Measured now.", legend_latest: "The newest published figure, within its normal update schedule.",
   legend_historical: "Older than expected, or a saved copy. Shown with its date.",
-  legend_estimate: "Worked out by us from other figures, with the inputs shown. Used by the calculators, coming soon.",
+  legend_estimate: "Worked out by us from other figures, with the inputs shown. Used by the calculators and the grocery comparisons.",
   legend_warning: "An official warning, from the authority that issued it.",
   legend_unavailable: "We have no usable figure. We say so instead of guessing.",
   method_fresh: "Each source has its own age limit, set by how often it is published. Past that limit a figure is shown as historical with its date, and past a longer limit it is not shown. Age is judged on the date the figure is about, not on when our system last ran.",
