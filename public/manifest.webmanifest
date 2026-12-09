@@ -1,19 +1,86 @@
 {
-  "name": "Malaysia at a Glance - Live Government Open Data",
-  "short_name": "At a Glance",
-  "description": "Live weather, fuel prices, economic statistics and public transport from Malaysia's Government Open API.",
+  "id": "/",
+  "name": "RakyatLens: Malaysia, Made Useful",
+  "short_name": "RakyatLens",
+  "description": "Plain answers from Malaysia's public data: petrol prices, weather, inflation and more, in English and Bahasa Melayu. Independent, not a government service.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "orientation": "portrait-primary",
-  "theme_color": "#0a0c10",
-  "background_color": "#0a0c10",
-  "categories": ["utilities", "travel", "news"],
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "dir": "ltr",
   "lang": "en-MY",
+  "theme_color": "#f6f5f2",
+  "background_color": "#f6f5f2",
+  "categories": [
+    "utilities",
+    "finance"
+  ],
+  "prefer_related_applications": false,
   "icons": [
-    { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
-    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "/brand/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/brand/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/brand/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/brand/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Living costs",
+      "short_name": "Living",
+      "url": "/#/living",
+      "icons": [
+        {
+          "src": "/brand/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Discover",
+      "short_name": "Discover",
+      "url": "/#/discover",
+      "icons": [
+        {
+          "src": "/brand/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Settings",
+      "short_name": "Settings",
+      "url": "/#/settings",
+      "icons": [
+        {
+          "src": "/brand/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
   ]
 }

@@ -13,7 +13,7 @@ import pathlib
 import sys
 
 PLACEHOLDER = "https://rakyatlens.example"
-FILES = ["public/index.html", "public/robots.txt", "public/sitemap.xml",
+FILES = ["public/index.html", "public/explorer.html", "public/robots.txt", "public/sitemap.xml",
          "public/llms.txt", "public/feed.xml"]
 
 

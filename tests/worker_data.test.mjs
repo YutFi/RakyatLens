@@ -116,12 +116,48 @@ test("/api/fids without FIDS_API_KEY is disabled, not an unauthenticated upstrea
   }
 });
 
-test("/explorer serves the dashboard document and is marked noindex", async () => {
+// ---- RakyatLens app shell at "/", original dashboard at /explorer ----
+const assetPaths = (assetCalls) => assetCalls.slice();
+
+test("/ is the app shell: served straight from assets, no KV read, no SEO splice", async () => {
+  let kvReads = 0;
   const { env, assetCalls } = makeEnv();
+  env.RAKYATLENS_DATA.get = async () => { kvReads++; return "<b>x</b>"; };
+  const res = await get(env, "/");
+  assert.equal(res.status, 200);
+  assert.deepEqual(assetPaths(assetCalls), ["/"]);
+  assert.equal(kvReads, 0);
+  assert.equal(res.headers.get("x-robots-tag"), null, "the app itself stays indexable");
+});
+
+test("/explorer, /explorer/ and /explorer.html all serve the dashboard asset, marked noindex", async () => {
   for (const p of ["/explorer", "/explorer/", "/explorer.html"]) {
+    const { env, assetCalls } = makeEnv();
     const res = await get(env, p);
     assert.equal(res.status, 200, p);
+    assert.deepEqual(assetPaths(assetCalls), ["/explorer"], p);
     assert.equal(res.headers.get("x-robots-tag"), "noindex", p);
   }
-  assert.deepEqual(assetCalls, ["/", "/", "/"]);
+});
+
+test("/explorer still splices the SEO snapshot from KV and keeps noindex and Vary: Cookie", async () => {
+  const html = "<html><body><!-- SEO:SNAP -->old<!-- /SEO:SNAP --></body></html>";
+  const env = {
+    RAKYATLENS_DATA: { async get(k) { return k === "seo_snap" ? "<p>fresh</p><script>x</script>" : null; } },
+    ASSETS: { async fetch() { return new Response(html, { status: 200, headers: { "content-type": "text/html" } }); } },
+  };
+  const res = await get(env, "/explorer");
+  const body = await res.text();
+  assert.match(body, /<p>fresh<\/p>/);
+  assert.ok(!/<script/.test(body), "executable markup in the snapshot is stripped");
+  assert.equal(res.headers.get("x-robots-tag"), "noindex");
+  assert.match(res.headers.get("vary") || "", /Cookie/);
+});
+
+test("a KV outage does not break /explorer", async () => {
+  const { env, assetCalls } = makeEnv({ kvThrows: true });
+  const res = await get(env, "/explorer");
+  assert.equal(res.status, 200);
+  assert.deepEqual(assetPaths(assetCalls), ["/explorer"]);
+  assert.equal(res.headers.get("x-robots-tag"), "noindex");
 });

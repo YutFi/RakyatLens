@@ -1,0 +1,265 @@
+/* RakyatLens base + component styles. Needs tokens.css loaded first. No framework, no build step.
+ * Small on purpose: only the pieces every screen shares. Screens are built from these in Stage 3.
+ * Docs and live preview: docs/STYLE_GUIDE.md, public/rl/styleguide.html
+ */
+
+/* ---------- Base ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+body.rl-app {
+  margin: 0;
+  min-height: 100dvh;
+  font-family: var(--rl-font);
+  font-size: var(--rl-text-md);
+  line-height: var(--rl-leading);
+  color: var(--rl-text);
+  background-color: var(--rl-bg);
+  background-image: var(--rl-glow);   /* soft aurora behind the page: gives the glass something to refract */
+  background-repeat: no-repeat;
+  -webkit-font-smoothing: antialiased;
+  transition: background-color var(--rl-dur) var(--rl-ease-in-out), color var(--rl-dur) var(--rl-ease-in-out);
+}
+
+.rl-main {
+  max-width: var(--rl-content-max);
+  margin-inline: auto;
+  padding: var(--rl-space-4) var(--rl-space-4)
+           calc(var(--rl-tabbar-h) + var(--rl-tabbar-gap) * 2 + var(--rl-space-6) + env(safe-area-inset-bottom));
+}
+
+h1, h2, h3 { line-height: var(--rl-leading-tight); margin: 0 0 var(--rl-space-2); letter-spacing: -0.02em; }
+h1, .rl-title { font-size: var(--rl-text-xl); font-weight: var(--rl-weight-heavy); letter-spacing: -0.03em; }   /* large title */
+h2 { font-size: var(--rl-text-lg); font-weight: var(--rl-weight-bold); }
+p { margin: 0 0 var(--rl-space-3); }
+a { color: var(--rl-primary); text-underline-offset: 0.2em; }
+
+:focus-visible { outline: 3px solid var(--rl-focus); outline-offset: 2px; border-radius: var(--rl-radius-sm); }
+
+.rl-sr-only {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+.rl-icon { width: 1.25rem; height: 1.25rem; flex: none; stroke: currentColor; fill: none; }
+.rl-icon--lg { width: 1.625rem; height: 1.625rem; }
+
+/* ---------- Logo: two <img>, CSS shows the one that matches the theme (a <picture> would ignore the in-app theme switch) ---------- */
+.rl-logo { display: block; height: 2.25rem; width: auto; }
+.rl-logo--dark { display: none; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .rl-logo--light { display: none; }
+  :root:not([data-theme="light"]) .rl-logo--dark { display: block; }
+}
+:root[data-theme="dark"] .rl-logo--light { display: none; }
+:root[data-theme="dark"] .rl-logo--dark { display: block; }
+
+/* ---------- Glass ----------
+ * Default is an opaque surface. Frosted blur is added only where the browser supports it, the user has
+ * not asked for less transparency or more contrast, and the Settings "Simple look" switch
+ * (<html data-glass="off">) is not on. Use it on at most 3 layers at a time: header, floating tab bar, one sheet.
+ * Never on repeated list cards: blur costs GPU time on slow phones. */
+.rl-glass { background: var(--rl-surface); border: 1px solid var(--rl-border); }
+
+@supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+  :root:not([data-glass="off"]) .rl-glass {
+    background: var(--rl-glass-bg);
+    -webkit-backdrop-filter: var(--rl-glass-filter);
+    backdrop-filter: var(--rl-glass-filter);
+    border-color: var(--rl-glass-edge);
+    box-shadow: var(--rl-glass-shine), var(--rl-shadow);
+  }
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  :root:not([data-glass="on"]) .rl-glass {
+    background: var(--rl-surface) !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    border-color: var(--rl-border) !important;
+  }
+}
+
+/* ---------- Cards ---------- */
+.rl-card {
+  position: relative;
+  background: var(--rl-gloss-card), var(--rl-surface);   /* a soft highlight across the top, like glass */
+  border: 1px solid var(--rl-border);
+  border-radius: var(--rl-radius-lg);
+  padding: var(--rl-space-5);
+  box-shadow: var(--rl-glass-shine), var(--rl-shadow);   /* two layers of depth + a 1 px top highlight */
+  transition: background-color var(--rl-dur) var(--rl-ease-in-out), border-color var(--rl-dur) var(--rl-ease-in-out);
+}
+.rl-card + .rl-card, .rl-hero + .rl-card, .rl-card + .rl-hero { margin-top: var(--rl-space-4); }
+.rl-card__title { display: flex; align-items: center; gap: var(--rl-space-2); font-size: var(--rl-text-sm);
+  font-weight: var(--rl-weight-bold); color: var(--rl-text-2); margin: 0 0 var(--rl-space-3); }
+.rl-card__title .rl-icon { padding: 0.3rem; width: 1.9rem; height: 1.9rem; border-radius: 0.6rem;
+  background: var(--rl-bubble); color: var(--rl-primary); }   /* small tinted icon tile, like an iOS settings row */
+
+/* The blue "answer of the day" card on Home. One per screen. Bright gradient, glossy highlight, glass chips. */
+.rl-hero {
+  position: relative; overflow: hidden; isolation: isolate;
+  color: var(--rl-hero-text);
+  background: var(--rl-gloss-hero), var(--rl-hero-fill);
+  border-radius: var(--rl-radius-xl);
+  padding: var(--rl-space-5) var(--rl-space-5) var(--rl-space-5);
+  box-shadow: var(--rl-shadow-lift);
+}
+.rl-hero::after {   /* thin light rim: the glass edge */
+  content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
+  box-shadow: var(--rl-hero-rim);
+}
+.rl-hero .rl-card__title { color: inherit; }
+.rl-hero .rl-card__title .rl-icon { background: var(--rl-glass-on-color); color: var(--rl-hero-text); }
+.rl-hero a, .rl-hero .rl-stat__source { color: var(--rl-hero-text); }
+.rl-hero :focus-visible { outline-color: var(--rl-hero-accent); }   /* white ring: the blue ring is too dark on the blue card */
+/* Glass chip on a coloured card: translucent white, blur only if supported. */
+.rl-pill { display: inline-flex; align-items: center; gap: var(--rl-space-1); padding: 0.3em 0.8em; font-size: var(--rl-text-xs);
+  font-weight: var(--rl-weight-bold); color: inherit; background: var(--rl-glass-on-color);
+  border: 1px solid var(--rl-pill-edge); border-radius: var(--rl-radius-pill); }
+@supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+  :root:not([data-glass="off"]) .rl-pill { -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+}
+
+/* ---------- Stat: one number, in words, with its provenance ---------- */
+.rl-stat__value { font-family: var(--rl-font-display); font-size: var(--rl-text-2xl); font-weight: var(--rl-weight-heavy);
+  line-height: 1; font-variant-numeric: tabular-nums; letter-spacing: -0.035em; }
+.rl-stat__unit { font-size: var(--rl-text-md); font-weight: var(--rl-weight-medium); letter-spacing: 0; color: var(--rl-text-2); margin-left: 0.3em; }
+.rl-hero .rl-stat__unit { color: var(--rl-hero-text); opacity: 0.85; }
+.rl-stat__chips { display: flex; flex-wrap: wrap; gap: var(--rl-space-2); margin: var(--rl-space-4) 0 0; }
+.rl-stat__plain { margin: var(--rl-space-3) 0 0; font-size: var(--rl-text-md); }   /* the plain-language sentence */
+.rl-stat__source { margin: var(--rl-space-3) 0 0; font-size: var(--rl-text-xs); color: var(--rl-text-3); }
+
+/* ---------- Buttons ---------- */
+.rl-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--rl-space-2);
+  min-height: 3.25rem; min-width: var(--rl-touch); padding: 0 var(--rl-space-5);
+  font: inherit; font-weight: var(--rl-weight-bold); text-decoration: none; cursor: pointer;
+  color: var(--rl-on-primary);
+  background: linear-gradient(180deg, var(--rl-btn-top), var(--rl-btn-bottom));   /* glossy pill */
+  border: 0; border-radius: var(--rl-radius-pill);
+  box-shadow: var(--rl-btn-shadow);
+  transition: transform var(--rl-dur) var(--rl-ease-spring), box-shadow var(--rl-dur) var(--rl-ease-out), filter var(--rl-dur-fast) var(--rl-ease-out);
+  -webkit-tap-highlight-color: transparent;
+}
+.rl-btn:hover { filter: brightness(1.06); }
+.rl-btn:active { transform: scale(0.96); box-shadow: var(--rl-btn-shadow); filter: brightness(0.94); }
+.rl-btn--secondary { color: var(--rl-text); background: var(--rl-surface); border: 1px solid var(--rl-border);
+  box-shadow: var(--rl-glass-shine), var(--rl-shadow); }
+.rl-btn--secondary:active { box-shadow: var(--rl-glass-shine); }
+.rl-btn--quiet { color: var(--rl-primary); background: transparent; box-shadow: none; padding: 0 var(--rl-space-3); min-height: var(--rl-touch); }
+.rl-btn--quiet:hover { background: var(--rl-bubble); filter: none; }
+.rl-btn--quiet:active { box-shadow: none; }
+.rl-btn[disabled], .rl-btn[aria-disabled="true"] { opacity: 0.55; cursor: not-allowed; transform: none; }
+
+/* ---------- Segmented control: language (EN | BM) and theme (Auto | Light | Dark) ----------
+ * <div class="rl-seg" role="group" aria-label="Language / Bahasa">
+ *   <button class="rl-seg__btn" lang="en" aria-pressed="true">EN</button>
+ *   <button class="rl-seg__btn" lang="ms" aria-pressed="false">BM</button></div>
+ * The pressed segment is a raised white bubble and bold, never marked by colour alone. */
+.rl-seg { display: inline-flex; padding: 4px; gap: 2px; background: var(--rl-surface-2);
+  border: 1px solid var(--rl-border); border-radius: var(--rl-radius-pill); box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.06); }
+.rl-seg__btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--rl-space-1);
+  min-height: 2.75rem; min-width: var(--rl-touch); padding: 0 var(--rl-space-4);   /* 44 px tall */
+  font: inherit; font-size: var(--rl-text-sm); font-weight: var(--rl-weight-medium);
+  color: var(--rl-text-2); background: transparent; border: 0; border-radius: var(--rl-radius-pill);
+  cursor: pointer; -webkit-tap-highlight-color: transparent;
+  transition: background-color var(--rl-dur) var(--rl-ease-out), color var(--rl-dur) var(--rl-ease-out),
+              box-shadow var(--rl-dur) var(--rl-ease-out), transform var(--rl-dur) var(--rl-ease-spring);
+}
+.rl-seg__btn:active { transform: scale(0.95); }
+.rl-seg { max-width: 100%; }
+@media (max-width: 23rem) {   /* 320 px phones: three segments plus icons would run past the card */
+  .rl-seg__btn { min-width: 0; padding: 0 var(--rl-space-3); }
+  .rl-seg__btn .rl-icon { display: none; }
+}
+.rl-seg__btn[aria-pressed="true"] {
+  color: var(--rl-text); font-weight: var(--rl-weight-bold); background: var(--rl-surface);
+  box-shadow: var(--rl-glass-shine), 0 2px 8px rgb(0 0 0 / 0.16);
+}
+
+/* ---------- Chips: data status. Always an icon + a word, so colour is never the only signal ---------- */
+.rl-chip {
+  display: inline-flex; align-items: center; gap: 0.4em; padding: 0.28em 0.8em 0.28em 0.6em;
+  font-size: var(--rl-text-xs); font-weight: var(--rl-weight-bold); line-height: 1.3;
+  border-radius: var(--rl-radius-pill); border: 1px solid transparent;
+}
+.rl-chip .rl-icon { width: 0.95rem; height: 0.95rem; }
+/* Each state has its own border style as well as an icon and a word, so none relies on colour. */
+.rl-chip--live { background: var(--rl-live-bg); color: var(--rl-live-fg); border: 1px solid var(--rl-live-bg); }          /* filled accent */
+.rl-chip--latest { background: var(--rl-latest-bg); color: var(--rl-latest-fg); border: 1px solid transparent; }         /* soft tint, no edge */
+.rl-chip--historical { background: var(--rl-historical-bg); color: var(--rl-historical-fg); border: 1px solid var(--rl-border-strong); }  /* thin edge */
+.rl-chip--estimate { background: var(--rl-estimate-bg); color: var(--rl-estimate-fg); border: 1.5px dashed currentColor; }   /* dashed = approximate */
+.rl-chip--warning { background: var(--rl-warning-bg); color: var(--rl-warning-fg); border: 2px solid currentColor; font-weight: var(--rl-weight-bold); }  /* heavy edge */
+.rl-chip--unavailable { background: var(--rl-unavailable-bg); color: var(--rl-unavailable-fg); border: 1px dotted currentColor; }   /* dotted = empty */
+.rl-chip--live .rl-icon { animation: rl-pulse 2s var(--rl-ease-in-out) infinite; }
+
+/* ---------- Field: the "Ask about Malaysia..." box and calculator inputs ---------- */
+.rl-field { display: flex; align-items: center; gap: var(--rl-space-3); min-height: 3.5rem;
+  padding: 0 var(--rl-space-5); background: var(--rl-surface); border: 1px solid var(--rl-border-strong);
+  border-radius: var(--rl-radius-pill); color: var(--rl-text-2); box-shadow: var(--rl-glass-shine), var(--rl-shadow);
+  transition: box-shadow var(--rl-dur) var(--rl-ease-out), border-color var(--rl-dur) var(--rl-ease-out); }
+.rl-field:focus-within { border-color: var(--rl-focus); box-shadow: 0 0 0 4px color-mix(in srgb, var(--rl-focus) 22%, transparent); }
+.rl-field input { flex: 1; min-width: 0; min-height: 3rem; font: inherit; color: var(--rl-text);
+  background: transparent; border: 0; outline: 0; }
+.rl-field input::placeholder { color: var(--rl-text-3); opacity: 1; }
+
+/* ---------- Tab bar (Home, Living, Discover, Settings): a floating glass capsule, safe-area aware ---------- */
+.rl-tabbar {
+  position: fixed; z-index: 10;
+  left: max(var(--rl-tabbar-gap), env(safe-area-inset-left));
+  right: max(var(--rl-tabbar-gap), env(safe-area-inset-right));
+  bottom: calc(var(--rl-tabbar-gap) + env(safe-area-inset-bottom));
+  max-width: 26rem; margin-inline: auto;
+  display: flex; justify-content: space-around; gap: var(--rl-space-1);
+  min-height: var(--rl-tabbar-h); padding: 6px;
+  border-radius: var(--rl-radius-xl); box-shadow: var(--rl-shadow-up);
+}
+.rl-tabbar__item {
+  flex: 1; min-height: var(--rl-touch);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  font-size: var(--rl-text-xs); font-weight: var(--rl-weight-medium); text-decoration: none;
+  color: var(--rl-text-2); border-radius: calc(var(--rl-radius-xl) - 6px);
+  transition: background-color var(--rl-dur) var(--rl-ease-out), color var(--rl-dur) var(--rl-ease-out), transform var(--rl-dur) var(--rl-ease-spring);
+  -webkit-tap-highlight-color: transparent;
+}
+.rl-tabbar__item:active { transform: scale(0.93); }
+.rl-tabbar__item .rl-icon { transition: transform var(--rl-dur) var(--rl-ease-spring); }
+.rl-tabbar__item[aria-current="page"] { color: var(--rl-primary); background: var(--rl-bubble); font-weight: var(--rl-weight-bold); }
+.rl-tabbar__item[aria-current="page"] .rl-icon { transform: scale(1.08); }
+
+/* ---------- Banner: offline / saved data. Calm, not alarming ---------- */
+.rl-banner { display: flex; align-items: center; gap: var(--rl-space-3); padding: var(--rl-space-3) var(--rl-space-4);
+  font-size: var(--rl-text-sm); color: var(--rl-estimate-fg); background: var(--rl-estimate-bg); border-radius: var(--rl-radius-md); }
+
+/* ---------- Skeleton: shown while data loads ---------- */
+.rl-skeleton { display: block; min-height: 1em; border-radius: var(--rl-radius-sm);
+  background: linear-gradient(100deg, var(--rl-surface-2) 30%, var(--rl-border) 50%, var(--rl-surface-2) 70%) 0 0 / 220% 100%;
+  animation: rl-shimmer 1.4s linear infinite; }
+
+/* ---------- Motion ----------
+ * Four moves only: rise (cards arrive), press (taps, with a soft spring on release), pulse (live), shimmer (loading).
+ * Short, small distances, ease-out. Nothing loops except the live dot and the skeleton. */
+@keyframes rl-rise { from { opacity: 0; transform: translateY(14px) scale(0.985); } to { opacity: 1; transform: none; } }
+@keyframes rl-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes rl-sheet-up { from { transform: translateY(100%); } to { transform: none; } }
+@keyframes rl-shimmer { to { background-position: -120% 0; } }
+@keyframes rl-pulse { 50% { opacity: 0.45; } }
+
+/* Cards rise in one after another: add .rl-rise, plus .rl-delay-1 ... .rl-delay-6 on later cards.
+ * (Classes, not inline style="--i:n": the app's CSP forbids inline styles.) */
+.rl-rise { animation: rl-rise var(--rl-dur-slow) var(--rl-ease-out) both; }
+.rl-delay-1 { animation-delay: calc(1 * var(--rl-stagger)); } .rl-delay-2 { animation-delay: calc(2 * var(--rl-stagger)); }
+.rl-delay-3 { animation-delay: calc(3 * var(--rl-stagger)); } .rl-delay-4 { animation-delay: calc(4 * var(--rl-stagger)); }
+.rl-delay-5 { animation-delay: calc(5 * var(--rl-stagger)); } .rl-delay-6 { animation-delay: calc(6 * var(--rl-stagger)); }
+/* Tab change: the new view fades in. */
+.rl-view-enter { animation: rl-fade var(--rl-dur) var(--rl-ease-out) both; }
+.rl-sheet-enter { animation: rl-sheet-up var(--rl-dur-slow) var(--rl-ease-out) both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .rl-skeleton { animation: none; }
+  .rl-chip--live .rl-icon { animation: none; }
+  .rl-btn:active, .rl-tabbar__item:active, .rl-seg__btn:active, .rl-tabbar__item[aria-current="page"] .rl-icon { transform: none; }
+  html { scroll-behavior: auto; }
+}

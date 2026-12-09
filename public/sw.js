@@ -1,13 +1,21 @@
-/* mygov service worker - app shell precache + offline API fallback.
+/* RakyatLens service worker: versioned app-shell precache, offline shell, update prompt.
  *
- * Caching strategy, and why it is not textbook stale-while-revalidate:
- *   api.data.gov.my enforces 4 requests per minute per API family. A true SWR
- *   policy fires a background revalidation on every cache hit, which would
- *   silently double request volume and push the app into HTTP 429. So API
- *   responses use cache-fallback: the network result is cached on success, and
- *   the cache is served only when the network fails (offline / rate limited).
- *   Freshness is driven by the app's own 15-minute TTL in index.html, which is
- *   the "revalidate" half of SWR moved into a rate-limit-aware layer.
+ * What it does, and what it deliberately does not do:
+ *   - The app shell (index.html, public/rl/*, brand icons) is precached under a versioned cache name and served
+ *     cache-first, so the app opens instantly and offline. It changes ONLY when this file's VERSION changes, so the
+ *     page, its modules and its stylesheets are always one consistent build. CI fails a change to the shell without a
+ *     VERSION bump.
+ *   - A new version installs in the background and WAITS. The page shows "A new version is ready" and the person
+ *     chooses when to update (the page posts "skip-waiting", then reloads once on controllerchange). The old version
+ *     keeps working until then, so nobody is switched mid-task or mixed between two builds.
+ *   - Figures (slow.json, series.json, geo.json, prices.json, tourism.json, Open-Meteo, ...) are NEVER cached here. The
+ *     app keeps the last good copy of each figure itself (rl.saved.* in localStorage), uses it only when the network
+ *     fails, and labels it "Saved copy" with its date. Caching them in the worker as well would show a stale number
+ *     with no label (the original project shipped that bug once: see v-history below).
+ *   - Location lookups (/api/reverse, /api/geocode, /api/geoip) carry a person's coordinates or place name, so they are
+ *     never stored by this worker.
+ *   - api.data.gov.my enforces a low request limit, so the explorer's data calls are network-first with the last good
+ *     copy as the offline fallback, never stale-while-revalidate (which would double request volume).
  */
 /* BUMP whenever /index.html, /app.js or /styles.css changes. Since v15 they are precached
    SHELL_ASSETS served cache-first, so without a bump a returning visitor keeps
@@ -282,41 +290,104 @@
    v91: RakyatLens import (Stage 2) - donation link and the original owner's
    domain-bound origin-trial token removed from index.html, holiday source label
    neutralised in app.js, URLs moved to a placeholder host. Cache prefix is
-   still "mygov-" until Stage 6 renames it. */
-const VERSION    = "mygov-v91";
+   still "mygov-" until Stage 6 renames it.
+   v92: RakyatLens app shell (Stage 3A). "/" is now the new app (public/index.html
+   plus public/rl/*) and the original dashboard moved to /explorer
+   (public/explorer.html). The precache holds the new shell only; the explorer's
+   own files (app.js, styles.css, vendor scripts) are cached the first time the
+   explorer is opened, by the cache-first branch below. Navigations are cached
+   per page instead of all under "/index.html". CI bumps this VERSION when any
+   file in public/rl/ (except the style guide), index.html or explorer.html
+   changes; tests/rl_shell.test.mjs checks the list below covers every module.
+   v93: Discover screen (Stage 3B): population, economy, jobs, states, districts, tourism and new vehicles, with
+   on-demand charts. Chart.js is cached cache-first the first time a chart is opened.
+   v94: Living screen (Stage 3B): fuel prices and cost calculator, inflation, household income, pay-versus-prices,
+   grocery prices. New modules calc.js, derive-living.js, share.js, views/living.js, living.css and the two
+   living.* dictionaries are precached.
+   v95: Ask RakyatLens (Stage 5): rule-based question reader and answers (ask.js, ask-answer.js, ask-view.js), shared
+   share button (share-ui.js), My Area card order (area-priority.js), the ask.* dictionaries.
+   v96 (Stage 6): cache names renamed to rakyatlens-*; no automatic skipWaiting (the page offers the update);
+   the app shell is served cache-first from the versioned cache (no network round trip on slow phones); install fails and
+   retries rather than activating half a precache; location lookups are not stored; /explorer is network-first with a
+   4 s limit before the saved copy is used. New module pwa.js. */
+const VERSION    = "rakyatlens-v96";
 const SHELL      = `${VERSION}-shell`;
 const API_CACHE  = `${VERSION}-api`;
 const KEEP       = new Set([SHELL, API_CACHE]);
-
 const SHELL_ASSETS = [
   "/",
-  "/index.html",
-  "/app.js",
-  "/styles.css",
   "/manifest.webmanifest",
-  "/favicon.svg",
-  "/favicon.ico",
-  "/icons/favicon-32.png",
-  "/icons/favicon-16.png",
-  "/icons/icon.svg",
-  "/icons/icon-192.png",
-  "/icons/icon-512.png",
-  "/icons/apple-touch-icon.png",
-  "/vendor/chart.umd.min.js",
-  "/vendor/leaflet.min.css",
-  "/vendor/leaflet.min.js",
+  "/rl/boot.js",
+  "/rl/app.js",
+  "/rl/app.css",
+  "/rl/tokens.css",
+  "/rl/components.css",
+  "/rl/icons.svg",
+  "/rl/areas.js",
+  "/rl/calc.js",
+  "/rl/derive-living.js",
+  "/rl/living.css",
+  "/rl/share.js",
+  "/rl/ask.js",
+  "/rl/ask-answer.js",
+  "/rl/ask-view.js",
+  "/rl/share-ui.js",
+  "/rl/area-priority.js",
+  "/rl/i18n/ask.en.js",
+  "/rl/i18n/ask.ms.js",
+  "/rl/data.js",
+  "/rl/derive.js",
+  "/rl/format.js",
+  "/rl/i18n.js",
+  "/rl/i18n/en.js",
+  "/rl/i18n/ms.js",
+  "/rl/i18n/living.en.js",
+  "/rl/i18n/living.ms.js",
+  "/rl/meta.js",
+  "/rl/router.js",
+  "/rl/store.js",
+  "/rl/ui.js",
+  "/rl/pwa.js",
+  "/rl/discover.js",
+  "/rl/discover-chart.js",
+  "/rl/discover-data.js",
+  "/rl/discover.css",
+  "/rl/i18n/discover.en.js",
+  "/rl/i18n/discover.ms.js",
+  "/rl/views/discover.js",
+  "/rl/version.js",
+  "/rl/weather.js",
+  "/rl/views/home.js",
+  "/rl/views/living.js",
+  "/rl/views/settings.js",
+  "/rl/views/soon.js",
+  "/brand/logo-horizontal.svg",
+  "/brand/logo-horizontal-dark.svg",
+  "/brand/favicon.svg",
+  "/brand/favicon-32.png",
+  "/brand/apple-touch-icon.png",
+  "/brand/icon-192.png",
+  "/brand/icon-512.png",
 ];
 
+/* Icons are nice to have in the cache; everything else in SHELL_ASSETS must be fetched or the install fails
+ * (and is retried on the next update check) so a version is never half precached. */
+const OPTIONAL = /^\/brand\//;
+const NAV_TIMEOUT_MS = 4000;
+
 self.addEventListener("install", event => {
+  // No skipWaiting here: the page offers the update and asks for it with the "skip-waiting" message below.
   event.waitUntil((async () => {
     const cache = await caches.open(SHELL);
-    // addAll is atomic - one bad URL fails the whole install, so add
-    // individually and tolerate a CDN hiccup.
     await Promise.all(SHELL_ASSETS.map(async url => {
-      try { await cache.add(new Request(url, { cache: "reload" })); }
-      catch (e) { /* non-fatal: fetched from network on first use */ }
+      try {
+        const res = await fetch(new Request(url, { cache: "reload" }));
+        if (!res.ok) throw new Error(url + " " + res.status);
+        await cache.put(url, res);
+      } catch (e) {
+        if (!OPTIONAL.test(url)) throw e;
+      }
     }));
-    await self.skipWaiting();
   })());
 });
 
@@ -328,10 +399,21 @@ self.addEventListener("activate", event => {
   })());
 });
 
-/* Data requests: network first, last-good copy as the offline fallback. */
+/* Data requests (explorer): network first, last-good copy as the offline fallback. */
 const isApi = url =>
   url.hostname === "api.data.gov.my" ||
   url.pathname.startsWith("/api/");
+
+/* Requests that carry a person's location or place name: never stored. */
+const isPrivate = url =>
+  url.pathname === "/api/reverse" || url.pathname === "/api/geocode" || url.pathname === "/api/geoip";
+
+const quietPut = (cache, key, res) => cache.put(key, res).catch(() => { /* quota: not fatal */ });
+
+const withTimeout = (promise, ms) => new Promise((resolve, reject) => {
+  const t = setTimeout(() => reject(new Error("timeout")), ms);
+  promise.then(v => { clearTimeout(t); resolve(v); }, e => { clearTimeout(t); reject(e); });
+});
 
 self.addEventListener("fetch", event => {
   const { request } = event;
@@ -341,24 +423,39 @@ self.addEventListener("fetch", event => {
   try { url = new URL(request.url); } catch { return; }
   if (!/^https?:$/.test(url.protocol)) return;
 
-  // Navigations: network first so a deploy is picked up, cache as fallback.
+  if (isPrivate(url)) return;   // straight to the network, nothing kept
+
+  // Navigations.
+  //   The app ("/" or "/index.html"): cache-first from this version's precache, so it opens at once and offline. Hash
+  //   routes (#/living) are the same document. It only changes when a new service worker takes over.
+  //   The explorer ("/explorer"): network first (with a 4 s limit so a slow connection falls back to the saved copy),
+  //   kept for offline use. A page never visited before falls back to the app shell, which shows its offline banner.
   if (request.mode === "navigate") {
     event.respondWith((async () => {
+      const key = url.pathname.replace(/\/+$/, "") || "/";
+      if (key === "/" || key === "/index.html") {
+        const hit = await caches.match("/", { cacheName: SHELL });
+        if (hit) return hit;
+        try { return await fetch(request); } catch { /* offline and never installed */ }
+        return new Response("Offline", { status: 503, headers: { "content-type": "text/plain" } });
+      }
       try {
-        const fresh = await fetch(request);
-        const cache = await caches.open(SHELL);
-        cache.put("/index.html", fresh.clone());
+        const fresh = await withTimeout(fetch(request), NAV_TIMEOUT_MS);
+        if (fresh.ok && key === "/explorer") {
+          const cache = await caches.open(SHELL);
+          await quietPut(cache, key, fresh.clone());
+        }
         return fresh;
       } catch {
-        return (await caches.match("/index.html")) ||
-               (await caches.match("/")) ||
+        return (await caches.match(key, { cacheName: SHELL })) ||
+               (await caches.match("/", { cacheName: SHELL })) ||
                new Response("Offline", { status: 503, headers: { "content-type": "text/plain" } });
       }
     })());
     return;
   }
 
-  // API + reverse-geocode proxy: network, falling back to the last good copy.
+  // API proxy + api.data.gov.my (explorer only): network, falling back to the last good copy.
   if (isApi(url)) {
     event.respondWith((async () => {
       const cache = await caches.open(API_CACHE);
@@ -370,14 +467,14 @@ self.addEventListener("fetch", event => {
         // reduces to a small summary anyway.
         const isZip = url.pathname.startsWith("/gtfs-static") ||
                       url.pathname.startsWith("/api/gtfs");
-        if (fresh.ok && !isZip) cache.put(request, fresh.clone());
+        if (fresh.ok && !isZip) await quietPut(cache, request, fresh.clone());
         return fresh;
       } catch (err) {
         const hit = await cache.match(request);
         if (hit) {
           // Tag it so the page can show an "offline - showing cached" state.
           const headers = new Headers(hit.headers);
-          headers.set("x-mygov-cache", "offline");
+          headers.set("x-rl-cache", "offline");
           return new Response(await hit.blob(), { status: hit.status, headers });
         }
         // No cached copy: let the failure reach the page as a real network
@@ -389,54 +486,30 @@ self.addEventListener("fetch", event => {
     return;
   }
 
-  /* Cross-origin sub-resources - map tiles - are left to the browser.
+  /* Cross-origin sub-resources (map tiles, Open-Meteo) are left to the browser.
    *
-   * A worker that calls respondWith() re-issues the request as its own
-   * fetch(), and a fetch() from a worker is policed by `connect-src`, not by
-   * the `img-src` that governs the <img> the page actually made. The tile
-   * host is deliberately on img-src only, so every tile was blocked inside
-   * the worker, and the catch below turned each one into an empty 503 - a
-   * blank basemap on every visit. Nothing here wants to cache them anyway:
-   * the branch below only stores same-origin responses. */
+   * A worker that calls respondWith() re-issues the request as its own fetch(), and a fetch() from a worker is
+   * policed by `connect-src`, not by the `img-src` that governs the <img> the page actually made. Tiles would be
+   * blocked inside the worker. Nothing here wants to cache them anyway. */
   if (url.origin !== self.location.origin) return;
 
-  /* Data bundles (slow/health/radar/prices/geo/insights/forecasts/feed) are NEVER intercepted. The app
-   * fetches them with cache:"no-store", and KV serves them with a 10-min
-   * edge TTL, so they are already fresh. A SW-cached copy would go stale:
-   * this exact bug regressed the FX card to Friday's rates on 2026-08-10
-   * because the cache-first branch below served a slow.json cached during
-   * an earlier visit, ignoring the no-store hint (caches.match ignores
-   * cache mode). Offline fallback for these is the app's live-API chain,
-   * not the SW.
-   *
-   * series.json and hotel.json were missing from this list and so hit the
-   * cache-first branch below - the same regression, on the bundle the FX
-   * card actually reads since v19 split finance out of slow.json. A visitor
-   * kept whatever series.json their first visit cached until the next
-   * VERSION bump, which is why the exchange-rate card could sit days behind
-   * KV while a hard reload changed nothing. Anything the collectors publish
-   * belongs here; only the shell does not. */
-  if (url.pathname === "/slow.json" || url.pathname === "/series.json" ||
-      url.pathname === "/health.json" ||
-      url.pathname === "/radar.json" || url.pathname === "/prices.json" ||
-      url.pathname === "/geo.json" || url.pathname === "/hotel.json" ||
-      url.pathname === "/election.json" || url.pathname === "/aqi.json" ||
-      url.pathname === "/insights.json" || url.pathname === "/forecasts.json" ||
-      url.pathname === "/cars.json" ||
-      url.pathname === "/tourism.json" || url.pathname === "/travel.json" ||
-      url.pathname === "/rapid_alerts.json" || url.pathname === "/traffic.json" ||
-      url.pathname === "/traffic_incidents.json" ||
-      url.pathname === "/feed.xml") return;
+  /* Data bundles are NEVER intercepted. KV serves them with a 10-minute edge TTL, so they are already fresh, and a
+   * worker-cached copy would go stale: this exact bug showed Friday's exchange rates on 2026-08-10 in the original
+   * project. The offline fallback for figures is the app's own labelled saved copy (rl.saved.* in localStorage), see
+   * public/rl/data.js. Anything the collectors publish belongs in this list; only the shell does not. */
+  if (/^\/[a-z_]+\.json$/.test(url.pathname)) return;
+  if (url.pathname === "/feed.xml") return;
 
-  // Everything else (icons, vendor scripts): cache first.
+  // Everything else (shell modules, icons, vendor scripts): this version's cache first, then the network.
   event.respondWith((async () => {
-    const hit = await caches.match(request);
+    const hit = await caches.match(request, { cacheName: SHELL });
     if (hit) return hit;
     try {
       const fresh = await fetch(request);
-      if (fresh.ok && url.origin === self.location.origin) {
+      // Unknown paths answer with the app's HTML page (single-page fallback): never keep that under a script's URL.
+      if (fresh.ok && !/text\/html/.test(fresh.headers.get("content-type") || "")) {
         const cache = await caches.open(SHELL);
-        cache.put(request, fresh.clone());
+        await quietPut(cache, request, fresh.clone());
       }
       return fresh;
     } catch {

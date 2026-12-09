@@ -1,0 +1,122 @@
+/* RakyatLens app shell: preferences, hash router, tab bar, offline banner, service worker.
+ * Plain ES modules, no framework, no build step. Views are mount(ctx) functions that return a DOM element;
+ * to replace a placeholder screen, change its entry in ROUTE_VIEWS below. */
+import { createStore } from "./store.js";
+import { createData } from "./data.js";
+import { setLang, t } from "./i18n.js";
+import { parseHash, buildHash } from "./router.js";
+import { createPwa } from "./pwa.js";
+
+const store = createStore();
+const data = createData({ store });
+const pwa = createPwa();
+const root = document.documentElement;
+const view = document.getElementById("view");
+
+/* Route -> module. Living and Discover each have their own screen module. */
+const ROUTE_VIEWS = {
+  home: () => import("./views/home.js").then((m) => m.mount),
+  living: () => import("./views/living.js").then(async (m) => { await m.ready; return m.mount; }),   // waits for its own stylesheet
+  discover: () => import("./views/discover.js").then((m) => m.mount),
+  settings: () => import("./views/settings.js").then((m) => m.mount),
+};
+
+let renderToken = 0;     // a newer render makes older async work stop touching the page
+
+/* ---------- Preferences -> the page ---------- */
+function applyPrefs() {
+  const lang = setLang(store.getLang());
+  root.lang = lang === "ms" ? "ms" : "en";
+  const theme = store.getTheme();
+  if (theme === "auto") root.removeAttribute("data-theme"); else root.setAttribute("data-theme", theme);
+  if (store.getGlass()) root.removeAttribute("data-glass"); else root.setAttribute("data-glass", "off");
+  // Browser bar colour follows a forced theme; in "auto" each <meta> keeps the colour of its own media query.
+  const bar = { light: "#f6f5f2", dark: "#121214" };
+  document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute("content", bar[theme] || m.dataset.color));
+  translateStatic();
+  document.querySelectorAll("[data-lang]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.lang === lang)));
+}
+
+/* Text that lives in index.html (header, tab bar, banner): [data-i18n] sets text, [data-i18n-label] sets aria-label. */
+function translateStatic() {
+  document.querySelectorAll("[data-i18n]").forEach((el) => { el.textContent = t(el.dataset.i18n); });
+  document.querySelectorAll("[data-i18n-label]").forEach((el) => { el.setAttribute("aria-label", t(el.dataset.i18nLabel)); });
+}
+
+/* ---------- Rendering ---------- */
+function currentRoute() { return parseHash(location.hash); }
+
+async function render({ keepScroll = false, announce = true } = {}) {
+  const token = ++renderToken;
+  const { name, params } = currentRoute();
+  const active = document.activeElement;
+  const refocus = active && active.dataset ? active.dataset.focusId : null;
+
+  document.querySelectorAll(".rl-tabbar__item").forEach((a) => {
+    if (a.dataset.route === name) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+  });
+  document.body.dataset.route = name;
+  document.title = t("title_" + name) + " | RakyatLens";
+
+  let mount;
+  try { mount = await ROUTE_VIEWS[name](); } catch { mount = null; }
+  if (token !== renderToken) return;
+  const ctx = {
+    store, data, pwa, params,
+    alive: () => token === renderToken,
+    navigate: (hash) => { location.hash = hash; },
+    afterClear: () => { applyPrefs(); render({ keepScroll: true, announce: false }); },
+  };
+  let el;
+  try { el = mount ? mount(ctx) : null; } catch (e) { el = null; console.error(e); }
+  view.replaceChildren(el || errorView());
+  if (!keepScroll) window.scrollTo(0, 0);
+  if (refocus) { const again = view.querySelector('[data-focus-id="' + refocus + '"]'); if (again) { again.focus({ preventScroll: true }); return; } }
+  if (announce) { const h1 = view.querySelector("h1"); if (h1) h1.focus({ preventScroll: true }); }
+}
+
+function errorView() {
+  const wrap = document.createElement("div");
+  wrap.className = "rl-view";
+  const h1 = document.createElement("h1"); h1.tabIndex = -1; h1.textContent = t("err_generic");
+  const a = document.createElement("a"); a.href = buildHash("home"); a.className = "rl-btn"; a.textContent = t("back_home");
+  wrap.append(h1, a);
+  return wrap;
+}
+
+/* ---------- Offline banner ---------- */
+function syncOnline() {
+  const banner = document.getElementById("rl-offline");
+  if (banner) banner.hidden = navigator.onLine !== false;
+}
+
+/* ---------- Update prompt ---------- */
+/* A new version waits in the background; the banner lets the person choose when to switch (see pwa.js). */
+function syncUpdate() {
+  const banner = document.getElementById("rl-update");
+  if (banner) banner.hidden = !pwa.state().updateReady;
+}
+pwa.on(syncUpdate);
+document.getElementById("rl-update-go").addEventListener("click", () => { pwa.applyUpdate(); });
+document.getElementById("rl-update-later").addEventListener("click", () => pwa.dismissUpdate());
+
+/* ---------- Boot ---------- */
+store.on("lang", () => { applyPrefs(); render({ keepScroll: true, announce: false }); });
+store.on("theme", () => applyPrefs());
+store.on("glass", () => applyPrefs());
+store.on("area", () => { /* Home reads the area when it is mounted; Settings updates its own fields */ });
+
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-lang]");
+  if (b) store.setLang(b.dataset.lang);
+});
+window.addEventListener("hashchange", () => render());
+window.addEventListener("online", syncOnline);
+window.addEventListener("offline", () => { syncOnline(); });
+
+applyPrefs();
+syncOnline();
+if (!/^#\/(home|living|discover|settings)(\?|\/|$)/.test(location.hash)) history.replaceState(null, "", buildHash("home"));
+render({ announce: false });
+
+pwa.start();   // registers the service worker (offline shell + update prompt); the app works without it

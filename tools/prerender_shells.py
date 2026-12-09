@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate static section shells for mygov index.html.
+"""Generate static section shells for the explorer page (public/explorer.html).
 
 Splices pre-rendered markup into <main> so the page has its full height at
 first paint (kills the 0.93 CLS from buildShell() injecting sections late).
@@ -11,7 +11,7 @@ Usage: python3 tools/prerender_shells.py  (idempotent; safe to re-run)
 """
 import io, re, sys
 
-P = "public/index.html"
+P = "public/explorer.html"
 src = io.open(P, encoding="utf-8").read()
 
 # ── extract SECTIONS + META from app.js ─────────────────────────────────

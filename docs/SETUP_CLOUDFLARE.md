@@ -119,7 +119,11 @@ Commit it, then set the `SITE_URL` variable (step 5).
 
 - Nothing in this repo contains the original author's KV namespace, domains or tokens. Check with:
   `git grep -nE "40812fc5|malaysia-at-a-glance|faizalmzain" -- . ':!NOTICE.md' ':!docs'`
-  (expected: only credits and old planning docs). `README.md` and `tools/make_og.py` still carry the old name and are owned
-  by the documentation and branding work.
+  (expected: only credits and old planning docs). `tools/make_og.py` still carries the old name and is owned
+  by the branding work. The root `README.md` is now the RakyatLens README; the upstream one is `docs/ORIGINAL_README.md`.
 - Never commit `.dev.vars`. It is in `.gitignore`.
 - If a token leaks: Cloudflare > My Profile > API Tokens > **Roll** or **Delete**, then update the GitHub secret.
+
+## Pull request previews
+
+Cloudflare's Git integration builds each pull request branch with `wrangler preview`, which needs a `previews` block in `wrangler.jsonc`. The block there points previews at the same KV namespace as production. That is safe because the Worker only reads KV (`src/index.js` never writes), so a preview shows real collector data and cannot change it. If you ever want previews isolated, create a second namespace and put its id in `previews.kv_namespaces`.
