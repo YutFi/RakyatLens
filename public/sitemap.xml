@@ -1,8 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- The <loc> host MUST match the host this file is served from, or search
-     engines discard the entries as cross-host. It previously listed the
-     mygov.faizalmzain.com staging apex, so production shipped a sitemap in
-     which every URL was ignored.
+     engines discard the entries as cross-host. The host is a placeholder until
+     a public URL exists: run `python3 tools/set_site_url.py https://your-site`.
 
      Only "/" is listed. The app is a single document whose sections are hash
      fragments (#weather, #economy), and a fragment is not a separate URL to a
@@ -12,7 +11,7 @@
      and the DataCatalog JSON-LD in index.html instead. -->
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://malaysia-at-a-glance.com/</loc>
+    <loc>https://rakyatlens.example/</loc>
     <changefreq>daily</changefreq>
     <priority>1.0</priority>
   </url>

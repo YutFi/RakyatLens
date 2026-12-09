@@ -21,28 +21,15 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Malaysia at a Glance">
-<!-- Origin trial: "Prompt API Sampling Parameters" (AIPromptAPIParams),
-     Chrome 148-153, expires 2027-01-19.
-     The Prompt API itself (globalThis.LanguageModel) is on by default in
-     desktop Chrome 148+ and needs no token; this trial only unlocks the
-     temperature/topK options on LanguageModel.create(). Without it those two
-     options are rejected, so aiSummarise() reads LanguageModel.params() and
-     omits them when the call fails - the feature degrades to model defaults
-     rather than breaking.
-     Token is bound to https://malaysia-at-a-glance.com:443 with isSubdomain,
-     so it covers www. too - but NOT the mygov.faizalmzain.com staging deploy,
-     which is a different apex and always runs on model defaults.
-     Origin-trial tokens are public by design (they ship in the page); this is
-     not a secret. -->
-<meta http-equiv="origin-trial" content="ApzhbGbNRBTOpcMTXBBe0XTG5KVJhESQ+CbE6oyF2dysqVEoCBdFfNtvo7XqkQVYn5QBl54aC9e7YfVyEVJB+wcAAAB2eyJvcmlnaW4iOiJodHRwczovL21hbGF5c2lhLWF0LWEtZ2xhbmNlLmNvbTo0NDMiLCJmZWF0dXJlIjoiQUlQcm9tcHRBUElQYXJhbXMiLCJleHBpcnkiOjE4MDAzMTY4MDAsImlzU3ViZG9tYWluIjp0cnVlfQ==">
+<!-- The original project shipped a Chrome origin-trial token bound to its own domain. Removed: it only works on that origin. The experimental on-device summary degrades to model defaults without it. -->
 <!-- SEO: canonical + social sharing (OG/Twitter) -->
-<link rel="canonical" href="https://malaysia-at-a-glance.com/">
+<link rel="canonical" href="https://rakyatlens.example/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Malaysia at a Glance">
 <meta property="og:title" content="Malaysia at a Glance | Live Government Open Data">
 <meta property="og:description" content="Live weather, fuel prices, economic statistics and public transport from Malaysia's Government Open API.">
-<meta property="og:url" content="https://malaysia-at-a-glance.com/">
-<meta property="og:image" content="https://malaysia-at-a-glance.com/og-image.png">
+<meta property="og:url" content="https://rakyatlens.example/">
+<meta property="og:image" content="https://rakyatlens.example/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:locale" content="en_MY">
@@ -50,10 +37,10 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Malaysia at a Glance | Live Government Open Data">
 <meta name="twitter:description" content="Live weather, fuel prices, economic statistics and public transport from Malaysia's Government Open API.">
-<meta name="twitter:image" content="https://malaysia-at-a-glance.com/og-image.png">
+<meta name="twitter:image" content="https://rakyatlens.example/og-image.png">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"WebSite","name":"Malaysia at a Glance","url":"https://malaysia-at-a-glance.com/","description":"Live weather, fuel prices, economic statistics and public transport from Malaysia's Government Open API.","inLanguage":["en-MY","ms-MY"],"publisher":{"@type":"Organization","name":"Malaysia at a Glance","url":"https://malaysia-at-a-glance.com/"}}
+{"@context":"https://schema.org","@type":"WebSite","name":"Malaysia at a Glance","url":"https://rakyatlens.example/","description":"Live weather, fuel prices, economic statistics and public transport from Malaysia's Government Open API.","inLanguage":["en-MY","ms-MY"],"publisher":{"@type":"Organization","name":"Malaysia at a Glance","url":"https://rakyatlens.example/"}}
 </script>
 <!-- DataCatalog: the site is a dashboard over published datasets, so the
      honest schema type is a catalogue of Datasets, not an Article or a
@@ -64,7 +51,7 @@
      source portal's terms (data.gov.my publishes under CC BY 4.0) and creator
      is this site, which assembles and republishes the datasets. -->
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"DataCatalog","name":"Malaysia at a Glance","url":"https://malaysia-at-a-glance.com/","description":"Live Malaysian government open data - weather, fuel prices, groceries, population, economy, elections and public transport - collected from api.data.gov.my and republished as plain JSON.","inLanguage":["en-MY","ms-MY"],"publisher":{"@type":"Organization","name":"Malaysia at a Glance","url":"https://malaysia-at-a-glance.com/"},"isAccessibleForFree":true,"license":"https://creativecommons.org/licenses/by/4.0/","dataset":[{"@type":"Dataset","name":"Trend radar","description":"Top trending issues in Malaysia with fact-check status, bilingual titles and source links.","url":"https://malaysia-at-a-glance.com/#radar-band","creator":{"@type":"Organization","name":"Malaysia at a Glance","url":"https://malaysia-at-a-glance.com/"},"license":"https://creativecommons.org/licenses/by/4.0/","distribution":{"@type":"DataDownload","encodingFormat":"application/json","contentUrl":"https://malaysia-at-a-glance.com/radar.json"}},{"@type":"Dataset","name":"Population and constituency socioeconomics","description":"State, district and constituency population estimates with median income, poverty, inequality and labour-force figures per parliamentary and state seat.","url":"https://malaysia-at-a-glance.com/#population","creator":{"@type":"Organization","name":"Malaysia at a Glance","url":"https://malaysia-at-a-glance.com/"},"license":"https://creativecommons.org/licenses/by/4.0/","distribution":{"@type":"DataDownload","encodingFormat":"application/json","contentUrl":"https://malaysia-at-a-glance.com/geo.json"},"sourceOrganization":{"@type":"GovernmentOrganization","name":"Department of Statistics Malaysia"}},{"@type":"Dataset","name":"Election results","description":"Latest parliamentary, state assembly and by-election results per seat with candidates, votes, majority and party.","url":"https://malaysia-at-a-glance.com/#election-sub","creator":{"@type":"Organization","name":"Malaysia at a Glance","url":"https://malaysia-at-a-glance.com/"},"license":"https://creativecommons.org/licenses/by/4.0/","distribution":{"@type":"DataDownload","encodingFormat":"application/json","contentUrl":"https://malaysia-at-a-glance.com/election.json"},"sourceOrganization":{"@type":"GovernmentOrganization","name":"Suruhanjaya Pilihan Raya Malaysia"}},{"@type":"Dataset","name":"Retail fuel and grocery prices","description":"Weekly RON95, RON97 and diesel pump prices and the PriceCatcher grocery basket by item, state and district.","url":"https://malaysia-at-a-glance.com/#fuel","creator":{"@type":"Organization","name":"Malaysia at a Glance","url":"https://malaysia-at-a-glance.com/"},"license":"https://creativecommons.org/licenses/by/4.0/","distribution":{"@type":"DataDownload","encodingFormat":"application/json","contentUrl":"https://malaysia-at-a-glance.com/prices.json"},"sourceOrganization":{"@type":"GovernmentOrganization","name":"Ministry of Domestic Trade and Cost of Living"}},{"@type":"Dataset","name":"Daily series forecasts","description":"14-day projections for daily count series that beat a naive baseline in backtesting, each with an 80% band and its measured gain.","url":"https://malaysia-at-a-glance.com/","creator":{"@type":"Organization","name":"Malaysia at a Glance","url":"https://malaysia-at-a-glance.com/"},"license":"https://creativecommons.org/licenses/by/4.0/","distribution":{"@type":"DataDownload","encodingFormat":"application/json","contentUrl":"https://malaysia-at-a-glance.com/forecasts.json"}},{"@type":"Dataset","name":"Rapid KL service alerts","description":"Latest myRapid PULSE LRT, MRT, monorail and bus disruption alert with title, excerpt, link and MYT timestamp.","url":"https://malaysia-at-a-glance.com/#hazards","creator":{"@type":"Organization","name":"Malaysia at a Glance","url":"https://malaysia-at-a-glance.com/"},"license":"https://creativecommons.org/licenses/by/4.0/","distribution":{"@type":"DataDownload","encodingFormat":"application/json","contentUrl":"https://malaysia-at-a-glance.com/rapid_alerts.json"},"sourceOrganization":{"@type":"Organization","name":"Rapid Rail"}}]}
+{"@context":"https://schema.org","@type":"DataCatalog","name":"Malaysia at a Glance","url":"https://rakyatlens.example/","description":"Live Malaysian government open data - weather, fuel prices, groceries, population, economy, elections and public transport - collected from api.data.gov.my and republished as plain JSON.","inLanguage":["en-MY","ms-MY"],"publisher":{"@type":"Organization","name":"Malaysia at a Glance","url":"https://rakyatlens.example/"},"isAccessibleForFree":true,"license":"https://creativecommons.org/licenses/by/4.0/","dataset":[{"@type":"Dataset","name":"Trend radar","description":"Top trending issues in Malaysia with fact-check status, bilingual titles and source links.","url":"https://rakyatlens.example/#radar-band","creator":{"@type":"Organization","name":"Malaysia at a Glance","url":"https://rakyatlens.example/"},"license":"https://creativecommons.org/licenses/by/4.0/","distribution":{"@type":"DataDownload","encodingFormat":"application/json","contentUrl":"https://rakyatlens.example/radar.json"}},{"@type":"Dataset","name":"Population and constituency socioeconomics","description":"State, district and constituency population estimates with median income, poverty, inequality and labour-force figures per parliamentary and state seat.","url":"https://rakyatlens.example/#population","creator":{"@type":"Organization","name":"Malaysia at a Glance","url":"https://rakyatlens.example/"},"license":"https://creativecommons.org/licenses/by/4.0/","distribution":{"@type":"DataDownload","encodingFormat":"application/json","contentUrl":"https://rakyatlens.example/geo.json"},"sourceOrganization":{"@type":"GovernmentOrganization","name":"Department of Statistics Malaysia"}},{"@type":"Dataset","name":"Election results","description":"Latest parliamentary, state assembly and by-election results per seat with candidates, votes, majority and party.","url":"https://rakyatlens.example/#election-sub","creator":{"@type":"Organization","name":"Malaysia at a Glance","url":"https://rakyatlens.example/"},"license":"https://creativecommons.org/licenses/by/4.0/","distribution":{"@type":"DataDownload","encodingFormat":"application/json","contentUrl":"https://rakyatlens.example/election.json"},"sourceOrganization":{"@type":"GovernmentOrganization","name":"Suruhanjaya Pilihan Raya Malaysia"}},{"@type":"Dataset","name":"Retail fuel and grocery prices","description":"Weekly RON95, RON97 and diesel pump prices and the PriceCatcher grocery basket by item, state and district.","url":"https://rakyatlens.example/#fuel","creator":{"@type":"Organization","name":"Malaysia at a Glance","url":"https://rakyatlens.example/"},"license":"https://creativecommons.org/licenses/by/4.0/","distribution":{"@type":"DataDownload","encodingFormat":"application/json","contentUrl":"https://rakyatlens.example/prices.json"},"sourceOrganization":{"@type":"GovernmentOrganization","name":"Ministry of Domestic Trade and Cost of Living"}},{"@type":"Dataset","name":"Daily series forecasts","description":"14-day projections for daily count series that beat a naive baseline in backtesting, each with an 80% band and its measured gain.","url":"https://rakyatlens.example/","creator":{"@type":"Organization","name":"Malaysia at a Glance","url":"https://rakyatlens.example/"},"license":"https://creativecommons.org/licenses/by/4.0/","distribution":{"@type":"DataDownload","encodingFormat":"application/json","contentUrl":"https://rakyatlens.example/forecasts.json"}},{"@type":"Dataset","name":"Rapid KL service alerts","description":"Latest myRapid PULSE LRT, MRT, monorail and bus disruption alert with title, excerpt, link and MYT timestamp.","url":"https://rakyatlens.example/#hazards","creator":{"@type":"Organization","name":"Malaysia at a Glance","url":"https://rakyatlens.example/"},"license":"https://creativecommons.org/licenses/by/4.0/","distribution":{"@type":"DataDownload","encodingFormat":"application/json","contentUrl":"https://rakyatlens.example/rapid_alerts.json"},"sourceOrganization":{"@type":"Organization","name":"Rapid Rail"}}]}
 </script>
 <!-- Chart.js and Leaflet used to load here, deferred. Deferred still means
      downloaded during load and executed before DOMContentLoaded, so 112 KB
@@ -248,7 +235,7 @@
           <details class="meta">
             <summary data-i18n="Data source &amp; methodology">Data source &amp; methodology</summary>
             <p data-i18n="Peak periods are derived from the official holiday calendar (JPM BKPP gazette via the mycal API, mirrored into slow.json) and the KPM school calendar. The dates themselves are never guessed: a weekly collector sends only the upcoming holidays and school breaks to Gemini, which writes the plain-language outlook and tips; if the model is unavailable a deterministic fallback from the same calendar is served instead, so the card always renders.">Peak periods are derived from the official holiday calendar (JPM BKPP gazette via the mycal API, mirrored into slow.json) and the KPM school calendar. The dates themselves are never guessed: a weekly collector sends only the upcoming holidays and school breaks to Gemini, which writes the plain-language outlook and tips; if the model is unavailable a deterministic fallback from the same calendar is served instead, so the card always renders.</p>
-            <ul><li><code>GET mycal-api.huijun00100101.workers.dev/v1/holidays</code></li><li><code>GET mycal-api.huijun00100101.workers.dev/v1/school/holidays</code></li><li><code>travel.json (KV)</code></li></ul>
+            <ul><li><code>holiday calendar (source not configured yet)</code></li><li><code>travel.json (KV, collector off)</code></li></ul>
           </details>
         </div>
       </div>
@@ -573,7 +560,7 @@
             <p>Data sources: <a href="https://api.data.gov.my/">Malaysia Government Open API</a>,
                <a href="https://www.met.gov.my/">Malaysian Meteorological Department</a>,
                <a href="https://www.openstreetmap.org/">OpenStreetMap</a>.</p>
-            <p><a href="https://github.com/mfaizalzain/mygov">Source code on GitHub</a>.</p>
+            <p><a href="https://github.com/YutFi/RakyatLens">Source code on GitHub</a>.</p>
           </div></div>
         </section>
       </div>
@@ -587,12 +574,8 @@
         <span data-i18n="footerB"> (MET Malaysia · MOF · DOSM · BNM · MoH · Immigration · KTMB · Prasarana). Reverse geocoding by </span>
         <a href="https://openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>
         <span data-i18n="footerC"> contributors. Data is fetched directly by your browser and cached locally for 15 minutes to respect the API's 4-requests-per-minute limit. No analytics, no tracking.</span>
-        <br><a href="https://github.com/mfaizalzain/mygov" target="_blank" rel="noopener">Source on GitHub</a>
+        <br><a href="https://github.com/YutFi/RakyatLens" target="_blank" rel="noopener">Source on GitHub</a>
       </div>
-      <a class="bmc" href="https://buymeacoffee.com/faizalmzain" target="_blank"
-         rel="noopener noreferrer" aria-label="Support this project on Buy Me a Coffee" data-i18n-aria="bmc">
-        <span aria-hidden="true">☕</span> Buy me a coffee
-      </a>
     </div>
   </footer>
 </div>
