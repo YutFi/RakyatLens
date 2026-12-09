@@ -229,6 +229,51 @@ a { color: var(--rl-primary); text-underline-offset: 0.2em; }
 .rl-tabbar__item[aria-current="page"] { color: var(--rl-primary); background: var(--rl-bubble); font-weight: var(--rl-weight-bold); }
 .rl-tabbar__item[aria-current="page"] .rl-icon { transform: scale(1.08); }
 
+/* ---------- Sheet: the pop-up (public/rl/sheet.js). A native <dialog>: bottom sheet on a phone, centred panel on a wide screen ----------
+ * The dialog fills the screen (its background is the dim area); the panel sits at the bottom. Only the sticky head uses glass. */
+html.rl-scroll-lock { overflow: hidden; }
+html.rl-scroll-lock--gutter { scrollbar-gutter: stable; }   /* only when the page had a visible scrollbar, so nothing shifts */
+.rl-sheet { position: fixed; inset: 0; width: 100%; max-width: none; height: 100%; max-height: none; margin: 0; padding: 0; border: 0;
+  background: var(--rl-scrim); color: var(--rl-text); overflow: hidden; }
+.rl-sheet:not([open]) { display: none; }
+.rl-sheet::backdrop { background: transparent; }
+.rl-sheet__panel { position: absolute; left: 0; right: 0; bottom: 0; margin-inline: auto; width: min(100%, var(--rl-content-max));
+  max-height: calc(100dvh - var(--rl-space-6) - env(safe-area-inset-top)); display: flex; flex-direction: column;
+  background: var(--rl-surface); border: 1px solid var(--rl-border); border-bottom: 0; border-radius: var(--rl-radius-xl) var(--rl-radius-xl) 0 0;
+  box-shadow: var(--rl-shadow-up); overflow: hidden; animation: rl-sheet-up var(--rl-dur-slow) var(--rl-ease-out) both; }
+.rl-sheet--closing { animation: rl-fade-out var(--rl-dur) var(--rl-ease-out) both; }
+.rl-sheet--closing .rl-sheet__panel { animation: rl-sheet-down var(--rl-dur) var(--rl-ease-in-out) both; }
+.rl-sheet__head { flex: none; padding: var(--rl-space-2) var(--rl-space-4) var(--rl-space-2); border-bottom: 1px solid var(--rl-border);
+  background: var(--rl-surface); }
+@supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+  :root:not([data-glass="off"]) .rl-sheet__head { background: var(--rl-glass-bg); -webkit-backdrop-filter: var(--rl-glass-filter); backdrop-filter: var(--rl-glass-filter); }
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  :root:not([data-glass="on"]) .rl-sheet__head { background: var(--rl-surface) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+}
+.rl-sheet__grab { display: block; width: 2.5rem; height: 0.3rem; margin: 0 auto var(--rl-space-1); border-radius: var(--rl-radius-pill); background: var(--rl-border-strong); opacity: 0.5; }
+.rl-sheet__bar { display: flex; align-items: center; justify-content: space-between; gap: var(--rl-space-3); }
+.rl-sheet__heading { min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: var(--rl-space-1) var(--rl-space-3); }
+.rl-sheet__status:empty { display: none; }
+.rl-sheet__title { display: flex; align-items: center; gap: var(--rl-space-2); margin: 0; font-size: var(--rl-text-lg); font-weight: var(--rl-weight-bold); line-height: 1.25; }
+.rl-sheet__title:focus { outline: none; }
+.rl-sheet__title .rl-icon { padding: 0.3rem; width: 2rem; height: 2rem; border-radius: 0.6rem; background: var(--rl-bubble); color: var(--rl-primary); }
+.rl-sheet__close { flex: none; display: inline-flex; align-items: center; justify-content: center; gap: var(--rl-space-1); min-width: var(--rl-touch); min-height: var(--rl-touch);
+  padding: 0 var(--rl-space-3); font: inherit; font-weight: var(--rl-weight-bold); color: var(--rl-text); cursor: pointer;
+  background: var(--rl-surface-2); border: 0; border-radius: var(--rl-radius-pill);
+  transition: transform var(--rl-dur) var(--rl-ease-spring); -webkit-tap-highlight-color: transparent; }
+.rl-sheet__close:active { transform: scale(0.94); }
+.rl-sheet__body { flex: 1 1 auto; min-height: 14rem; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+  padding: var(--rl-space-4) var(--rl-space-4) calc(var(--rl-space-5) + env(safe-area-inset-bottom)); }
+.rl-sheet__body .rl-card { margin: 0; padding: 0; background: none; border: 0; box-shadow: none; border-radius: 0; }   /* the sheet is the card */
+.rl-sheet:focus-visible, .rl-sheet__panel:focus-visible { outline: none; }
+@media (min-width: 42rem) {   /* wide screens: centred panel, all corners round */
+  .rl-sheet__panel { bottom: auto; top: 50%; translate: 0 -50%; max-height: min(46rem, calc(100dvh - var(--rl-space-7))); border-bottom: 1px solid var(--rl-border); border-radius: var(--rl-radius-xl); }
+  .rl-sheet__grab { display: none; }
+}
+@keyframes rl-sheet-down { to { transform: translateY(100%); } }
+@keyframes rl-fade-out { to { opacity: 0; } }
+
 /* ---------- Banner: offline / saved data. Calm, not alarming ---------- */
 .rl-banner { display: flex; align-items: center; gap: var(--rl-space-3); padding: var(--rl-space-3) var(--rl-space-4);
   font-size: var(--rl-text-sm); color: var(--rl-estimate-fg); background: var(--rl-estimate-bg); border-radius: var(--rl-radius-md); }
