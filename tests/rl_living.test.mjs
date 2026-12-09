@@ -190,6 +190,17 @@ test("groceries: the real prices.json parses, and the shape is compact", () => {
   assert.equal(deriveGroceries(raw2), null);
 });
 
+test("groceries: the collector's real shape (index null for the month still being collected) is accepted", () => {
+  const raw = json("prices.json");
+  raw.basket.national[raw.basket.national.length - 1] = null;      // what collect_prices.py writes for a partial month
+  const g = deriveGroceries(raw);
+  assert.ok(g, "a null index in the partial month must not make the whole file unreadable");
+  const b = basketChange(g);
+  assert.equal(b.partialMonth, "2026-08"); assert.equal(b.partialPct, null); assert.equal(b.toMonth, "2026-07");
+  const gap = json("prices.json"); gap.basket.national[3] = null;
+  assert.equal(deriveGroceries(gap), null, "a gap in a completed month is still refused");
+});
+
 test("groceries: the basket change leaves out the month still being collected and reports it apart", () => {
   const g = groc();
   const b = basketChange(g);
