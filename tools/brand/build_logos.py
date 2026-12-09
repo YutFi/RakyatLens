@@ -10,19 +10,20 @@ import json, math, os, sys
 OUT = os.path.join(os.path.dirname(__file__), "..", "..", "public", "brand")
 wm = json.load(sys.stdin)
 
-INK, GREY_TEXT = "#0a0a0a", "#6b6b6b"          # wordmark on light: black "Rakyat", grey "Lens" (5.3:1 on white)
-PAPER, GREY_TEXT_DARK = "#ffffff", "#a6a6a6"    # wordmark on dark
+INK, GREY_TEXT = "#14161c", "#1f4fe0"          # wordmark on light: near-black "Rakyat", blue "Lens"
+PAPER, GREY_TEXT_DARK = "#ffffff", "#8fa8ff"    # wordmark on dark
 
 # Tile: bright pearl (white to light silver) with a soft white highlight and a thin grey rim, so it also pops on dark screens.
 # "p" is the black-to-charcoal fill of the people; "t" clips the artwork to the rounded tile.
 DEFS = (
     '<defs><linearGradient id="g" x1="0.1" y1="0" x2="0.9" y2="1"><stop offset="0" stop-color="#ffffff"/>'
-    '<stop offset=".6" stop-color="#f3f3f3"/><stop offset="1" stop-color="#dcdcdc"/></linearGradient>'
+    '<stop offset=".6" stop-color="#f4f3f0"/><stop offset="1" stop-color="#e0ddd6"/></linearGradient>'
     '<radialGradient id="s" cx="0.22" cy="0" r="0.9"><stop offset="0" stop-color="#fff" stop-opacity=".9"/>'
     '<stop offset=".6" stop-color="#fff" stop-opacity="0"/></radialGradient>'
     '<clipPath id="t"><rect width="512" height="512" rx="120"/></clipPath></defs>'
 )
-FIG = "#0a0a0a"
+FIG = "#14161c"          # people: warm near-black
+ACCENT = "#1f4fe0"       # the focus star: the one accent colour
 
 
 def mark_body(small=False):
@@ -45,7 +46,7 @@ def mark_body(small=False):
     k = 30 if small else 34                                        # star reach
     star = (f"M{cx} {cy - k}Q{cx} {cy} {cx + k} {cy}Q{cx} {cy} {cx} {cy + k}"
             f"Q{cx} {cy} {cx - k} {cy}Q{cx} {cy} {cx} {cy - k}Z")
-    return out + f'<path d="{star}" fill="{FIG}"/>'
+    return out + f'<path d="{star}" fill="{ACCENT}"/>'
 
 
 def svg(vb, body, title, extra=""):

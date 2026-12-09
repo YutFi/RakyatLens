@@ -1,8 +1,9 @@
 /* RakyatLens design tokens. Plain CSS custom properties, no build step.
  * Every name starts with --rl- so it cannot clash with the original dashboard's styles.css.
- * Palette: white, black and neutral greys only, bright and airy: white pearl surfaces with crisp black type and buttons.
- * Depth comes from gloss, glass, shadow and rim light, not colour. Dark mode uses iOS-style soft charcoal, not pure black.
- * Status (live, latest, estimate, warning...) is told apart by icon, word and border style, never by colour alone.
+ * Palette (from 2026 UI colour guidance: elevated neutrals, ONE vivid accent used sparingly, layered charcoal dark mode,
+ * soft glass gradients): warm off-white and soft charcoal neutrals, a single electric "lens" blue accent, and amber and red
+ * kept only for estimate and warning status. No green. Blue is the trust and utility colour; it is not the flag.
+ * Status is always an icon, a word and an edge style as well as a colour.
  * Theme: <html data-theme="light|dark"> forces a theme; without the attribute the system setting applies.
  * Contrast is checked by tools/brand/check_contrast.mjs (run it after changing any colour here).
  * Docs: docs/STYLE_GUIDE.md
@@ -10,17 +11,19 @@
 
 :root {
   /* ---- Brand palette (raw values; use the semantic tokens below in components) ---- */
-  --rl-black: #000000;
-  --rl-ink-900: #0a0a0a;
-  --rl-ink-800: #151515;
-  --rl-ink-700: #2e2e2e;
-  --rl-grey-600: #595959;
-  --rl-grey-500: #767676;
-  --rl-grey-300: #bdbdbd;
-  --rl-grey-200: #dcdcdc;
-  --rl-grey-100: #ececec;
-  --rl-grey-50: #f4f4f4;
+  --rl-ink-950: #0b0c10;
+  --rl-ink-900: #14161c;
+  --rl-ink-700: #2a2b31;
+  --rl-grey-600: #5c606b;
+  --rl-sand-50: #f6f5f2;
+  --rl-sand-100: #eeece8;
+  --rl-sand-200: #e2dfd9;
   --rl-white: #ffffff;
+  --rl-blue-700: #1a40b8;
+  --rl-blue-600: #1f4fe0;
+  --rl-blue-500: #3b66f0;
+  --rl-blue-300: #8fa8ff;
+  --rl-blue-100: #e3eaff;
 
   /* ---- Type ---- */
   /* System fonts only: no web-font download (low bandwidth, works offline, no new CSP host). */
@@ -70,164 +73,166 @@
 
   /* ---- Semantic colours: LIGHT (default) ---- */
   color-scheme: light;
-  --rl-bg: #f7f7f7;
+  --rl-bg: #f6f5f2;
   --rl-surface: #ffffff;
-  --rl-surface-2: #efefef;          /* sunken areas, inputs, skeletons */
-  --rl-border: #dcdcdc;
-  --rl-border-strong: #767676;      /* edges of inputs: >= 3:1 so a control is findable without colour */
-  --rl-text: #0a0a0a;
-  --rl-text-2: #404040;
-  --rl-text-3: #595959;             /* hints and source lines; AA on every surface */
-  --rl-primary: #000000;            /* links, active tab, primary button */
-  --rl-primary-hover: #262626;
+  --rl-surface-2: #eeece8;          /* sunken areas, inputs, skeletons */
+  --rl-border: #e2dfd9;
+  --rl-border-strong: #78756f;      /* edges of inputs: >= 3:1 so a control is findable without colour */
+  --rl-text: #14161c;
+  --rl-text-2: #444853;
+  --rl-text-3: #5c606b;             /* hints and source lines; AA on every surface */
+  --rl-primary: #1f4fe0;            /* links, active tab, primary button: the one accent */
+  --rl-primary-hover: #1a40b8;
   --rl-on-primary: #ffffff;
-  --rl-btn-top: #3a3a3a;            /* primary button is a gradient from this down to --rl-btn-bottom */
-  --rl-btn-bottom: #000000;
-  --rl-btn-shadow: 0 6px 16px rgb(0 0 0 / 0.28), inset 0 1px 0 rgb(255 255 255 / 0.22);
-  --rl-accent: #000000;
-  --rl-bubble: rgb(0 0 0 / 0.08);   /* the active-tab bubble on the glass tab bar */
-  /* Hero: a bright pearl card (white to silver) with black text, a soft white sheen and a crisp rim. The same card
-     is used in dark mode, where it is the one bright thing on the screen. */
-  --rl-hero-bg: #f0f0f0;            /* middle of the hero gradient */
-  --rl-hero-top: #dedede;           /* darkest part of the hero gradient (bottom-right): worst case for black text */
-  --rl-hero-fill: radial-gradient(60% 70% at 100% -5%, rgb(255 255 255 / 0.9), transparent 70%),
-                  linear-gradient(155deg, #ffffff 0%, #f0f0f0 55%, #dedede 100%);
-  --rl-hero-text: #0a0a0a;
-  --rl-hero-accent: #000000;
-  --rl-hero-rim: inset 0 1px 0 #ffffff, inset 0 0 0 1px rgb(0 0 0 / 0.08);
-  --rl-pill-edge: rgb(0 0 0 / 0.12);
-  --rl-focus: #000000;              /* focus ring; white in dark mode and on the hero card */
-  --rl-shadow: 0 1px 2px rgb(0 0 0 / 0.05), 0 8px 24px rgb(0 0 0 / 0.08);
-  --rl-shadow-lift: 0 2px 4px rgb(0 0 0 / 0.06), 0 16px 40px rgb(0 0 0 / 0.16);
-  --rl-shadow-up: 0 8px 32px rgb(0 0 0 / 0.18);
-  --rl-scrim: rgb(0 0 0 / 0.45);
+  --rl-btn-top: #3b66f0;            /* primary button is a gradient from this down to --rl-btn-bottom */
+  --rl-btn-bottom: #1f4fe0;
+  --rl-btn-shadow: 0 8px 20px rgb(31 79 224 / 0.30), inset 0 1px 0 rgb(255 255 255 / 0.45);
+  --rl-accent: #1f4fe0;
+  --rl-bubble: rgb(31 79 224 / 0.10);   /* the active-tab bubble on the glass tab bar */
+  --rl-hero-bg: #1f4fe0;            /* middle of the hero gradient: the colour contrast is judged on */
+  --rl-hero-top: #264fdb;           /* lightest part of the hero gradient (top-left) */
+  /* Hero: a bright blue gradient with a soft white sheen top-right and a faint one bottom-left. */
+  --rl-hero-fill: radial-gradient(55% 65% at 100% -5%, rgb(255 255 255 / 0.08), transparent 70%),
+                  radial-gradient(60% 70% at 0% 100%, rgb(255 255 255 / 0.05), transparent 70%),
+                  linear-gradient(155deg, #264fdb 0%, #1f4fe0 50%, #1a40b8 100%);
+  --rl-hero-text: #ffffff;
+  --rl-hero-accent: #ffffff;
+  --rl-hero-rim: inset 0 1px 0 rgb(255 255 255 / 0.4), inset 0 0 0 1px rgb(255 255 255 / 0.14);
+  --rl-pill-edge: rgb(255 255 255 / 0.24);
+  --rl-focus: #1f4fe0;              /* focus ring; white on the hero card, light blue in dark mode */
+  --rl-shadow: 0 1px 2px rgb(20 22 28 / 0.05), 0 8px 24px rgb(20 22 28 / 0.08);
+  --rl-shadow-lift: 0 2px 4px rgb(20 22 28 / 0.06), 0 16px 40px rgb(31 79 224 / 0.22);
+  --rl-shadow-up: 0 8px 32px rgb(20 22 28 / 0.16);
+  --rl-scrim: rgb(11 12 16 / 0.45);
 
   /* Gloss: a soft white highlight on the top half of a surface, like glass catching light. Decorative only. */
-  --rl-gloss-hero: linear-gradient(180deg, rgb(255 255 255 / 0.6), rgb(255 255 255 / 0) 50%);
+  --rl-gloss-hero: linear-gradient(180deg, rgb(255 255 255 / 0.10), rgb(255 255 255 / 0) 48%);
   --rl-gloss-card: linear-gradient(180deg, rgb(255 255 255 / 0.9), rgb(255 255 255 / 0) 50%);
 
   /* Glass (frosted surfaces). Used only through .rl-glass in components.css, which falls back to opaque. */
   --rl-glass-bg: rgb(255 255 255 / 0.66);
   --rl-glass-edge: rgb(255 255 255 / 0.9);
-  --rl-glass-shine: inset 0 1px 0 rgb(255 255 255 / 0.95), inset 0 -1px 0 rgb(0 0 0 / 0.05);
-  --rl-glass-filter: saturate(160%) blur(28px);
-  /* Glass on the pearl hero card (a chip over it): a faint dark tint. */
-  --rl-glass-on-color: rgb(0 0 0 / 0.06);
-  /* A soft grey glow behind the page, so the glass has something to blur. */
-  --rl-glow: radial-gradient(46rem 28rem at 94% -10%, rgb(0 0 0 / 0.10), transparent 62%),
+  --rl-glass-shine: inset 0 1px 0 rgb(255 255 255 / 0.95), inset 0 -1px 0 rgb(20 22 28 / 0.05);
+  --rl-glass-filter: saturate(180%) blur(28px);
+  /* Glass on the blue hero card (a chip over it): white tint. */
+  --rl-glass-on-color: rgb(255 255 255 / 0.18);
+  /* A soft pastel glow behind the page, so the glass has something to blur (blue and warm sand, both faint). */
+  --rl-glow: radial-gradient(46rem 28rem at 94% -10%, rgb(59 102 240 / 0.16), transparent 62%),
              radial-gradient(40rem 26rem at -14% 2%, rgb(255 255 255 / 0.9), transparent 62%),
-             radial-gradient(32rem 22rem at 58% 22%, rgb(0 0 0 / 0.05), transparent 62%);
+             radial-gradient(32rem 22rem at 58% 22%, rgb(59 102 240 / 0.07), transparent 62%);
 
-  /* Data status chips (states in docs/AUDIT.md 5.4). Always an icon and a word, and a border style that differs
-     per state (see components.css), so no state relies on colour. */
-  --rl-live-bg: #000000;          --rl-live-fg: #ffffff;
-  --rl-latest-bg: #e4e4e4;        --rl-latest-fg: #0a0a0a;
-  --rl-historical-bg: #f0f0f0;    --rl-historical-fg: #404040;
-  --rl-estimate-bg: #ffffff;      --rl-estimate-fg: #0a0a0a;
-  --rl-warning-bg: #ffffff;       --rl-warning-fg: #000000;
-  --rl-unavailable-bg: transparent; --rl-unavailable-fg: #595959;
+  /* Data status chips (states in docs/AUDIT.md 5.4). Always an icon, a word and a different edge style
+     (see components.css), so no state relies on colour alone. */
+  --rl-live-bg: #1f4fe0;          --rl-live-fg: #ffffff;
+  --rl-latest-bg: #e3eaff;        --rl-latest-fg: #1a3a9e;
+  --rl-historical-bg: #eeece8;    --rl-historical-fg: #444853;
+  --rl-estimate-bg: #fff1c9;      --rl-estimate-fg: #5c3d00;
+  --rl-warning-bg: #ffe3e3;       --rl-warning-fg: #9c1017;
+  --rl-unavailable-bg: transparent; --rl-unavailable-fg: #5c606b;
 }
 
 /* ---- DARK: system preference, unless the user forced light ---- */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
-    --rl-bg: #111112;
-    --rl-surface: #1c1c1e;
-    --rl-surface-2: #2c2c2e;
-    --rl-border: #3a3a3c;
-    --rl-border-strong: #8e8e93;
-    --rl-text: #ffffff;
-    --rl-text-2: #c7c7cc;
-    --rl-text-3: #a1a1a6;
-    --rl-primary: #ffffff;
-    --rl-primary-hover: #d9d9d9;
-    --rl-on-primary: #000000;
-    --rl-btn-top: #ffffff;
-    --rl-btn-bottom: #cfcfcf;
-    --rl-btn-shadow: 0 6px 16px rgb(0 0 0 / 0.6), inset 0 1px 0 rgb(255 255 255 / 0.7);
-    --rl-accent: #ffffff;
-    --rl-bubble: rgb(255 255 255 / 0.16);
-    --rl-hero-bg: #f0f0f0;
-    --rl-hero-top: #dedede;
-    --rl-hero-fill: radial-gradient(60% 70% at 100% -5%, rgb(255 255 255 / 0.9), transparent 70%),
-                    linear-gradient(155deg, #ffffff 0%, #f0f0f0 55%, #dedede 100%);
-    --rl-hero-text: #0a0a0a;
-    --rl-hero-accent: #000000;
-    --rl-gloss-hero: linear-gradient(180deg, rgb(255 255 255 / 0.6), rgb(255 255 255 / 0) 50%);
-    --rl-glass-on-color: rgb(0 0 0 / 0.06);
-    --rl-hero-rim: inset 0 1px 0 #ffffff, inset 0 0 0 1px rgb(0 0 0 / 0.08);
-    --rl-pill-edge: rgb(0 0 0 / 0.12);
-    --rl-focus: #ffffff;
-    --rl-shadow: 0 1px 2px rgb(0 0 0 / 0.6), 0 8px 24px rgb(0 0 0 / 0.5);
-    --rl-shadow-lift: 0 2px 4px rgb(0 0 0 / 0.6), 0 16px 40px rgb(0 0 0 / 0.6);
-    --rl-shadow-up: 0 8px 32px rgb(0 0 0 / 0.7);
-    --rl-scrim: rgb(0 0 0 / 0.66);
-    --rl-gloss-card: linear-gradient(180deg, rgb(255 255 255 / 0.08), rgb(255 255 255 / 0) 50%);
-    --rl-glass-bg: rgb(44 44 46 / 0.62);
+    --rl-bg: #121214;
+    --rl-surface: #1c1d21;
+    --rl-surface-2: #2a2b31;
+    --rl-border: #34363d;
+    --rl-border-strong: #868a95;
+    --rl-text: #f5f6f8;
+    --rl-text-2: #c4c7d0;
+    --rl-text-3: #9a9ea9;
+    --rl-primary: #8fa8ff;
+    --rl-primary-hover: #b3c3ff;
+    --rl-on-primary: #0b1233;
+    --rl-btn-top: #b3c3ff;
+    --rl-btn-bottom: #8fa8ff;
+    --rl-btn-shadow: 0 6px 16px rgb(0 0 0 / 0.5), inset 0 1px 0 rgb(255 255 255 / 0.6);
+    --rl-accent: #8fa8ff;
+    --rl-bubble: rgb(143 168 255 / 0.18);
+    --rl-hero-bg: #1f4fe0;
+    --rl-hero-top: #264fdb;
+    --rl-hero-fill: radial-gradient(55% 65% at 100% -5%, rgb(255 255 255 / 0.08), transparent 70%),
+                    radial-gradient(60% 70% at 0% 100%, rgb(255 255 255 / 0.05), transparent 70%),
+                    linear-gradient(155deg, #264fdb 0%, #1f4fe0 50%, #1a40b8 100%);
+    --rl-hero-text: #ffffff;
+    --rl-hero-accent: #ffffff;
+    --rl-hero-rim: inset 0 1px 0 rgb(255 255 255 / 0.4), inset 0 0 0 1px rgb(255 255 255 / 0.14);
+    --rl-pill-edge: rgb(255 255 255 / 0.24);
+    --rl-focus: #b3c3ff;
+    --rl-shadow: 0 1px 2px rgb(0 0 0 / 0.5), 0 8px 24px rgb(0 0 0 / 0.4);
+    --rl-shadow-lift: 0 2px 4px rgb(0 0 0 / 0.5), 0 16px 40px rgb(0 0 0 / 0.5);
+    --rl-shadow-up: 0 8px 32px rgb(0 0 0 / 0.6);
+    --rl-scrim: rgb(0 0 0 / 0.62);
+    --rl-gloss-hero: linear-gradient(180deg, rgb(255 255 255 / 0.10), rgb(255 255 255 / 0) 48%);
+    --rl-glass-on-color: rgb(255 255 255 / 0.18);
+    --rl-gloss-card: linear-gradient(180deg, rgb(255 255 255 / 0.07), rgb(255 255 255 / 0) 50%);
+    --rl-glass-bg: rgb(36 37 42 / 0.62);
     --rl-glass-edge: rgb(255 255 255 / 0.16);
-    --rl-glass-shine: inset 0 1px 0 rgb(255 255 255 / 0.2), inset 0 -1px 0 rgb(0 0 0 / 0.4);
-    --rl-glass-filter: saturate(150%) blur(30px);
-    --rl-glow: radial-gradient(46rem 28rem at 94% -10%, rgb(255 255 255 / 0.14), transparent 62%),
-               radial-gradient(40rem 26rem at -14% 2%, rgb(255 255 255 / 0.06), transparent 62%),
-               radial-gradient(32rem 22rem at 58% 22%, rgb(255 255 255 / 0.05), transparent 62%);
-    --rl-live-bg: #ffffff;          --rl-live-fg: #000000;
-    --rl-latest-bg: #38383a;        --rl-latest-fg: #ffffff;
-    --rl-historical-bg: #2c2c2e;    --rl-historical-fg: #c7c7cc;
-    --rl-estimate-bg: #1c1c1e;      --rl-estimate-fg: #ffffff;
-    --rl-warning-bg: #1c1c1e;       --rl-warning-fg: #ffffff;
-    --rl-unavailable-fg: #a1a1a6;
+    --rl-glass-shine: inset 0 1px 0 rgb(255 255 255 / 0.18), inset 0 -1px 0 rgb(0 0 0 / 0.4);
+    --rl-glass-filter: saturate(170%) blur(30px);
+    --rl-glow: radial-gradient(46rem 28rem at 94% -10%, rgb(59 102 240 / 0.28), transparent 62%),
+               radial-gradient(40rem 26rem at -14% 2%, rgb(255 255 255 / 0.05), transparent 62%),
+               radial-gradient(32rem 22rem at 58% 22%, rgb(59 102 240 / 0.10), transparent 62%);
+    --rl-live-bg: #8fa8ff;          --rl-live-fg: #0b1233;
+    --rl-latest-bg: #1f2a5c;        --rl-latest-fg: #c9d5ff;
+    --rl-historical-bg: #2a2b31;    --rl-historical-fg: #c4c7d0;
+    --rl-estimate-bg: #3d3000;      --rl-estimate-fg: #ffe08a;
+    --rl-warning-bg: #4a1519;       --rl-warning-fg: #ffb9bd;
+    --rl-unavailable-fg: #9a9ea9;
   }
 }
 
 /* ---- DARK: user forced dark (must repeat the block above; CSS cannot share it) ---- */
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --rl-bg: #111112;
-  --rl-surface: #1c1c1e;
-  --rl-surface-2: #2c2c2e;
-  --rl-border: #3a3a3c;
-  --rl-border-strong: #8e8e93;
-  --rl-text: #ffffff;
-  --rl-text-2: #c7c7cc;
-  --rl-text-3: #a1a1a6;
-  --rl-primary: #ffffff;
-  --rl-primary-hover: #d9d9d9;
-  --rl-on-primary: #000000;
-  --rl-btn-top: #ffffff;
-  --rl-btn-bottom: #cfcfcf;
-  --rl-btn-shadow: 0 6px 16px rgb(0 0 0 / 0.6), inset 0 1px 0 rgb(255 255 255 / 0.7);
-  --rl-accent: #ffffff;
-  --rl-bubble: rgb(255 255 255 / 0.16);
-  --rl-hero-bg: #f0f0f0;
-  --rl-hero-top: #dedede;
-  --rl-hero-fill: radial-gradient(60% 70% at 100% -5%, rgb(255 255 255 / 0.9), transparent 70%),
-                  linear-gradient(155deg, #ffffff 0%, #f0f0f0 55%, #dedede 100%);
-  --rl-hero-text: #0a0a0a;
-  --rl-hero-accent: #000000;
-  --rl-gloss-hero: linear-gradient(180deg, rgb(255 255 255 / 0.6), rgb(255 255 255 / 0) 50%);
-  --rl-glass-on-color: rgb(0 0 0 / 0.06);
-  --rl-hero-rim: inset 0 1px 0 #ffffff, inset 0 0 0 1px rgb(0 0 0 / 0.08);
-  --rl-pill-edge: rgb(0 0 0 / 0.12);
-  --rl-focus: #ffffff;
-  --rl-shadow: 0 1px 2px rgb(0 0 0 / 0.6), 0 8px 24px rgb(0 0 0 / 0.5);
-  --rl-shadow-lift: 0 2px 4px rgb(0 0 0 / 0.6), 0 16px 40px rgb(0 0 0 / 0.6);
-  --rl-shadow-up: 0 8px 32px rgb(0 0 0 / 0.7);
-  --rl-scrim: rgb(0 0 0 / 0.66);
-  --rl-gloss-card: linear-gradient(180deg, rgb(255 255 255 / 0.08), rgb(255 255 255 / 0) 50%);
-  --rl-glass-bg: rgb(44 44 46 / 0.62);
+  --rl-bg: #121214;
+  --rl-surface: #1c1d21;
+  --rl-surface-2: #2a2b31;
+  --rl-border: #34363d;
+  --rl-border-strong: #868a95;
+  --rl-text: #f5f6f8;
+  --rl-text-2: #c4c7d0;
+  --rl-text-3: #9a9ea9;
+  --rl-primary: #8fa8ff;
+  --rl-primary-hover: #b3c3ff;
+  --rl-on-primary: #0b1233;
+  --rl-btn-top: #b3c3ff;
+  --rl-btn-bottom: #8fa8ff;
+  --rl-btn-shadow: 0 6px 16px rgb(0 0 0 / 0.5), inset 0 1px 0 rgb(255 255 255 / 0.6);
+  --rl-accent: #8fa8ff;
+  --rl-bubble: rgb(143 168 255 / 0.18);
+  --rl-hero-bg: #1f4fe0;
+  --rl-hero-top: #264fdb;
+  --rl-hero-fill: radial-gradient(55% 65% at 100% -5%, rgb(255 255 255 / 0.08), transparent 70%),
+                  radial-gradient(60% 70% at 0% 100%, rgb(255 255 255 / 0.05), transparent 70%),
+                  linear-gradient(155deg, #264fdb 0%, #1f4fe0 50%, #1a40b8 100%);
+  --rl-hero-text: #ffffff;
+  --rl-hero-accent: #ffffff;
+  --rl-hero-rim: inset 0 1px 0 rgb(255 255 255 / 0.4), inset 0 0 0 1px rgb(255 255 255 / 0.14);
+  --rl-pill-edge: rgb(255 255 255 / 0.24);
+  --rl-focus: #b3c3ff;
+  --rl-shadow: 0 1px 2px rgb(0 0 0 / 0.5), 0 8px 24px rgb(0 0 0 / 0.4);
+  --rl-shadow-lift: 0 2px 4px rgb(0 0 0 / 0.5), 0 16px 40px rgb(0 0 0 / 0.5);
+  --rl-shadow-up: 0 8px 32px rgb(0 0 0 / 0.6);
+  --rl-scrim: rgb(0 0 0 / 0.62);
+  --rl-gloss-hero: linear-gradient(180deg, rgb(255 255 255 / 0.10), rgb(255 255 255 / 0) 48%);
+  --rl-glass-on-color: rgb(255 255 255 / 0.18);
+  --rl-gloss-card: linear-gradient(180deg, rgb(255 255 255 / 0.07), rgb(255 255 255 / 0) 50%);
+  --rl-glass-bg: rgb(36 37 42 / 0.62);
   --rl-glass-edge: rgb(255 255 255 / 0.16);
-  --rl-glass-shine: inset 0 1px 0 rgb(255 255 255 / 0.2), inset 0 -1px 0 rgb(0 0 0 / 0.4);
-  --rl-glass-filter: saturate(150%) blur(30px);
-  --rl-glow: radial-gradient(46rem 28rem at 94% -10%, rgb(255 255 255 / 0.14), transparent 62%),
-             radial-gradient(40rem 26rem at -14% 2%, rgb(255 255 255 / 0.06), transparent 62%),
-             radial-gradient(32rem 22rem at 58% 22%, rgb(255 255 255 / 0.05), transparent 62%);
-  --rl-live-bg: #ffffff;          --rl-live-fg: #000000;
-  --rl-latest-bg: #38383a;        --rl-latest-fg: #ffffff;
-  --rl-historical-bg: #2c2c2e;    --rl-historical-fg: #c7c7cc;
-  --rl-estimate-bg: #1c1c1e;      --rl-estimate-fg: #ffffff;
-  --rl-warning-bg: #1c1c1e;       --rl-warning-fg: #ffffff;
-  --rl-unavailable-fg: #a1a1a6;
+  --rl-glass-shine: inset 0 1px 0 rgb(255 255 255 / 0.18), inset 0 -1px 0 rgb(0 0 0 / 0.4);
+  --rl-glass-filter: saturate(170%) blur(30px);
+  --rl-glow: radial-gradient(46rem 28rem at 94% -10%, rgb(59 102 240 / 0.28), transparent 62%),
+             radial-gradient(40rem 26rem at -14% 2%, rgb(255 255 255 / 0.05), transparent 62%),
+             radial-gradient(32rem 22rem at 58% 22%, rgb(59 102 240 / 0.10), transparent 62%);
+  --rl-live-bg: #8fa8ff;          --rl-live-fg: #0b1233;
+  --rl-latest-bg: #1f2a5c;        --rl-latest-fg: #c9d5ff;
+  --rl-historical-bg: #2a2b31;    --rl-historical-fg: #c4c7d0;
+  --rl-estimate-bg: #3d3000;      --rl-estimate-fg: #ffe08a;
+  --rl-warning-bg: #4a1519;       --rl-warning-fg: #ffb9bd;
+  --rl-unavailable-fg: #9a9ea9;
 }
 
 /* ---- Reduced motion: keep every state change, drop the movement ---- */

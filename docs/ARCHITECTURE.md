@@ -109,4 +109,4 @@ Upstream limits (not verified here): data.gov.my 4 requests per minute per API f
 
 ## 9. Testing
 
-Inherited: 27 Node tests and 98 pytest tests, plus CI checks for syntax, minify drift and service-worker version bump. Added in Stage 2: `node tools/brand/check_contrast.mjs` (150 colour-pair checks across light and dark). Planned: unit tests for calculators and the data contract, an i18n key-parity check, an accessibility pass and Lighthouse on Linux Chromium (the original gate hard-codes a macOS path).
+Inherited: 27 Node tests and 98 pytest tests, plus CI checks for syntax, minify drift and service-worker version bump. Added in Stage 2: `node tools/brand/check_contrast.mjs` (152 colour-pair checks across light and dark). Planned: unit tests for calculators and the data contract, an i18n key-parity check, an accessibility pass and Lighthouse on Linux Chromium (the original gate hard-codes a macOS path).

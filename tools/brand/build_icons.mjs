@@ -32,13 +32,13 @@ for (const j of jobs) {
 // Social card 1200x630 (Open Graph / link previews).
 const mark = svg("logo-mark.svg").replace("<svg ", '<svg width="200" height="200" ');
 const page = await browser.newPage({ viewport: { width: 1200, height: 630 } });
-await page.setContent(`<body style="margin:0;width:1200px;height:630px;background:linear-gradient(155deg,#ffffff 0%,#f3f3f3 60%,#e2e2e2 100%);color:#0a0a0a;font-family:Inter,system-ui,sans-serif;position:relative;overflow:hidden">
+await page.setContent(`<body style="margin:0;width:1200px;height:630px;background:linear-gradient(155deg,#ffffff 0%,#f6f5f2 60%,#e6e3dd 100%);color:#14161c;font-family:Inter,system-ui,sans-serif;position:relative;overflow:hidden">
   <div style="position:absolute;right:-200px;top:-260px;width:820px;height:820px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,255,255,1),transparent)"></div>
-  <div style="position:absolute;right:-260px;bottom:-380px;width:900px;height:900px;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.08),transparent)"></div>
+  <div style="position:absolute;right:-260px;bottom:-380px;width:900px;height:900px;border-radius:50%;background:radial-gradient(closest-side,rgba(59,102,240,.16),transparent)"></div>
   <div style="position:absolute;left:96px;top:120px;filter:drop-shadow(0 14px 28px rgba(0,0,0,.18))">${mark}</div>
-  <div style="position:absolute;left:96px;top:370px;font-size:96px;font-weight:700;letter-spacing:-2px">Rakyat<span style="color:#6b6b6b;font-weight:500">Lens</span></div>
-  <div style="position:absolute;left:100px;top:490px;font-size:44px;font-weight:500;color:#262626">Malaysia, Made Useful.</div>
-  <div style="position:absolute;left:100px;top:566px;font-size:24px;color:#595959">Independent. Not a government service.</div></body>`);
+  <div style="position:absolute;left:96px;top:370px;font-size:96px;font-weight:700;letter-spacing:-2px">Rakyat<span style="color:#1f4fe0;font-weight:700">Lens</span></div>
+  <div style="position:absolute;left:100px;top:490px;font-size:44px;font-weight:500;color:#2a2b31">Malaysia, Made Useful.</div>
+  <div style="position:absolute;left:100px;top:566px;font-size:24px;color:#5c606b">Independent. Not a government service.</div></body>`);
 await page.screenshot({ path: join(dir, "og-image.png") });
 await browser.close();
 console.log("icons written to", dir);

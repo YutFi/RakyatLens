@@ -7,8 +7,8 @@ released version yet; everything is under Unreleased until the first deployment.
 
 ### Added (Stage 2B: identity, design system, docs)
 
-- Brand: RakyatLens mark (a ring of eight people around an open lens with a focus star, black on a bright pearl-white rounded tile), horizontal logo in light and dark variants, favicon, app icons (192, 512, maskable 512, Apple touch 180, favicon 32), and a 1200 x 630 social card, all under `public/brand/`. Tagline "Malaysia, Made Useful."; the logo is original and uses no government symbols or the original site's branding.
-- Design tokens (`public/rl/tokens.css`): a bright white, black and grey palette (no hue) on near-white and soft-charcoal surfaces, with a pearl-white hero card; layered glass and gloss; large radii; rounded heavy numerals; system-font type scale; spacing, radii and 48 px touch size; light, dark and system themes; frosted-glass tokens; motion tokens with reduced-motion overrides; status colours for live, latest, historical, estimate, warning and unavailable.
+- Brand: RakyatLens mark (a ring of eight people around an open lens with a blue focus star, on a bright pearl rounded tile), horizontal logo in light and dark variants, favicon, app icons (192, 512, maskable 512, Apple touch 180, favicon 32), and a 1200 x 630 social card, all under `public/brand/`. Tagline "Malaysia, Made Useful."; the logo is original and uses no government symbols or the original site's branding.
+- Design tokens (`public/rl/tokens.css`): warm off-white and soft-charcoal neutrals with one electric blue accent and a blue hero card; layered glass and gloss; large radii; rounded heavy numerals; system-font type scale; spacing, radii and 48 px touch size; light, dark and system themes; frosted-glass tokens; motion tokens with reduced-motion overrides; status colours for live, latest, historical, estimate, warning and unavailable.
 - Shared components (`public/rl/components.css`): glass surface with opaque fallback, cards, hero card, stat, buttons, EN/BM and theme segmented control, status chips, search field, tab bar, offline banner, skeleton, and four small animations.
 - Self-hosted Lucide icon subset (`public/rl/icons.svg`, 43 icons, ISC licence in `public/rl/LUCIDE-LICENSE`).
 - Live style guide (`public/rl/styleguide.html`) with working language, theme and "Simple look" switches.
@@ -17,9 +17,9 @@ released version yet; everything is under Unreleased until the first deployment.
 
 ### Changed
 
-- Palette revised after owner feedback: from navy/teal/emerald, to flag-colour blue, yellow and red, to electric blue, indigo, coral and yellow, and finally to black and white only, kept bright after the owner said the first black version looked gloomy. Status chips now differ by icon, word and edge style instead of colour.
+- Palette revised after owner feedback: from navy/teal/emerald, to flag-colour blue, yellow and red, to electric blue, indigo, coral and yellow, then to black and white (the owner's request), which the owner found gloomy; finally neutrals plus one electric blue accent, chosen from 2026 UI colour guidance at the owner's request. Status chips now differ by icon, word and edge style instead of colour.
 - Look revised twice after owner feedback ("looks old"): larger radii, floating glass tab bar with an active bubble, layered shadows, aurora background, gradient hero card with glass chips, glossy primary buttons, rounded heavy numerals, springy press feedback.
-- Logo redesigned twice after owner feedback: from a generic magnifier, to an "R" whose bowl is a lens, to a faceless person holding a magnifying glass, to a cute round-faced character with a magnified eye, to a person with an aperture-lens head, and now a ring of people around an open lens on a black tile, inspired by a reference picture the owner shared (all the owner's requests).
+- Logo redesigned twice after owner feedback: from a generic magnifier, to an "R" whose bowl is a lens, to a faceless person holding a magnifying glass, to a cute round-faced character with a magnified eye, to a person with an aperture-lens head, and now a ring of people around an open lens on a pearl tile with a blue star, inspired by a reference picture the owner shared (all the owner's requests).
 
 ### Notes
 

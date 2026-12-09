@@ -96,7 +96,7 @@ a { color: var(--rl-primary); text-underline-offset: 0.2em; }
 .rl-card__title .rl-icon { padding: 0.3rem; width: 1.9rem; height: 1.9rem; border-radius: 0.6rem;
   background: var(--rl-bubble); color: var(--rl-primary); }   /* small tinted icon tile, like an iOS settings row */
 
-/* The pearl-white "answer of the day" card on Home. One per screen. Bright gradient, glossy highlight, glass chips. */
+/* The blue "answer of the day" card on Home. One per screen. Bright gradient, glossy highlight, glass chips. */
 .rl-hero {
   position: relative; overflow: hidden; isolation: isolate;
   color: var(--rl-hero-text);
@@ -112,7 +112,7 @@ a { color: var(--rl-primary); text-underline-offset: 0.2em; }
 .rl-hero .rl-card__title { color: inherit; }
 .rl-hero .rl-card__title .rl-icon { background: var(--rl-glass-on-color); color: var(--rl-hero-text); }
 .rl-hero a, .rl-hero .rl-stat__source { color: var(--rl-hero-text); }
-.rl-hero :focus-visible { outline-color: var(--rl-hero-accent); }   /* keep the ring black on the pearl card */
+.rl-hero :focus-visible { outline-color: var(--rl-hero-accent); }   /* white ring: the blue ring is too dark on the blue card */
 /* Glass chip on a coloured card: translucent white, blur only if supported. */
 .rl-pill { display: inline-flex; align-items: center; gap: var(--rl-space-1); padding: 0.3em 0.8em; font-size: var(--rl-text-xs);
   font-weight: var(--rl-weight-bold); color: inherit; background: var(--rl-glass-on-color);
@@ -182,8 +182,8 @@ a { color: var(--rl-primary); text-underline-offset: 0.2em; }
 }
 .rl-chip .rl-icon { width: 0.95rem; height: 0.95rem; }
 /* Each state has its own border style as well as an icon and a word, so none relies on colour. */
-.rl-chip--live { background: var(--rl-live-bg); color: var(--rl-live-fg); border: 1px solid var(--rl-live-bg); }          /* filled */
-.rl-chip--latest { background: var(--rl-latest-bg); color: var(--rl-latest-fg); border: 1px solid transparent; }         /* soft grey, no edge */
+.rl-chip--live { background: var(--rl-live-bg); color: var(--rl-live-fg); border: 1px solid var(--rl-live-bg); }          /* filled accent */
+.rl-chip--latest { background: var(--rl-latest-bg); color: var(--rl-latest-fg); border: 1px solid transparent; }         /* soft tint, no edge */
 .rl-chip--historical { background: var(--rl-historical-bg); color: var(--rl-historical-fg); border: 1px solid var(--rl-border-strong); }  /* thin edge */
 .rl-chip--estimate { background: var(--rl-estimate-bg); color: var(--rl-estimate-fg); border: 1.5px dashed currentColor; }   /* dashed = approximate */
 .rl-chip--warning { background: var(--rl-warning-bg); color: var(--rl-warning-fg); border: 2px solid currentColor; font-weight: var(--rl-weight-bold); }  /* heavy edge */
