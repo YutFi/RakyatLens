@@ -96,7 +96,7 @@ a { color: var(--rl-primary); text-underline-offset: 0.2em; }
 .rl-card__title .rl-icon { padding: 0.3rem; width: 1.9rem; height: 1.9rem; border-radius: 0.6rem;
   background: var(--rl-bubble); color: var(--rl-primary); }   /* small tinted icon tile, like an iOS settings row */
 
-/* The black "answer of the day" card on Home. One per screen. Deep gradient, warm glow, glossy highlight, glass chips. */
+/* The pearl-white "answer of the day" card on Home. One per screen. Bright gradient, glossy highlight, glass chips. */
 .rl-hero {
   position: relative; overflow: hidden; isolation: isolate;
   color: var(--rl-hero-text);
@@ -107,16 +107,16 @@ a { color: var(--rl-primary); text-underline-offset: 0.2em; }
 }
 .rl-hero::after {   /* thin light rim: the glass edge */
   content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.4), inset 0 0 0 1px rgb(255 255 255 / 0.12);
+  box-shadow: var(--rl-hero-rim);
 }
 .rl-hero .rl-card__title { color: inherit; }
 .rl-hero .rl-card__title .rl-icon { background: var(--rl-glass-on-color); color: var(--rl-hero-text); }
 .rl-hero a, .rl-hero .rl-stat__source { color: var(--rl-hero-text); }
-.rl-hero :focus-visible { outline-color: var(--rl-hero-accent); }   /* the blue ring is too dark on the blue card */
+.rl-hero :focus-visible { outline-color: var(--rl-hero-accent); }   /* keep the ring black on the pearl card */
 /* Glass chip on a coloured card: translucent white, blur only if supported. */
 .rl-pill { display: inline-flex; align-items: center; gap: var(--rl-space-1); padding: 0.3em 0.8em; font-size: var(--rl-text-xs);
   font-weight: var(--rl-weight-bold); color: inherit; background: var(--rl-glass-on-color);
-  border: 1px solid rgb(255 255 255 / 0.22); border-radius: var(--rl-radius-pill); }
+  border: 1px solid var(--rl-pill-edge); border-radius: var(--rl-radius-pill); }
 @supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
   :root:not([data-glass="off"]) .rl-pill { -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
 }

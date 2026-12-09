@@ -11,34 +11,34 @@ Modern, calm and layered, in the spirit of recent iPhone interfaces: translucent
 shapes, deep soft shadows, a luminous colour gradient on the one hero card, large bold titles, rounded numerals, and short springy motion.
 It must read as a consumer app, not a statistics site. The owner's rules: user friendly, not over-complicated, not redundant.
 In practice: one idea per card, one primary action per screen, no repeated numbers, no decoration that does not help.
-Colour is black, white and neutral grey only (see section 3): the interface gets its depth from gloss, glass and shadow, not hue.
+Colour is white, black and neutral grey only (see section 3), kept bright and airy: the interface gets its depth from gloss, glass and shadow, not hue.
 
 ## 2. Logo
 
 **The mark is a ring of people around an open lens.** Eight identical busts (a round head above a domed pair of shoulders) stand in a circle, heads outward. Their flat
 bases face the centre and together cut an eight-sided iris opening, so the circle of "Rakyat" (the people) forms the "Lens". A four-point star (the focus point, "the useful insight") sits in the
-opening. The mark is white on a glossy black rounded tile (grey-to-black gradient, a soft highlight top-left, a thin light rim). The favicon uses six larger figures so it survives at 16 to 32 px.
-The idea (people around a lens opening, on a dark rounded tile) came from a reference picture the owner shared; the drawing is original geometry, not a copy of that artwork. It uses no government
-emblem, no flag elements, no real person or existing mascot, and nothing from the original site. The figures have no face, hair, gender or skin colour. The wordmark is "Rakyat" in black (white on
-dark) plus "Lens" in grey `#6b6b6b` (`#a6a6a6` on dark), Inter SemiBold drawn as outlines. Earlier versions (cute character, aperture-head person, blue palette) are in the git history
-(commits `1b4e11c`, `ff3f958`) if they are wanted back.
+opening. The mark is black on a bright pearl-white rounded tile (white to light silver, a soft highlight top-left, a thin grey rim), which also stands out on dark screens. The favicon uses six
+larger figures so it survives at 16 to 32 px. The idea (people around a lens opening, on a rounded tile) came from a reference picture the owner shared; the drawing is original geometry, not a
+copy of that artwork. It uses no government emblem, no flag elements, no real person or existing mascot, and nothing from the original site. The figures have no face, hair, gender or skin colour.
+The wordmark is "Rakyat" in black (white on dark) plus "Lens" in grey `#6b6b6b` (`#a6a6a6` on dark), Inter SemiBold drawn as outlines. Earlier versions (cute character, aperture-head person,
+blue palette, a black tile that the owner found gloomy) are in the git history (commits `1b4e11c`, `ff3f958`, `071545a`) if they are wanted back.
 
 
 ## 3. Colour
 
 | Role | Light | Dark |
 |---|---|---|
-| Page background `--rl-bg` | soft grey `#f4f4f4` | pure black `#000000` |
-| Card surface `--rl-surface` | white `#ffffff` | `#121212` |
-| Sunken / input `--rl-surface-2` | `#ececec` | `#1c1c1c` |
-| Text `--rl-text` | near-black `#0a0a0a` | `#f5f5f5` |
-| Secondary / hint text | `#404040` / `#595959` | `#bdbdbd` / `#9a9a9a` |
+| Page background `--rl-bg` | near-white `#f7f7f7` | soft charcoal `#111112` |
+| Card surface `--rl-surface` | white `#ffffff` | `#1c1c1e` |
+| Sunken / input `--rl-surface-2` | `#efefef` | `#2c2c2e` |
+| Text `--rl-text` | near-black `#0a0a0a` | white `#ffffff` |
+| Secondary / hint text | `#404040` / `#595959` | `#c7c7cc` / `#a1a1a6` |
 | Primary (links, active tab) | black `#000000` | white `#ffffff` |
 | Primary button | gradient `#3a3a3a` to `#000000`, white text | `#ffffff` to `#cfcfcf`, black text |
-| Hero card | glossy black gradient `#2e2e2e` to `#000000` with soft white sheens | `#3a3a3a` to `#141414` |
-| Accent | none: emphasis comes from weight, size and the filled black chip | same, in white |
+| Hero card | bright pearl gradient `#ffffff` to `#dedede`, black text, white sheen | same card: the one bright thing on a dark screen |
+| Accent | none: emphasis comes from weight, size, the black button and the filled black chip | same, in white |
 
-**Why black and white.** The owner asked for a black-and-white interface and logo. It keeps the app calm, makes the one dark hero card stand out, and avoids any resemblance to the flag
+**Why black and white.** The owner asked for a black-and-white interface and logo, and then asked that it not look gloomy. So white leads and black is used sparingly (type, the primary button, the live chip). Dark mode uses soft iOS-style charcoal rather than pure black. This avoids any resemblance to the flag
 or to an official service. There is no hue anywhere in the palette, so a status can never be told apart by colour alone (see chips below).
 
 Raw palette in tokens: black, ink 900/800/700, grey 600/500/300/200/100/50, white (`--rl-black`, `--rl-ink-*`, `--rl-grey-*`, `--rl-white`). Components use only the semantic tokens, so dark mode
@@ -47,7 +47,7 @@ needs no extra rules. The old blue, indigo, coral and yellow tokens were removed
 **Data status chips** (always icon + word + a different edge, never colour): Live (radio, filled black), Latest (check, soft grey, no edge), Historical (history, thin grey edge),
 Estimate (calculator, dashed edge), Official warning (triangle-alert, heavy 2 px edge, bold), Not available (dotted outline). They map to the status values in ARCHITECTURE.md.
 
-**Contrast.** Run `node tools/brand/check_contrast.mjs` after any colour change. It checks 152 pairs in both themes: all text at 4.5:1 or better
+**Contrast.** Run `node tools/brand/check_contrast.mjs` after any colour change. It checks 150 pairs in both themes: all text at 4.5:1 or better
 (including text on glass over each background glow, on cards with their gloss, on the active-tab bubble, on the top and bottom of the primary button, and on the
 hero card's lightest corner with each sheen), focus ring and input edges at 3:1 or better. Last run: all pass. This is a calculation from the token
 values; the style guide's tab-bar demo puts grey bars behind the glass. Real-device checks are Stage 6.

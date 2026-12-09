@@ -7,17 +7,17 @@ released version yet; everything is under Unreleased until the first deployment.
 
 ### Added (Stage 2B: identity, design system, docs)
 
-- Brand: RakyatLens mark (a ring of eight people around an open lens with a focus star, white on a glossy black rounded tile), horizontal logo in light and dark variants, favicon, app icons (192, 512, maskable 512, Apple touch 180, favicon 32), and a 1200 x 630 social card, all under `public/brand/`. Tagline "Malaysia, Made Useful."; the logo is original and uses no government symbols or the original site's branding.
-- Design tokens (`public/rl/tokens.css`): a black, white and grey palette (no hue) on soft-grey and pure-black surfaces; layered glass and gloss; large radii; rounded heavy numerals; system-font type scale; spacing, radii and 48 px touch size; light, dark and system themes; frosted-glass tokens; motion tokens with reduced-motion overrides; status colours for live, latest, historical, estimate, warning and unavailable.
+- Brand: RakyatLens mark (a ring of eight people around an open lens with a focus star, black on a bright pearl-white rounded tile), horizontal logo in light and dark variants, favicon, app icons (192, 512, maskable 512, Apple touch 180, favicon 32), and a 1200 x 630 social card, all under `public/brand/`. Tagline "Malaysia, Made Useful."; the logo is original and uses no government symbols or the original site's branding.
+- Design tokens (`public/rl/tokens.css`): a bright white, black and grey palette (no hue) on near-white and soft-charcoal surfaces, with a pearl-white hero card; layered glass and gloss; large radii; rounded heavy numerals; system-font type scale; spacing, radii and 48 px touch size; light, dark and system themes; frosted-glass tokens; motion tokens with reduced-motion overrides; status colours for live, latest, historical, estimate, warning and unavailable.
 - Shared components (`public/rl/components.css`): glass surface with opaque fallback, cards, hero card, stat, buttons, EN/BM and theme segmented control, status chips, search field, tab bar, offline banner, skeleton, and four small animations.
 - Self-hosted Lucide icon subset (`public/rl/icons.svg`, 43 icons, ISC licence in `public/rl/LUCIDE-LICENSE`).
 - Live style guide (`public/rl/styleguide.html`) with working language, theme and "Simple look" switches.
-- Tools: `tools/brand/check_contrast.mjs` (152 WCAG contrast checks), `build_icons.mjs`, `build_logos.py`, `make_wordmark.py`, `build_icon_sprite.py`.
+- Tools: `tools/brand/check_contrast.mjs` (150 WCAG contrast checks), `build_icons.mjs`, `build_logos.py`, `make_wordmark.py`, `build_icon_sprite.py`.
 - Docs: PRODUCT, FEATURES, ARCHITECTURE, DATA_SOURCES, ROADMAP, CHANGELOG, STYLE_GUIDE.
 
 ### Changed
 
-- Palette revised after owner feedback: from navy/teal/emerald, to flag-colour blue, yellow and red, to electric blue, indigo, coral and yellow, and finally to black and white only (the owner's latest request). Status chips now differ by icon, word and edge style instead of colour.
+- Palette revised after owner feedback: from navy/teal/emerald, to flag-colour blue, yellow and red, to electric blue, indigo, coral and yellow, and finally to black and white only, kept bright after the owner said the first black version looked gloomy. Status chips now differ by icon, word and edge style instead of colour.
 - Look revised twice after owner feedback ("looks old"): larger radii, floating glass tab bar with an active bubble, layered shadows, aurora background, gradient hero card with glass chips, glossy primary buttons, rounded heavy numerals, springy press feedback.
 - Logo redesigned twice after owner feedback: from a generic magnifier, to an "R" whose bowl is a lens, to a faceless person holding a magnifying glass, to a cute round-faced character with a magnified eye, to a person with an aperture-lens head, and now a ring of people around an open lens on a black tile, inspired by a reference picture the owner shared (all the owner's requests).
 

@@ -13,17 +13,16 @@ wm = json.load(sys.stdin)
 INK, GREY_TEXT = "#0a0a0a", "#6b6b6b"          # wordmark on light: black "Rakyat", grey "Lens" (5.3:1 on white)
 PAPER, GREY_TEXT_DARK = "#ffffff", "#a6a6a6"    # wordmark on dark
 
-# Tile: glossy black (soft grey top-left to pure black), a soft white highlight, a thin light rim.
-# "p" is the white-to-silver fill of the people; "t" clips the artwork to the rounded tile.
+# Tile: bright pearl (white to light silver) with a soft white highlight and a thin grey rim, so it also pops on dark screens.
+# "p" is the black-to-charcoal fill of the people; "t" clips the artwork to the rounded tile.
 DEFS = (
-    '<defs><linearGradient id="g" x1="0.1" y1="0" x2="0.9" y2="1"><stop offset="0" stop-color="#4a4a4a"/>'
-    '<stop offset=".5" stop-color="#171717"/><stop offset="1" stop-color="#000"/></linearGradient>'
-    '<radialGradient id="s" cx="0.22" cy="0" r="0.9"><stop offset="0" stop-color="#fff" stop-opacity=".30"/>'
+    '<defs><linearGradient id="g" x1="0.1" y1="0" x2="0.9" y2="1"><stop offset="0" stop-color="#ffffff"/>'
+    '<stop offset=".6" stop-color="#f3f3f3"/><stop offset="1" stop-color="#dcdcdc"/></linearGradient>'
+    '<radialGradient id="s" cx="0.22" cy="0" r="0.9"><stop offset="0" stop-color="#fff" stop-opacity=".9"/>'
     '<stop offset=".6" stop-color="#fff" stop-opacity="0"/></radialGradient>'
-    '<linearGradient id="p" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/>'
-    '<stop offset="1" stop-color="#c9c9c9"/></linearGradient>'
     '<clipPath id="t"><rect width="512" height="512" rx="120"/></clipPath></defs>'
 )
+FIG = "#0a0a0a"
 
 
 def mark_body(small=False):
@@ -38,7 +37,7 @@ def mark_body(small=False):
     sw = 8 if small else 6                                        # round-corner stroke
     h = half - sw / 2
     # one bust pointing up (outwards) with its base on y = -base, in a local frame
-    bust = (f'<g fill="#fff" stroke="#fff" stroke-width="{sw}" stroke-linejoin="round">'
+    bust = (f'<g fill="{FIG}" stroke="{FIG}" stroke-width="{sw}" stroke-linejoin="round">'
             f'<path d="M{-h} {-base + sw / 2}C{-h} {-base - dome * .8} {-h * .5} {-base - dome} 0 {-base - dome}'
             f'C{h * .5} {-base - dome} {h} {-base - dome * .8} {h} {-base + sw / 2}Z"/>'
             f'<circle cx="0" cy="{-head_d}" r="{head_r - sw / 2}"/></g>')
@@ -46,7 +45,7 @@ def mark_body(small=False):
     k = 30 if small else 34                                        # star reach
     star = (f"M{cx} {cy - k}Q{cx} {cy} {cx + k} {cy}Q{cx} {cy} {cx} {cy + k}"
             f"Q{cx} {cy} {cx - k} {cy}Q{cx} {cy} {cx} {cy - k}Z")
-    return out + f'<path d="{star}" fill="#fff"/>'
+    return out + f'<path d="{star}" fill="{FIG}"/>'
 
 
 def svg(vb, body, title, extra=""):
@@ -61,7 +60,7 @@ def write(name, text):
 
 bg = ('<rect width="512" height="512" rx="120" fill="url(#g)"/>'
       '<rect width="512" height="512" rx="120" fill="url(#s)"/>')
-rim = '<rect x="1.5" y="1.5" width="509" height="509" rx="118.5" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="3"/>'
+rim = '<rect x="1.5" y="1.5" width="509" height="509" rx="118.5" fill="none" stroke="#000" stroke-opacity=".14" stroke-width="3"/>'
 
 
 def tile(small=False):
@@ -71,7 +70,7 @@ def tile(small=False):
 write("logo-mark.svg", svg("0 0 512 512", DEFS + tile(), "RakyatLens"))
 write("favicon.svg", svg("0 0 512 512", DEFS + tile(small=True), "RakyatLens"))
 
-# Maskable: full-bleed black; the ring is scaled into the central safe zone (artwork radius 182 -> about 0.8 of the half-width).
+# Maskable: full-bleed pearl; the ring is scaled into the central safe zone (artwork radius 182 -> about 0.8 of the half-width).
 mask = (DEFS + '<rect width="512" height="512" fill="url(#g)"/>'
         '<rect width="512" height="512" fill="url(#s)"/>'
         f'<g transform="translate(256 256) scale(0.86) translate(-256 -256)">{mark_body()}</g>')
