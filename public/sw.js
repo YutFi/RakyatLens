@@ -313,8 +313,11 @@
    v97: grocery prices accept the collector's real shape (the basket index is null for the month still being collected).
    v98 (Stage 7): the Explorer page says "RakyatLens Explorer" instead of the original product name; canonical and
    Open Graph URLs point at the workers.dev address.
-   v99: pop-up sheet (sheet.js, styles in components.css) and the Living hero cards that open it. */
-const VERSION    = "rakyatlens-v99";
+   v99: pop-up sheet (sheet.js, styles in components.css); Discover is a grid of hero cards that open their content in that
+   pop-up; app.js skips rebuilding a screen when only the address was edited in place.
+   v100: Living hero cards (petrol cost calculator, pay vs prices, grocery prices) open in the shared pop-up; sheet.js keeps the
+   scrollbar gutter only when the page had one, and accepts a function for returnFocusTo. */
+const VERSION    = "rakyatlens-v100";
 const SHELL      = `${VERSION}-shell`;
 const API_CACHE  = `${VERSION}-api`;
 const KEEP       = new Set([SHELL, API_CACHE]);

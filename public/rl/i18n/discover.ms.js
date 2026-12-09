@@ -1,7 +1,7 @@
 /* Teks skrin Discover, Bahasa Melayu (digabungkan ke kamus dalam i18n.js). Set kunci sama dengan discover.en.js.
  * Perlu disemak oleh penutur asli sebelum pelancaran. */
 export default {
-  dc_intro: "Terokai Malaysia melalui angka yang mudah difahami. Ketik “Terangkan ini” pada mana-mana kad untuk tahu maksud sesuatu angka.",
+  dc_intro: "Ketik satu kad untuk melihat angka, dari mana asalnya dan maksudnya.",
   dc_asked: "Anda bertanya: “{q}”. Ini padanan yang paling hampir.",
   dc_explain: "Terangkan ini", dc_chart: "Lihat carta", dc_share: "Kongsi",
   dc_shared: "Dikongsi.", dc_copied: "Pautan disalin.", dc_manual: "Salin pautan ini:",
@@ -111,6 +111,14 @@ export default {
   dc_not_title: "Apa yang tidak ditunjukkan Discover",
   dc_not_body: "Ia tidak menyusun negeri mengikut kos sara hidup. Tiada set data yang memberi harga mengikut negeri, dan inflasi mengikut negeri hanya menunjukkan bagaimana harga berubah, bukan setinggi mana harga itu. Kos perumahan, pengangkutan dan perkhidmatan juga tidak diliputi.",
   dc_explorer: "Mahu semua carta dan jadual? Penjelajah data penuh ada kesemuanya.",
+
+  dc_hc_open: "Lihat butiran",
+  dc_hc_pop: "orang di Malaysia · {year}",
+  dc_hc_gdp: "KDNK benar berbanding setahun lalu · S{q} {year}", dc_hc_gdp_level: "KDNK benar S{q} {year}",
+  dc_hc_jobs: "menganggur · {month}", dc_hc_tour: "pelawat dari luar negara · {month}", dc_hc_veh: "kenderaan baharu · {month}",
+  dc_hc_states_fig: "Sehingga {n}", dc_hc_states: "negeri bersebelahan",
+  dc_hc_dist_fig: "Ikut negeri", dc_hc_dist: "daerah dan penduduknya", dc_hc_dist_area: "daerah di {state}",
+  dc_hc_off: "Ketik untuk lihat sebabnya dan cuba lagi",
 
   src_population_name: "Penduduk", src_population_measures: "Bilangan penduduk Malaysia setiap tahun (anggaran penduduk DOSM).",
   src_population_coverage: "Malaysia (kebangsaan)", src_population_freq: "Tahunan",

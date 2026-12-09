@@ -192,3 +192,44 @@ test("strings: the Discover text exists in both languages with matching placehol
   // the written rules never promise cost-of-living comparisons
   for (const l of ["en", "ms"]) assert.ok(!/cheapest|dearest|termurah|termahal/i.test(Object.values(DICTS[l]).filter((v, i) => Object.keys(DICTS[l])[i].startsWith("dc_")).join(" ")));
 });
+
+/* ---------------------------------------------------------------- hero cards and the pop-up (Discover as a grid) */
+const text = (f) => fs.readFileSync(new URL("../public/" + f, import.meta.url), "utf8");
+
+test("hero card strings exist in both languages with the same placeholders", () => {
+  const keys = Object.keys(DICTS.en).filter((k) => /^dc_hc_/.test(k));
+  assert.ok(keys.length >= 10, "hero keys exist");
+  for (const k of keys) {
+    assert.ok(DICTS.ms[k], "BM has " + k);
+    const ph = (s) => (s.match(/\{\w+\}/g) || []).sort().join();
+    assert.equal(ph(DICTS.ms[k]), ph(DICTS.en[k]), "same placeholders in " + k);
+  }
+  assert.ok(DICTS.en.sheet_close && DICTS.ms.sheet_close);
+});
+
+test("hero cards are short: captions and the hint are brief and the long text stays in the pop-up", () => {
+  for (const lang of ["en", "ms"]) for (const k of Object.keys(DICTS[lang]).filter((x) => /^dc_hc_/.test(x))) {
+    assert.ok(DICTS[lang][k].length <= 60, `${lang} ${k} is ${DICTS[lang][k].length} characters`);
+  }
+});
+
+test("Discover opens its content in the shared pop-up and builds nothing from strings", () => {
+  const view = text("rl/views/discover.js");
+  assert.match(view, /from "\.\.\/sheet\.js"/);
+  assert.match(view, /openSheet\(/);
+  assert.doesNotMatch(view, /innerHTML|insertAdjacentHTML|outerHTML/);
+  // every topic has a hero card and a deep-link id
+  for (const id of ["population", "gdp", "jobs", "states", "districts", "tourism", "transport"]) assert.match(view, new RegExp(`${id}: \\(\\) =>`));
+});
+
+test("the service worker precaches the pop-up module and the cache version was bumped past v98", () => {
+  const sw = text("sw.js");
+  assert.match(sw, /"\/rl\/sheet\.js"/);
+  assert.ok(Number(/VERSION\s*=\s*"rakyatlens-v(\d+)"/.exec(sw)[1]) >= 99);
+});
+
+test("the address-only change guard is in place so closing a pop-up with Back does not rebuild the screen", () => {
+  const app = text("rl/app.js");
+  assert.match(app, /renderedRoute/);
+  assert.match(app, /hashchange", \(\) => \{ if \(JSON\.stringify\(currentRoute\(\)\) !== renderedRoute\) render\(\)/);
+});
