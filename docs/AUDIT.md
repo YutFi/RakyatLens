@@ -389,7 +389,7 @@ The capacity numbers are rough; real traffic mix will differ. Two cheap fixes ex
 | R12 | **Lighthouse gate path is macOS-only**; CI does not run Lighthouse | Low | Adapt the script for Linux Chromium in Stage 3 |
 | R13 | **Docs drift**: README mentions removed features; plans reference a private agent | Low | Rewrite in Stage 2 documentation |
 | R14 | **No dependency manifest**; `npx -y` pulls unpinned tools at CI time (esbuild is version-pinned) | Low | Add `requirements.txt`; pin lighthouse and wrangler |
-| R15 | **Sandbox cannot reach the upstream APIs**, so no live verification was possible | Info | Allow the hosts or verify in Actions |
+| R15 | ~~Sandbox could not reach upstream APIs~~ Resolved on 2026-12-09: hosts allowed, see addendum A | Info | Done |
 | R16 | **Language:** keys are English strings, so a missing BM string silently shows English | Low | Use keyed ids and a parity check |
 
 ## 10. Decisions I need from you
@@ -402,3 +402,25 @@ The capacity numbers are rough; real traffic mix will differ. Two cheap fixes ex
 6. **Network access for the next stages**, so I can check live APIs from this environment.
 
 **Stopping here. No code, workflow or configuration has been changed.**
+
+---
+
+## Addendum A: live checks (2026-12-09, after hosts were allowed)
+
+Run from the audit environment. `curl` results:
+
+| Check | Result |
+|---|---|
+| `api.data.gov.my/data-catalogue?id=fuelprice...` (no trailing slash) | HTTP 301, confirming the README's trailing-slash rule |
+| `.../data-catalogue/?id=fuelprice&limit=2&sort=-date&filter=level@series_type` | 200. Latest row 2026-12-03: `ron95` 3.42, `ron97` 3.65, `diesel` 4.42, **`ron95_budi95` 1.99**, `ron95_skps` 2.05, `diesel_budi` 2.1. Confirms audit section 4 item 5: the dataset carries both prices |
+| `.../data-catalogue/?id=pricecatcher` | **404**, confirming PriceCatcher is not on the OpenAPI |
+| `storage.data.gov.my/pricecatcher/pricecatcher_2026-11.parquet` | HTTP 200 |
+| `api.data.gov.my/weather/forecast/?limit=1` | 200, MET forecast with Malay text fields |
+| `api.open-meteo.com/v1/forecast?...current=temperature_2m` | 200 |
+
+Not re-checked: `malaysia-at-a-glance.com` (not allowed, not needed), Open-Meteo and data.gov.my usage terms and rate limits.
+
+## Addendum B: GitHub-only hosting option (question from the owner)
+
+See the thread reply. Summary: GitHub Pages can host the static app, but would lose the Worker routes, KV, custom headers and sub-hourly data.
+GitHub Pages limits (GitHub docs, stored copy dated 2026-10-27): published site 1 GB; soft 100 GB/month bandwidth; soft 10 builds/hour (does not apply to custom Actions deployments); 10-minute deployment timeout; not intended as free hosting for commercial SaaS.
