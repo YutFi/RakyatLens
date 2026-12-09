@@ -115,6 +115,31 @@ Object.assign(SOURCES, {
   },
 });
 
+/* Heads-up strip on Home (live by the hour, judged in minutes in glance-data.js, so the day-based fields are not used). */
+Object.assign(SOURCES, {
+  warnings: {
+    file: null,
+    source: "MetMalaysia (via data.gov.my)",
+    url: "https://developer.data.gov.my/realtime-api/weather",
+    licence: "CC BY 4.0",
+    fresh: 0, stale: 0, collector: 0,
+  },
+  flood: {
+    file: null,
+    source: "JPS Info Banjir",
+    url: "https://publicinfobanjir.water.gov.my/",
+    licence: "see publisher terms",
+    fresh: 0, stale: 0, collector: 0,
+  },
+  aqi: {
+    file: null,
+    source: "Open-Meteo air quality model",
+    url: "https://open-meteo.com/en/docs/air-quality-api",
+    licence: "CC BY 4.0, free for non-commercial use",
+    fresh: 0, stale: 0, collector: 0,
+  },
+});
+
 /* The order they appear on the Data sources page. */
-export const SOURCE_ORDER = ["fuel", "cpi", "jobs", "income", "groceries", "weather", "holidays", "districts",
+export const SOURCE_ORDER = ["fuel", "cpi", "jobs", "income", "groceries", "weather", "warnings", "flood", "aqi", "holidays", "districts",
   "population", "states", "gdp", "labour", "tourism", "vehicles"];
