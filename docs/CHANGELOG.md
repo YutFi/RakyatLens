@@ -62,6 +62,7 @@ released version yet; everything is under Unreleased until the first deployment.
 
 ### Changed
 
+- Brand wired into the app: new favicon, app icons (including a maskable one, now precached), Apple touch icon and social card replace the old files under `public/`; `manifest.webmanifest`, the page title, description, Open Graph and Twitter tags, the structured-data names and the Apple web-app title now say RakyatLens; service worker cache version bumped to `mygov-v92` so installed copies refresh. The visible header text and install label still read "Malaysia at a Glance" until the Stage 3 shell replaces them.
 - `README.md` rewritten for RakyatLens (what it is, independent and not a government service, credit and link to the original MIT project, documentation index, how to run, honest limits). The upstream README is kept unmodified, with a note, at `docs/ORIGINAL_README.md`.
 - Palette revised after owner feedback: from navy/teal/emerald, to flag-colour blue, yellow and red, to electric blue, indigo, coral and yellow, then to black and white (the owner's request), which the owner found gloomy; finally neutrals plus one electric blue accent, chosen from 2026 UI colour guidance at the owner's request. Status chips now differ by icon, word and edge style instead of colour.
 - Look revised twice after owner feedback ("looks old"): larger radii, floating glass tab bar with an active bubble, layered shadows, aurora background, gradient hero card with glass chips, glossy primary buttons, rounded heavy numerals, springy press feedback.
