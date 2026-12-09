@@ -96,7 +96,7 @@ a { color: var(--rl-primary); text-underline-offset: 0.2em; }
 .rl-card__title .rl-icon { padding: 0.3rem; width: 1.9rem; height: 1.9rem; border-radius: 0.6rem;
   background: var(--rl-bubble); color: var(--rl-primary); }   /* small tinted icon tile, like an iOS settings row */
 
-/* The blue "answer of the day" card on Home. One per screen. Deep gradient, warm glow, glossy highlight, glass chips. */
+/* The black "answer of the day" card on Home. One per screen. Deep gradient, warm glow, glossy highlight, glass chips. */
 .rl-hero {
   position: relative; overflow: hidden; isolation: isolate;
   color: var(--rl-hero-text);
@@ -136,14 +136,14 @@ a { color: var(--rl-primary); text-underline-offset: 0.2em; }
   min-height: 3.25rem; min-width: var(--rl-touch); padding: 0 var(--rl-space-5);
   font: inherit; font-weight: var(--rl-weight-bold); text-decoration: none; cursor: pointer;
   color: var(--rl-on-primary);
-  background: linear-gradient(180deg, var(--rl-btn-top), var(--rl-primary));   /* glossy pill */
+  background: linear-gradient(180deg, var(--rl-btn-top), var(--rl-btn-bottom));   /* glossy pill */
   border: 0; border-radius: var(--rl-radius-pill);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.5), 0 8px 20px rgb(35 54 201 / 0.32);
+  box-shadow: var(--rl-btn-shadow);
   transition: transform var(--rl-dur) var(--rl-ease-spring), box-shadow var(--rl-dur) var(--rl-ease-out), filter var(--rl-dur-fast) var(--rl-ease-out);
   -webkit-tap-highlight-color: transparent;
 }
 .rl-btn:hover { filter: brightness(1.06); }
-.rl-btn:active { transform: scale(0.96); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.4), 0 3px 8px rgb(35 54 201 / 0.3); }
+.rl-btn:active { transform: scale(0.96); box-shadow: var(--rl-btn-shadow); filter: brightness(0.94); }
 .rl-btn--secondary { color: var(--rl-text); background: var(--rl-surface); border: 1px solid var(--rl-border);
   box-shadow: var(--rl-glass-shine), var(--rl-shadow); }
 .rl-btn--secondary:active { box-shadow: var(--rl-glass-shine); }
@@ -181,12 +181,13 @@ a { color: var(--rl-primary); text-underline-offset: 0.2em; }
   border-radius: var(--rl-radius-pill); border: 1px solid transparent;
 }
 .rl-chip .rl-icon { width: 0.95rem; height: 0.95rem; }
-.rl-chip--live { background: var(--rl-live-bg); color: var(--rl-live-fg); }
-.rl-chip--latest { background: var(--rl-latest-bg); color: var(--rl-latest-fg); }
-.rl-chip--historical { background: var(--rl-historical-bg); color: var(--rl-historical-fg); }
-.rl-chip--estimate { background: var(--rl-estimate-bg); color: var(--rl-estimate-fg); }
-.rl-chip--warning { background: var(--rl-warning-bg); color: var(--rl-warning-fg); }
-.rl-chip--unavailable { background: var(--rl-unavailable-bg); color: var(--rl-unavailable-fg); border: 1px dashed currentColor; }
+/* Each state has its own border style as well as an icon and a word, so none relies on colour. */
+.rl-chip--live { background: var(--rl-live-bg); color: var(--rl-live-fg); border: 1px solid var(--rl-live-bg); }          /* filled */
+.rl-chip--latest { background: var(--rl-latest-bg); color: var(--rl-latest-fg); border: 1px solid transparent; }         /* soft grey, no edge */
+.rl-chip--historical { background: var(--rl-historical-bg); color: var(--rl-historical-fg); border: 1px solid var(--rl-border-strong); }  /* thin edge */
+.rl-chip--estimate { background: var(--rl-estimate-bg); color: var(--rl-estimate-fg); border: 1.5px dashed currentColor; }   /* dashed = approximate */
+.rl-chip--warning { background: var(--rl-warning-bg); color: var(--rl-warning-fg); border: 2px solid currentColor; font-weight: var(--rl-weight-bold); }  /* heavy edge */
+.rl-chip--unavailable { background: var(--rl-unavailable-bg); color: var(--rl-unavailable-fg); border: 1px dotted currentColor; }   /* dotted = empty */
 .rl-chip--live .rl-icon { animation: rl-pulse 2s var(--rl-ease-in-out) infinite; }
 
 /* ---------- Field: the "Ask about Malaysia..." box and calculator inputs ---------- */

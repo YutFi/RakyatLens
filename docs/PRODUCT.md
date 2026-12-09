@@ -37,7 +37,7 @@ weekly shop, a student wondering whether prices are really rising. No account, n
 - A visible **EN / BM** switch on every screen's header or in Settings; all text exists in both languages.
 - **Light and dark** modes, following the system by default, switchable by the user.
 - **Subtle, useful motion**: cards arrive gently, taps feel responsive; everything calm and optional under reduced-motion.
-- Colours are modern relatives of the Malaysian flag's blue, red and yellow (electric blue, indigo, coral, sunny yellow; no green), used as colours only: no flag, crescent, star or stripes, and nothing that suggests an official service.
+- Black and white only (black, white and neutral greys), as the owner asked: depth comes from gloss, glass and shadow. No flag, crescent, star or stripes, and nothing that suggests an official service. Status is shown by icon, word and edge style, never by colour alone.
 - A modern, glossy, iOS-like look: frosted-glass bars that float above the content, layered depth and gloss, large rounded shapes, big rounded numerals. It must degrade to plain opaque surfaces on slow phones or when the user asks for less transparency. Details: STYLE_GUIDE.md.
 
 ## What RakyatLens will not claim (known data limits)

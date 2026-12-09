@@ -11,63 +11,46 @@ Modern, calm and layered, in the spirit of recent iPhone interfaces: translucent
 shapes, deep soft shadows, a luminous colour gradient on the one hero card, large bold titles, rounded numerals, and short springy motion.
 It must read as a consumer app, not a statistics site. The owner's rules: user friendly, not over-complicated, not redundant.
 In practice: one idea per card, one primary action per screen, no repeated numbers, no decoration that does not help.
-Colours are modern, lighter relatives of the Malaysian flag's blue, red and yellow (colours only; see section 3).
+Colour is black, white and neutral grey only (see section 3): the interface gets its depth from gloss, glass and shadow, not hue.
 
 ## 2. Logo
 
-**The mark is a person whose head is a geometric aperture lens.** A clean, symmetrical head-and-shoulders figure in soft white-to-lavender that runs off the bottom of the tile like an avatar.
-The head is a camera-style lens: a concentric white ring around a disc cut into six iris blades, with the opening in the middle left as negative space and a sunny-yellow four-point star (the
-focus point, "the useful insight") inside it. The "Rakyat" (the people) is the figure; the "Lens" is the head. It sits on a rounded tile with a blue-to-indigo gradient, a warm coral glow in the
-bottom-right corner, a soft highlight top-left and a thin light rim. It is original, deliberately generic artwork: no government emblem, no flag elements, no real person or existing mascot,
-and nothing from the original site. The figure has no face, hair, gender or skin colour, so every user can see themselves in it. The wordmark is "Rakyat" in deep indigo (cream on dark) plus
-"Lens" in coral red (sunny yellow on dark), Inter SemiBold drawn as outlines. An earlier cute-character version of the mark is in the git history (commit `1b4e11c`) if it is wanted back.
+**The mark is a ring of people around an open lens.** Eight identical busts (a round head above a domed pair of shoulders) stand in a circle, heads outward. Their flat
+bases face the centre and together cut an eight-sided iris opening, so the circle of "Rakyat" (the people) forms the "Lens". A four-point star (the focus point, "the useful insight") sits in the
+opening. The mark is white on a glossy black rounded tile (grey-to-black gradient, a soft highlight top-left, a thin light rim). The favicon uses six larger figures so it survives at 16 to 32 px.
+The idea (people around a lens opening, on a dark rounded tile) came from a reference picture the owner shared; the drawing is original geometry, not a copy of that artwork. It uses no government
+emblem, no flag elements, no real person or existing mascot, and nothing from the original site. The figures have no face, hair, gender or skin colour. The wordmark is "Rakyat" in black (white on
+dark) plus "Lens" in grey `#6b6b6b` (`#a6a6a6` on dark), Inter SemiBold drawn as outlines. Earlier versions (cute character, aperture-head person, blue palette) are in the git history
+(commits `1b4e11c`, `ff3f958`) if they are wanted back.
 
-| File | Use |
-|---|---|
-| `brand/logo-mark.svg` | App tile, avatars |
-| `brand/logo-horizontal.svg` / `-dark.svg` | Headers on light / dark backgrounds |
-| `brand/favicon.svg`, `favicon-32.png` | Browser tab (thicker rim and blade gaps, bigger opening, for small sizes) |
-| `brand/icon-192.png`, `icon-512.png` | Manifest icons, purpose `any` |
-| `brand/icon-maskable.svg`, `icon-maskable-512.png` | Manifest icon, purpose `maskable` (artwork inside the central 80%) |
-| `brand/apple-touch-icon.png` | iOS home screen (full-bleed; iOS rounds the corners) |
-| `brand/og-image.png` | Link previews (1200 x 630) |
-
-Rules: keep clear space of at least half the mark's width; do not recolour, stretch, rotate, outline or put it on a busy photo.
-Always call the app "RakyatLens", one word. Where the app might be mistaken for an official source, add "Independent. Not a government service."
-(Settings > About, social card). At 16 px the star disappears and you see a person with a round lens for a head: that is expected.
-
-To regenerate: `python3 tools/brand/make_wordmark.py <Inter-SemiBold.otf> | python3 tools/brand/build_logos.py`, then `node tools/brand/build_icons.mjs`.
 
 ## 3. Colour
 
 | Role | Light | Dark |
 |---|---|---|
-| Page background `--rl-bg` | warm off-white `#f7f5f1` | blue-black `#05070f` |
-| Card surface `--rl-surface` | white `#ffffff` | `#0e1224` |
-| Sunken / input `--rl-surface-2` | `#eeebe5` | `#161b36` |
-| Text `--rl-text` | deep indigo ink `#0b1030` | warm white `#f5f3ee` |
-| Secondary / hint text | `#454a66` / `#5b5f78` | `#c3c7de` / `#959bbd` |
-| Primary (links, active tab) | blue `#2336c9` | light blue `#8da2ff` |
-| Primary button | gradient `#3d56e8` to `#2336c9`, white text | `#b3c1ff` to `#8da2ff`, dark text |
-| Hero card | blue gradient `#2b3fd1` to `#0e1260`, coral and yellow glows | `#2f41d4` to `#0d1166` |
-| Accent | coral `#ff5a64` (logo, small highlights) and sunny yellow `#ffc93c` (on blue areas) | same |
+| Page background `--rl-bg` | soft grey `#f4f4f4` | pure black `#000000` |
+| Card surface `--rl-surface` | white `#ffffff` | `#121212` |
+| Sunken / input `--rl-surface-2` | `#ececec` | `#1c1c1c` |
+| Text `--rl-text` | near-black `#0a0a0a` | `#f5f5f5` |
+| Secondary / hint text | `#404040` / `#595959` | `#bdbdbd` / `#9a9a9a` |
+| Primary (links, active tab) | black `#000000` | white `#ffffff` |
+| Primary button | gradient `#3a3a3a` to `#000000`, white text | `#ffffff` to `#cfcfcf`, black text |
+| Hero card | glossy black gradient `#2e2e2e` to `#000000` with soft white sheens | `#3a3a3a` to `#141414` |
+| Accent | none: emphasis comes from weight, size and the filled black chip | same, in white |
 
-**Where the colours come from.** They are modern, brighter relatives of the Malaysian flag's blue, red and yellow: electric blue and deep indigo
-instead of the flag's heavy royal blue, coral instead of pure red, sunny amber instead of pure yellow. Colours only: the app does not use the flag,
-the crescent and star, the stripes or any official emblem, and must not be arranged so it reads as the flag or as an official service. There is no
-green anywhere in the palette.
+**Why black and white.** The owner asked for a black-and-white interface and logo. It keeps the app calm, makes the one dark hero card stand out, and avoids any resemblance to the flag
+or to an official service. There is no hue anywhere in the palette, so a status can never be told apart by colour alone (see chips below).
 
-Brand palette in tokens: indigo 950/900/700, blue 600/500/300, coral 600/500, sun 500/300, cream 50/100/200 (raw `--rl-indigo-*` etc.). Components use only the
-semantic tokens, so dark mode needs no extra rules. Coral is not used for body text or large areas; yellow is never text on a light surface
-(it fails contrast), only on blue or dark areas. Dark mode is blue-black, not pure black, so cream text and the light-blue primary stay soft.
+Raw palette in tokens: black, ink 900/800/700, grey 600/500/300/200/100/50, white (`--rl-black`, `--rl-ink-*`, `--rl-grey-*`, `--rl-white`). Components use only the semantic tokens, so dark mode
+needs no extra rules. The old blue, indigo, coral and yellow tokens were removed.
 
-**Data status chips** (always icon + word, never colour alone): Live (radio, blue), Latest (check, pale blue), Historical (history, grey),
-Estimate (calculator, yellow), Official warning (triangle-alert, red), Not available (dashed outline). They map to the status values in ARCHITECTURE.md.
+**Data status chips** (always icon + word + a different edge, never colour): Live (radio, filled black), Latest (check, soft grey, no edge), Historical (history, thin grey edge),
+Estimate (calculator, dashed edge), Official warning (triangle-alert, heavy 2 px edge, bold), Not available (dotted outline). They map to the status values in ARCHITECTURE.md.
 
-**Contrast.** Run `node tools/brand/check_contrast.mjs` after any colour change. It checks 150 pairs in both themes: all text at 4.5:1 or better
-(including text on glass over each background glow, on cards with their gloss, on the active-tab bubble, on the top of the primary button, and on the
-hero card's lightest corner with each glow), focus ring and input edges at 3:1 or better. Last run: all pass. This is a calculation from the token
-values; the style guide's tab-bar demo deliberately puts saturated bars behind the glass, which real screens will not. Real-device checks are Stage 6.
+**Contrast.** Run `node tools/brand/check_contrast.mjs` after any colour change. It checks 152 pairs in both themes: all text at 4.5:1 or better
+(including text on glass over each background glow, on cards with their gloss, on the active-tab bubble, on the top and bottom of the primary button, and on the
+hero card's lightest corner with each sheen), focus ring and input edges at 3:1 or better. Last run: all pass. This is a calculation from the token
+values; the style guide's tab-bar demo puts grey bars behind the glass. Real-device checks are Stage 6.
 
 ## 4. Type
 
@@ -82,7 +65,7 @@ Malay text runs longer than English: leave room in buttons and tabs (labels may 
 
 - 4 px spacing scale (`--rl-space-1` to `-7`). Cards 28 px radius, hero and the floating tab bar 36 px, buttons, chips and fields fully round, icon tiles 10 px.
 - Minimum tap target 48 x 48 px (`--rl-touch`); primary buttons and fields are 52 to 56 px tall. Keep 8 px between targets.
-- Depth is layered: a faint 1 px top highlight, a tight shadow and a wide soft shadow on cards; the hero card also gets a blue-tinted shadow so it looks lit from within. No hard borders as decoration.
+- Depth is layered: a faint 1 px top highlight, a tight shadow and a wide soft shadow on cards; the primary button has a short dark shadow and a bright top edge so it looks glossy. No hard borders as decoration.
 - The tab bar **floats**: a rounded capsule inset 12 px from the screen edges and the bottom safe area, with the active tab shown as a tinted bubble that scales its icon slightly. Content scrolls under and past it (the page leaves room for it).
 - Reading column is 40 rem wide, centred, so tablets and desktops look intentional.
 
@@ -97,7 +80,7 @@ It switches itself off, leaving a solid surface, when any of these is true:
 2. the device asks for reduced transparency or more contrast;
 3. the user turns on **Simple look** (`<html data-glass="off">`, saved as `rl.glass`).
 
-The soft aurora behind the page (`--rl-glow`: blue, coral and sunny yellow, all faint) is what gives the glass something to refract.
+The soft aurora behind the page (`--rl-glow`: soft greys and whites, all faint) is what gives the glass something to refract.
 
 **Gloss.** The polished finish comes from CSS gradients only, no images: a white highlight band across the top of the hero card (`--rl-gloss-hero`), a glossy gradient on primary
 buttons (from `--rl-btn-top` to `--rl-primary`) with a bright top edge, a faint highlight on ordinary cards (`--rl-gloss-card`, very faint in dark mode), and a thin light rim around the
@@ -133,7 +116,7 @@ To add an icon: add its name to `tools/brand/build_icon_sprite.py`, run it, comm
 ## 10. Accessibility checklist for every new screen
 
 - Contrast per section 3; no information by colour alone.
-- Visible focus ring on everything focusable (`:focus-visible`, 3 px: blue in light mode, yellow in dark mode and on the hero card).
+- Visible focus ring on everything focusable (`:focus-visible`, 3 px: black in light mode, white in dark mode and on the hero card).
 - Landmarks (`header`, `main`, `nav`), one `h1`, headings in order; `aria-pressed` on toggle buttons, `aria-current="page"` on the active tab.
 - Works at 200% zoom and in BM; no text smaller than 13 px; input font 16 px or larger so iOS does not zoom.
 - Respects reduced motion, reduced transparency and dark mode without extra code (use the tokens).

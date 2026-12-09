@@ -32,14 +32,14 @@ for (const j of jobs) {
 // Social card 1200x630 (Open Graph / link previews).
 const mark = svg("logo-mark.svg").replace("<svg ", '<svg width="200" height="200" ');
 const page = await browser.newPage({ viewport: { width: 1200, height: 630 } });
-await page.setContent(`<body style="margin:0;width:1200px;height:630px;background:linear-gradient(155deg,#2b3fd1 0%,#1b2699 55%,#0e1260 100%);color:#fbf6ec;font-family:Inter,system-ui,sans-serif;position:relative;overflow:hidden">
-  <div style="position:absolute;right:-260px;bottom:-320px;width:900px;height:900px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,90,100,.55),transparent)"></div>
-  <div style="position:absolute;right:-180px;top:-220px;width:720px;height:720px;border-radius:50%;background:radial-gradient(closest-side,rgba(140,160,255,.45),transparent)"></div>
-  <div style="position:absolute;left:0;top:0;width:1200px;height:300px;background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,0))"></div>
+await page.setContent(`<body style="margin:0;width:1200px;height:630px;background:linear-gradient(155deg,#2c2c2c 0%,#111 55%,#000 100%);color:#fff;font-family:Inter,system-ui,sans-serif;position:relative;overflow:hidden">
+  <div style="position:absolute;right:-220px;top:-260px;width:820px;height:820px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,255,255,.22),transparent)"></div>
+  <div style="position:absolute;right:-300px;bottom:-380px;width:900px;height:900px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,255,255,.10),transparent)"></div>
+  <div style="position:absolute;left:0;top:0;width:1200px;height:300px;background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,0))"></div>
   <div style="position:absolute;left:96px;top:120px">${mark}</div>
-  <div style="position:absolute;left:96px;top:370px;font-size:96px;font-weight:700;letter-spacing:-2px">Rakyat<span style="color:#ffc93c">Lens</span></div>
-  <div style="position:absolute;left:100px;top:490px;font-size:44px;font-weight:500;color:#e6ebff">Malaysia, Made Useful.</div>
-  <div style="position:absolute;left:100px;top:566px;font-size:24px;color:#b9c4f5">Independent. Not a government service.</div></body>`);
+  <div style="position:absolute;left:96px;top:370px;font-size:96px;font-weight:700;letter-spacing:-2px">Rakyat<span style="color:#a6a6a6;font-weight:500">Lens</span></div>
+  <div style="position:absolute;left:100px;top:490px;font-size:44px;font-weight:500;color:#e6e6e6">Malaysia, Made Useful.</div>
+  <div style="position:absolute;left:100px;top:566px;font-size:24px;color:#a6a6a6">Independent. Not a government service.</div></body>`);
 await page.screenshot({ path: join(dir, "og-image.png") });
 await browser.close();
 console.log("icons written to", dir);

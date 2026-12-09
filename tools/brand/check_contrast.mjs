@@ -41,7 +41,7 @@ const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p);
 let fail = 0, n = 0;
 for (const [name, v] of Object.entries(themes)) {
   const C = k => parse(v[k], v);
-  // Worst-case colour behind glass: the page background with each glow colour on top (blue, red, yellow).
+  // Worst-case colour behind glass: the page background with each glow tint on top (the greys and whites).
   const rgbaIn = (str) => [...str.matchAll(/rgb\((\d+) (\d+) (\d+) \/ ([\d.]+)\)/g)].map(m => [+m[1], +m[2], +m[3], +m[4]]);
   const glows = rgbaIn(v["--rl-glow"]);
   const behind = { bg: C("--rl-bg") };
@@ -50,7 +50,7 @@ for (const [name, v] of Object.entries(themes)) {
   const cardGloss = rgbaIn(v["--rl-gloss-card"])[0];
   const surfaces = { bg: C("--rl-bg"), surface: C("--rl-surface"), "surface-2": C("--rl-surface-2"),
     "card gloss": over(cardGloss, C("--rl-surface")), ...glass };
-  // Hero card: lightest corner of the gradient, plus the white gloss band, plus every warm glow stacked on top.
+  // Hero card: lightest corner of the gradient, plus the white gloss band, plus every sheen stacked on top.
   const heroGloss = over(rgbaIn(v["--rl-gloss-hero"])[0], C("--rl-hero-top"));
   const heroGlows = rgbaIn(v["--rl-hero-fill"]);
   // Each glow sits in a different corner, so test each one alone over the lightest base (a deliberate worst case).
@@ -71,6 +71,7 @@ for (const [name, v] of Object.entries(themes)) {
   check("on-primary on primary-hover", C("--rl-on-primary"), C("--rl-primary-hover"), 4.5);
   check("primary on surface-2 (active tab)", C("--rl-primary"), C("--rl-surface-2"), 4.5);
   check("on-primary on button top", C("--rl-on-primary"), C("--rl-btn-top"), 4.5);
+  check("on-primary on button bottom", C("--rl-on-primary"), C("--rl-btn-bottom"), 4.5);
   check("hero text on hero bg", C("--rl-hero-text"), C("--rl-hero-bg"), 4.5);
   check("hero text on hero top + gloss", C("--rl-hero-text"), heroGloss, 4.5);
   heroGlows.forEach((g, i) => check("hero text on hero top + gloss + glow " + (i + 1), C("--rl-hero-text"), over(g, heroGloss), 4.5));

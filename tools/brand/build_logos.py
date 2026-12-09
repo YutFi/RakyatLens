@@ -10,53 +10,43 @@ import json, math, os, sys
 OUT = os.path.join(os.path.dirname(__file__), "..", "..", "public", "brand")
 wm = json.load(sys.stdin)
 
-SUN, CORAL, INDIGO = "#ffc93c", "#ff5a64", "#2336c9"
-INK, CORAL_TEXT, CREAM = "#0e1260", "#d92b33", "#fbf9f6"
+INK, GREY_TEXT = "#0a0a0a", "#6b6b6b"          # wordmark on light: black "Rakyat", grey "Lens" (5.3:1 on white)
+PAPER, GREY_TEXT_DARK = "#ffffff", "#a6a6a6"    # wordmark on dark
 
-# Tile: blue-to-indigo gradient, a warm coral glow bottom-right, a soft highlight top-left, a thin light rim.
-# "p" is the soft white-to-lavender fill of the figure; "t" clips the person to the rounded tile.
+# Tile: glossy black (soft grey top-left to pure black), a soft white highlight, a thin light rim.
+# "p" is the white-to-silver fill of the people; "t" clips the artwork to the rounded tile.
 DEFS = (
-    '<defs><linearGradient id="g" x1="0.1" y1="0" x2="0.9" y2="1"><stop offset="0" stop-color="#5b72ff"/>'
-    '<stop offset=".55" stop-color="#2336c9"/><stop offset="1" stop-color="#0e1260"/></linearGradient>'
-    '<radialGradient id="c" cx="0.95" cy="1" r="0.75"><stop offset="0" stop-color="#ff5a64" stop-opacity=".7"/>'
-    '<stop offset="1" stop-color="#ff5a64" stop-opacity="0"/></radialGradient>'
-    '<radialGradient id="s" cx="0.22" cy="0" r="0.9"><stop offset="0" stop-color="#fff" stop-opacity=".42"/>'
+    '<defs><linearGradient id="g" x1="0.1" y1="0" x2="0.9" y2="1"><stop offset="0" stop-color="#4a4a4a"/>'
+    '<stop offset=".5" stop-color="#171717"/><stop offset="1" stop-color="#000"/></linearGradient>'
+    '<radialGradient id="s" cx="0.22" cy="0" r="0.9"><stop offset="0" stop-color="#fff" stop-opacity=".30"/>'
     '<stop offset=".6" stop-color="#fff" stop-opacity="0"/></radialGradient>'
     '<linearGradient id="p" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/>'
-    '<stop offset="1" stop-color="#d5ddff"/></linearGradient>'
+    '<stop offset="1" stop-color="#c9c9c9"/></linearGradient>'
     '<clipPath id="t"><rect width="512" height="512" rx="120"/></clipPath></defs>'
 )
 
 
 def mark_body(small=False):
-    """A person whose head is a camera-style aperture lens, on a 512 grid: concentric lens ring, six iris blades
-    cut as negative space, and a sunny-yellow four-point star (the focus point) in the opening.
-    The shoulders run far below the grid so the tile (or the maskable canvas) crops them, like an avatar.
-    The figure has no face, hair, gender or skin colour. small=True: thicker rim and gaps for 16 to 32 px favicons."""
-    cx, cy = 256, 186
-    disc, ring_r, ring_w = 90, 112, (22 if small else 18)
-    r0, gap = (36, 12) if small else (31, 7)       # opening radius (apothem) and blade gap width
-    lines = []
-    for i in range(6):                              # each blade edge is tangent to the opening
-        th = math.radians(60 * i)
-        px, py = cx + r0 * math.cos(th), cy + r0 * math.sin(th)
-        t = math.sqrt(disc ** 2 - r0 ** 2)
-        ex, ey = px - t * math.sin(th), py + t * math.cos(th)
-        lines.append(f'<path d="M{px:.1f} {py:.1f}L{ex:.1f} {ey:.1f}" stroke="#000" stroke-width="{gap}"/>')
-    rv = r0 / math.cos(math.radians(30))
-    hexa = " ".join(f"{cx + rv * math.cos(math.radians(30 + 60 * i)):.1f},{cy + rv * math.sin(math.radians(30 + 60 * i)):.1f}" for i in range(6))
-    k = r0 * 0.92                                   # star reach
-    star = (f"M{cx} {cy - k:.1f}Q{cx} {cy} {cx + k:.1f} {cy}Q{cx} {cy} {cx} {cy + k:.1f}"
-            f"Q{cx} {cy} {cx - k:.1f} {cy}Q{cx} {cy} {cx} {cy - k:.1f}Z")
-    mask = (f'<mask id="m"><circle cx="{cx}" cy="{cy}" r="{disc}" fill="#fff"/>{"".join(lines)}'
-            f'<polygon points="{hexa}" fill="#000"/></mask>')
-    return (
-        f'<defs>{mask}</defs>'
-        '<path d="M70 700V470C70 382 150 336 256 336C362 336 442 382 442 470V700Z" fill="url(#p)"/>'
-        f'<circle cx="{cx}" cy="{cy}" r="{ring_r}" fill="none" stroke="#fff" stroke-width="{ring_w}"/>'
-        f'<circle cx="{cx}" cy="{cy}" r="{disc}" fill="url(#p)" mask="url(#m)"/>'
-        f'<path d="{star}" fill="{SUN}"/>'
-    )
+    """A ring of people around an open lens, on a 512 grid. Each person is a round head above a domed pair of
+    shoulders (a simple bust). The flat bases of the busts face the centre, so together they cut an eight-sided
+    iris opening, and a four-point star (the focus point) sits in it. Original geometry, eight evenly spaced
+    figures (six in the small favicon). No faces, gender or skin colour."""
+    cx = cy = 256
+    n = 6 if small else 8
+    base, half, dome = (74, 40, 56) if small else (84, 27, 40)   # inner radius, half width, dome height
+    head_r, head_d = (34, 176) if small else (22, 158)           # head radius, head centre distance
+    sw = 8 if small else 6                                        # round-corner stroke
+    h = half - sw / 2
+    # one bust pointing up (outwards) with its base on y = -base, in a local frame
+    bust = (f'<g fill="#fff" stroke="#fff" stroke-width="{sw}" stroke-linejoin="round">'
+            f'<path d="M{-h} {-base + sw / 2}C{-h} {-base - dome * .8} {-h * .5} {-base - dome} 0 {-base - dome}'
+            f'C{h * .5} {-base - dome} {h} {-base - dome * .8} {h} {-base + sw / 2}Z"/>'
+            f'<circle cx="0" cy="{-head_d}" r="{head_r - sw / 2}"/></g>')
+    out = "".join(f'<g transform="translate({cx} {cy}) rotate({360 * i / n:.2f})">{bust}</g>' for i in range(n))
+    k = 30 if small else 34                                        # star reach
+    star = (f"M{cx} {cy - k}Q{cx} {cy} {cx + k} {cy}Q{cx} {cy} {cx} {cy + k}"
+            f"Q{cx} {cy} {cx - k} {cy}Q{cx} {cy} {cx} {cy - k}Z")
+    return out + f'<path d="{star}" fill="#fff"/>'
 
 
 def svg(vb, body, title, extra=""):
@@ -69,7 +59,7 @@ def write(name, text):
         f.write(text)
 
 
-bg = ('<rect width="512" height="512" rx="120" fill="url(#g)"/><rect width="512" height="512" rx="120" fill="url(#c)"/>'
+bg = ('<rect width="512" height="512" rx="120" fill="url(#g)"/>'
       '<rect width="512" height="512" rx="120" fill="url(#s)"/>')
 rim = '<rect x="1.5" y="1.5" width="509" height="509" rx="118.5" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="3"/>'
 
@@ -81,10 +71,10 @@ def tile(small=False):
 write("logo-mark.svg", svg("0 0 512 512", DEFS + tile(), "RakyatLens"))
 write("favicon.svg", svg("0 0 512 512", DEFS + tile(small=True), "RakyatLens"))
 
-# Maskable: full-bleed blue; the figure is scaled into the central safe zone and its shoulders run off the bottom edge.
-mask = (DEFS + '<rect width="512" height="512" fill="url(#g)"/><rect width="512" height="512" fill="url(#c)"/>'
+# Maskable: full-bleed black; the ring is scaled into the central safe zone (artwork radius 182 -> about 0.8 of the half-width).
+mask = (DEFS + '<rect width="512" height="512" fill="url(#g)"/>'
         '<rect width="512" height="512" fill="url(#s)"/>'
-        f'<g transform="translate(256 310) scale(0.74) translate(-256 -310)">{mark_body()}</g>')
+        f'<g transform="translate(256 256) scale(0.86) translate(-256 -256)">{mark_body()}</g>')
 write("icon-maskable.svg", svg("0 0 512 512", mask, "RakyatLens"))
 
 # Horizontal lockup: tile + outlined wordmark.
@@ -104,6 +94,6 @@ def lockup(ink, accent, stroke):
     return svg(f"0 0 {W:.1f} 96", DEFS + tile_s + text, "RakyatLens")
 
 
-write("logo-horizontal.svg", lockup(INK, CORAL_TEXT, False))
-write("logo-horizontal-dark.svg", lockup(CREAM, SUN, False))
+write("logo-horizontal.svg", lockup(INK, GREY_TEXT, False))
+write("logo-horizontal-dark.svg", lockup(PAPER, GREY_TEXT_DARK, False))
 print("wrote", sorted(os.listdir(OUT)))
