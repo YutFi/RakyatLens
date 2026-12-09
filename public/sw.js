@@ -282,8 +282,10 @@
    v91: RakyatLens import (Stage 2) - donation link and the original owner's
    domain-bound origin-trial token removed from index.html, holiday source label
    neutralised in app.js, URLs moved to a placeholder host. Cache prefix is
-   still "mygov-" until Stage 6 renames it. */
-const VERSION    = "mygov-v91";
+   still "mygov-" until Stage 6 renames it.
+   v92: RakyatLens icons, favicon, social card and manifest name wired in; the
+   maskable icon is precached. */
+const VERSION    = "mygov-v92";
 const SHELL      = `${VERSION}-shell`;
 const API_CACHE  = `${VERSION}-api`;
 const KEEP       = new Set([SHELL, API_CACHE]);
@@ -302,6 +304,7 @@ const SHELL_ASSETS = [
   "/icons/icon-192.png",
   "/icons/icon-512.png",
   "/icons/apple-touch-icon.png",
+  "/icons/icon-maskable-512.png",
   "/vendor/chart.umd.min.js",
   "/vendor/leaflet.min.css",
   "/vendor/leaflet.min.js",

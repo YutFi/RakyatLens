@@ -1,19 +1,43 @@
 {
-  "name": "Malaysia at a Glance - Live Government Open Data",
-  "short_name": "At a Glance",
-  "description": "Live weather, fuel prices, economic statistics and public transport from Malaysia's Government Open API.",
+  "name": "RakyatLens: Malaysia, Made Useful",
+  "short_name": "RakyatLens",
+  "description": "Plain answers from Malaysia's public data: fuel, prices, weather and the economy. An independent project, not a government service.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait-primary",
-  "theme_color": "#0a0c10",
-  "background_color": "#0a0c10",
-  "categories": ["utilities", "travel", "news"],
+  "theme_color": "#f6f5f2",
+  "background_color": "#f6f5f2",
+  "categories": [
+    "utilities",
+    "travel",
+    "news"
+  ],
   "lang": "en-MY",
   "icons": [
-    { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
-    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ]
 }

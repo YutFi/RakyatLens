@@ -16,7 +16,7 @@ Owner decisions so far (2026-12-09): import the original with full history and c
 
 ## What stage 2B leaves for later steps
 
-- Wire the new icons and manifest into the app: `public/brand/*` exists, but `manifest.webmanifest`, `index.html` meta tags and the service worker precache still point at the original icons. This touches files the import thread is changing, so it happens after both branches merge (Stage 2 wrap-up or start of Stage 3).
+- (Done in the icon-wiring PR: icons, favicon, social card, manifest and head metadata are wired; service worker VERSION bumped to v92.) Still open from this item: the visible header text and install label in `index.html` and the cache prefix `mygov-`, which belong to Stage 3 and Stage 6. Original item: wire the new icons and manifest into the app: `public/brand/*` exists, but `manifest.webmanifest`, `index.html` meta tags and the service worker precache still point at the original icons. This touches files the import thread is changing, so it happens after both branches merge (Stage 2 wrap-up or start of Stage 3).
 - Bahasa Melayu wording in the style guide and the BM tagline are proposals; a native speaker should review them.
 - Replace the old social image and the old `icons/` folder once the new ones are wired in.
 - Contrast was checked from colour values; real-device checks (iOS Safari, low-end Android, with and without blur) happen in Stage 6.
