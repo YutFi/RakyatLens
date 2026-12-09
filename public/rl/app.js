@@ -5,9 +5,11 @@ import { createStore } from "./store.js";
 import { createData } from "./data.js";
 import { setLang, t } from "./i18n.js";
 import { parseHash, buildHash } from "./router.js";
+import { createPwa } from "./pwa.js";
 
 const store = createStore();
 const data = createData({ store });
+const pwa = createPwa();
 const root = document.documentElement;
 const view = document.getElementById("view");
 
@@ -60,7 +62,7 @@ async function render({ keepScroll = false, announce = true } = {}) {
   try { mount = await ROUTE_VIEWS[name](); } catch { mount = null; }
   if (token !== renderToken) return;
   const ctx = {
-    store, data, params,
+    store, data, pwa, params,
     alive: () => token === renderToken,
     navigate: (hash) => { location.hash = hash; },
     afterClear: () => { applyPrefs(); render({ keepScroll: true, announce: false }); },
@@ -88,6 +90,16 @@ function syncOnline() {
   if (banner) banner.hidden = navigator.onLine !== false;
 }
 
+/* ---------- Update prompt ---------- */
+/* A new version waits in the background; the banner lets the person choose when to switch (see pwa.js). */
+function syncUpdate() {
+  const banner = document.getElementById("rl-update");
+  if (banner) banner.hidden = !pwa.state().updateReady;
+}
+pwa.on(syncUpdate);
+document.getElementById("rl-update-go").addEventListener("click", () => { pwa.applyUpdate(); });
+document.getElementById("rl-update-later").addEventListener("click", () => pwa.dismissUpdate());
+
 /* ---------- Boot ---------- */
 store.on("lang", () => { applyPrefs(); render({ keepScroll: true, announce: false }); });
 store.on("theme", () => applyPrefs());
@@ -107,6 +119,4 @@ syncOnline();
 if (!/^#\/(home|living|discover|settings)(\?|\/|$)/.test(location.hash)) history.replaceState(null, "", buildHash("home"));
 render({ announce: false });
 
-if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
-  navigator.serviceWorker.register("/sw.js").catch(() => { /* the app works without it, just not offline */ });
-}
+pwa.start();   // registers the service worker (offline shell + update prompt); the app works without it

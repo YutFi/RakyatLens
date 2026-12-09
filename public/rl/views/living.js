@@ -10,7 +10,7 @@
  *  - There is no cost-of-living level by state in the data, so none is shown. State inflation is a rate over time only.
  *  - A figure that is missing or too old shows the honest "not available" box, never a number. */
 import { t, getLang } from "../i18n.js";
-import { h, icon, chip, sourceLine, unavailableBox, skeleton } from "../ui.js";
+import { h, icon, chip, sourceLine, unavailableBox, skeleton, licenceText } from "../ui.js";
 import { fmtDate, fmtMonth, fmtNum } from "../format.js";
 import { stateById } from "../areas.js";
 import { buildHash } from "../router.js";
@@ -75,8 +75,8 @@ function section(id, titleKey, iconName, status, ...kids) {
     kids);
 }
 
-function loading(titleKey, iconName) {
-  return h("section", { class: "rl-card rl-card--loading", "aria-busy": "true" },
+function loading(titleKey, iconName, reserve) {
+  return h("section", { class: "rl-card rl-card--loading" + (reserve ? " rl-card--reserve-" + reserve : ""), "aria-busy": "true" },
     h("h2", { class: "rl-card__title" }, icon(iconName), t(titleKey)),
     skeleton("rl-skeleton--lg"), skeleton("rl-skeleton--md"), skeleton("rl-skeleton--sm"));
 }
@@ -90,7 +90,7 @@ function explain3({ means, why, compare }, results = []) {
     h("summary", { class: "rl-more__sum" }, h("span", {}, t("lv_explain")), icon("chevron-down")),
     h("div", { class: "rl-more__body rl-explain" },
       para("lv_what", means), para("lv_why", why), para("lv_compare", compare),
-      results.filter(Boolean).map((r) => h("p", { class: "rl-stat__source" }, t("licence_line", { licence: r.meta.licence }), " ",
+      results.filter(Boolean).map((r) => h("p", { class: "rl-stat__source" }, t("licence_line", { licence: licenceText(r.meta.licence) }), " ",
         h("a", { href: r.meta.url, rel: "noopener noreferrer", target: "_blank" }, t("publisher_link"))))));
 }
 
@@ -479,10 +479,10 @@ async function groceryCard(ctx, retry) {
 export function mount(ctx) {
   const pending = [];
   /* A card whose body is filled in later; a failure inside one card never blocks the others. */
-  function slot(titleKey, iconName, build) {
+  function slot(titleKey, iconName, build, reserve) {
     const host = h("div", { class: "rl-slot" });
     const run = () => {
-      host.replaceChildren(loading(titleKey, iconName));
+      host.replaceChildren(loading(titleKey, iconName, reserve));
       const p = build(() => { ctx.data.forget(); run(); }).then((el) => { if (ctx.alive() && el) host.replaceChildren(el); })
         .catch((e) => { console.error(e); if (ctx.alive()) host.replaceChildren(unavailableBox("err_generic", "bad_data", () => { ctx.data.forget(); run(); })); });
       pending.push(p);
@@ -501,7 +501,7 @@ export function mount(ctx) {
 
   // The cards that use the saved area (state inflation, district income, district groceries) come right after petrol prices.
   const CARDS = {
-    fuel: { id: "lv-fuel", jump: "lv_j_fuel", build: () => slot("lv_fuel_title", "fuel", (retry) => fuelCard(ctx, retry)) },
+    fuel: { id: "lv-fuel", jump: "lv_j_fuel", build: () => slot("lv_fuel_title", "fuel", (retry) => fuelCard(ctx, retry), "b") },
     fuelcalc: { id: "lv-fuelcalc", jump: "lv_j_fuelcalc", build: () => slot("lv_fuelcalc_title", "calculator", (retry) => fuelCalcCard(ctx, retry)) },
     inflation: { id: "lv-inflation", jump: "lv_j_inflation", build: () => slot("lv_cpi_title", "trending-up", (retry) => inflationCard(ctx, retry)) },
     income: { id: "lv-income", jump: "lv_j_income", build: () => slot("lv_inc_title", "wallet", (retry) => incomeCard(ctx, retry)) },

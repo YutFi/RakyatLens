@@ -4,7 +4,7 @@
  * compares) that only restates what the dataset holds. "See the chart" loads Chart.js on demand. Cards load on their
  * own, so a slow or failed source never blocks the others, and a missing figure says so instead of showing a number. */
 import { t, getLang } from "../i18n.js";
-import { h, icon, chip, sourceLine, unavailableBox, skeleton } from "../ui.js";
+import { h, icon, chip, sourceLine, unavailableBox, skeleton, licenceText } from "../ui.js";
 import { fmtMonth, fmtNum } from "../format.js";
 import { STATES, stateById } from "../areas.js";
 import { buildHash } from "../router.js";
@@ -49,8 +49,8 @@ function slot(ctx, topic, placeholder, build, wanted) {
   return host;
 }
 
-function loadingCard(titleKey, iconName) {
-  return h("section", { class: "rl-card rl-card--loading", "aria-busy": "true" },
+function loadingCard(titleKey, iconName, reserve) {
+  return h("section", { class: "rl-card rl-card--loading" + (reserve ? " rl-card--reserve-" + reserve : ""), "aria-busy": "true" },
     h("h2", { class: "rl-card__title" }, icon(iconName), t(titleKey)),
     skeleton("rl-skeleton--lg"), skeleton("rl-skeleton--md"), skeleton("rl-skeleton--sm"));
 }
@@ -75,7 +75,7 @@ function explainBox(ex, r) {
       h("h3", {}, t("dc_means")), h("p", {}, say(ex.means)),
       h("h3", {}, t("dc_why")), h("p", {}, say(ex.why)),
       ex.compare.length ? [h("h3", {}, t("dc_compare")), h("ul", { class: "rl-bullets" }, ex.compare.map((c) => h("li", {}, say(c))))] : null,
-      m ? h("p", { class: "rl-stat__source" }, t("licence_line", { licence: m.licence }), " ",
+      m ? h("p", { class: "rl-stat__source" }, t("licence_line", { licence: licenceText(m.licence) }), " ",
         h("a", { href: m.url, rel: "noopener noreferrer", target: "_blank" }, t("publisher_link"))) : null));
 }
 
@@ -374,7 +374,7 @@ export function mount(ctx) {
 
   // With a saved area, "Compare states" and "Districts" (both start from that state) come right after the national population card.
   const CARDS = {
-    population: () => slot(ctx, "population", loadingCard("dc_pop_title", "users"), (retry) => populationCard(ctx, retry), wanted),
+    population: () => slot(ctx, "population", loadingCard("dc_pop_title", "users", "c"), (retry) => populationCard(ctx, retry), wanted),
     gdp: () => slot(ctx, "gdp", loadingCard("dc_gdp_title", "landmark"), (retry) => gdpCard(ctx, retry), wanted),
     jobs: () => slot(ctx, "jobs", loadingCard("dc_jobs_title", "briefcase"), (retry) => jobsCard(ctx, retry), wanted),
     states: () => slot(ctx, "states", loadingCard("dc_states_title", "map-pin"), (retry) => statesCard(ctx, retry, statesInit), wanted),

@@ -107,5 +107,16 @@ export default {
   privacy_3: "The weather card asks Open-Meteo for the weather at your state's capital. It never learns your exact location, but like any website it can see your IP address.",
   privacy_4: "The site is hosted on Cloudflare, which may keep ordinary server logs.",
   clear_data: "Clear saved data on this device", clear_confirm: "Tap again to clear",
+  lic_see_docs: "see the data sources document", lic_publisher_terms: "see the publisher's terms",
+  lic_ccby_noncommercial: "CC BY 4.0, free for non-commercial use",
+  // install, offline and updates (Settings, update bar)
+  update_ready: "A new version of RakyatLens is ready.", update_now: "Update", update_later: "Later",
+  app_title: "Install and offline",
+  app_offline_ready: "The app opens without a connection. Figures need a connection, except a saved copy you have seen before, which is labelled with its date.",
+  app_offline_not_ready: "Offline use is not set up yet. Open the app once on a good connection and it will be ready next time.",
+  app_offline_unsupported: "This browser cannot keep the app for offline use. It still works online.",
+  app_install_btn: "Install on this device", app_install_done: "RakyatLens is installed on this device.",
+  app_install_ios: "To install on iPhone or iPad: open this page in Safari, tap the Share button, then choose Add to Home Screen.",
+  app_install_other: "To install, open your browser menu and choose Install app or Add to Home screen.",
   clear_note: "This resets language, theme, state and saved figures.",
 };

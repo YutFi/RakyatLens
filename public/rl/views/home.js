@@ -33,8 +33,9 @@ function slot(ctx, placeholder, build, retryable = true) {
   return host;
 }
 
-function loadingCard(titleKey, iconName) {
-  return h("section", { class: "rl-card rl-card--loading", "aria-busy": "true" },
+/* `reserve` keeps the space the finished card will take, so the first screen does not jump when it arrives (app.css). */
+function loadingCard(titleKey, iconName, reserve) {
+  return h("section", { class: "rl-card rl-card--loading" + (reserve ? " rl-card--reserve-" + reserve : ""), "aria-busy": "true" },
     h("h2", { class: "rl-card__title" }, icon(iconName), t(titleKey)),
     skeleton("rl-skeleton--lg"), skeleton("rl-skeleton--md"), skeleton("rl-skeleton--sm"));
 }
@@ -212,8 +213,8 @@ export function mount(ctx) {
   const ask = createAsk(ctx);
 
   const cards = {
-    fuel: slot(ctx, loadingCard("fuel_title", "fuel"), (retry) => fuelCard(ctx, retry)),
-    weather: h("div", { id: "wx-anchor" }, slot(ctx, loadingCard("wx_title", "cloud-sun"), (retry) => weatherCard(ctx, retry))),
+    fuel: slot(ctx, loadingCard("fuel_title", "fuel", "a"), (retry) => fuelCard(ctx, retry)),
+    weather: h("div", { id: "wx-anchor" }, slot(ctx, loadingCard("wx_title", "cloud-sun", "s"), (retry) => weatherCard(ctx, retry))),
     brief: slot(ctx, loadingCard("brief_title", "landmark"), (retry) => briefCard(ctx, retry)),
     tools: toolsCard(),
   };

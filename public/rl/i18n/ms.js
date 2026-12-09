@@ -102,5 +102,16 @@ export default {
   privacy_3: "Kad cuaca meminta cuaca di ibu negeri anda daripada Open-Meteo. Ia tidak mengetahui lokasi tepat anda, tetapi seperti mana-mana laman web ia dapat melihat alamat IP anda.",
   privacy_4: "Laman ini dihoskan di Cloudflare, yang mungkin menyimpan log pelayan biasa.",
   clear_data: "Kosongkan data tersimpan pada peranti ini", clear_confirm: "Ketik sekali lagi untuk mengosongkan",
+  lic_see_docs: "rujuk dokumen sumber data", lic_publisher_terms: "rujuk terma penerbit",
+  lic_ccby_noncommercial: "CC BY 4.0, percuma untuk kegunaan bukan komersial",
+  // pemasangan, luar talian dan kemas kini (Tetapan, bar kemas kini)
+  update_ready: "Versi baharu RakyatLens sudah sedia.", update_now: "Kemas kini", update_later: "Nanti",
+  app_title: "Pasang dan luar talian",
+  app_offline_ready: "Apl ini boleh dibuka tanpa sambungan. Angka memerlukan sambungan, kecuali salinan tersimpan yang pernah anda lihat, yang dilabel dengan tarikhnya.",
+  app_offline_not_ready: "Penggunaan luar talian belum sedia. Buka apl sekali dengan sambungan yang baik dan ia akan sedia pada kali seterusnya.",
+  app_offline_unsupported: "Pelayar ini tidak dapat menyimpan apl untuk kegunaan luar talian. Ia masih berfungsi dalam talian.",
+  app_install_btn: "Pasang pada peranti ini", app_install_done: "RakyatLens sudah dipasang pada peranti ini.",
+  app_install_ios: "Untuk memasang pada iPhone atau iPad: buka halaman ini dalam Safari, ketik butang Kongsi, kemudian pilih Tambah ke Skrin Utama.",
+  app_install_other: "Untuk memasang, buka menu pelayar anda dan pilih Pasang apl atau Tambah ke skrin utama.",
   clear_note: "Ini menetapkan semula bahasa, tema, negeri dan angka tersimpan.",
 };

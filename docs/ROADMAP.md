@@ -12,7 +12,7 @@ Owner decisions so far (2026-12-09): import the original with full history and c
 | 3B Living and Discover | Replace the two placeholder screens (`rl/views/soon.js`) | Both screens done (see CHANGELOG.md) |
 | 4 Everyday features | Fuel (both prices), grocery (dated, located), CPI and inflation, weather, calculators, My Area | Not started |
 | 5 Explain and compare | Explain This, Ask RakyatLens (rule-based), state comparisons, sharing | Ask, comparisons, sharing and My Area ordering done (see CHANGELOG.md); Explain This cards already exist per card |
-| 6 PWA and quality | Manifest with maskable icon, update prompt, saved-data rule (needs approval), accessibility, performance, language and phone testing | Not started |
+| 6 PWA and quality | Manifest with maskable icon, update prompt, saved-data rule (needs approval), accessibility, performance, language and phone testing | Done in a headless browser; real-phone checks remain (see QUALITY.md) |
 | 7 Final verification | Every flow, every enabled collector against the new KV, service-worker update test, deployment checklist | Not started |
 
 ## What stage 2B leaves for later steps
