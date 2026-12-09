@@ -161,5 +161,5 @@ test("weather: codes map to words and icons, and unusable payloads give null", (
   assert.equal(describeCode(95).icon, "cloud-lightning"); assert.equal(describeCode(61).key, "wx_rain_word"); assert.equal(describeCode(999).key, "wx_unknown");
   assert.equal(deriveWeather({}), null); assert.equal(deriveWeather({ current: { temperature_2m: 30, weather_code: 3 } }), null);
   const w = deriveWeather({ current: { time: "2026-12-09T10:45", temperature_2m: 30.6, weather_code: 3 } });
-  assert.deepEqual(w, { temp: 31, code: 3, time: "2026-12-09T10:45", high: null, low: null, rainChance: null });
+  assert.deepEqual(w, { temp: 31, code: 3, time: "2026-12-09T10:45", high: null, low: null, rainChance: null, days: [] });
 });

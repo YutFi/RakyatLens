@@ -210,10 +210,13 @@ try {
     check("Home with no area: the weather invitation moves below the economy and no area card is shown", ids.indexOf("wx-anchor") > ids.length - 3 && (await hnone.page.locator("#area-card").count()) === 0, ids.join());
     await hnone.ctx.close();
     const hmine = await open(8151, "", { lang: "en", area: { state: "selangor", district: "Petaling" } });
-    await hmine.page.waitForSelector("#area-card");
+    // the order of the middle cards follows today's data; the live weather is replaced by a dry day so the order is fixed
+    await hmine.page.route("**/api.open-meteo.com/**", (r) => r.fulfill({ contentType: "application/json", body: JSON.stringify({ current: { time: "2026-12-09T10:45", temperature_2m: 31, weather_code: 3 }, daily: { time: ["2026-12-09"], weather_code: [3], temperature_2m_max: [33], temperature_2m_min: [24], precipitation_probability_max: [10] } }) }));
+    await hmine.page.reload(); await hmine.page.waitForSelector("#area-card");
     const ac = await text(hmine.page, "#area-card");
     check("Home area card: state prices as a rate, state people, district people, and no cost-of-living claim", /In Selangor, prices are/.test(ac) && /people live in Selangor/.test(ac) && /Petaling: about [\d.]+ million people/.test(ac) && /no cost-of-living figure for a state or district/.test(ac), ac);
-    check("Home area card sits right after the petrol card, before the weather", (await hmine.page.$$eval(".rl-stack > *", (els) => els.map((e) => (e.querySelector("#area-card") ? "area" : e.querySelector(".rl-hero") ? "fuel" : e.id || "other")))).slice(0, 3).join() === "fuel,area,wx-anchor");
+    const homeOrder = (await hmine.page.$$eval(".rl-stack > *", (els) => els.map((e) => (e.querySelector("#area-card") ? "area" : e.querySelector(".rl-hero") ? "fuel" : e.querySelector("#gro-card") ? "groceries" : e.id || "other")))).filter((x) => x !== "headsup");
+    check("Home with a saved area: petrol first, the area card above the (dry) weather card, tools last", homeOrder[0] === "fuel" && homeOrder.indexOf("area") > 0 && homeOrder.indexOf("area") < homeOrder.indexOf("wx-anchor") && homeOrder[homeOrder.length - 1] === "other", homeOrder.join());
     await hmine.ctx.close();
     const odd = await open(8151, "", { lang: "en", area: { state: "selangor", district: "Nowhere" } });
     await odd.page.waitForSelector("#area-card");

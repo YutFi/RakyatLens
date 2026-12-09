@@ -15,18 +15,23 @@ import { districtsFor, stateById } from "./areas.js";
 import { deriveWeather, weatherUrl } from "./weather.js";
 import { todayMY } from "./format.js";
 import { discoverApi } from "./discover-data.js";
+import { glanceApi } from "./glance-data.js";
 
 const TIMEOUT_MS = 12000;
 const WEATHER_SAVED_MAX_MS = 6 * 3600 * 1000;
 
 export function createData({ fetchFn = (...a) => globalThis.fetch(...a), store = null, now = () => new Date() } = {}) {
   const files = new Map();    // name -> Promise<{ ok, json?, reason? }>
+  const urls = new Map();     // url -> Promise<{ ok, json?, reason? }>  (live feeds: weather, warnings, flood, air)
+  const weatherNow = new Map();   // state id -> Promise of the weather result, so the ranking and the card share one request
 
-  async function fetchJson(url) {
+  /* live: hourly feeds (weather, warnings, river gauges, air quality). They are asked for with cache "no-store", which is also
+   * the sign the service worker (public/sw.js) uses to leave them alone, so an old warning or all-clear never comes back from a cache. */
+  async function fetchJson(url, live = false) {
     const ctl = typeof AbortController === "function" ? new AbortController() : null;
     const timer = ctl ? setTimeout(() => ctl.abort(), TIMEOUT_MS) : null;
     try {
-      const res = await fetchFn(url, { headers: { accept: "application/json" }, signal: ctl ? ctl.signal : undefined });
+      const res = await fetchFn(url, { headers: { accept: "application/json" }, signal: ctl ? ctl.signal : undefined, ...(live ? { cache: "no-store" } : {}) });
       if (!res.ok) {
         let reason = "http_" + res.status;
         try { const b = await res.json(); if (b && typeof b.reason === "string") reason = b.reason; } catch { /* not JSON */ }
@@ -43,7 +48,17 @@ export function createData({ fetchFn = (...a) => globalThis.fetch(...a), store =
     if (!files.has(name)) files.set(name, fetchJson("/" + name + ".json"));
     return files.get(name);
   }
-  const forget = () => files.clear();   // "Try again" buttons call this
+  /* Live feeds are reused for a few minutes (the card, the ranking and the Heads-up strip share one request), then asked again,
+   * so a Home screen opened an hour later does not show an hour-old warning. */
+  const LIVE_REUSE_MS = 5 * 60000;
+  function loadUrl(url) {
+    const hit = urls.get(url), t = now().getTime();
+    if (hit && t - hit.t < LIVE_REUSE_MS) return hit.p;
+    const p = fetchJson(url, true);
+    urls.set(url, { t, p });
+    return p;
+  }
+  const forget = () => { files.clear(); urls.clear(); weatherNow.clear(); };   // "Try again" buttons call this
 
   const saveKey = (k) => "saved." + k;
   function readSaved(k) { try { return JSON.parse(store && store.get(saveKey(k))); } catch { return null; } }
@@ -134,10 +149,17 @@ export function createData({ fetchFn = (...a) => globalThis.fetch(...a), store =
     },
 
     /* Weather now, for the state's capital. Needs a chosen state. */
-    async weather(stateId) {
+    weather(stateId) {
+      const hit = weatherNow.get(stateId), t = now().getTime();
+      if (hit && t - hit.t < LIVE_REUSE_MS) return hit.p;
+      const p = api.weatherFresh(stateId);
+      weatherNow.set(stateId, { t, p });
+      return p;
+    },
+    async weatherFresh(stateId) {
       const st = stateById(stateId);
       if (!st) return unavailable("weather", "no_area");
-      const res = await fetchJson(weatherUrl(st.lat, st.lon));
+      const res = await loadUrl(weatherUrl(st.lat, st.lon));
       const value = res.ok ? deriveWeather(res.json) : null;
       const key = "weather." + st.id;
       if (value) {
@@ -165,6 +187,7 @@ export function createData({ fetchFn = (...a) => globalThis.fetch(...a), store =
       return { id: "districts", value: list, status, reason: null, meta: meta("districts", { observed, updated }) };
     },
   };
+  Object.assign(api, glanceApi({ loadUrl, now, meta, unavailable }));            // Heads-up strip (glance-data.js)
   Object.assign(api, discoverApi({ dated, unavailable }));   // Discover screen figures (discover-data.js)
   return api;
 }

@@ -311,7 +311,7 @@
    retries rather than activating half a precache; location lookups are not stored; /explorer is network-first with a
    4 s limit before the saved copy is used. New module pwa.js.
    v97: grocery prices accept the collector's real shape (the basket index is null for the month still being collected). */
-const VERSION    = "rakyatlens-v97";
+const VERSION    = "rakyatlens-v98";
 const SHELL      = `${VERSION}-shell`;
 const API_CACHE  = `${VERSION}-api`;
 const KEEP       = new Set([SHELL, API_CACHE]);
@@ -352,6 +352,11 @@ const SHELL_ASSETS = [
   "/rl/discover.js",
   "/rl/discover-chart.js",
   "/rl/discover-data.js",
+  "/rl/glance.js",
+  "/rl/glance-data.js",
+  "/rl/i18n/glance.en.js",
+  "/rl/i18n/glance.ms.js",
+  "/rl/views/home-glance.js",
   "/rl/discover.css",
   "/rl/i18n/discover.en.js",
   "/rl/i18n/discover.ms.js",
@@ -425,6 +430,11 @@ self.addEventListener("fetch", event => {
   if (!/^https?:$/.test(url.protocol)) return;
 
   if (isPrivate(url)) return;   // straight to the network, nothing kept
+
+  /* Live hazard feeds (weather warnings, river gauges, air quality) from the new app are asked for with cache "no-store"
+   * and are never intercepted or stored here: an old warning or an old "all clear" must never come back from a cache.
+   * (The explorer's own requests for the same paths do not carry it and keep their labelled offline copy.) */
+  if (request.cache === "no-store" && isApi(url)) return;
 
   // Navigations.
   //   The app ("/" or "/index.html"): cache-first from this version's precache, so it opens at once and offline. Hash

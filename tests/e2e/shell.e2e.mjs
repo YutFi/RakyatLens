@@ -37,7 +37,7 @@ try {
     check("hero is dated and sourced", /Effective \d/.test(hero) && /Source: data\.gov\.my/.test(hero) && /Updated/.test(hero) && /Malaysia/.test(hero), hero);
     check("hero says it does not check eligibility", /does not check whether you do/.test(await page.locator(".rl-hero .rl-more__body").innerText().catch(() => "") || await page.locator(".rl-hero").evaluate((e) => e.textContent)));
     await page.waitForSelector(".rl-brief", { timeout: 8000 });
-    const brief = await page.locator(".rl-brieflist").innerText();
+    const brief = await page.locator(".rl-stack > .rl-slot .rl-brieflist").innerText();
     check("economy lines show source, period, coverage, updated", /OpenDOSM/.test(brief) && /Malaysia \(national\)/.test(brief) && /Updated/.test(brief) && /higher than a year ago|lower than a year ago|about the same/.test(brief), brief);
     check("holiday line shows when the data has one", /Sample Holiday/.test(brief));
     await page.waitForSelector(".rl-wx", { timeout: 15000 }).catch(() => {});
@@ -97,7 +97,7 @@ try {
 
     await page.locator("summary", { hasText: "Lihat semua sumber data" }).click();
     await page.waitForSelector(".rl-src h3");
-    check("data sources list covers every source with licence and period", (await page.locator(".rl-src").count()) === 14 && /Lesen/.test(await text(page, ".rl-src")));
+    check("data sources list covers every source with licence and period", (await page.locator(".rl-src").count()) === 17 && /Lesen/.test(await text(page, ".rl-src")));
     await page.click('[data-focus-id="clear"]');
     check("clearing needs a second tap", await page.evaluate(() => localStorage.getItem("rl.area") !== null));
     await page.click('[data-focus-id="clear"]');
