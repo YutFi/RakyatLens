@@ -283,31 +283,61 @@
    domain-bound origin-trial token removed from index.html, holiday source label
    neutralised in app.js, URLs moved to a placeholder host. Cache prefix is
    still "mygov-" until Stage 6 renames it.
-   v92: RakyatLens icons, favicon, social card and manifest name wired in; the
-   maskable icon is precached. */
-const VERSION    = "mygov-v92";
+   v92: RakyatLens app shell (Stage 3A). "/" is now the new app (public/index.html
+   plus public/rl/*) and the original dashboard moved to /explorer
+   (public/explorer.html). The precache holds the new shell only; the explorer's
+   own files (app.js, styles.css, vendor scripts) are cached the first time the
+   explorer is opened, by the cache-first branch below. Navigations are cached
+   per page instead of all under "/index.html". CI bumps this VERSION when any
+   file in public/rl/ (except the style guide), index.html or explorer.html
+   changes; tests/rl_shell.test.mjs checks the list below covers every module.
+   v93: Discover screen (Stage 3B): population, economy, jobs, states, districts, tourism and new vehicles, with
+   on-demand charts. Chart.js is cached cache-first the first time a chart is opened. */
+const VERSION    = "mygov-v93";
 const SHELL      = `${VERSION}-shell`;
 const API_CACHE  = `${VERSION}-api`;
 const KEEP       = new Set([SHELL, API_CACHE]);
 
 const SHELL_ASSETS = [
   "/",
-  "/index.html",
-  "/app.js",
-  "/styles.css",
   "/manifest.webmanifest",
-  "/favicon.svg",
-  "/favicon.ico",
-  "/icons/favicon-32.png",
-  "/icons/favicon-16.png",
-  "/icons/icon.svg",
-  "/icons/icon-192.png",
-  "/icons/icon-512.png",
-  "/icons/apple-touch-icon.png",
-  "/icons/icon-maskable-512.png",
-  "/vendor/chart.umd.min.js",
-  "/vendor/leaflet.min.css",
-  "/vendor/leaflet.min.js",
+  "/rl/boot.js",
+  "/rl/app.js",
+  "/rl/app.css",
+  "/rl/tokens.css",
+  "/rl/components.css",
+  "/rl/icons.svg",
+  "/rl/areas.js",
+  "/rl/ask.js",
+  "/rl/data.js",
+  "/rl/derive.js",
+  "/rl/format.js",
+  "/rl/i18n.js",
+  "/rl/i18n/en.js",
+  "/rl/i18n/ms.js",
+  "/rl/meta.js",
+  "/rl/router.js",
+  "/rl/store.js",
+  "/rl/ui.js",
+  "/rl/discover.js",
+  "/rl/discover-chart.js",
+  "/rl/discover-data.js",
+  "/rl/discover.css",
+  "/rl/i18n/discover.en.js",
+  "/rl/i18n/discover.ms.js",
+  "/rl/views/discover.js",
+  "/rl/version.js",
+  "/rl/weather.js",
+  "/rl/views/home.js",
+  "/rl/views/settings.js",
+  "/rl/views/soon.js",
+  "/brand/logo-horizontal.svg",
+  "/brand/logo-horizontal-dark.svg",
+  "/brand/favicon.svg",
+  "/brand/favicon-32.png",
+  "/brand/apple-touch-icon.png",
+  "/brand/icon-192.png",
+  "/brand/icon-512.png",
 ];
 
 self.addEventListener("install", event => {
@@ -344,16 +374,21 @@ self.addEventListener("fetch", event => {
   try { url = new URL(request.url); } catch { return; }
   if (!/^https?:$/.test(url.protocol)) return;
 
-  // Navigations: network first so a deploy is picked up, cache as fallback.
+  // Navigations: network first so a deploy is picked up, cache as fallback. Each page is cached under its own path
+  // ("/" for the app, "/explorer" for the dashboard); a page never visited before falls back to the app shell,
+  // which shows its own offline banner.
   if (request.mode === "navigate") {
     event.respondWith((async () => {
+      const key = url.pathname.replace(/\/+$/, "") || "/";
       try {
         const fresh = await fetch(request);
-        const cache = await caches.open(SHELL);
-        cache.put("/index.html", fresh.clone());
+        if (fresh.ok && (key === "/" || key === "/explorer")) {
+          const cache = await caches.open(SHELL);
+          cache.put(key, fresh.clone());
+        }
         return fresh;
       } catch {
-        return (await caches.match("/index.html")) ||
+        return (await caches.match(key)) ||
                (await caches.match("/")) ||
                new Response("Offline", { status: 503, headers: { "content-type": "text/plain" } });
       }

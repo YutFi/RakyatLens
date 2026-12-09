@@ -38,6 +38,36 @@ News radar and trends (RSS, Google Trends, Sebenarnya.my), rapid-bus alerts (scr
 6. **Freshness.** The JSON files in git are cold-start copies from August 2026. Live data exists only in Workers KV after collectors have run. The app labels or hides anything past its maximum age.
 7. **Upstream limits** (not verified): data.gov.my 4 requests per minute per API family; Open-Meteo and Nominatim have fair-use limits.
 
+## How old is too old (Stage 3A, `public/rl/meta.js`)
+
+Days after the date a figure is about. Latest up to `fresh`; Historical (shown with its date) up to `stale`; hidden after that. The collector's own `generated` date must also be within `collector` days or the figure is shown as Historical.
+
+| Figure | fresh | stale | collector |
+|---|---|---|---|
+| Petrol prices (weekly rows) | 10 | 45 | 4 |
+| CPI headline, unemployment (monthly, published about two months behind) | 90 | 200 | 4 |
+| Public holidays (judged on when the feed was collected) | 120 | 400 | 7 |
+| District list (yearly) | 800 | 1500 | 400 |
+
+Weather is live from Open-Meteo; a saved copy is used for up to 6 hours when the network fails. The holiday line needs the `HOLIDAY_API_BASE` variable (see the collector); without it the line is left out.
+
+## What Discover shows, and how old is too old (Stage 3B, `public/rl/meta.js`)
+
+| Card | File | Dataset | fresh | stale | collector | Notes |
+|---|---|---|---|---|---|---|
+| Population | `slow` | OpenDOSM `population_malaysia` (all residents, citizens and non-citizens) | 800 | 1500 | 4 | Yearly; the current year is an estimate |
+| States and districts | `geo` | OpenDOSM population by state and by district | 800 | 1500 | 400 | Yearly. Federal territories have no districts in the data. 160 of 164 districts have a row for the newest year |
+| Economy | `series` | OpenDOSM `gdp_qtr_real` (real GDP, RM million) | 240 | 450 | 4 | Quarterly, dated on the quarter's first day; stays Latest until the next release is due |
+| Jobs | `series` | OpenDOSM `lfs_month` | 90 | 200 | 4 | Monthly; the rate, participation rate and people in work (thousands) |
+| Tourism | `tourism` | Tourism Malaysia monthly arrivals (PDF collector) | 100 | 220 | 45 | **Collector is off in the core set**, so this card says "not available" until it is switched on. Licence wording unverified |
+| New vehicles | `series` | data.gov.my `registrations_type_fuel` (JPJ), all vehicle types | 75 | 200 | 4 | Monthly; shows how many were fully electric |
+
+Rules the screen follows: every figure shows source, period, coverage and last updated; Historical is labelled; a missing figure shows
+the reason and no number; percent changes are found by date (the same month or quarter a year earlier), never by counting rows; the
+"Explain this" text is a fixed set of written rules and only restates what the dataset holds. State comparison shows people, change and age
+only: **no cost-of-living-by-state claim is made**, and state CPI is not used on this screen because it is an index, not a price level.
+District household income, poverty and inequality are in `geo.json` but the survey year is not recorded there, so Discover leaves them out until the collector stores it.
+
 ## Attribution
 
 Data from the publishers above is shown with a "Source" line on every figure and a Data sources page in Settings. Wording of the attribution (for example the CC BY 4.0 notice) is to be confirmed in Stage 3 against each publisher's page. Code credit to `mfaizalzain/mygov` (MIT) is in the repository's credits and licence files.
