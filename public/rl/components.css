@@ -161,7 +161,7 @@ a { color: var(--rl-primary); text-underline-offset: 0.2em; }
   border: 1px solid var(--rl-border); border-radius: var(--rl-radius-pill); box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.06); }
 .rl-seg__btn {
   display: inline-flex; align-items: center; justify-content: center; gap: var(--rl-space-1);
-  min-height: calc(var(--rl-touch) - 8px); min-width: var(--rl-touch); padding: 0 var(--rl-space-4);
+  min-height: 2.75rem; min-width: var(--rl-touch); padding: 0 var(--rl-space-4);   /* 44 px tall */
   font: inherit; font-size: var(--rl-text-sm); font-weight: var(--rl-weight-medium);
   color: var(--rl-text-2); background: transparent; border: 0; border-radius: var(--rl-radius-pill);
   cursor: pointer; -webkit-tap-highlight-color: transparent;
@@ -169,6 +169,11 @@ a { color: var(--rl-primary); text-underline-offset: 0.2em; }
               box-shadow var(--rl-dur) var(--rl-ease-out), transform var(--rl-dur) var(--rl-ease-spring);
 }
 .rl-seg__btn:active { transform: scale(0.95); }
+.rl-seg { max-width: 100%; }
+@media (max-width: 23rem) {   /* 320 px phones: three segments plus icons would run past the card */
+  .rl-seg__btn { min-width: 0; padding: 0 var(--rl-space-3); }
+  .rl-seg__btn .rl-icon { display: none; }
+}
 .rl-seg__btn[aria-pressed="true"] {
   color: var(--rl-text); font-weight: var(--rl-weight-bold); background: var(--rl-surface);
   box-shadow: var(--rl-glass-shine), 0 2px 8px rgb(0 0 0 / 0.16);

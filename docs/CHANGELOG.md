@@ -5,6 +5,22 @@ released version yet; everything is under Unreleased until the first deployment.
 
 ## [Unreleased]
 
+### Added (Stage 6: PWA and quality)
+
+- Update prompt: a new service worker installs in the background and waits; a bar says "A new version of RakyatLens is ready" with Update and Later. Update asks the waiting worker to take over and reloads once. Nothing switches by itself, so nobody is moved between two builds mid-task (`rl/pwa.js`, the bar in `index.html`). The app checks for a new version when it comes back to the foreground, at most every 30 minutes.
+- Settings > "Install and offline": says whether the app opens without a connection, offers the browser's Install button where there is one (Chrome, Edge, Android), shows the Share > Add to Home Screen steps on iPhone and iPad Safari, and says so when already installed.
+- Manifest: no forced portrait, `display_override`, `dir`, three shortcuts (Living, Discover, Settings). iOS standalone and status bar meta tags added.
+- Modules the first screen needs are listed as `modulepreload`, so a slow connection fetches them in parallel instead of one level at a time (about one second saved to the first screen on a throttled phone profile).
+- The first card of Home, Living and Discover keeps its loaded height while it loads, so the page no longer jumps (layout shift on a slow phone profile: 0.09 / 0.38 / 0.12 before, about 0.001 after).
+- Tests: `tests/rl_pwa.test.mjs` (14 cases: worker rules, update flow with a fake browser, preloads against the real import graph, manifest, strings, tap targets), `tests/e2e/pwa.e2e.mjs` (30 browser checks with a real service worker: install, offline shell, saved copy, update bar, nothing sensitive cached) and `tests/e2e/quality.e2e.mjs` (45 browser checks: tap targets, landmarks, names, 320 px, layout shift, keyboard, focus ring, reduced motion, BM completeness; optional axe-core scan).
+
+### Changed (Stage 6)
+
+- Service worker `rakyatlens-v95` (was `mygov-v94`; the old caches are deleted on activation). The app page is served cache-first from the versioned cache, so it opens at once and offline and always matches its own modules; `/explorer` is network first with a 4 second limit. Install now fails (and retries on the next check) if any non-icon file cannot be fetched, instead of activating a half-filled cache. `skipWaiting` is no longer automatic.
+- The worker never stores `/api/reverse`, `/api/geocode` or `/api/geoip` (a person's coordinates or place name), and never keeps an HTML fallback page under a script's address.
+- Segmented buttons (language, theme) and the header logo link are 44 px tall; the Home "Change" link is a 44 px target; the theme control no longer overflows a 320 px screen.
+- Licence text ("see publisher terms", "free for non-commercial use") is translated; licence names such as CC BY 4.0 stay as they are.
+
 ### Added (Stage 3B: Living screen)
 
 - Living (`rl/views/living.js`, replaces the placeholder): petrol prices (market RON95 and BUDI95 side by side, dated, weekly history, no eligibility claim), petrol cost calculator (a fill-up or a trip; the price is the market price, the BUDI95 price, or one the person types), inflation (headline year-on-year, plus the chosen state's rate as a rate over time only), household income (national median and mean; the chosen district's median), "Is pay keeping up with prices?" (an estimate from official income and prices, and a calculator for the person's own pay), and grocery prices (fixed-basket change over time, one item's national price by month, and a district price-level comparison with the lowest-basket shops, always with the data date).

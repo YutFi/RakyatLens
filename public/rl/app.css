@@ -17,13 +17,16 @@
 @media (min-width: 42rem) {   /* keep the logo and switch aligned with the reading column on wide screens */
   .rl-header { padding-inline: calc((100vw - var(--rl-content-max)) / 2 + var(--rl-space-4)); }
 }
-.rl-header__brand { display: block; border-radius: var(--rl-radius-sm); }
+.rl-header__brand { display: flex; align-items: center; min-height: 2.75rem; border-radius: var(--rl-radius-sm); }   /* 44 px tall tap target */
 .rl-header .rl-logo { height: 2rem; }
 body[data-route="settings"] .rl-header__lang { display: none; }   /* Settings has its own language row */
 
 .rl-wrap { max-width: var(--rl-content-max); margin-inline: auto; padding: var(--rl-space-3) var(--rl-space-4) 0; }
 .rl-banner .rl-icon { width: 1.1rem; height: 1.1rem; }
 .rl-banner[hidden] { display: none; }
+/* "A new version is ready": a plain card-coloured bar with a real button, wraps on narrow phones. */
+.rl-banner--update { flex-wrap: wrap; color: var(--rl-text); background: var(--rl-surface); border: 1px solid var(--rl-border); box-shadow: var(--rl-shadow); margin-bottom: var(--rl-space-2); }
+.rl-banner--update .rl-banner__text { flex: 1 1 calc(100% - 2.5rem); }   /* text on its own line, Update and Later together below it */
 
 /* ---------- Screens ---------- */
 #view:focus { outline: none; }
@@ -35,12 +38,18 @@ h1[tabindex="-1"]:focus { outline: none; }
 .rl-card__head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--rl-space-3); }
 .rl-card__head .rl-card__title { margin-bottom: var(--rl-space-3); }
 .rl-card--loading { min-height: 11rem; }
+/* The first card on a screen keeps about the height it will have once loaded (measured at 390 px wide, English and BM),
+ * so what is below it does not jump down when the data arrives. Cards further down need no reserve: they start below the fold. */
+.rl-card--reserve-s { min-height: 12rem; }     /* Home weather */
+.rl-card--reserve-a { min-height: 26.5rem; }   /* Home petrol */
+.rl-card--reserve-b { min-height: 32.5rem; }   /* Living petrol prices */
+.rl-card--reserve-c { min-height: 25rem; }     /* Discover population */
 
 /* Home: greeting and question box */
 .rl-greet { margin-bottom: var(--rl-space-4); }
 .rl-greet h1 { margin-bottom: var(--rl-space-1); }
 .rl-greet__sub { display: flex; flex-wrap: wrap; align-items: center; gap: var(--rl-space-1); margin: 0; color: var(--rl-text-2); font-size: var(--rl-text-sm); }
-.rl-greet__sub a { font-weight: var(--rl-weight-bold); }
+.rl-greet__sub a { display: inline-flex; align-items: center; min-height: 2.75rem; padding-inline: var(--rl-space-2); font-weight: var(--rl-weight-bold); }   /* a real 44 px tap target */
 .rl-ask { margin-bottom: var(--rl-space-5); }
 .rl-ask .rl-field { padding-right: 0.25rem; }
 .rl-ask__go { flex: none; display: grid; place-items: center; width: var(--rl-touch); height: var(--rl-touch); border: 0; border-radius: 50%;

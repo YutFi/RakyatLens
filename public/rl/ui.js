@@ -50,6 +50,13 @@ export function chip(status, label) {
   return h("span", { class: "rl-chip rl-chip--" + (CHIP[status] ? status : "unavailable") }, icon(ic), label || t(key));
 }
 
+/* Licence text for display: licence names (CC BY 4.0) are the same in both languages; the sentences are translated. */
+const LICENCE_KEYS = {
+  "see DATA_SOURCES.md": "lic_see_docs", "see publisher terms": "lic_publisher_terms",
+  "CC BY 4.0, free for non-commercial use": "lic_ccby_noncommercial",
+};
+export const licenceText = (licence) => (LICENCE_KEYS[licence] ? t(LICENCE_KEYS[licence]) : licence);
+
 /* Publisher name for display: a proper name, or a translated phrase where there is no single publisher. */
 export function sourceName(id) {
   const s = SOURCES[id];
@@ -73,7 +80,7 @@ export function explain(paragraphs, result) {
     h("summary", { class: "rl-more__sum" }, h("span", {}, t("what_mean")), icon("chevron-down")),
     h("div", { class: "rl-more__body" },
       paragraphs.map((p) => h("p", {}, p)),
-      m ? h("p", { class: "rl-stat__source" }, t("licence_line", { licence: m.licence }), " ",
+      m ? h("p", { class: "rl-stat__source" }, t("licence_line", { licence: licenceText(m.licence) }), " ",
         h("a", { href: m.url, rel: "noopener noreferrer", target: "_blank" }, t("publisher_link"))) : null));
 }
 

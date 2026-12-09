@@ -107,7 +107,7 @@ test("shell: the service worker precaches every module, style and icon the app l
   assert.deepEqual(need.filter((f) => !list.includes(f)), [], "files under public/rl missing from SHELL_ASSETS");
   for (const f of list) assert.ok(f === "/" || fs.existsSync(path.join(PUB, f)), "precached file does not exist: " + f);
   for (const m of read("index.html").matchAll(/(?:href|src)="(\/rl\/[^"#]+)/g)) assert.ok(list.includes(m[1]), "index.html loads a file the service worker does not precache: " + m[1]);
-  assert.match(sw, /const VERSION\s*=\s*"mygov-v9\d"/);
+  assert.match(sw, /const VERSION\s*=\s*"rakyatlens-v\d+"/);
 });
 
 test("shell: only sprite icons that exist are used, and the page has no inline script or style", () => {

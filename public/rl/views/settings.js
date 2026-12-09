@@ -1,7 +1,7 @@
 /* Settings: language, theme, state and district, data sources and methodology, about, privacy.
  * Everything is stored in this browser only. District choices appear only where district data exists. */
 import { t, getLang } from "../i18n.js";
-import { h, icon, chip, skeleton, sourceName } from "../ui.js";
+import { h, icon, chip, skeleton, sourceName, licenceText } from "../ui.js";
 import { fmtUpdated, fmtDate, fmtMonth } from "../format.js";
 import { STATES, stateById } from "../areas.js";
 import { SOURCES, SOURCE_ORDER } from "../meta.js";
@@ -140,7 +140,25 @@ function sourceItem(id, r, lang) {
       h("dt", {}, t("dl_frequency")), h("dd", {}, t("src_" + id + "_freq")),
       h("dt", {}, t("dl_updated")), h("dd", {}, upd || (id === "weather" ? t("src_weather_updated") : t("not_available"))),
       r && r.meta && r.meta.observed && id !== "weather" ? [h("dt", {}, t("dl_period")), h("dd", {}, id === "fuel" || id === "holidays" ? fmtDate(r.meta.observed, lang) : id === "districts" || id === "states" || id === "population" ? r.meta.observed.slice(0, 4) : fmtMonth(r.meta.observed, lang))] : null,
-      h("dt", {}, t("dl_licence")), h("dd", {}, s.licence)));
+      h("dt", {}, t("dl_licence")), h("dd", {}, licenceText(s.licence))));
+}
+
+/* Install and offline: says honestly whether the app is ready offline, and offers the install step this browser has. */
+function appCard(ctx) {
+  const pwa = ctx.pwa;
+  const body = h("div", { class: "rl-stack" });
+  function paint() {
+    const st = pwa ? pwa.state() : { supported: false };
+    const kids = [h("p", { role: "status" }, t(!st.supported ? "app_offline_unsupported" : st.offlineReady ? "app_offline_ready" : "app_offline_not_ready"))];
+    if (st.standalone) kids.push(h("p", { class: "rl-stat__source" }, t("app_install_done")));
+    else if (st.canInstall) kids.push(h("button", { class: "rl-btn rl-btn--secondary rl-btn--small", type: "button", ...focusId("install"), onclick: () => pwa.install() }, icon("download"), t("app_install_btn")));
+    else if (st.iosHint) kids.push(h("p", { class: "rl-stat__source" }, t("app_install_ios")));
+    else if (st.supported) kids.push(h("p", { class: "rl-stat__source" }, t("app_install_other")));
+    body.replaceChildren(...kids);
+  }
+  paint();
+  if (pwa) pwa.on(() => { if (ctx.alive()) paint(); });
+  return h("section", { class: "rl-card rl-rise rl-delay-2" }, h("h2", { class: "rl-card__title" }, icon("download"), t("app_title")), body);
 }
 
 function aboutCard() {
@@ -174,5 +192,5 @@ function privacyCard(ctx) {
 export function mount(ctx) {
   return h("div", { class: "rl-view rl-view-enter" },
     h("h1", { tabindex: "-1" }, t("settings_title")),
-    h("div", { class: "rl-stack" }, appearanceCard(ctx), areaCard(ctx), sourcesCard(ctx), aboutCard(), privacyCard(ctx)));
+    h("div", { class: "rl-stack" }, appearanceCard(ctx), areaCard(ctx), sourcesCard(ctx), appCard(ctx), aboutCard(), privacyCard(ctx)));
 }
