@@ -23,6 +23,14 @@
   .rl-header .rl-logo { height: 1.5rem; }
   .rl-header__brand { min-height: 2.5rem; }
 }
+/* Phones: a slim bar. No padding above or below, so the bar is just the 44 px tap row; the EN | BM switch is a tight pill
+   whose two buttons are the full 44 px (no outer padding), so the bar stays slim without a smaller tap target. */
+@media (max-width: 41.99rem) {
+  .rl-header { padding-block: env(safe-area-inset-top) 0; }
+  .rl-header .rl-logo { height: 1.5rem; }
+  .rl-header .rl-seg { padding: 0; gap: 0; margin: 0; overflow: hidden; }   /* margin: Living's own .rl-seg margin used to leak in and fatten the bar there */
+  .rl-header .rl-seg__btn { min-width: 2.75rem; padding: 0 var(--rl-space-3); font-size: var(--rl-text-xs); }
+}
 body[data-route="settings"] .rl-header__lang { display: none; }   /* Settings has its own language row */
 
 .rl-wrap { max-width: var(--rl-content-max); margin-inline: auto; padding: var(--rl-space-3) var(--rl-space-4) 0; }
