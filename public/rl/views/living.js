@@ -505,6 +505,14 @@ async function groceryHeroBody(ctx) {
     src] };
 }
 
+/* One card that fails to build shows its own "could not be checked" box; the rest of the screen still shows. */
+function safeCard(build) {
+  try { return build(); } catch (e) {
+    console.error(e);
+    return h("section", { class: "rl-card" }, unavailableBox("err_generic", "bad_data"));
+  }
+}
+
 export function mount(ctx) {
   closeSheet({ immediate: true });   // a new render of this screen starts without a pop-up
   const pending = [];
@@ -595,7 +603,7 @@ export function mount(ctx) {
     h("p", { class: "rl-stat__source", id: "lv-area-note" }, area ? t("ar_first", { place: placeLabel(area) }) : t("ar_choose"), " ", h("a", { href: buildHash("settings") }, t("ar_change"))),
     q ? h("p", { class: "rl-stat__source" }, t("lv_asked", { q })) : null,
     h("nav", { class: "rl-jump", "aria-label": t("lv_jump") }, order.map((k) => jump(CARDS[k].id, CARDS[k].jump, CARDS[k].sheet))),
-    h("div", { class: "rl-stack" }, order.map((k) => CARDS[k].build())),
+    h("div", { class: "rl-stack" }, order.map((k) => safeCard(() => CARDS[k].build()))),
     h("p", { class: "rl-stat__source rl-foot" }, t("lv_limits")),
     h("p", { class: "rl-stat__source rl-foot" }, t("foot_independent")));
 

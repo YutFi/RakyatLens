@@ -10,7 +10,7 @@ import { createAsk } from "../ask-view.js";
 import { shareBar, absoluteLink } from "../share-ui.js";
 import { fuelInsightText } from "../ask-answer.js";
 import { orderCards, placeLabel, validArea } from "../area-priority.js";
-import { headsUpCard, weatherExtras, groceriesCard, scoreHome } from "./home-glance.js";
+import { headsUpCard, weatherExtras, weatherAlert, groceriesCard, scoreHome } from "./home-glance.js";
 import { orderByScore, longWeekend } from "../glance.js";
 
 const TANK_LITRES = 50;       // the same default as the petrol calculator on Living
@@ -127,18 +127,20 @@ async function weatherCard(ctx, retry) {
       h("p", {}, t("wx_choose")),
       h("a", { class: "rl-btn rl-btn--secondary rl-btn--small", href: buildHash("settings") }, icon("map-pin"), t("choose_state")));
   }
-  const r = await ctx.data.weather(st.id);
+  const [r, w] = await Promise.all([ctx.data.weather(st.id), ctx.data.warnings(st.id)]);
   if (r.status === "unavailable") {
     return h("section", { class: "rl-card" },
       h("h2", { class: "rl-card__title" }, icon("cloud-sun"), t("wx_title")), unavailableBox("wx_unavailable", r.reason, retry));
   }
   const v = r.value, d = describeCode(v.code);
+  const alert = weatherAlert(v, w);
   const extra = [];
   if (v.high != null && v.low != null) extra.push(t("wx_range", { high: Math.round(v.high), low: Math.round(v.low) }));
   if (v.rainChance != null) extra.push(t("wx_rain", { pct: Math.round(v.rainChance) }));
-  return h("section", { class: "rl-card rl-rise rl-delay-1" },
+  return h("section", { class: "rl-card rl-rise rl-delay-1 rl-wxcard" + (alert.level ? " rl-wxcard--" + alert.level : ""), id: "wx-card" },
     h("div", { class: "rl-card__head" },
       h("h2", { class: "rl-card__title" }, icon("cloud-sun"), t("wx_title")), chip(r.status)),
+    alert.banner,
     h("div", { class: "rl-wx" },
       icon(d.icon, "rl-icon--xl"),
       h("div", {},
@@ -146,6 +148,7 @@ async function weatherCard(ctx, retry) {
         h("p", { class: "rl-wx__text" }, t(d.key)))),
     extra.length ? h("p", { class: "rl-stat__plain" }, extra.join(" · ")) : null,
     weatherExtras(v, lang),
+    alert.notes,
     sourceLine(r, { period: t("wx_period"), coverage: t("wx_coverage", { capital: st.capital, state: st.name }) }),
     explain([t("wx_explain")], r));
 }

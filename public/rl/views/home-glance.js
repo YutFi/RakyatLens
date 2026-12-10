@@ -112,9 +112,7 @@ export async function headsUpCard(ctx) {
 /* ---------- Weather: the so-what line and the three-day rain strip (added to the existing weather card) ---------- */
 
 export function weatherExtras(v, lang) {
-  const out = [];
-  const adv = rainAdvice(v);
-  if (adv) out.push(h("p", { class: "rl-stat__plain" }, t(adv.key)));
+  const out = [];   // the rain sentence is in the alert banner (weatherAlert), so it is not repeated here
   const days = Array.isArray(v.days) ? v.days : [];
   if (days.length >= 2) {
     const today = todayMY();
@@ -132,7 +130,52 @@ export function weatherExtras(v, lang) {
   return out;
 }
 
+/* ---------- Weather alert: red when rain is falling or very likely, yellow when rain is possible or a warning is in force.
+ * It uses only the readings it is given. A warnings feed that could not be read is said so, never turned into an all-clear. ---------- */
+
+const RAIN_NOW = ["wx_drizzle", "wx_rain_word", "wx_storm"];
+
+export function weatherAlert(v, w) {
+  const rain = rainAdvice(v);
+  const rainNow = RAIN_NOW.includes(describeCode(v.code).key);
+  const wOk = !!w && w.status !== "unavailable";
+  const warnings = wOk && w.value && Array.isArray(w.value.items) ? w.value.items : [];
+  let level = null, text = null, titleKey = null;
+  if (rainNow || (rain && rain.level === "high")) {
+    level = "red"; titleKey = "wx_alert_red";
+    text = t(rain && rain.key === "gl_wx_storm" ? "gl_wx_storm" : rainNow ? "gl_wx_now_rain" : "gl_wx_rain_high");
+  } else if ((rain && rain.level === "some") || warnings.length) {
+    level = "yellow"; titleKey = "wx_alert_yellow";
+    text = t(warnings.length && !(rain && rain.level === "some") ? "gl_wx_warn_active" : "gl_wx_rain_some");
+    if (warnings.length && rain && rain.level === "some") text = t("gl_wx_rain_some") + " " + t("gl_wx_warn_active");
+  }
+  const banner = level ? h("div", { class: "rl-wxalert rl-wxalert--" + level },
+    h("span", { class: "rl-wxalert__icon" }, icon(level === "red" ? "triangle-alert" : "cloud-rain")),
+    h("div", {}, h("p", { class: "rl-wxalert__title" }, t(titleKey)), h("p", { class: "rl-wxalert__text" }, text))) : null;
+  const notes = [];
+  if (!wOk) notes.push(h("p", { class: "rl-stat__plain rl-wx-unchecked" }, icon("circle-dashed", "rl-icon--inline"), " ", t("wx_warn_unchecked")));
+  return { level, banner, notes };
+}
+
 /* ---------- Groceries ---------- */
+
+/* The collector gives months as "YYYY-MM"; the formatter needs a full date. */
+const monthName = (m, lang) => fmtMonth(m + "-01", lang);
+
+/* A small table of items: the name, the price then and now, and the change. Numbers line up on the right. */
+function moverTable(titleText, items, lang) {
+  const sign = (p) => (p > 0 ? "+" : "−");
+  return h("div", { class: "rl-gro__block" },
+    h("p", { class: "rl-gro__block-title" }, titleText),
+    h("table", { class: "rl-table rl-gro__table" },
+      h("thead", {}, h("tr", {}, h("th", { scope: "col" }, t("gl_gro_th_item")), h("th", { scope: "col" }, t("gl_gro_th_was")),
+        h("th", { scope: "col" }, t("gl_gro_th_now")), h("th", { scope: "col" }, t("gl_gro_th_change")))),
+      h("tbody", {}, items.map((x) => h("tr", {},
+        h("th", { scope: "row" }, x.name),
+        h("td", { class: "rl-gro__nowrap" }, "RM " + fmtNum(x.from, 2, lang)),
+        h("td", { class: "rl-gro__nowrap" }, "RM " + fmtNum(x.to, 2, lang)),
+        h("td", { class: "rl-gro__nowrap" }, sign(x.pct) + fmtNum(Math.abs(x.pct), 1, lang) + "%"))))));
+}
 
 export async function groceriesCard(ctx, retry) {
   const lang = getLang();
@@ -141,26 +184,27 @@ export async function groceriesCard(ctx, retry) {
     return h("section", { class: "rl-card" }, h("h2", { class: "rl-card__title" }, icon("shopping-basket"), t("gl_gro_title")), unavailableBox("gl_gro_unavailable", r.reason, retry));
   }
   const g = r.value, bc = basketChange(g), mv = groceryMovers(g);
-  const body = [];
+  const top = [];
   if (bc) {
-    const abs = Math.abs(bc.pct);
-    body.push(h("p", { class: "rl-stat__plain" }, t(abs < 0.5 ? "gl_gro_basket_flat" : bc.pct > 0 ? "gl_gro_basket_up" : "gl_gro_basket_down",
-      { n: g.basket.n == null ? "" : g.basket.n, pct: fmtNum(abs, 1, lang), from: fmtMonth(bc.fromMonth, lang), amount: fmtNum(rm100(bc.pct), 2, lang) }).replace("  ", " ")));
+    const abs = Math.abs(bc.pct), flat = abs < 0.5;
+    if (!flat) top.push(h("p", { class: "rl-gro__fig" }, h("span", { class: "rl-stat__value" }, (bc.pct > 0 ? "+" : "−") + fmtNum(abs, 1, lang) + "%")));
+    top.push(h("p", { class: "rl-gro__lead" }, t(flat ? "gl_gro_basket_flat" : bc.pct > 0 ? "gl_gro_basket_up" : "gl_gro_basket_down",
+      { n: g.basket.n == null ? "" : g.basket.n, pct: fmtNum(abs, 1, lang), from: monthName(bc.fromMonth, lang), amount: fmtNum(rm100(bc.pct), 2, lang) }).replace("  ", " ")));
   }
-  const list = (titleText, items) => items.length ? [
-    h("p", { class: "rl-brief__text" }, titleText),
-    h("ul", { class: "rl-arealist" }, items.map((x) => h("li", {}, t("gl_gro_item", { name: x.name, a: fmtNum(x.from, 2, lang), b: fmtNum(x.to, 2, lang), pct: (x.pct > 0 ? "+" : "−") + fmtNum(Math.abs(x.pct), 1, lang) })))),
-  ] : [];
+  const body = [h("div", { class: "rl-gro__top" }, top)];
   if (mv) {
-    const from = fmtMonth(mv.fromMonth, lang), to = fmtMonth(mv.toMonth, lang);
+    const from = monthName(mv.fromMonth, lang), to = monthName(mv.toMonth, lang);
     if (!mv.risers.length && !mv.fallers.length) body.push(h("p", { class: "rl-stat__plain" }, t("gl_gro_none", { min: 5, from, to })));
-    else body.push(...list(t("gl_gro_risers", { from, to }), mv.risers), ...list(t("gl_gro_fallers"), mv.fallers));
-    body.push(h("p", { class: "rl-stat__plain" }, t("gl_gro_sowhat")));
+    else {
+      if (mv.risers.length) body.push(moverTable(t("gl_gro_risers", { from, to }), mv.risers, lang));
+      if (mv.fallers.length) body.push(moverTable(t("gl_gro_fallers"), mv.fallers, lang));
+    }
+    body.push(h("p", { class: "rl-gro__note" }, t("gl_gro_sowhat")));
   }
-  return h("section", { class: "rl-card rl-rise rl-delay-1", id: "gro-card" },
+  return h("section", { class: "rl-card rl-rise rl-delay-1 rl-gro", id: "gro-card" },
     h("div", { class: "rl-card__head" }, h("h2", { class: "rl-card__title" }, icon("shopping-basket"), t("gl_gro_title")), chip(r.status)),
     body,
-    sourceLine(r, { period: mv ? fmtMonth(mv.fromMonth, lang) + " → " + fmtMonth(mv.toMonth, lang) : null, coverage: t("cov_national") }),
+    sourceLine(r, { period: mv ? monthName(mv.fromMonth, lang) + " → " + monthName(mv.toMonth, lang) : null, coverage: t("cov_national") }),
     explain([t("gl_gro_scope")], r),
     h("a", { class: "rl-btn rl-btn--secondary rl-btn--small rl-btn--gap", href: buildHash("living", { topic: "groceries" }) }, t("gl_gro_more"), icon("chevron-right")));
 }

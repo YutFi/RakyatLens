@@ -42,7 +42,7 @@ try {
     check("holiday line shows when the data has one", /Sample Holiday/.test(brief));
     await page.waitForSelector(".rl-wx", { timeout: 15000 }).catch(() => {});
     const wx = await page.locator("#wx-anchor").innerText();
-    check("weather card names the capital or says it is unavailable", /Near Shah Alam, Selangor/.test(wx) || /not available right now/.test(wx), wx);
+    check("weather card names the capital or says it is unavailable", /Near Shah Alam, Selangor/.test(wx) || /could not be checked right now/.test(wx), wx);
     check("no inline style attributes (CSP)", (await page.locator("[style]").count()) === 0);
     check("exactly one h1", (await page.locator("h1").count()) === 1);
     check("active tab is marked", (await page.getAttribute('.rl-tabbar__item[data-route="home"]', "aria-current")) === "page");

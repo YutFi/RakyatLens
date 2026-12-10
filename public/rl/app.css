@@ -198,3 +198,44 @@ h1[tabindex="-1"]:focus { outline: none; }
 .rl-suggest__title { margin: 0 0 var(--rl-space-2); font-size: var(--rl-text-sm); font-weight: var(--rl-weight-bold); color: var(--rl-text-2); }
 .rl-suggest__list { display: flex; flex-wrap: wrap; gap: var(--rl-space-2); }
 .rl-suggest__list .rl-btn { text-align: start; height: auto; min-height: var(--rl-touch); white-space: normal; }
+
+/* ---------- Weather alert (Home weather card): red = rain falling or very likely, yellow = rain possible or a warning in force.
+ * The words say it too, so no state relies on colour alone. ---------- */
+.rl-wxalert { display: flex; gap: var(--rl-space-3); align-items: flex-start; padding: var(--rl-space-3); border-radius: var(--rl-radius-sm); margin-bottom: var(--rl-space-3); }
+.rl-wxalert p { margin: 0; }
+.rl-wxalert__icon { flex: none; line-height: 0; margin-top: 0.15em; }
+.rl-wxalert__title { font-weight: var(--rl-weight-bold); }
+.rl-wxalert__text { margin-top: var(--rl-space-1) !important; }
+.rl-wxalert--red { background: var(--rl-warning-bg); color: var(--rl-warning-fg); }
+.rl-wxalert--yellow { background: var(--rl-estimate-bg); color: var(--rl-estimate-fg); }
+.rl-wxcard--red { border-inline-start: 6px solid var(--rl-warning-fg); }
+.rl-wxcard--yellow { border-inline-start: 6px solid var(--rl-estimate-fg); }
+.rl-wx-unchecked { margin-top: var(--rl-space-2) !important; }
+
+/* ---------- Groceries card (Home): headline, two aligned tables, small caption ---------- */
+.rl-gro__top { display: flex; flex-direction: column; gap: var(--rl-space-1); }
+.rl-gro__fig { margin: 0; line-height: 1; }
+.rl-gro__fig .rl-stat__value { font-size: var(--rl-text-xl); font-variant-numeric: tabular-nums; }
+.rl-gro__lead { margin: 0; }
+.rl-gro__block { margin-top: var(--rl-space-4); }
+.rl-gro__block-title { margin: 0 0 var(--rl-space-1); font-weight: var(--rl-weight-bold); font-size: var(--rl-text-sm); }
+.rl-gro__table { font-size: var(--rl-text-sm); }
+.rl-gro__table th, .rl-gro__table td { padding: var(--rl-space-2) var(--rl-space-1); }
+.rl-gro__table th:first-child, .rl-gro__table td:first-child { padding-left: 0; }
+.rl-gro__table th:first-child { font-weight: var(--rl-weight-medium); overflow-wrap: anywhere; }
+.rl-gro__table thead th { font-size: var(--rl-text-xs); color: var(--rl-text-3); font-weight: var(--rl-weight-medium); }
+.rl-gro__nowrap { white-space: nowrap; }
+.rl-gro__note { margin: var(--rl-space-4) 0 0; padding-top: var(--rl-space-2); border-top: 1px solid var(--rl-border);
+  font-size: var(--rl-text-xs); color: var(--rl-text-3); }
+
+/* ---------- Laptop and wide screens (64 rem and up): a wider page, Home and Living in two columns, the
+ * petrol and Heads-up cards across both. Phones keep the one column they had. ---------- */
+@media (min-width: 64rem) {
+  :root { --rl-content-max: 72rem; }
+  .rl-stack { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; column-gap: var(--rl-space-4); }
+  .rl-stack > div { display: contents; }                     /* each card is its own grid item */
+  .rl-stack > .rl-headsup,
+  .rl-stack > div > .rl-hero { grid-column: 1 / -1; }
+  .rl-stack > .rl-headsup { margin-top: 0; }
+  .rl-stack > div > .rl-card, .rl-stack > .rl-card { margin: 0; }
+}

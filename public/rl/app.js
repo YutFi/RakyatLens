@@ -61,7 +61,7 @@ async function render({ keepScroll = false, announce = true } = {}) {
   document.title = t("title_" + name) + " | RakyatLens";
 
   let mount;
-  try { mount = await ROUTE_VIEWS[name](); } catch { mount = null; }
+  try { mount = await ROUTE_VIEWS[name](); } catch (e) { mount = null; console.error("view failed to load:", name, e); }
   if (token !== renderToken) return;
   const ctx = {
     store, data, pwa, params,
