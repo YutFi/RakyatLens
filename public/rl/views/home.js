@@ -1,8 +1,8 @@
 /* Home: greeting and area, the question box, one hero card (petrol, both prices), weather, the economy in brief,
  * and quick tools. Cards load on their own, so a slow or failed source never blocks the others. */
 import { t, getLang } from "../i18n.js";
-import { h, icon, chip, sourceLine, explain, unavailableBox, skeleton, packRows } from "../ui.js";
-import { fmtDate, fmtMonth, fmtDayMonth, fmtWeekdayDate, fmtRM, fmtNum, hourMY, todayMY } from "../format.js";
+import { h, icon, chip, sourceLine, explain, unavailableBox, skeleton, packRows, sparkline } from "../ui.js";
+import { fmtDate, fmtMonth, fmtDayMonth, fmtWeekdayDate, fmtRM, fmtNum, fmtClock, hourMY, todayMY } from "../format.js";
 import { stateById } from "../areas.js";
 import { describeCode } from "../weather.js";
 import { buildHash } from "../router.js";
