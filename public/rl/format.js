@@ -33,6 +33,10 @@ export const fmtDayMonth = (iso, lang) => fmtDate(iso, lang, { weekday: "short",
 export function fmtTime(date, lang) {
   return new Intl.DateTimeFormat(loc(lang), { timeZone: TZ, hour: "numeric", minute: "2-digit" }).format(date);
 }
+/* The live clock on Home: Malaysia time to the second. */
+export function fmtClock(date, lang) {
+  return new Intl.DateTimeFormat(loc(lang), { timeZone: TZ, hour: "numeric", minute: "2-digit", second: "2-digit" }).format(date);
+}
 export const fmtRM = (n) => (Number.isFinite(n) ? "RM " + n.toFixed(2) : "");
 export const fmtNum = (n, digits = 1, lang = "en") =>
   Number.isFinite(n) ? new Intl.NumberFormat(loc(lang), { minimumFractionDigits: digits, maximumFractionDigits: digits }).format(n) : "";

@@ -22,6 +22,7 @@
    running the previous build indefinitely - the shell only refetches when the
    cache name changes. v16: rapidCard href hardening + the summariser.
    v17: itemGeo / "Where it's cheapest".
+   v105: Home sparkline for the petrol weeks and the "Since your last visit" card.
    v18: animated weather sky, radar collection stamp, themed election
    seat search + state filter.
    v19: on-demand Chart.js/Leaflet, series.json split, "Malaysia at a Glance"
@@ -324,7 +325,7 @@
    the full row), a slimmer header; the Heads-up strip is a tinted red or yellow card with an "Official" label on the
    government readings; each grocery row has a simple picture (grocery-icons.js, drawn here, no photographs).
    v104: the Living grocery item panel shows the item's picture beside its price. */
-const VERSION    = "rakyatlens-v104";
+const VERSION    = "rakyatlens-v105";
 const SHELL      = `${VERSION}-shell`;
 const API_CACHE  = `${VERSION}-api`;
 const KEEP       = new Set([SHELL, API_CACHE]);
@@ -372,6 +373,10 @@ const SHELL_ASSETS = [
   "/rl/i18n/glance.en.js",
   "/rl/i18n/glance.ms.js",
   "/rl/views/home-glance.js",
+  "/rl/recap.js",
+  "/rl/views/home-recap.js",
+  "/rl/i18n/recap.en.js",
+  "/rl/i18n/recap.ms.js",
   "/rl/discover.css",
   "/rl/i18n/discover.en.js",
   "/rl/i18n/discover.ms.js",

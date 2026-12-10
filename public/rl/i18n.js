@@ -11,9 +11,11 @@ import enAsk from "./i18n/ask.en.js";
 import msAsk from "./i18n/ask.ms.js";
 import enGlance from "./i18n/glance.en.js";
 import msGlance from "./i18n/glance.ms.js";
+import enRecap from "./i18n/recap.en.js";
+import msRecap from "./i18n/recap.ms.js";
 
-// each screen keeps its text in its own files (Living: lv_ keys, Discover: dc_ keys, Ask and My Area: aq_ and ar_ keys, Home Today parts: gl_ keys)
-export const DICTS = { en: { ...en, ...livingEn, ...enDiscover, ...enAsk, ...enGlance }, ms: { ...ms, ...livingMs, ...msDiscover, ...msAsk, ...msGlance } };
+// each screen keeps its text in its own files (Living: lv_ keys, Discover: dc_ keys, Ask and My Area: aq_ and ar_ keys, Home Today parts: gl_ keys, Home recap and petrol sparkline: rc_ keys)
+export const DICTS = { en: { ...en, ...livingEn, ...enDiscover, ...enAsk, ...enGlance, ...enRecap }, ms: { ...ms, ...livingMs, ...msDiscover, ...msAsk, ...msGlance, ...msRecap } };
 let current = "en";
 
 export const getLang = () => current;

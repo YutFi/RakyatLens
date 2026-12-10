@@ -36,6 +36,34 @@ export function icon(name, cls = "") {
   return svg;
 }
 
+/* A small line of values, oldest first, for the petrol history on Home. Returns the SVG points, or null with fewer than two
+ * real numbers (nothing is drawn rather than a guessed line). */
+export function sparkPoints(values, w = 240, hgt = 56, pad = 6) {
+  const v = Array.isArray(values) ? values : [];
+  if (v.length < 2 || !v.every((x) => Number.isFinite(x))) return null;
+  const min = Math.min(...v), max = Math.max(...v), span = max - min || 1;
+  return v.map((x, i) => [pad + (i * (w - 2 * pad)) / (v.length - 1), hgt - pad - ((x - min) / span) * (hgt - 2 * pad)]);
+}
+export function sparkline(values, label) {
+  const pts = sparkPoints(values);
+  if (!pts) return null;
+  const svg = document.createElementNS(SVG, "svg");
+  svg.setAttribute("class", "rl-spark");
+  svg.setAttribute("viewBox", "0 0 240 56");
+  svg.setAttribute("role", "img");
+  svg.setAttribute("aria-label", label);
+  const line = document.createElementNS(SVG, "polyline");
+  line.setAttribute("class", "rl-spark__line");
+  line.setAttribute("pathLength", "1");   // lets the CSS draw-in use unit dashes
+  line.setAttribute("points", pts.map(([x, y]) => x.toFixed(1) + "," + y.toFixed(1)).join(" "));
+  const [lx, ly] = pts[pts.length - 1];
+  const dot = document.createElementNS(SVG, "circle");
+  dot.setAttribute("class", "rl-spark__dot");
+  dot.setAttribute("cx", lx.toFixed(1)); dot.setAttribute("cy", ly.toFixed(1)); dot.setAttribute("r", "3.5");
+  svg.append(line, dot);
+  return svg;
+}
+
 const CHIP = {
   live: ["radio", "status_live"],
   latest: ["check", "status_latest"],
