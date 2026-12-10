@@ -227,7 +227,7 @@ h1[tabindex="-1"]:focus { outline: none; }
 .rl-gro__fig { margin: 0; line-height: 1; }
 .rl-gro__fig .rl-stat__value { font-size: var(--rl-text-xl); font-variant-numeric: tabular-nums; }
 .rl-gro__lead { margin: 0; }
-.rl-gro__block { margin-top: var(--rl-space-4); }
+.rl-gro__block { margin-top: var(--rl-space-4); min-width: 0; overflow-x: auto; }   /* a narrow phone scrolls this table, not the page */
 .rl-gro__block-title { margin: 0 0 var(--rl-space-1); font-weight: var(--rl-weight-bold); font-size: var(--rl-text-sm); }
 .rl-gro__table { font-size: var(--rl-text-sm); }
 .rl-gro__table th, .rl-gro__table td { padding: var(--rl-space-2) var(--rl-space-1); }
@@ -236,7 +236,8 @@ h1[tabindex="-1"]:focus { outline: none; }
 .rl-gro__table thead th { font-size: var(--rl-text-xs); color: var(--rl-text-3); font-weight: var(--rl-weight-medium); }
 .rl-gro__nowrap { white-space: nowrap; }
 /* A picture beside each item: a plain line drawing (grocery-icons.js), in the same tint as the other icons. */
-.rl-gro__item { display: inline-flex; align-items: center; gap: var(--rl-space-2); }
+.rl-gro__item { display: flex; align-items: center; gap: var(--rl-space-2); min-width: 0; }
+.rl-gro__item > span:last-child { min-width: 0; overflow-wrap: anywhere; }
 .rl-gro__pic { flex: none; width: 2rem; height: 2rem; padding: 0.3rem; border-radius: var(--rl-radius-sm); background: var(--rl-bubble);
   color: var(--rl-primary); fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .rl-gro__table th[scope="row"] { font-weight: var(--rl-weight-medium); }
@@ -255,4 +256,31 @@ h1[tabindex="-1"]:focus { outline: none; }
   .rl-stack > .rl-slot > * { flex: 1 1 auto; min-width: 0; }
   .rl-stack > .rl-headsup { margin-top: 0; }
   .rl-stack > .rl-card, .rl-stack > .rl-slot > .rl-card { margin: 0; }
+}
+
+/* Home: the last weeks of petrol prices (ui.js sparkline) and the caption under it. Stroke follows the text colour, so it reads
+ * on the petrol hero's dark fill as well as on the light cards. */
+.rl-sparkfig { margin: var(--rl-space-3) 0 0; }
+.rl-spark { display: block; width: 100%; max-width: 30rem; height: 3.5rem; overflow: visible; color: inherit; }
+.rl-spark__line { fill: none; stroke: currentColor; stroke-width: 2.25; stroke-linejoin: round; stroke-linecap: round; opacity: 0.9; }
+.rl-spark__dot { fill: currentColor; }
+.rl-sparkfig figcaption { margin: var(--rl-space-2) 0 0; }
+
+/* Home: the live clock under the greeting. A small dot pulses while it runs, and the time uses tabular figures so the digits
+ * do not jiggle as they change. */
+.rl-clock { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--rl-space-2); margin: 0 0 var(--rl-space-2);
+  padding: var(--rl-space-1) var(--rl-space-3); border-radius: var(--rl-radius-pill); background: var(--rl-glass-bg);
+  box-shadow: inset 0 0 0 1px var(--rl-pill-edge); color: var(--rl-text-2); font-size: var(--rl-text-sm); }
+.rl-clock__time { color: var(--rl-text); font-weight: var(--rl-weight-bold); font-variant-numeric: tabular-nums; }
+.rl-clock__place { color: var(--rl-text-2); }
+.rl-livedot { width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--rl-live-bg); animation: rl-livedot 2s var(--rl-ease-in-out) infinite; }
+@keyframes rl-livedot { 0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--rl-live-bg) 55%, transparent); } 60% { box-shadow: 0 0 0 0.45rem transparent; } }
+
+/* The petrol line draws itself in once, then its end point appears. Motion is off for reduced motion (below). */
+.rl-spark__line { stroke-dasharray: 1 1; stroke-dashoffset: 0; animation: rl-spark-draw 900ms var(--rl-ease-out, ease-out) both; }
+.rl-spark__dot { animation: rl-fade 300ms 800ms both; }
+@keyframes rl-spark-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .rl-livedot, .rl-spark__line, .rl-spark__dot { animation: none; }
 }
