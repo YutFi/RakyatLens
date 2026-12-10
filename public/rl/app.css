@@ -227,7 +227,7 @@ h1[tabindex="-1"]:focus { outline: none; }
 .rl-gro__fig { margin: 0; line-height: 1; }
 .rl-gro__fig .rl-stat__value { font-size: var(--rl-text-xl); font-variant-numeric: tabular-nums; }
 .rl-gro__lead { margin: 0; }
-.rl-gro__block { margin-top: var(--rl-space-4); }
+.rl-gro__block { margin-top: var(--rl-space-4); min-width: 0; overflow-x: auto; }   /* a narrow phone scrolls this table, not the page */
 .rl-gro__block-title { margin: 0 0 var(--rl-space-1); font-weight: var(--rl-weight-bold); font-size: var(--rl-text-sm); }
 .rl-gro__table { font-size: var(--rl-text-sm); }
 .rl-gro__table th, .rl-gro__table td { padding: var(--rl-space-2) var(--rl-space-1); }
@@ -236,7 +236,8 @@ h1[tabindex="-1"]:focus { outline: none; }
 .rl-gro__table thead th { font-size: var(--rl-text-xs); color: var(--rl-text-3); font-weight: var(--rl-weight-medium); }
 .rl-gro__nowrap { white-space: nowrap; }
 /* A picture beside each item: a plain line drawing (grocery-icons.js), in the same tint as the other icons. */
-.rl-gro__item { display: inline-flex; align-items: center; gap: var(--rl-space-2); }
+.rl-gro__item { display: flex; align-items: center; gap: var(--rl-space-2); min-width: 0; }
+.rl-gro__item > span:last-child { min-width: 0; overflow-wrap: anywhere; }
 .rl-gro__pic { flex: none; width: 2rem; height: 2rem; padding: 0.3rem; border-radius: var(--rl-radius-sm); background: var(--rl-bubble);
   color: var(--rl-primary); fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .rl-gro__table th[scope="row"] { font-weight: var(--rl-weight-medium); }
