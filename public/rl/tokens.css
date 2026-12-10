@@ -58,7 +58,8 @@
   --rl-radius-xl: 2.25rem;   /* hero, sheets, floating tab bar */
   --rl-radius-pill: 999px;
   --rl-touch: 3rem;          /* 48 px minimum target for anything tappable */
-  --rl-content-max: 40rem;   /* reading column; the app is a phone layout first */
+  --rl-content-max: 40rem;   /* reading column; the app is a phone layout first (wider on laptops, app.css) */
+  --rl-reading-max: 40rem;   /* pop-up panels stay a readable column at any width */
   --rl-tabbar-h: 4.5rem;
   --rl-tabbar-gap: 0.75rem;  /* the tab bar floats this far from the screen edges */
 
