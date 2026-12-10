@@ -12,6 +12,8 @@ import { fuelInsightText } from "../ask-answer.js";
 import { orderCards, placeLabel, validArea } from "../area-priority.js";
 import { headsUpCard, weatherExtras, weatherAlert, groceriesCard, scoreHome } from "./home-glance.js";
 import { orderByScore, longWeekend } from "../glance.js";
+import { baselineFor } from "../recap.js";
+import { recapCard, rememberFigures } from "./home-recap.js";
 
 const TANK_LITRES = 50;       // the same default as the petrol calculator on Living
 
@@ -44,9 +46,19 @@ function loadingCard(titleKey, iconName, reserve) {
     skeleton("rl-skeleton--lg"), skeleton("rl-skeleton--md"), skeleton("rl-skeleton--sm"));
 }
 
+/* The last weeks of market RON95, oldest first, as a small line with its lowest and highest price written out in words. */
+function sparkBlock(v, lang) {
+  const weeks = (v.recent || []).slice().reverse().map((x) => x.ron95);
+  const line = sparkline(weeks, t("sp_label", { n: weeks.length }));
+  if (!line) return null;
+  const low = Math.min(...weeks), high = Math.max(...weeks);
+  return h("figure", { class: "rl-sparkfig" }, line,
+    h("figcaption", { class: "rl-stat__plain" }, t("rc_spark", { n: weeks.length, low: fmtNum(low, 2, lang), high: fmtNum(high, 2, lang) })));
+}
+
 /* ---- Petrol: the hero card. Market RON95 and BUDI95 side by side, dated, never assuming eligibility. ---- */
 async function fuelCard(ctx, retry) {
-  const r = await ctx.data.fuel();
+  const r = await ctx.data.fuelDetail();      // the same file as the plain figures, plus the last weeks for the sparkline
   const lang = getLang();
   if (r.status === "unavailable") {
     return h("section", { class: "rl-card" },
@@ -74,6 +86,7 @@ async function fuelCard(ctx, retry) {
     plain ? h("p", { class: "rl-stat__plain" }, plain) : null,
     v.change ? h("p", { class: "rl-stat__plain" }, t(v.change < 0 ? "lv_fuel_cmp_tank_down" : "lv_fuel_cmp_tank_up", { litres: TANK_LITRES, amount: fmtRM(Math.abs(v.change) * TANK_LITRES) })) : null,
     sourceLine(r, { period: t("fuel_effective", { date: fmtDate(v.date, lang) }), coverage: t("cov_national") }),
+    sparkBlock(v, lang),
     explain([t("fuel_explain_1"), t("fuel_explain_2"), t("gl_fuel_tank_note", { litres: TANK_LITRES })], r),
     shareBar(() => ({ title: t("aq_share_title"), text: fuelInsightText(r), url: absoluteLink(buildHash("living", { topic: "fuel" })) }), { labelKey: "aq_share_figure" }));
 }
@@ -211,11 +224,30 @@ function toolsCard() {
     link("fuel", "tool_fuel", "fuel"), link("wallet", "tool_pay", "pay"));
 }
 
+/* A clock in Malaysia time, ticking each second. Only the time changes, so screen readers are not told every second
+ * (no live region). It stops when the page leaves Home. */
+function liveClock(ctx) {
+  const lang = getLang();
+  const time = h("time", { class: "rl-clock__time" });
+  const box = h("p", { class: "rl-clock" }, h("span", { class: "rl-livedot", "aria-hidden": "true" }), time, h("span", { class: "rl-clock__place" }, t("clock_place")));
+  let timer = null;
+  const tick = () => {
+    if (!ctx.alive()) { clearInterval(timer); return; }
+    const now = new Date();
+    time.textContent = fmtClock(now, lang);
+    time.setAttribute("datetime", now.toISOString());
+  };
+  tick();
+  timer = setInterval(tick, 1000);
+  return box;
+}
+
 export function mount(ctx) {
   const lang = getLang(), area = ctx.store.getArea(), st = area && stateById(area.state);
 
   const greeting = h("div", { class: "rl-greet" },
     h("h1", { tabindex: "-1" }, t(greetingKey(hourMY()))),
+    liveClock(ctx),
     st
       ? h("p", { class: "rl-greet__sub" }, icon("map-pin"), t("showing_state", { state: st.name }), " ",
           h("a", { href: buildHash("settings") }, t("change")))
@@ -235,6 +267,10 @@ export function mount(ctx) {
   cards.fuel.classList.add("rl-wide");   // the petrol hero spans the laptop row (app.css)
   // With a saved area, the card of figures for the area is added. The petrol hero stays first and the quick tools last; the cards
   // between go by a fixed score from today's data (rain, a big grocery move, a holiday this week), in glance.js.
+  // "Since your last visit" appears only when this browser has an earlier visit to compare with (first visit: nothing to say yet).
+  const prevVisit = baselineFor(ctx.store);
+  if (prevVisit) cards.recap = slot(ctx, loadingCard("rc_title", "history"), (retry) => recapCard(ctx, prevVisit, retry));
+  else rememberFigures(ctx, null).catch(() => { /* first visit: only remember the figures for next time */ });
   const hasArea = !!validArea(ctx.store.getArea());
   if (hasArea) cards.area = slot(ctx, loadingCard("ar_title", "map-pin"), (retry) => areaCard(ctx, retry));
   const usual = orderCards("home", Object.keys(cards), ctx.store.getArea());
@@ -250,7 +286,7 @@ export function mount(ctx) {
   const wait = (p, ms) => Promise.race([p, new Promise((res) => setTimeout(() => res(undefined), ms))]);
   Promise.all([wait(headsUp, 1500), scoreHome(ctx)]).then(([hu, scores]) => {
     if (!ctx.alive()) return;
-    const cardsInOrder = orderByScore(usual, scores).map((id) => cards[id]);
+    const cardsInOrder = orderByScore(usual, scores, { first: ["fuel", "recap"] }).map((id) => cards[id]);
     stack.replaceChildren(...(hu ? [hu] : []), ...cardsInOrder);
     place();
     // a Heads-up that was slow (more than 1.5 s) is added at the top when it arrives
@@ -262,4 +298,4 @@ export function mount(ctx) {
     h("p", { class: "rl-stat__source rl-foot" }, t("foot_independent")));
 }
 
-const TITLES = { weather: ["wx_title", "cloud-sun"], groceries: ["gl_gro_title", "shopping-basket"], brief: ["brief_title", "landmark"], area: ["ar_title", "map-pin"] };
+const TITLES = { recap: ["rc_title", "history"], weather: ["wx_title", "cloud-sun"], groceries: ["gl_gro_title", "shopping-basket"], brief: ["brief_title", "landmark"], area: ["ar_title", "map-pin"] };

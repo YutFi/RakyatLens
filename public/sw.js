@@ -323,8 +323,9 @@
    v103: laptop and phone layout: cards fill each row with no gaps (packRows in ui.js; stretch rows; a lone last card takes
    the full row), a slimmer header; the Heads-up strip is a tinted red or yellow card with an "Official" label on the
    government readings; each grocery row has a simple picture (grocery-icons.js, drawn here, no photographs).
-   v104: the Living grocery item panel shows the item's picture beside its price. */
-const VERSION    = "rakyatlens-v104";
+   v104: the Living grocery item panel shows the item's picture beside its price.
+   v105: Home petrol sparkline for the recent weeks, a "Since your last visit" card, and a live clock. */
+const VERSION    = "rakyatlens-v105";
 const SHELL      = `${VERSION}-shell`;
 const API_CACHE  = `${VERSION}-api`;
 const KEEP       = new Set([SHELL, API_CACHE]);
@@ -372,6 +373,10 @@ const SHELL_ASSETS = [
   "/rl/i18n/glance.en.js",
   "/rl/i18n/glance.ms.js",
   "/rl/views/home-glance.js",
+  "/rl/recap.js",
+  "/rl/views/home-recap.js",
+  "/rl/i18n/recap.en.js",
+  "/rl/i18n/recap.ms.js",
   "/rl/discover.css",
   "/rl/i18n/discover.en.js",
   "/rl/i18n/discover.ms.js",
