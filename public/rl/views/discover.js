@@ -484,7 +484,7 @@ export function mount(ctx) {
   const TITLES = { population: ["dc_pop_title", "users"], gdp: ["dc_gdp_title", "landmark"], jobs: ["dc_jobs_title", "briefcase"], tourism: ["dc_tour_title", "plane"], transport: ["dc_veh_title", "car-front"] };
   for (const [k, [titleKey, ic]] of Object.entries(TITLES)) sc.entries[k] = { titleKey, icon: ic, r: null, build: loadingBody };   // a deep link can open before the data is in
   const order = orderCards("discover", Object.keys(CARDS), area);
-  const grid = h("div", { class: "rl-dc__grid" }, order.map((k) => safeCard(CARDS[k])));
+  const grid = h("div", { class: "rl-dc__grid" }, order.map((k) => CARDS[k]()));
 
   // A link such as #/discover?topic=gdp opens that pop-up. It waits one tick so the screen is on the page first
   // (focus then comes back to that card when the pop-up closes).

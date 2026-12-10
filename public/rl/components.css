@@ -237,7 +237,7 @@ html.rl-scroll-lock--gutter { scrollbar-gutter: stable; }   /* only when the pag
   background: var(--rl-scrim); color: var(--rl-text); overflow: hidden; }
 .rl-sheet:not([open]) { display: none; }
 .rl-sheet::backdrop { background: transparent; }
-.rl-sheet__panel { position: absolute; left: 0; right: 0; bottom: 0; margin-inline: auto; width: min(100%, var(--rl-reading-max));
+.rl-sheet__panel { position: absolute; left: 0; right: 0; bottom: 0; margin-inline: auto; width: min(100%, var(--rl-content-max));
   max-height: calc(100dvh - var(--rl-space-6) - env(safe-area-inset-top)); display: flex; flex-direction: column;
   background: var(--rl-surface); border: 1px solid var(--rl-border); border-bottom: 0; border-radius: var(--rl-radius-xl) var(--rl-radius-xl) 0 0;
   box-shadow: var(--rl-shadow-up); overflow: hidden; animation: rl-sheet-up var(--rl-dur-slow) var(--rl-ease-out) both; }
