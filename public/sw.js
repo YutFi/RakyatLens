@@ -325,8 +325,9 @@
    government readings; each grocery row has a simple picture (grocery-icons.js, drawn here, no photographs).
    v104: the Living grocery item panel shows the item's picture beside its price.
    v105: Home petrol sparkline for the recent weeks, a "Since your last visit" card, and a live clock.
-   v106: Home fixes: clock and sparkline imports, the recap CSS restored, grocery tables scroll inside their block on a 320 px phone. */
-const VERSION    = "rakyatlens-v106";
+   v106: Home fixes: clock and sparkline imports, the recap CSS restored, grocery tables scroll inside their block on a 320 px phone.
+   v107: slimmer phone header and tab bar (header 63 -> 47 px, tab bar 72 -> 56 px, tighter EN | BM switch; laptop unchanged). */
+const VERSION    = "rakyatlens-v107";
 const SHELL      = `${VERSION}-shell`;
 const API_CACHE  = `${VERSION}-api`;
 const KEEP       = new Set([SHELL, API_CACHE]);

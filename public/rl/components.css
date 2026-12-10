@@ -228,6 +228,13 @@ a { color: var(--rl-primary); text-underline-offset: 0.2em; }
 .rl-tabbar__item .rl-icon { transition: transform var(--rl-dur) var(--rl-ease-spring); }
 .rl-tabbar__item[aria-current="page"] { color: var(--rl-primary); background: var(--rl-bubble); font-weight: var(--rl-weight-bold); }
 .rl-tabbar__item[aria-current="page"] .rl-icon { transform: scale(1.08); }
+/* Phones: a slimmer floating bar (56 px instead of 72 px, closer to the edge). Each tab is still 48 px tall to tap. */
+@media (max-width: 41.99rem) {
+  :root { --rl-tabbar-h: 3.5rem; --rl-tabbar-gap: 0.5rem; }
+  .rl-tabbar { padding: 4px; gap: 0; border-radius: var(--rl-radius-lg); }
+  .rl-tabbar__item { gap: 1px; border-radius: calc(var(--rl-radius-lg) - 4px); }
+  .rl-tabbar__item .rl-icon--lg { width: 1.375rem; height: 1.375rem; }
+}
 
 /* ---------- Sheet: the pop-up (public/rl/sheet.js). A native <dialog>: bottom sheet on a phone, centred panel on a wide screen ----------
  * The dialog fills the screen (its background is the dim area); the panel sits at the bottom. Only the sticky head uses glass. */
