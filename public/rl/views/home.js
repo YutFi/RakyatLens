@@ -1,7 +1,7 @@
 /* Home: greeting and area, the question box, one hero card (petrol, both prices), weather, the economy in brief,
  * and quick tools. Cards load on their own, so a slow or failed source never blocks the others. */
 import { t, getLang } from "../i18n.js";
-import { h, icon, chip, sourceLine, explain, unavailableBox, skeleton } from "../ui.js";
+import { h, icon, chip, sourceLine, explain, unavailableBox, skeleton, packRows } from "../ui.js";
 import { fmtDate, fmtMonth, fmtDayMonth, fmtWeekdayDate, fmtRM, fmtNum, hourMY, todayMY } from "../format.js";
 import { stateById } from "../areas.js";
 import { describeCode } from "../weather.js";
@@ -227,11 +227,12 @@ export function mount(ctx) {
 
   const cards = {
     fuel: slot(ctx, loadingCard("fuel_title", "fuel", "a"), (retry) => fuelCard(ctx, retry)),
-    weather: h("div", { id: "wx-anchor" }, slot(ctx, loadingCard("wx_title", "cloud-sun", "s"), (retry) => weatherCard(ctx, retry))),
+    weather: Object.assign(slot(ctx, loadingCard("wx_title", "cloud-sun", "s"), (retry) => weatherCard(ctx, retry)), { id: "wx-anchor" }),
     groceries: slot(ctx, loadingCard("gl_gro_title", "shopping-basket"), (retry) => groceriesCard(ctx, retry)),
     brief: slot(ctx, loadingCard("brief_title", "landmark"), (retry) => briefCard(ctx, retry)),
     tools: toolsCard(),
   };
+  cards.fuel.classList.add("rl-wide");   // the petrol hero spans the laptop row (app.css)
   // With a saved area, the card of figures for the area is added. The petrol hero stays first and the quick tools last; the cards
   // between go by a fixed score from today's data (rain, a big grocery move, a holiday this week), in glance.js.
   const hasArea = !!validArea(ctx.store.getArea());
@@ -243,15 +244,18 @@ export function mount(ctx) {
   // The petrol card and the others have been loading since the page opened, so most are already finished at that moment.
   const stack = h("div", { class: "rl-stack" },
     usual.filter((id) => id !== "tools").map((id) => (id === "fuel" ? loadingCard("fuel_title", "fuel", "a") : loadingCard(TITLES[id][0], TITLES[id][1]))));
+  // On a laptop the cards sit two to a row with no gaps (app.css, ui.js packRows); a phone keeps one column.
+  const place = packRows(stack, () => (matchMedia("(min-width: 64rem)").matches ? 2 : 1));
   const headsUp = headsUpCard(ctx).catch(() => null);
   const wait = (p, ms) => Promise.race([p, new Promise((res) => setTimeout(() => res(undefined), ms))]);
   Promise.all([wait(headsUp, 1500), scoreHome(ctx)]).then(([hu, scores]) => {
     if (!ctx.alive()) return;
     const cardsInOrder = orderByScore(usual, scores).map((id) => cards[id]);
     stack.replaceChildren(...(hu ? [hu] : []), ...cardsInOrder);
+    place();
     // a Heads-up that was slow (more than 1.5 s) is added at the top when it arrives
-    if (hu === undefined) headsUp.then((el) => { if (el && ctx.alive()) stack.prepend(el); });
-  }).catch(() => { if (ctx.alive()) stack.replaceChildren(...usual.map((id) => cards[id])); });
+    if (hu === undefined) headsUp.then((el) => { if (el && ctx.alive()) { stack.prepend(el); place(); } });
+  }).catch(() => { if (ctx.alive()) { stack.replaceChildren(...usual.map((id) => cards[id])); place(); } });
 
   return h("div", { class: "rl-view rl-view-enter" },
     greeting, ask.form, ask.answer, stack,

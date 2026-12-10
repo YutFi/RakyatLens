@@ -319,8 +319,12 @@
    v101: Living hero cards (petrol cost calculator, pay vs prices, grocery prices) open in the shared pop-up; sheet.js keeps the
    scrollbar gutter only when the page had one, and accepts a function for returnFocusTo.
    v102: laptop layout (wider page, Home and Living in two columns at 64rem and up); Living and Discover build each card on
-   its own; Home groceries card redone (aligned tables); red and yellow weather alerts on Home; EN and BM strings. */
-const VERSION    = "rakyatlens-v102";
+   its own; Home groceries card redone (aligned tables); red and yellow weather alerts on Home; EN and BM strings.
+   v103: laptop and phone layout: cards fill each row with no gaps (packRows in ui.js; stretch rows; a lone last card takes
+   the full row), a slimmer header; the Heads-up strip is a tinted red or yellow card with an "Official" label on the
+   government readings; each grocery row has a simple picture (grocery-icons.js, drawn here, no photographs).
+   v104: the Living grocery item panel shows the item's picture beside its price. */
+const VERSION    = "rakyatlens-v104";
 const SHELL      = `${VERSION}-shell`;
 const API_CACHE  = `${VERSION}-api`;
 const KEEP       = new Set([SHELL, API_CACHE]);
@@ -364,6 +368,7 @@ const SHELL_ASSETS = [
   "/rl/discover-data.js",
   "/rl/glance.js",
   "/rl/glance-data.js",
+  "/rl/grocery-icons.js",
   "/rl/i18n/glance.en.js",
   "/rl/i18n/glance.ms.js",
   "/rl/views/home-glance.js",

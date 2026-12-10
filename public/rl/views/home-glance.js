@@ -10,15 +10,16 @@ import { buildHash } from "../router.js";
 import { validArea, placeLabel } from "../area-priority.js";
 import { basketChange } from "../derive-living.js";
 import { aqiAlert, groceryMovers, rm100, rainAdvice, homeScores } from "../glance.js";
+import { groceryPicture } from "../grocery-icons.js";
 
 const KIND_ICON = { rain: "cloud-lightning", wind: "wind", heat: "thermometer", other: "triangle-alert" };
 
 /* One row: icon, the fact, what it means, where it comes from. */
-function alertRow({ iconName, text, so, result, period, coverage, status, extra }) {
+function alertRow({ iconName, text, so, result, period, coverage, status, official, extra }) {
   return h("li", { class: "rl-brief" },
     h("span", { class: "rl-brief__icon" }, icon(iconName)),
     h("div", { class: "rl-brief__body" },
-      h("p", { class: "rl-brief__text" }, text, " ", chip(status || result.status)),
+      h("p", { class: "rl-brief__text" }, text, " ", official ? [chip("warning", t("gl_src_official")), " "] : null, chip(status || result.status)),
       so ? h("p", { class: "rl-stat__plain" }, so) : null,
       extra || null,
       sourceLine(result, { period, coverage })));
@@ -55,13 +56,13 @@ function floodRows(f, st, lang) {
     return [alertRow({
       iconName: "waves", text: t("gl_flood_head", { place: st.name, parts: parts.join(", ") }),
       so: (worst ? t("gl_flood_worst", { station: worst.station, river: worst.river, district: worst.district, level: lvl(worst.status) }) + " " : "") + t(v.danger ? "gl_flood_so_danger" : "gl_flood_so_other"),
-      result: f, period: null, coverage: t("lv_cov_state", { state: st.name }),
+      result: f, official: true, period: null, coverage: t("lv_cov_state", { state: st.name }),
     })];
   }
   if (!v.dangerStates.length) return [];
   return [alertRow({
     iconName: "waves", text: t("gl_flood_head_national", { parts: v.dangerStates.slice(0, 4).map((x) => `${x.state} (${x.count})`).join(", ") }),
-    so: t("gl_flood_so_danger"), result: f, period: null, coverage: t("cov_national"),
+    so: t("gl_flood_so_danger"), result: f, official: true, period: null, coverage: t("cov_national"),
   })];
 }
 
@@ -78,8 +79,14 @@ function airRows(a, lang) {
 /* The Heads-up strip. When a feed cannot be read the strip says so, and a missing feed is never turned into an "all clear". */
 export async function headsUpCard(ctx) {
   const lang = getLang(), area = validArea(ctx.store.getArea()), st = area && stateById(area.state);
-  const [w, f, a] = await Promise.all([ctx.data.warnings(st ? st.id : null), ctx.data.flood(st ? st.id : null), ctx.data.air(st ? st.id : null)]);
+  const [w, f, a, wx] = await Promise.all([ctx.data.warnings(st ? st.id : null), ctx.data.flood(st ? st.id : null), ctx.data.air(st ? st.id : null),
+    st ? ctx.data.weather(st.id).catch(() => null) : null]);
   const wOk = w.status !== "unavailable", fOk = f.status !== "unavailable", aOk = a.status !== "unavailable";
+  // The same colour rule as the weather card (red = rain falling or very likely, yellow = a warning or rain possible), plus a
+  // river at Danger. Only the readings above decide it; a feed that could not be read adds nothing.
+  const wxLevel = wx && wx.status !== "unavailable" && wx.value ? weatherAlert(wx.value, wOk ? w : null).level : null;
+  const danger = fOk && !!(f.value.danger || (Array.isArray(f.value.dangerStates) && f.value.dangerStates.length));
+  const level = danger || wxLevel === "red" ? "red" : "yellow";
   const rows = [...(wOk ? warningRows(w, st ? st.name : null, lang) : []), ...(fOk ? floodRows(f, st, lang) : []), ...(aOk ? airRows(a, lang) : [])];
   const place = st ? placeLabel(area) : null;
   const primary = (wOk && w.value.items.length) ? w : (fOk ? f : (aOk ? a : w));
@@ -87,13 +94,13 @@ export async function headsUpCard(ctx) {
   const title = h("h2", { class: "rl-card__title" }, icon("triangle-alert"), st ? t("gl_hu_title", { place }) : t("gl_hu_title_national"));
 
   if (rows.length) {
-    return h("section", { class: "rl-card rl-headsup rl-rise", id: "headsup" }, title,
+    return h("section", { class: "rl-card rl-wide rl-headsup rl-headsup--" + level + " rl-rise", id: "headsup" }, title,
       h("ul", { class: "rl-brieflist" }, rows), explain(notes, primary));
   }
   const time = fmtTime(new Date(), lang);
   let calm = null;
   if (!wOk && !fOk && !aOk) {                        // nothing could be read: say so, never look like an all-clear
-    return h("section", { class: "rl-card rl-headsup rl-headsup--calm rl-rise", id: "headsup" }, title,
+    return h("section", { class: "rl-card rl-wide rl-headsup rl-headsup--calm rl-rise", id: "headsup" }, title,
       h("p", { class: "rl-brief__text" }, icon("circle-dashed", "rl-icon--inline"), " ", t("gl_hu_unavailable")));
   }
   if (st && wOk && fOk) calm = t("gl_hu_calm_both", { place: st.name, time });
@@ -101,10 +108,10 @@ export async function headsUpCard(ctx) {
   else if (st && fOk) calm = t("gl_hu_calm_flood", { place: st.name, time });
   else if (!st && wOk && fOk) calm = t("gl_hu_calm_national", { time });
   if (!calm) {                                        // some feeds read, but not enough for an all-clear (e.g. only air quality)
-    return h("section", { class: "rl-card rl-headsup rl-headsup--calm rl-rise", id: "headsup" }, title,
+    return h("section", { class: "rl-card rl-wide rl-headsup rl-headsup--calm rl-rise", id: "headsup" }, title,
       h("p", { class: "rl-brief__text" }, icon("circle-dashed", "rl-icon--inline"), " ", t("gl_hu_partial")));
   }
-  return h("section", { class: "rl-card rl-headsup rl-headsup--calm rl-rise", id: "headsup" }, title,
+  return h("section", { class: "rl-card rl-wide rl-headsup rl-headsup--calm rl-rise", id: "headsup" }, title,
     h("p", { class: "rl-brief__text" }, icon("check", "rl-icon--inline"), " ", calm),
     explain([t("gl_hu_calm_note"), ...notes], primary));
 }
@@ -171,7 +178,7 @@ function moverTable(titleText, items, lang) {
       h("thead", {}, h("tr", {}, h("th", { scope: "col" }, t("gl_gro_th_item")), h("th", { scope: "col" }, t("gl_gro_th_was")),
         h("th", { scope: "col" }, t("gl_gro_th_now")), h("th", { scope: "col" }, t("gl_gro_th_change")))),
       h("tbody", {}, items.map((x) => h("tr", {},
-        h("th", { scope: "row" }, x.name),
+        h("th", { scope: "row" }, h("span", { class: "rl-gro__item" }, groceryPicture(x.group), h("span", {}, x.name))),
         h("td", { class: "rl-gro__nowrap" }, "RM " + fmtNum(x.from, 2, lang)),
         h("td", { class: "rl-gro__nowrap" }, "RM " + fmtNum(x.to, 2, lang)),
         h("td", { class: "rl-gro__nowrap" }, sign(x.pct) + fmtNum(Math.abs(x.pct), 1, lang) + "%"))))));
