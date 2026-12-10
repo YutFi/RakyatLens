@@ -5,7 +5,7 @@
  * only when that opens) and Share. Cards load on their own, so a slow or failed source never blocks the others, and a
  * missing figure says so instead of showing a number. A link such as #/discover?topic=gdp opens that pop-up straight away. */
 import { t, getLang } from "../i18n.js";
-import { h, icon, chip, sourceLine, unavailableBox, skeleton, licenceText } from "../ui.js";
+import { h, icon, chip, sourceLine, unavailableBox, skeleton, licenceText, packRows } from "../ui.js";
 import { fmtMonth, fmtNum } from "../format.js";
 import { STATES, stateById } from "../areas.js";
 import { buildHash, parseHash } from "../router.js";
@@ -485,6 +485,8 @@ export function mount(ctx) {
   for (const [k, [titleKey, ic]] of Object.entries(TITLES)) sc.entries[k] = { titleKey, icon: ic, r: null, build: loadingBody };   // a deep link can open before the data is in
   const order = orderCards("discover", Object.keys(CARDS), area);
   const grid = h("div", { class: "rl-dc__grid" }, order.map((k) => safeCard(CARDS[k])));
+  // Packs the rows: three across on a laptop, two on a tablet, one on a 320 px phone (rules in discover.css).
+  packRows(grid, () => (matchMedia("(min-width: 64rem)").matches ? 3 : matchMedia("(max-width: 20rem)").matches ? 1 : 2));
 
   // A link such as #/discover?topic=gdp opens that pop-up. It waits one tick so the screen is on the page first
   // (focus then comes back to that card when the pop-up closes).

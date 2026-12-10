@@ -10,7 +10,7 @@
  *  - There is no cost-of-living level by state in the data, so none is shown. State inflation is a rate over time only.
  *  - A figure that is missing or too old shows the honest "not available" box, never a number. */
 import { t, getLang } from "../i18n.js";
-import { h, icon, chip, sourceLine, unavailableBox, skeleton, licenceText } from "../ui.js";
+import { h, icon, chip, sourceLine, unavailableBox, skeleton, licenceText, packRows } from "../ui.js";
 import { fmtDate, fmtMonth, fmtNum } from "../format.js";
 import { stateById } from "../areas.js";
 import { buildHash } from "../router.js";
@@ -597,13 +597,16 @@ export function mount(ctx) {
   const order = orderCards("living", Object.keys(CARDS), area);
 
   const q = ctx.params.q;
+  // The cards, two to a row on a laptop with no gaps (rules in app.css; packRows in ui.js), one column on a phone.
+  const stackEl = h("div", { class: "rl-stack" }, order.map((k) => safeCard(() => CARDS[k].build())));
+  packRows(stackEl, () => (matchMedia("(min-width: 64rem)").matches ? 2 : 1));
   const view = h("div", { class: "rl-view rl-view-enter" },
     h("h1", { tabindex: "-1" }, t("tab_living")),
     h("p", { class: "rl-greet__sub" }, t("lv_intro")),
     h("p", { class: "rl-stat__source", id: "lv-area-note" }, area ? t("ar_first", { place: placeLabel(area) }) : t("ar_choose"), " ", h("a", { href: buildHash("settings") }, t("ar_change"))),
     q ? h("p", { class: "rl-stat__source" }, t("lv_asked", { q })) : null,
     h("nav", { class: "rl-jump", "aria-label": t("lv_jump") }, order.map((k) => jump(CARDS[k].id, CARDS[k].jump, CARDS[k].sheet))),
-    h("div", { class: "rl-stack" }, order.map((k) => safeCard(() => CARDS[k].build()))),
+    stackEl,
     h("p", { class: "rl-stat__source rl-foot" }, t("lv_limits")),
     h("p", { class: "rl-stat__source rl-foot" }, t("foot_independent")));
 

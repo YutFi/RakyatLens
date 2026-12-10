@@ -99,3 +99,23 @@ export function card(titleKey, iconName, ...kids) {
   return h("section", { class: "rl-card" },
     h("h2", { class: "rl-card__title" }, icon(iconName), t(titleKey)), kids);
 }
+
+/* Keeps a grid of cards free of gaps. Cards marked rl-wide already span the whole row (app.css) and are not counted.
+ * When the number of the others leaves one card alone at the end of a row, that card takes the full row; with three
+ * columns and two left over, the second-last one spans two. `columns()` says how many columns the grid has right now.
+ * Returns place(), which must be called again after the cards in the grid are replaced. It also runs whenever the
+ * grid's width changes, so a resize across a breakpoint re-packs it. */
+export function packRows(grid, columns) {
+  const place = () => {
+    const n = Math.max(1, columns());
+    const kids = [...grid.children];
+    for (const el of kids) el.classList.remove("rl-fill-all", "rl-fill-2");
+    const cells = kids.filter((el) => !el.classList.contains("rl-wide"));
+    const rest = cells.length % n;
+    if (rest === 1) cells[cells.length - 1].classList.add("rl-fill-all");
+    else if (rest === 2 && n === 3) cells[cells.length - 2].classList.add("rl-fill-2");
+  };
+  place();
+  if (typeof ResizeObserver === "function") new ResizeObserver(place).observe(grid);
+  return place;
+}
