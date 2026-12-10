@@ -1,7 +1,7 @@
 /* Home "Today" parts: the Heads-up strip (warnings, river gauges, air quality), the three-day rain strip, the groceries card,
  * long weekends. English text. Keys start with gl_. Keep the key set identical to glance.ms.js (tests check). */
 export default {
-  gl_hu_title: "Heads-up for {place}", gl_hu_title_national: "Heads-up for Malaysia",
+  gl_hu_title: "Heads-up for {place}", gl_hu_title_national: "Heads-up for Malaysia", gl_src_official: "Official",
   gl_hu_calm_both: "No active MetMalaysia warning names {place}, and no river gauge there is at Alert or above. Checked {time}.",
   gl_hu_calm_warn: "No active MetMalaysia warning names {place}. Checked {time}.",
   gl_hu_calm_flood: "No river gauge in {place} is at Alert or above. Checked {time}.",

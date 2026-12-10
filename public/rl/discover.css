@@ -45,11 +45,16 @@
 /* A deep link scrolls a card to the top, clear of the sticky header. */
 .rl-slot[id^="dc-"] { scroll-margin-top: 5rem; }
 
-/* ---------- Hero cards (Discover): compact tiles that open a pop-up. Two across on a phone. ---------- */
-.rl-dc__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--rl-space-3); }
+/* ---------- Hero cards (Discover): compact tiles that open a pop-up. Two across on a phone, three on a laptop.
+ * Rows are packed by packRows() in ui.js: a card left alone at the end of a row takes the full row (rl-fill-all),
+ * and with three columns two left over, the second-last one spans two (rl-fill-2). Stretch keeps each row level. ---------- */
+.rl-dc__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; gap: var(--rl-space-3); }
 @media (max-width: 20rem) { .rl-dc__grid { grid-template-columns: minmax(0, 1fr); } }
-.rl-dc__grid > .rl-slot { display: flex; }
-.rl-dc__grid > .rl-slot:last-child:nth-child(odd) { grid-column: 1 / -1; }   /* an odd last card takes the full row */
+@media (min-width: 64rem) { .rl-dc__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.rl-dc__grid > .rl-slot { display: flex; min-width: 0; }
+.rl-dc__grid > .rl-slot > * { flex: 1 1 auto; min-width: 0; }
+.rl-dc__grid > .rl-fill-all { grid-column: 1 / -1; }
+.rl-dc__grid > .rl-fill-2 { grid-column: span 2; }
 .rl-dc__not { margin-top: var(--rl-space-4); }
 
 .rl-hcard { flex: 1 1 auto; display: flex; flex-direction: column; gap: var(--rl-space-2); min-height: 9.75rem; padding: var(--rl-space-4); cursor: pointer;

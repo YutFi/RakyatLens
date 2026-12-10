@@ -36,6 +36,34 @@ export function icon(name, cls = "") {
   return svg;
 }
 
+/* A small line of values, oldest first, for the petrol history on Home. Returns the SVG points, or null with fewer than two
+ * real numbers (nothing is drawn rather than a guessed line). */
+export function sparkPoints(values, w = 240, hgt = 56, pad = 6) {
+  const v = Array.isArray(values) ? values : [];
+  if (v.length < 2 || !v.every((x) => Number.isFinite(x))) return null;
+  const min = Math.min(...v), max = Math.max(...v), span = max - min || 1;
+  return v.map((x, i) => [pad + (i * (w - 2 * pad)) / (v.length - 1), hgt - pad - ((x - min) / span) * (hgt - 2 * pad)]);
+}
+export function sparkline(values, label) {
+  const pts = sparkPoints(values);
+  if (!pts) return null;
+  const svg = document.createElementNS(SVG, "svg");
+  svg.setAttribute("class", "rl-spark");
+  svg.setAttribute("viewBox", "0 0 240 56");
+  svg.setAttribute("role", "img");
+  svg.setAttribute("aria-label", label);
+  const line = document.createElementNS(SVG, "polyline");
+  line.setAttribute("class", "rl-spark__line");
+  line.setAttribute("pathLength", "1");   // lets the CSS draw-in use unit dashes
+  line.setAttribute("points", pts.map(([x, y]) => x.toFixed(1) + "," + y.toFixed(1)).join(" "));
+  const [lx, ly] = pts[pts.length - 1];
+  const dot = document.createElementNS(SVG, "circle");
+  dot.setAttribute("class", "rl-spark__dot");
+  dot.setAttribute("cx", lx.toFixed(1)); dot.setAttribute("cy", ly.toFixed(1)); dot.setAttribute("r", "3.5");
+  svg.append(line, dot);
+  return svg;
+}
+
 const CHIP = {
   live: ["radio", "status_live"],
   latest: ["check", "status_latest"],
@@ -98,4 +126,24 @@ export const skeleton = (cls = "") => h("span", { class: "rl-skeleton " + cls, "
 export function card(titleKey, iconName, ...kids) {
   return h("section", { class: "rl-card" },
     h("h2", { class: "rl-card__title" }, icon(iconName), t(titleKey)), kids);
+}
+
+/* Keeps a grid of cards free of gaps. Cards marked rl-wide already span the whole row (app.css) and are not counted.
+ * When the number of the others leaves one card alone at the end of a row, that card takes the full row; with three
+ * columns and two left over, the second-last one spans two. `columns()` says how many columns the grid has right now.
+ * Returns place(), which must be called again after the cards in the grid are replaced. It also runs whenever the
+ * grid's width changes, so a resize across a breakpoint re-packs it. */
+export function packRows(grid, columns) {
+  const place = () => {
+    const n = Math.max(1, columns());
+    const kids = [...grid.children];
+    for (const el of kids) el.classList.remove("rl-fill-all", "rl-fill-2");
+    const cells = kids.filter((el) => !el.classList.contains("rl-wide"));
+    const rest = cells.length % n;
+    if (rest === 1) cells[cells.length - 1].classList.add("rl-fill-all");
+    else if (rest === 2 && n === 3) cells[cells.length - 2].classList.add("rl-fill-2");
+  };
+  place();
+  if (typeof ResizeObserver === "function") new ResizeObserver(place).observe(grid);
+  return place;
 }

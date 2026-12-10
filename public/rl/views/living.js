@@ -10,7 +10,7 @@
  *  - There is no cost-of-living level by state in the data, so none is shown. State inflation is a rate over time only.
  *  - A figure that is missing or too old shows the honest "not available" box, never a number. */
 import { t, getLang } from "../i18n.js";
-import { h, icon, chip, sourceLine, unavailableBox, skeleton, licenceText } from "../ui.js";
+import { h, icon, chip, sourceLine, unavailableBox, skeleton, licenceText, packRows } from "../ui.js";
 import { fmtDate, fmtMonth, fmtNum } from "../format.js";
 import { stateById } from "../areas.js";
 import { buildHash } from "../router.js";
@@ -24,6 +24,7 @@ import { shareBar as insightShare, absoluteLink } from "../share-ui.js";
 import { fuelInsightText, cpiInsightText } from "../ask-answer.js";
 import { orderCards, placeLabel, validArea } from "../area-priority.js";
 import { openSheet, closeSheet } from "../sheet.js";
+import { groceryPicture } from "../grocery-icons.js";
 
 /* This screen's own stylesheet, loaded the first time the screen opens (app.js waits for `ready`). */
 export const ready = new Promise((resolve) => {
@@ -413,7 +414,8 @@ async function groceryCard(ctx, retry) {
     const mom = tr.mom == null ? null : t(tr.mom > 0 ? "lv_gro_mom_up" : tr.mom < 0 ? "lv_gro_mom_down" : "lv_gro_mom_same", { pct: fmtNum(Math.abs(tr.mom), 1, lang), month: monthLabel(tr.momFrom) });
     const start = tr.sinceStart == null ? null : t(tr.sinceStart > 0 ? "lv_gro_start_up" : tr.sinceStart < 0 ? "lv_gro_start_down" : "lv_gro_start_same", { pct: fmtNum(Math.abs(tr.sinceStart), 1, lang), month: monthLabel(tr.startMonth), price: rm(tr.startPrice) });
     itemOut.replaceChildren(
-      h("p", { class: "rl-calc__total" }, rm(tr.price), " ", h("span", { class: "rl-fig__unit" }, it.u ? t("lv_gro_per", { unit: it.u }) : "")),
+      h("p", { class: "rl-calc__total rl-gro__item" }, groceryPicture(it.g),
+        h("span", {}, rm(tr.price), " ", h("span", { class: "rl-fig__unit" }, it.u ? t("lv_gro_per", { unit: it.u }) : ""))),
       h("p", { class: "rl-stat__plain" }, t("lv_gro_item_line", { month: monthLabel(tr.month), date: when }), tr.partial ? " " + t("lv_gro_item_partial") : ""),
       h("ul", { class: "rl-facts" }, [mom && h("li", { class: "rl-fact" }, mom), start && h("li", { class: "rl-fact" }, start)].filter(Boolean)),
       h("details", { class: "rl-more" }, h("summary", { class: "rl-more__sum" }, h("span", {}, t("lv_gro_recent")), icon("chevron-down")),
@@ -597,13 +599,16 @@ export function mount(ctx) {
   const order = orderCards("living", Object.keys(CARDS), area);
 
   const q = ctx.params.q;
+  // The cards, two to a row on a laptop with no gaps (rules in app.css; packRows in ui.js), one column on a phone.
+  const stackEl = h("div", { class: "rl-stack" }, order.map((k) => safeCard(() => CARDS[k].build())));
+  packRows(stackEl, () => (matchMedia("(min-width: 64rem)").matches ? 2 : 1));
   const view = h("div", { class: "rl-view rl-view-enter" },
     h("h1", { tabindex: "-1" }, t("tab_living")),
     h("p", { class: "rl-greet__sub" }, t("lv_intro")),
     h("p", { class: "rl-stat__source", id: "lv-area-note" }, area ? t("ar_first", { place: placeLabel(area) }) : t("ar_choose"), " ", h("a", { href: buildHash("settings") }, t("ar_change"))),
     q ? h("p", { class: "rl-stat__source" }, t("lv_asked", { q })) : null,
     h("nav", { class: "rl-jump", "aria-label": t("lv_jump") }, order.map((k) => jump(CARDS[k].id, CARDS[k].jump, CARDS[k].sheet))),
-    h("div", { class: "rl-stack" }, order.map((k) => safeCard(() => CARDS[k].build()))),
+    stackEl,
     h("p", { class: "rl-stat__source rl-foot" }, t("lv_limits")),
     h("p", { class: "rl-stat__source rl-foot" }, t("foot_independent")));
 

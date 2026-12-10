@@ -2,7 +2,7 @@
  * runcit, hujung minggu panjang. Bahasa Melayu. Kekunci bermula gl_. Set kekunci mesti sama dengan glance.en.js.
  * Teks ini perlu disemak oleh penutur asli. */
 export default {
-  gl_hu_title: "Perhatian untuk {place}", gl_hu_title_national: "Perhatian untuk Malaysia",
+  gl_hu_title: "Perhatian untuk {place}", gl_hu_title_national: "Perhatian untuk Malaysia", gl_src_official: "Rasmi",
   gl_hu_calm_both: "Tiada amaran MetMalaysia yang sedang berkuat kuasa menyebut {place}, dan tiada tolok sungai di sana pada tahap Waspada atau lebih tinggi. Disemak {time}.",
   gl_hu_calm_warn: "Tiada amaran MetMalaysia yang sedang berkuat kuasa menyebut {place}. Disemak {time}.",
   gl_hu_calm_flood: "Tiada tolok sungai di {place} pada tahap Waspada atau lebih tinggi. Disemak {time}.",
