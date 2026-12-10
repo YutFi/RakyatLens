@@ -325,7 +325,7 @@
    the full row), a slimmer header; the Heads-up strip is a tinted red or yellow card with an "Official" label on the
    government readings; each grocery row has a simple picture (grocery-icons.js, drawn here, no photographs).
    v104: the Living grocery item panel shows the item's picture beside its price. */
-const VERSION    = "rakyatlens-v105";
+const VERSION    = "rakyatlens-v104";
 const SHELL      = `${VERSION}-shell`;
 const API_CACHE  = `${VERSION}-api`;
 const KEEP       = new Set([SHELL, API_CACHE]);
