@@ -22,7 +22,6 @@
    running the previous build indefinitely - the shell only refetches when the
    cache name changes. v16: rapidCard href hardening + the summariser.
    v17: itemGeo / "Where it's cheapest".
-   v105: Home sparkline for the petrol weeks and the "Since your last visit" card.
    v18: animated weather sky, radar collection stamp, themed election
    seat search + state filter.
    v19: on-demand Chart.js/Leaflet, series.json split, "Malaysia at a Glance"
