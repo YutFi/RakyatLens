@@ -117,7 +117,7 @@ const mk = (routes = files(), area = null) => {
   const store = createStore(memoryStorage(), { language: "en" });
   return { data: createData({ fetchFn: net(routes), store, now: () => NOW }), area };
 };
-const ask = (q, deps, lang = "en") => { setLang(lang); return buildAnswer(parseQuestion(q), deps); };
+const ask = (q, deps, lang = "en") => { setLang(lang); return buildAnswer(parseQuestion(q), { now: () => NOW, ...deps }); };
 const text = (a) => [a.headline, ...a.lines.map((l) => l.text + " " + (l.src || "")), ...a.notes, ...a.sources.map((s) => s.period + " " + s.coverage)].join(" | ");
 
 test("fuel price: both prices, dated, sourced; no claim about who qualifies, no state breakdown claimed", async () => {
