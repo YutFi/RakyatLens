@@ -65,7 +65,7 @@ try {
     const o = await order(page);
     check("order: Heads-up, petrol, then rain-likely weather before the rest, tools last", o[0] === "headsup" && o[1] === "fuel" && o[2] === "weather" && o[o.length - 1] === "tools", o.join());
     const w = await text(page, "#wx-anchor");
-    check("weather: rain advice and a three-day strip with today and tomorrow", /Rain is likely today/.test(w) && /Rain chance, next three days/.test(w) && /Today/.test(w) && /Tomorrow/.test(w) && /80%/.test(w) && /85%/.test(w), w);
+    check("weather: rain advice and a three-day strip with today and tomorrow", /Rain is likely today|It is raining near the capital/.test(w) && /Rain chance, next three days/.test(w) && /Today/.test(w) && /Tomorrow/.test(w) && /80%/.test(w) && /85%/.test(w), w);
     const hero = await text(page, ".rl-hero");
     check("petrol shows what the change means for a 50-litre fill", /filling 50 litres costs RM \d+\.\d\d (less|more) than it did that week/.test(hero), hero);
     const g = await text(page, "#gro-card");

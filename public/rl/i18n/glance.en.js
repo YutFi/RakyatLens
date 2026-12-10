@@ -35,6 +35,9 @@ export default {
   gl_air_note: "A computer model estimate for the city, not the official DOE reading. The model covers 18 cities, so some states have no reading.",
   // weather
   gl_wx_storm: "Thunderstorms are forecast today. Allow extra time and keep away from open areas during lightning.",
+  gl_wx_now_rain: "It is raining near the capital right now. Take an umbrella and allow extra travel time.",
+  gl_wx_warn_active: "A MetMalaysia weather warning is in force that names this state. Check the details and get ready.",
+  gl_gro_th_item: "Item", gl_gro_th_was: "Then", gl_gro_th_now: "Now", gl_gro_th_change: "Change",
   gl_wx_rain_high: "Rain is likely today. Take an umbrella and allow extra travel time.",
   gl_wx_rain_some: "There is a chance of rain today. An umbrella is a good idea.",
   gl_wx3_title: "Rain chance, next three days", gl_today: "Today", gl_tomorrow: "Tomorrow",
