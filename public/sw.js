@@ -329,8 +329,9 @@
    v107: slimmer phone header and tab bar (header 63 -> 47 px, tab bar 72 -> 56 px, tighter EN | BM switch; laptop unchanged).
    v108: the state is found automatically: a pop-up asks once per visit for the device location and keeps only the state name (locate.js, locate-prompt.js).
    v109: the petrol card lives on Home again; Living no longer shows it, and #/living?topic=fuel opens Home.
-   v110: Living cards keep their height while loading (inflation, household income, grocery hero), so the screen does not jump.  */
-const VERSION    = "rakyatlens-v110";
+   v110: Living cards keep their height while loading (inflation, household income, grocery hero), so the screen does not jump.
+   v111: splash screen on a cold start (splash.css, boot.js): the logo mark's people and lens move once, then the app shows.  */
+const VERSION    = "rakyatlens-v111";
 const SHELL      = `${VERSION}-shell`;
 const API_CACHE  = `${VERSION}-api`;
 const KEEP       = new Set([SHELL, API_CACHE]);
@@ -341,6 +342,7 @@ const SHELL_ASSETS = [
   "/rl/app.js",
   "/rl/app.css",
   "/rl/tokens.css",
+  "/rl/splash.css",
   "/rl/components.css",
   "/rl/icons.svg",
   "/rl/areas.js",
