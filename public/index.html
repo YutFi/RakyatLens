@@ -32,6 +32,7 @@
 <!-- boot.js applies the saved theme, language and look before the first paint (no flash). -->
 <script src="/rl/boot.js"></script>
 <link rel="stylesheet" href="/rl/tokens.css">
+<link rel="stylesheet" href="/rl/splash.css">
 <link rel="stylesheet" href="/rl/components.css">
 <link rel="stylesheet" href="/rl/app.css">
 <link rel="stylesheet" href="/rl/discover.css">
@@ -54,6 +55,7 @@
 <link rel="modulepreload" href="/rl/i18n/glance.ms.js">
 <link rel="modulepreload" href="/rl/views/home-glance.js">
 <link rel="modulepreload" href="/rl/grocery-icons.js">
+<link rel="modulepreload" href="/rl/grocery-photos.js">
 <link rel="modulepreload" href="/rl/i18n.js">
 <link rel="modulepreload" href="/rl/i18n/en.js">
 <link rel="modulepreload" href="/rl/i18n/ms.js">
@@ -88,6 +90,37 @@
 <script type="module" src="/rl/app.js"></script>
 </head>
 <body class="rl-app">
+<!-- Splash (rl/splash.css): shown once per cold start. The mark is the logo in public/brand/logo-mark.svg, with the same
+     geometry, split into parts so the people and the lens can move. tests/rl_splash.test.mjs keeps the two in step. -->
+<div class="rl-splash" aria-hidden="true">
+  <div class="rl-splash__mark">
+    <svg class="rl-splash__svg" viewBox="0 0 512 512" focusable="false" aria-hidden="true">
+      <defs>
+        <linearGradient id="rl-splash-tile" x1="0.1" y1="0" x2="0.9" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".6" stop-color="#f4f3f0"/><stop offset="1" stop-color="#e0ddd6"/></linearGradient>
+        <radialGradient id="rl-splash-shine" cx="0.22" cy="0" r="0.9"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/></radialGradient>
+        <clipPath id="rl-splash-clip"><rect width="512" height="512" rx="120"/></clipPath>
+      </defs>
+      <rect width="512" height="512" rx="120" fill="url(#rl-splash-tile)"/>
+      <rect width="512" height="512" rx="120" fill="url(#rl-splash-shine)"/>
+      <g clip-path="url(#rl-splash-clip)">
+        <circle class="rl-splash__halo" cx="256" cy="256" r="60" fill="#1f4fe0"/>
+          <g transform="translate(256 256) rotate(0.00)"><g class="rl-splash__person rl-splash__p1"><g fill="#14161c" stroke="#14161c" stroke-width="6" stroke-linejoin="round"><path d="M-24.0 -81.0C-24.0 -116.0 -12.0 -124 0 -124C12.0 -124 24.0 -116.0 24.0 -81.0Z"/><circle cx="0" cy="-158" r="19.0"/></g></g></g>
+          <g transform="translate(256 256) rotate(45.00)"><g class="rl-splash__person rl-splash__p2"><g fill="#14161c" stroke="#14161c" stroke-width="6" stroke-linejoin="round"><path d="M-24.0 -81.0C-24.0 -116.0 -12.0 -124 0 -124C12.0 -124 24.0 -116.0 24.0 -81.0Z"/><circle cx="0" cy="-158" r="19.0"/></g></g></g>
+          <g transform="translate(256 256) rotate(90.00)"><g class="rl-splash__person rl-splash__p3"><g fill="#14161c" stroke="#14161c" stroke-width="6" stroke-linejoin="round"><path d="M-24.0 -81.0C-24.0 -116.0 -12.0 -124 0 -124C12.0 -124 24.0 -116.0 24.0 -81.0Z"/><circle cx="0" cy="-158" r="19.0"/></g></g></g>
+          <g transform="translate(256 256) rotate(135.00)"><g class="rl-splash__person rl-splash__p4"><g fill="#14161c" stroke="#14161c" stroke-width="6" stroke-linejoin="round"><path d="M-24.0 -81.0C-24.0 -116.0 -12.0 -124 0 -124C12.0 -124 24.0 -116.0 24.0 -81.0Z"/><circle cx="0" cy="-158" r="19.0"/></g></g></g>
+          <g transform="translate(256 256) rotate(180.00)"><g class="rl-splash__person rl-splash__p5"><g fill="#14161c" stroke="#14161c" stroke-width="6" stroke-linejoin="round"><path d="M-24.0 -81.0C-24.0 -116.0 -12.0 -124 0 -124C12.0 -124 24.0 -116.0 24.0 -81.0Z"/><circle cx="0" cy="-158" r="19.0"/></g></g></g>
+          <g transform="translate(256 256) rotate(225.00)"><g class="rl-splash__person rl-splash__p6"><g fill="#14161c" stroke="#14161c" stroke-width="6" stroke-linejoin="round"><path d="M-24.0 -81.0C-24.0 -116.0 -12.0 -124 0 -124C12.0 -124 24.0 -116.0 24.0 -81.0Z"/><circle cx="0" cy="-158" r="19.0"/></g></g></g>
+          <g transform="translate(256 256) rotate(270.00)"><g class="rl-splash__person rl-splash__p7"><g fill="#14161c" stroke="#14161c" stroke-width="6" stroke-linejoin="round"><path d="M-24.0 -81.0C-24.0 -116.0 -12.0 -124 0 -124C12.0 -124 24.0 -116.0 24.0 -81.0Z"/><circle cx="0" cy="-158" r="19.0"/></g></g></g>
+          <g transform="translate(256 256) rotate(315.00)"><g class="rl-splash__person rl-splash__p8"><g fill="#14161c" stroke="#14161c" stroke-width="6" stroke-linejoin="round"><path d="M-24.0 -81.0C-24.0 -116.0 -12.0 -124 0 -124C12.0 -124 24.0 -116.0 24.0 -81.0Z"/><circle cx="0" cy="-158" r="19.0"/></g></g></g>
+        <path class="rl-splash__lens" d="M256 222Q256 256 290 256Q256 256 256 290Q256 256 222 256Q256 256 256 222Z" fill="#1f4fe0"/>
+      </g>
+      <rect x="1.5" y="1.5" width="509" height="509" rx="118.5" fill="none" stroke="#000" stroke-opacity=".14" stroke-width="3"/>
+    </svg>
+    <span class="rl-splash__sheen"></span>
+  </div>
+  <p class="rl-splash__word">RakyatLens</p>
+  <p class="rl-splash__tag"><span class="rl-splash__en" lang="en">Malaysia, Made Useful.</span><span class="rl-splash__ms" lang="ms">Malaysia, Lebih Berguna.</span></p>
+</div>
 <a class="rl-skip" href="#view" data-i18n="skip">Skip to content</a>
 
 <header class="rl-header rl-glass">
