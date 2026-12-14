@@ -237,6 +237,16 @@ export function explainVehicles(v, f) {
   return out;
 }
 
+/* Air quality by state (glance.js deriveAirStates): rows are worst first. It is a model estimate, not a monitoring-station figure. */
+export function explainAir(v, f) {
+  const out = { means: part("dc_air_means"), why: part("dc_air_why"), compare: [] };
+  if (!v.rows.length) return out;
+  const worst = v.rows[0], best = v.rows[v.rows.length - 1];
+  out.compare.push(part("dc_air_cmp_worst", { state: worst.name, aqi: f.n(worst.aqi, 0) }));
+  if (v.rows.length > 1 && best.id !== worst.id) out.compare.push(part("dc_air_cmp_best", { state: best.name, aqi: f.n(best.aqi, 0) }));
+  return out;
+}
+
 /* States the person picked, compared with each other. One state is placed among all of them. */
 export function explainStates(data, ids, f) {
   const out = { means: part("dc_states_means", { year: data.year }), why: part("dc_states_why"), compare: [] };

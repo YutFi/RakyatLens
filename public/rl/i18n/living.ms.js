@@ -2,7 +2,12 @@
 export default {
   // skrin
   lv_intro: "Berapa harga barang, dan sama ada wang anda mencukupi.", lv_jump: "Pergi ke bahagian", lv_asked: "Anda bertanya: “{q}”.",
- lv_j_inflation: "Inflasi", lv_j_income: "Pendapatan", lv_j_area: "Kawasan saya",
+ lv_j_inflation: "Inflasi", lv_j_income: "Pendapatan", lv_j_area: "Kawasan saya", lv_j_toolkit: "Alat",
+ lv_tk_title: "Alat harian",
+ lv_tk_intro: "Taip nombor anda sendiri dan hasilnya terus muncul. Setiap hasil ialah anggaran, dan setiap angka yang digunakan memberitahu sumbernya.",
+ lv_tk_legend: "Tanda menunjukkan jenis angka:",
+ lv_tk_petrol_title: "Harga petrol", lv_tk_petrol_lead: "Harga pasaran RON95 dan BUDI95, setiap satu dengan tarikhnya, di Utama.",
+ lv_tk_grocery_title: "Harga barang runcit", lv_tk_grocery_lead: "Indeks bakul, kenaikan dan penurunan terbesar, dan harga barang mengikut daerah.",
   lv_limits: "Sengaja tidak dipaparkan: kedai paling murah hari ini, kedudukan negeri mengikut kos sara hidup, dan sama ada anda layak untuk BUDI95. Data tidak menyokongnya.",
   // label dikongsi
   lv_kind_official: "Angka rasmi", lv_kind_user: "Anda masukkan", lv_explain: "Lihat butiran",

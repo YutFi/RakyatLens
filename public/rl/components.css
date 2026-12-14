@@ -236,6 +236,9 @@ a { color: var(--rl-primary); text-underline-offset: 0.2em; }
   .rl-tabbar { padding: 4px; gap: 0; border-radius: var(--rl-radius-lg); }
   .rl-tabbar__item { gap: 1px; border-radius: calc(var(--rl-radius-lg) - 4px); }
   .rl-tabbar__item .rl-icon--lg { width: 1.375rem; height: 1.375rem; }
+  /* Six tabs share a phone's width: the labels get a little smaller and never run into their neighbours. */
+  .rl-tabbar__item { min-width: 0; font-size: 0.625rem; }
+  .rl-tabbar__item > span:last-child { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 }
 /* Laptop: no bottom bar. The floating Menu button opens these same links as a small glass panel above it (nav.js).
  * Each link is a full 48 px row (--rl-touch). The panel is hidden until it is opened. */

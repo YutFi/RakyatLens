@@ -1,83 +1,143 @@
-# RakyatLens: PWA and quality notes (Stage 6)
+# RakyatLens: Quality and test record
 
-What was checked, how, what was changed, and what has NOT been tested. Written to be honest about limits: everything below ran in a
-headless Chromium on a Linux machine, not on a real iPhone or Android phone.
+This is the record of what was run to check the app, what passed, what failed, and what has not been tested. It is
+written to be honest about limits. Every result below was produced by the command named in it, on the commit named here.
+Nothing is listed as passed unless it was run.
+
+**Stage 9 run:** branch `redesign-docs-tests`, based on `staging` at commit `78ceb99` (PR #64). Headless Chromium on Linux,
+Node 22 (v22.23.5 in the sandbox). Browser checks use the preview server (`tests/e2e/preview_server.mjs`), which serves sample
+data with moved dates. Those are old numbers with new dates, so the figures in the checks are not real figures.
+No run used a real phone, and no run reached the live site (the sandbox cannot reach `workers.dev`).
+
+## Results at a glance
+
+| Check | Command | Result |
+|---|---|---|
+| Unit tests | `node --test tests/*.test.mjs` | 237 of 237 pass |
+| Collector tests | `python3 -m pytest tests -q` | 110 of 110 pass |
+| Undefined identifiers in the app | ESLint with `no-undef` only, over `public/rl/**/*.js` (62 files) | Clean, exit 0 |
+| Syntax of the Worker and the client | `node --check src/index.js`, `public/app.js`, `public/app.min.js`, `public/sw.js` | Pass |
+| Minified assets match source | `bash tools/minify_assets.sh` then `git diff --exit-code` | Pass, no diff |
+| Worker bundle | `npx wrangler deploy --dry-run` | Builds: 318 asset files, 31.94 KiB upload. Not deployed |
+| Browser checks | each file in `tests/e2e/` run on its own | 574 of 576 pass. Two open failures, below |
+
+Browser checks by suite (passed / total):
+
+| Suite | Covers | Result |
+|---|---|---|
+| `tabs.e2e.mjs` (new in Stage 9) | Each of the five tabs, opened from the tab bar on a phone and from the Menu on a laptop, in English and Bahasa Melayu: label, heading, current-page mark, one h1, no sideways scroll, no console errors | 124 / 124 |
+| `shell.e2e.mjs` | Shell, tab bar, header, language, theme, Home basics, offline notice | 40 / 40 |
+| `nav.e2e.mjs` | Laptop Menu panel, header that hides while reading | 25 / 25 |
+| `living.e2e.mjs` | Living cards, petrol cost calculator, pay against prices, Malaysia in numbers, BM and dark, data-down mode | 66 / 66 (see the 429 note) |
+| `discover.e2e.mjs` | Malaysia in numbers and its charts, BM, unavailable states | 37 / 37 |
+| `glance.e2e.mjs` | Home: Heads-up strip, card order, weather, petrol, groceries, BM | 34 / 36 (two open, below) |
+| `recap.e2e.mjs` | Since your last visit, Home card order, petrol Historical price chart, live clock | 22 / 22 (five checks updated, see Test changes) |
+| `ask.e2e.mjs` | Ask RakyatLens answers, My Area answers, data-down mode | 50 / 50 |
+| `locate.e2e.mjs` | Finding the state from the device location, the saved area | 28 / 28 |
+| `alerts-laptop.e2e.mjs` | Heads-up strip on a laptop, two columns | 27 / 27 |
+| `sheet.e2e.mjs` | The pop-up that opens each hero card | 20 / 20 |
+| `quality.e2e.mjs` | Layout at 320, 390 and laptop widths, accessibility names and landmarks, keyboard, 44 px tap targets, Bahasa Melayu text | 45 / 45 |
+| `pwa.e2e.mjs` | Manifest and icons, install, offline shell, saved copy, update prompt | 31 / 31 |
+| `splash.e2e.mjs` | Start-up splash, dark splash, Malay splash | 25 / 25 |
+
+Total: 574 of 576 browser checks pass.
+
+## Coverage against the Stage 9 list
+
+| Requirement | Where it is checked | Result |
+|---|---|---|
+| Every navigation item | `tabs.e2e`, `nav.e2e`, `shell.e2e` | Pass. All five tabs are clicked in both languages on a phone and a laptop |
+| Every calculator | `living.e2e` (petrol cost: fill-up, trip, market, BUDI95 and own price; pay against prices), `ask.e2e` (fill-up answers) | Pass |
+| English and Bahasa Melayu | `shell`, `living`, `discover`, `glance`, `quality`, `tabs`, `splash` | Pass, with the two open failures in Home's Bahasa Melayu check |
+| Light and dark themes | `shell`, `living`, `quality`, `sheet`, `splash` | Pass |
+| My Area | `locate`, `ask`, `recap`, `alerts-laptop`, `glance` | Pass |
+| Data-unavailable states | `living` and `ask` in data-down mode (the preview server answers 503), `discover` unavailable checks | Pass. This is simulated, not a real outage |
+| Offline behaviour | `pwa.e2e` (service worker, offline reload, saved copy, banner) | Pass in headless Chromium |
+| PWA install | `pwa.e2e` (manifest, icons, install prompt, standalone), `splash` | Pass in headless Chromium. Not tested on a phone |
+| Desktop and mobile layout | 320, 390 and 1280 px in `quality`, `tabs`, `recap`, `shell`, `nav`; no sideways scroll checked | Pass |
+| Browser console | Every suite collects console errors and page errors | Pass, apart from the 429 note below |
+| Production build | Syntax, minify match and Wrangler dry-run, as above | Pass |
+
+## Open failures
+
+1. **Home no longer shows the 50-litre fuel sentence.** Two checks in `glance.e2e.mjs` fail, and they fail on every run:
+   - "petrol shows what the change means for a 50-litre fill" expects "filling 50 litres costs RM x less (or more) than it
+     did that week" in the Home petrol card.
+   - "BM: groceries, rain strip and tank line are in Malay" expects the Bahasa Melayu version of the same sentence.
+
+   The sentence is built by `compareFuel` in `public/rl/derive-living.js`. It is imported by Living and never called,
+   so nothing displays it. PR #54 changed the Home petrol card and this sentence went with it. It may be an intended
+   change or a regression. This PR does not change app behaviour, so the checks are left failing. **Decision needed:**
+   restore the sentence on Home, or retire the sentence and the two checks.
+
+2. **One 429 response on Living, once.** The first run of `living.e2e.mjs` had one console error: "Failed to load
+   resource: the server responded with a status of 429". The suite does not filter 429 responses, and it did not
+   show the URL. A second run of the same file passed 66 of 66. The cause is not known. It is most likely a rate limit on
+   a third-party request from this sandbox (the weather service is one candidate), but this was not confirmed. The suite
+   was left as it was.
+
+## Test changes in this PR
+
+- `recap.e2e.mjs`, "the card sits right after the petrol hero": the thin dividers between cards are now ignored. The
+  check was written before the dividers (PR #58). `ask.e2e.mjs` already ignores them (PR #59).
+- `recap.e2e.mjs`, petrol sparkline checks: replaced by checks for the Historical price chart that PR #54 added. The
+  checks now confirm the chart line is drawn, the highest and lowest price are given in words, the chart has a text
+  label, and hovering it shows the exact price. The reduced-motion check now looks at the chart line.
+- `tabs.e2e.mjs`: new. Clicks each of the five tabs, on a phone and on a laptop, in English and Bahasa Melayu.
+
+## Known warnings (not failures)
+
+- `esbuild` reports 17 "duplicate object key" warnings for `public/app.js`. That file is the original dashboard that
+  `/explorer` still uses. The minify step still succeeds.
+
+## Not tested
+
+- Real iPhone and Android installs, an offline reload on a phone, accepting an update on a device.
+- VoiceOver, TalkBack, switch control, Windows high contrast, 400% browser zoom, text enlarged to 200%.
+- Live data. The browser checks use the preview server's sample data. The live site was not checked from here.
+- Real network speed on a phone. Lighthouse was not run.
+- The optional axe-core scan (`AXE=` in `quality.e2e.mjs`) was not run in this pass.
+- Touch behaviour of the charts on a real phone. The checks use mouse pointer events.
+- Native Bahasa Melayu review. The wording below is still unreviewed:
+  - Tab name "Harian" for Living (alternatives: "Kos Hidup", "Sara Hidup"); "Teroka" was the old Discover name.
+  - Status label "Sejarah" for Historical (for "history"; "Data lama" may read better), "Langsung" for Live.
+  - Tagline "Malaysia, Lebih Berguna." (a translation of "Malaysia, Made Useful.").
+- The Explorer at `/explorer` was not restyled or audited in this pass.
+
+## How to run the checks
+
+```bash
+node --test tests/*.test.mjs                     # unit tests
+python3 -m pytest tests -q                       # collector tests (needs pymupdf)
+node --check public/app.min.js && node --check public/sw.js && node --check src/index.js
+bash tools/minify_assets.sh && git diff --exit-code public/app.min.js public/styles.min.css
+NODE_PATH=$(npm root -g) node tests/e2e/tabs.e2e.mjs   # browser checks: one file at a time, never in parallel
+```
+
+The browser files each start their own preview server on a fixed port, so run them one after another.
+Use `--trace off` for any Playwright test runner unless you need a trace.
 
 ## How the PWA works
 
+These rules still apply, from Stage 6, and were not re-measured in Stage 9:
+
 | Part | Rule |
 |---|---|
-| App shell | `index.html`, `rl/*` and the brand icons are precached by `sw.js` under `rakyatlens-v<N>-shell` and served cache-first. They change only when `VERSION` in `sw.js` changes (CI fails a shell change without a bump). |
-| Updates | The new worker installs and waits. The page shows a bar ("A new version of RakyatLens is ready", Update / Later). Update posts `skip-waiting`, and the page reloads once on `controllerchange`. Later hides the bar until the next visit. The page asks for a check when it returns to the foreground, at most every 30 minutes. |
-| Figures | Never cached by the worker. Each figure's last good copy is kept by the app itself (`rl.saved.*` in localStorage), used only when the network fails, always shown as "Historical" with "Saved copy from <date and time>", and dropped once too old (per-source limits in `rl/meta.js`). |
-| Location lookups | `/api/reverse`, `/api/geocode`, `/api/geoip` go straight to the network and are never stored. The new shell does not call them; the explorer does. |
-| Weather | Open-Meteo is cross-origin and left to the browser; the last good reading is saved by the app for six hours. |
-| Explorer | `/explorer`: network first with a 4 second limit, then the copy from the last visit. Its data calls fall back to the last good response, tagged `x-rl-cache: offline`. |
-| Install | Manifest has 192, 512 and 512 maskable PNG icons, a vector icon, shortcuts, `id`, `scope`, standalone. iOS gets a 180 px touch icon and the standalone meta tags. Chrome/Edge/Android get an Install button in Settings; iPhone/iPad Safari get the Share > Add to Home Screen steps. |
+| App shell | `index.html` and `rl/*` are precached by `sw.js` and served cache-first. They change only when `VERSION` in `sw.js` changes. CI fails a shell change without a bump. |
+| Updates | A new worker waits. The page shows "A new version of RakyatLens is ready" with Update and Later. |
+| Figures | Never cached by the worker. The app keeps each figure's last good copy in `localStorage`, uses it only when the network fails, always labels it "Historical" with its date and time, and drops it when too old. |
+| Location lookups | Matched to a state in the browser; the position is not stored. |
+| Install | Manifest with 192, 512 and 512 maskable PNG icons. iOS gets a touch icon and the standalone tags. Chrome, Edge and Android get an Install button in Settings. |
 
-Decision worth knowing: the "saved data when offline" rule that the roadmap flagged for owner approval is implemented only in the page (labelled,
-dated, expiring), not in the service worker. A worker-level copy of the data files once showed old exchange rates as current in the
-original project, and it cannot label what it serves.
+Decision on record: the "saved data when offline" rule is implemented in the page, not in the service worker. A worker-level
+copy of the data files once showed old exchange rates as current in the original project, and a worker cannot label what it serves.
 
-## Automated checks that exist now
+## Remaining work
 
-| Suite | Count | Run |
-|---|---|---|
-| Unit (`tests/*.test.mjs`, includes `rl_pwa.test.mjs`) | 132 | `node --test tests/*.test.mjs` |
-| `tests/e2e/shell.e2e.mjs` | 39 | `NODE_PATH=$(npm root -g) node tests/e2e/shell.e2e.mjs` |
-| `tests/e2e/living.e2e.mjs` | 56 | same pattern |
-| `tests/e2e/discover.e2e.mjs` | 49 | same pattern |
-| `tests/e2e/pwa.e2e.mjs` (real service worker, offline, update) | 30 | same pattern |
-| `tests/e2e/quality.e2e.mjs` (a11y, layout, BM, keyboard) | 45 (+ axe with `AXE=`) | same pattern |
-
-The browser suites are not part of CI (they need Chromium). The unit suite is.
-
-## Accessibility
-
-Checked in light and dark, English and BM, on all four screens at 390 px, plus 320 px:
-
-- axe-core (WCAG 2.0/2.1 A and AA plus best practice): no violations. axe cannot compute contrast over the glass and gradient surfaces (it reports them as "needs review"), so contrast was measured separately: every visible text node was compared with the real rendered background (text hidden, screenshot sampled, 8th and 92nd percentile of the pixels behind it), with glass on and off. No pair failed 4.5:1 (3:1 for large text). `tools/brand/check_contrast.mjs` still checks the token pairs.
-- Tap targets: every button, select, summary and block link is at least 44 px. Fixed: language and theme segments (40 px), header logo (32 px), Home "Change" link (23 px).
-- 320 px: Settings overflowed by 8 px (theme control); fixed. No sideways scroll on any screen.
-- Keyboard: skip link works, Tab reaches the tab bar with no trap, every focused control shows a ring (inputs show it on their field). Route changes move focus to the screen heading. Reduced motion: no looping animation and no transition over 50 ms; the chart animation is off.
-- Names and landmarks: one `h1`, one `main`, every `nav` labelled, every control has an accessible name.
-
-Not tested: VoiceOver, TalkBack, switch control, Windows high-contrast mode, 400% browser zoom on a desktop, and text enlarged to 200% on a 320 px phone (content overflows there; it works at 320 px with default text and at 390 px).
-
-## Language (EN and BM)
-
-- Both dictionaries have the same keys (about 600) and the same `{placeholders}`; the checks fail if one lacks a key. On every screen in BM, with all details opened, no `[missing_key]` and none of the common English interface words appear.
-- Fixed: licence sentences ("see publisher terms", "free for non-commercial use") were English inside BM screens.
-- Left as is, by design: licence names (CC BY 4.0), publisher names, product names from the data (for example "Livita With Honey (Botol)"), state and district names.
-- The BM was written by an AI assistant. It is plain and consistent, but it has not been reviewed by a native speaker, and should not be described as native quality. Wording a reviewer should look at first:
-  - Tab name "Harian" for Living (alternatives: "Kos Hidup", "Sara Hidup"); "Teroka" for Discover.
-  - Status label "Sejarah" for Historical (it means "history"; "Data lama" may read better); "Langsung" for Live; "Tiada data" for Not available.
-  - Tagline "Malaysia, Lebih Berguna." (a translation of "Malaysia, Made Useful.").
-  - "Sekilas" (In brief), "Alat pantas" (Quick tools), "Memadankan" (matching) in the Ask note, "Tiada buat masa ini".
-  - Long explanation paragraphs in Living and Discover (fuel, grocery, state comparison). They are accurate to the English but are literal in places.
-
-## Performance and low bandwidth
-
-Measured in headless Chromium with a throttled profile (about 80 to 130 KB/s, 300 ms latency, 4x slower CPU), cold cache, local server:
-
-| | Before | After |
-|---|---|---|
-| Heading visible, Home | 5.2 s | 4.2 s |
-| Layout shift, Home / Living / Discover | 0.089 / 0.385 / 0.119 | 0.001 / 0.001 / 0.000 |
-
-- Changes: module preloads for the import graph (fewer sequential round trips), reserved height for the first card of each screen.
-- Weight: the app's own code is about 315 KB uncompressed across 40 files, served without a build step (Cloudflare compresses text). Both languages' dictionaries (about 85 KB) and the Discover derivations (17 KB) are loaded on every screen because `i18n.js` and `data.js` import them statically. Loading only the current language and Discover's code on demand would save roughly 50 KB raw; it touches every screen, so it was left for a later pass (Stage 7).
-- Data files are the larger cost (`series.json` 635 KB, `geo.json` 194 KB uncompressed in the repository copies). Settings loads `geo.json` only when a state is chosen. Compression and a trimmed `series.json` are collector and Worker work for Stage 7.
-- Low bandwidth behaviour: every data request has a 12 second limit, then the screen says "We could not reach the data" with a Try again button, or shows the dated saved copy. Skeleton cards hold their space. Charts load only when opened. The app shell comes from the cache after the first visit, so a repeat visit needs no code download.
-
-Not tested: Lighthouse (not available here), real 3G/4G on a phone, a low-end Android with real GPU limits, live data (the browser suites use the preview server's sample data with moved dates, and Open-Meteo may be blocked here).
-
-## Remaining
-
-1. Real devices: install on an iPhone (Safari, Add to Home Screen) and an Android phone (Chrome install), run an offline reload, accept an update, check the maskable icon crop and the status bar colour.
-2. A VoiceOver and TalkBack pass on Home and Living.
-3. Native BM review of the list above.
-4. Store screenshots for the richer Chrome install dialog and iOS launch images. Not added: the preview data is sample data with moved dates and must not be shipped as a screenshot of the app. Take them from a deployment with real data.
-5. `canonical` and `og:` URLs now point at the workers.dev address (Stage 7). Run `tools/set_site_url.py <url>` again if a custom domain is added.
-6. Load only the current language and Discover code on demand (see Performance).
-7. The explorer (`/explorer`) was not restyled or audited; it keeps its own service-worker behaviour.
+1. Decide the 50-litre sentence (restore on Home, or retire it and its two checks).
+2. Install and use the app on a real iPhone and a real Android phone; check the maskable icon, the status bar colour and an update.
+3. A VoiceOver and TalkBack pass on Home and Living.
+4. A native Bahasa Melayu review of the list above.
+5. Find the cause of the 429 if it returns, and decide whether the suite should filter it.
+6. Load only the current language and calculator code on demand (saves about 50 KB on every screen).
+7. Audit the Explorer at `/explorer`.

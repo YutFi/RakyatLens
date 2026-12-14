@@ -99,3 +99,27 @@
 .rl-fgroup + .rl-fgroup { margin-top: var(--rl-space-3); padding-top: var(--rl-space-3); border-top: 1px solid var(--rl-border); }
 .rl-fgroup__name { margin: 0 0 var(--rl-space-1); font-weight: var(--rl-weight-bold); }
 .rl-fcard--off .rl-fcard__sec:last-child .rl-more { margin-top: 0; }
+
+/* ---------- Discover (six categories). Each category has a numbered band and a heavy rule; each card leads with its insight,
+ * then compact figures, the source line, the chart, and "See details". Thin lines separate the blocks, as on the Living list. ---------- */
+.rl-dc__jump { display: flex; gap: var(--rl-space-2); overflow-x: auto; padding: var(--rl-space-1) 0 var(--rl-space-3); margin-bottom: var(--rl-space-2); scrollbar-width: none; }
+.rl-dc__jump::-webkit-scrollbar { display: none; }
+.rl-dc__jump .rl-btn { flex: none; }
+.rl-dcat { margin-top: var(--rl-space-6); scroll-margin-top: 5rem; }
+.rl-dcat__head { display: flex; align-items: flex-start; gap: var(--rl-space-3); padding-bottom: var(--rl-space-3); border-bottom: 2px solid var(--rl-primary); }
+.rl-dcat__num { flex: none; min-width: 2.25rem; text-align: center; padding: 0.2rem 0.5rem; border-radius: var(--rl-radius-pill); background: var(--rl-primary); color: var(--rl-surface);
+  font-family: var(--rl-font-display); font-size: var(--rl-text-sm); font-weight: var(--rl-weight-heavy, 800); font-variant-numeric: tabular-nums; }
+.rl-dcat__text { min-width: 0; }
+.rl-dcat__title { display: flex; align-items: center; gap: var(--rl-space-2); margin: 0; font-family: var(--rl-font-display); font-size: var(--rl-text-lg); font-weight: var(--rl-weight-heavy, 800); letter-spacing: -0.01em; }
+.rl-dcat__title .rl-icon { flex: none; width: 1.4rem; height: 1.4rem; color: var(--rl-primary); }
+.rl-dcat__blurb { margin: var(--rl-space-1) 0 0; font-size: var(--rl-text-sm); color: var(--rl-text-2); }
+.rl-dcat .rl-dc__grid { margin-top: var(--rl-space-3); }
+.rl-dcard .rl-card__head { margin-bottom: 0; }
+.rl-dc__stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(6.5rem, 1fr)); gap: var(--rl-space-3); margin: var(--rl-space-3) 0 0; }
+.rl-dc__stats:empty { display: none; }
+.rl-dc__stat { min-width: 0; margin: 0; }
+.rl-dc__stat-label { margin: 0; font-size: var(--rl-text-xs); color: var(--rl-text-3); }
+.rl-dc__stat-val { margin: 0; overflow-wrap: anywhere; }
+.rl-dc__stat-val .rl-stat__value { font-size: 1.5rem; line-height: 1.15; font-variant-numeric: tabular-nums; font-weight: var(--rl-weight-bold); white-space: nowrap; }
+.rl-dc__stat-val .rl-fig__unit { font-size: var(--rl-text-xs); color: var(--rl-text-2); }
+.rl-dcard .rl-fcard__sec > .rl-stat__source { margin-top: var(--rl-space-3); }
