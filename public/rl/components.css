@@ -129,6 +129,8 @@ a { color: var(--rl-primary); text-underline-offset: 0.2em; }
 .rl-stat__chips { display: flex; flex-wrap: wrap; gap: var(--rl-space-2); margin: var(--rl-space-4) 0 0; }
 .rl-stat__plain { margin: var(--rl-space-3) 0 0; font-size: var(--rl-text-md); }   /* the plain-language sentence */
 .rl-stat__source { margin: var(--rl-space-3) 0 0; font-size: var(--rl-text-xs); color: var(--rl-text-3); }
+/* Links in a source line ("See the publisher", "Change", "Credits and licences") are real tap targets: 44 px tall, not 16 px text. */
+.rl-stat__source a { display: inline-flex; align-items: center; min-height: 2.75rem; }
 
 /* ---------- Buttons ---------- */
 .rl-btn {

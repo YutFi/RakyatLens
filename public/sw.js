@@ -344,8 +344,10 @@
    v121: Living is the everyday toolkit: the two calculators as pop-up cards, plus links to petrol prices (Home) and grocery prices.
    v121: Discover is a tab again: six categories (economy and jobs, population and society, transport and vehicles, tourism, environment, state comparisons) on views/discover.js, with an air quality card from /api/aqi. #/discover links open it.
    v122: Discover card fixes (one percent sign, smaller figures) and six tabs fit a phone (smaller labels).
-   v123: Living toolkit (PR #65) merged with Discover on staging: the version moves past both.  */
-const VERSION    = "rakyatlens-v123";
+   v123: Living toolkit (PR #65) merged with Discover on staging: the version moves past both.
+   v121: Stage 8 layout: the laptop Menu button stays solid blue (the glass rule had made its text unreadable); links in source lines are 44 px tap targets.
+   v124: Stage 8 layout merged on top of the Living toolkit and Discover: the version moves past all of them.  */
+const VERSION    = "rakyatlens-v124";
 const SHELL      = `${VERSION}-shell`;
 const API_CACHE  = `${VERSION}-api`;
 const KEEP       = new Set([SHELL, API_CACHE]);

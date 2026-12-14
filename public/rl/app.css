@@ -49,6 +49,11 @@ body[data-route="settings"] .rl-header__lang { display: none; }   /* Settings ha
   .rl-menu-toggle .rl-icon { width: 1.125rem; height: 1.125rem; transition: transform var(--rl-dur) var(--rl-ease-out); }
   .rl-menu-toggle[aria-expanded="true"] { background: var(--rl-text); color: var(--rl-surface); }
   .rl-menu-toggle[aria-expanded="true"] .rl-icon { transform: rotate(180deg); }
+  /* The shared .rl-glass rule (components.css) would turn this button into translucent glass with white text, which is
+     unreadable on the page (measured on 1440 px: text white on 66% white). It stays a solid button, as its comment says. */
+  :root .rl-glass.rl-menu-toggle { background: var(--rl-primary); color: var(--rl-on-primary); border-color: transparent;
+    -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: var(--rl-shadow-up); }
+  :root .rl-glass.rl-menu-toggle[aria-expanded="true"] { background: var(--rl-text); color: var(--rl-surface); }
   .rl-menu-toggle:focus-visible { outline: 3px solid var(--rl-focus); outline-offset: 2px; }
 }
 @media (prefers-reduced-motion: reduce) { .rl-header, .rl-menu-toggle .rl-icon { transition: none; } }
