@@ -106,6 +106,10 @@ Core set, estimated daily KV writes (upper bound, before the unchanged-data skip
 hazards 144 x 2 keys = 288, plus slow (4 runs), prices, geo. Roughly 300 of 1,000.
 The uploader now skips a key when its data did not change (and, for timestamp-only changes, until the stored copy is 30 minutes old).
 
+## 8b. Alerts (optional, free)
+
+Alerts when the app is closed need one more secret, `VAPID_KEYS`. Nothing else changes and nothing is paid for. Steps: `docs/ALERTS.md`.
+
 ## 9. When you know your public URL
 
 ```bash
@@ -126,4 +130,4 @@ Commit it, then set the `SITE_URL` variable (step 5).
 
 ## Pull request previews
 
-Cloudflare's Git integration builds each pull request branch with `wrangler preview`, which needs a `previews` block in `wrangler.jsonc`. The block there points previews at the same KV namespace as production. That is safe because the Worker only reads KV (`src/index.js` never writes), so a preview shows real collector data and cannot change it. If you ever want previews isolated, create a second namespace and put its id in `previews.kv_namespaces`.
+Cloudflare's Git integration builds each pull request branch with `wrangler preview`, which needs a `previews` block in `wrangler.jsonc`. The block there points previews at the same KV namespace as production. That is safe because a preview has no `VAPID_KEYS` secret, so it cannot register anyone for alerts or send anything: apart from the alert registrations and the alert job's bookkeeping (`push:*`, `alerts:seen`, see `docs/ALERTS.md`) the Worker only reads KV, so a preview shows real collector data and cannot change it. If you ever want previews isolated, create a second namespace and put its id in `previews.kv_namespaces`.

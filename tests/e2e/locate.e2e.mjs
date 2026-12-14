@@ -21,7 +21,7 @@ async function open({ lang = "en", geo = null, grant = false, reduced = false, b
   await ctx.addInitScript((p) => {
     if (!sessionStorage.getItem("__seeded")) { for (const [k, v] of Object.entries(p)) localStorage.setItem("rl." + k, String(v)); sessionStorage.setItem("__seeded", "1"); }
     if (p.__blockPermissions) navigator.permissions.query = async () => ({ state: "denied" });
-  }, { lang, __blockPermissions: blockPermissions });
+  }, { lang, setup: "done", __blockPermissions: blockPermissions });   // setup: done = already through the setup guide, so this is the older pop-up's turn
   const page = await ctx.newPage();
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));

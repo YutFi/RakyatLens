@@ -11,7 +11,7 @@ const browser = await chromium.launch();
 
 async function open(route, { width, height }) {
   const ctx = await browser.newContext({ viewport: { width, height }, serviceWorkers: "block", reducedMotion: "reduce" });
-  await ctx.addInitScript(() => { localStorage.setItem("rl.lang", "en"); localStorage.setItem("rl.theme", "light"); localStorage.setItem("rl.area", JSON.stringify({ state: "selangor" })); });
+  await ctx.addInitScript(() => { localStorage.setItem("rl.setup", "done"); localStorage.setItem("rl.lang", "en"); localStorage.setItem("rl.theme", "light"); localStorage.setItem("rl.area", JSON.stringify({ state: "selangor" })); });
   const page = await ctx.newPage();
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));

@@ -17,6 +17,9 @@
  *      the site has.
  */
 
+import { handlePushRoute } from "./push.js";
+import { runScheduled } from "./alerts-cron.js";
+
 const NOMINATIM = "https://nominatim.openstreetmap.org/reverse";
 // Nominatim's usage policy requires an identifying User-Agent. Point this at your own repo or site.
 const UA = "RakyatLens/0.1 (+https://github.com/YutFi/RakyatLens)";
@@ -100,6 +103,12 @@ async function guard(request, url, env) {
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
+
+    /* Alerts: /api/push/key, subscribe, unsubscribe, test (src/push.js). */
+    if (url.pathname.startsWith("/api/push/")) {
+      const res = await handlePushRoute(request, url, env, { json, guard });
+      if (res) return res;
+    }
 
     /* The original project proxied /mcp, /sse, /openapi.* and /api/mygov_* to its
      * author's own MCP worker, and redirected www to the apex host. Both were
@@ -1105,5 +1114,10 @@ export default {
       return env.ASSETS.fetch(req);
     }
     return env.ASSETS.fetch(request);
+  },
+
+  /* Cron trigger (wrangler.jsonc "triggers", production only): the alert job in src/alerts-cron.js. */
+  async scheduled(event, env, ctx) {
+    ctx.waitUntil(runScheduled(env, event.scheduledTime));
   },
 };

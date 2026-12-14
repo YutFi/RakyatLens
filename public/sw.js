@@ -346,8 +346,10 @@
    v122: Discover card fixes (one percent sign, smaller figures) and six tabs fit a phone (smaller labels).
    v123: Living toolkit (PR #65) merged with Discover on staging: the version moves past both.
    v121: Stage 8 layout: the laptop Menu button stays solid blue (the glass rule had made its text unreadable); links in source lines are 44 px tap targets.
-   v124: Stage 8 layout merged on top of the Living toolkit and Discover: the version moves past all of them.  */
-const VERSION    = "rakyatlens-v124";
+   v124: Stage 8 layout merged on top of the Living toolkit and Discover: the version moves past all of them.
+   v121: alerts: a short setup guide after the splash (location, then notifications; on iPhone it first asks to add the app to the Home Screen), push notifications for urgent Heads-up changes (thunderstorm, flood, official warnings), and an Alerts card in Settings.
+   v125: alerts (PR #69) merged on top of the Stage 8 layout, the Living toolkit and Discover: the version moves past all of them.  */
+const VERSION    = "rakyatlens-v125";
 const SHELL      = `${VERSION}-shell`;
 const API_CACHE  = `${VERSION}-api`;
 const KEEP       = new Set([SHELL, API_CACHE]);
@@ -366,6 +368,14 @@ const SHELL_ASSETS = [
   "/rl/locate.js",
   "/rl/locate-prompt.js",
   "/rl/locate.css",
+  "/rl/alerts.js",
+  "/rl/alerts-local.js",
+  "/rl/push.js",
+  "/rl/setup-guide.js",
+  "/rl/i18n/alerts.en.js",
+  "/rl/i18n/alerts.ms.js",
+  "/rl/i18n/setup.en.js",
+  "/rl/i18n/setup.ms.js",
   "/rl/i18n/locate.en.js",
   "/rl/i18n/locate.ms.js",
   "/rl/calc.js",
@@ -424,6 +434,7 @@ const SHELL_ASSETS = [
   "/rl/views/home.js",
   "/rl/views/living.js",
   "/rl/views/settings.js",
+  "/rl/views/alerts-card.js",
   "/brand/logo-horizontal.svg",
   "/brand/logo-horizontal-dark.svg",
   "/brand/favicon.svg",
@@ -588,4 +599,37 @@ self.addEventListener("fetch", event => {
 
 self.addEventListener("message", e => {
   if (e.data === "skip-waiting") self.skipWaiting();
+});
+
+/* Alerts (push). The Worker (src/alerts-cron.js) sends an encrypted JSON message { title, body, tag, lang, url } whenever a
+ * thunderstorm, a flood or an official warning starts for the state the person chose. The title and body say what it is
+ * about, in the language the person picked. Every push MUST show a notification: iPhone and Safari take push permission back
+ * from a site that receives a message and shows nothing. So a message that cannot be read still shows a plain notification. */
+self.addEventListener("push", event => {
+  let d = {};
+  try { d = event.data ? event.data.json() : {}; } catch { d = {}; }
+  const ms = d.lang === "ms" || (!d.lang && /^ms/i.test(self.navigator.language || ""));
+  const title = typeof d.title === "string" && d.title ? d.title : (ms ? "Amaran RakyatLens" : "RakyatLens alert");
+  const body = typeof d.body === "string" && d.body ? d.body : (ms ? "Ada amaran baharu. Buka kad Perhatian untuk butiran." : "There is a new alert. Open the Heads-up card for details.");
+  event.waitUntil(self.registration.showNotification(title, {
+    body, icon: "/brand/icon-192.png", lang: ms ? "ms" : "en",
+    tag: typeof d.tag === "string" && d.tag ? d.tag : undefined,
+    data: { url: typeof d.url === "string" && d.url.startsWith("/") ? d.url : "/#/home?alert=1" },
+  }));
+});
+
+/* A tap on the notification opens the app on the Heads-up card: an open window is focused and told where to go (the page
+ * changes its own address), otherwise a new window opens there. */
+self.addEventListener("notificationclick", event => {
+  event.notification.close();
+  const url = (event.notification.data && event.notification.data.url) || "/#/home?alert=1";
+  event.waitUntil((async () => {
+    const list = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+    for (const c of list) {
+      let same = false;
+      try { same = new URL(c.url).origin === self.location.origin; } catch { /* skip */ }
+      if (same && "focus" in c) { await c.focus(); c.postMessage({ type: "rl-open", url }); return; }
+    }
+    if (self.clients.openWindow) await self.clients.openWindow(url);
+  })());
 });
