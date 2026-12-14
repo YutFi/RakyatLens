@@ -1,7 +1,7 @@
 /* Home: greeting and area, the question box, one hero card (petrol, both prices), weather, the economy in brief,
  * and quick tools. Cards load on their own, so a slow or failed source never blocks the others. */
 import { t, getLang } from "../i18n.js";
-import { h, icon, chip, sourceLine, explain, unavailableBox, skeleton, packRows, sparkline } from "../ui.js";
+import { h, icon, chip, sourceLine, explain, unavailableBox, skeleton, packRows, lineChart, disclosure, divider } from "../ui.js";
 import { fmtDate, fmtMonth, fmtDayMonth, fmtWeekdayDate, fmtRM, fmtNum, fmtClock, hourMY, todayMY } from "../format.js";
 import { stateById } from "../areas.js";
 import { describeCode } from "../weather.js";
@@ -14,8 +14,6 @@ import { headsUpCard, weatherExtras, weatherAlert, groceriesCard, scoreHome } fr
 import { orderByScore, longWeekend } from "../glance.js";
 import { baselineFor } from "../recap.js";
 import { recapCard, rememberFigures } from "./home-recap.js";
-
-const TANK_LITRES = 50;       // the same default as the petrol calculator on Living
 
 function greetingKey(hour) {
   if (hour >= 5 && hour < 12) return "greet_morning";
@@ -46,19 +44,55 @@ function loadingCard(titleKey, iconName, reserve) {
     skeleton("rl-skeleton--lg"), skeleton("rl-skeleton--md"), skeleton("rl-skeleton--sm"));
 }
 
-/* The last weeks of market RON95, oldest first, as a small line with its lowest and highest price written out in words. */
-function sparkBlock(v, lang) {
-  const weeks = (v.recent || []).slice().reverse().map((x) => x.ron95);
-  const line = sparkline(weeks, t("sp_label", { n: weeks.length }));
-  if (!line) return null;
-  const low = Math.min(...weeks), high = Math.max(...weeks);
-  return h("figure", { class: "rl-sparkfig" }, line,
-    h("figcaption", { class: "rl-stat__plain" }, t("rc_spark", { n: weeks.length, low: fmtNum(low, 2, lang), high: fmtNum(high, 2, lang) })));
+/* "What does this mean?": the two weeks before this one, and a year ago, each compared with this week's price. */
+function pastWeeks(v, lang) {
+  const past = (v.recent || []).slice(1, 3);   // newest first, so index 0 is this week
+  if (!past.length) return null;
+  const now = v.ron95;
+  const cmp = (x) => {
+    const d = x.ron95 - now;
+    if (Math.abs(d) < 0.005) return t("fuel_cmp_same");
+    const amount = fmtNum(Math.abs(d), 2, lang), pct = fmtNum(Math.abs((d / now) * 100), 1, lang);
+    return t(d > 0 ? "fuel_cmp_higher" : "fuel_cmp_lower", { amount, pct });
+  };
+  const row = (x, labelKey) => h("div", { class: "rl-past__row" },
+    h("div", { class: "rl-past__head" },
+      h("span", {}, t(labelKey, { date: fmtDate(x.date, lang) })), h("strong", {}, fmtRM(x.ron95))),
+    h("p", { class: "rl-stat__source" }, cmp(x)));
+  return h("div", { class: "rl-past" },
+    h("p", { class: "rl-past__title" }, t("fuel_past_title")),
+    past.map((x) => row(x, "fuel_past_week")),
+    v.yearAgo ? row(v.yearAgo, "fuel_past_year") : null);
+}
+
+/* "Historical price": a dropdown with an interactive line chart of the last year of weekly RON95 market prices. */
+function historyBlock(v, lang) {
+  const hist = Array.isArray(v.history) ? v.history : [];
+  const chart = lineChart(hist, {
+    label: t("fuel_hist_label"),
+    fmtY: (n) => fmtNum(n, 2, lang),
+    fmtX: (d) => fmtMonth(d, lang),
+    fmtDate: (d) => fmtDate(d, lang),
+    fmtV: (n) => fmtRM(n),
+    kpi: (i) => {
+      if (i === 0) return "";
+      const d = hist[i].ron95 - hist[i - 1].ron95;
+      if (Math.abs(d) < 0.005) return t("fuel_hist_same");
+      const amount = fmtNum(Math.abs(d), 2, lang), pct = fmtNum(Math.abs((d / hist[i - 1].ron95) * 100), 1, lang);
+      return t(d > 0 ? "fuel_hist_up" : "fuel_hist_down", { amount, pct });
+    },
+  });
+  if (!chart) return null;
+  const vals = hist.map((x) => x.ron95);
+  return disclosure(t("fuel_hist_title"), [
+    h("p", { class: "rl-stat__plain" }, t("fuel_hist_note")),
+    h("p", { class: "rl-stat__plain" }, t("fuel_hist_range", { high: fmtNum(Math.max(...vals), 2, lang), low: fmtNum(Math.min(...vals), 2, lang) })),
+    h("figure", { class: "rl-chartfig" }, chart, h("figcaption", { class: "rl-stat__source" }, t("fuel_hist_caption")))]);
 }
 
 /* ---- Petrol: the hero card. Market RON95 and BUDI95 side by side, dated, never assuming eligibility. ---- */
 async function fuelCard(ctx, retry) {
-  const r = await ctx.data.fuelDetail();      // the same file as the plain figures, plus the last weeks for the sparkline
+  const r = await ctx.data.fuelDetail();      // the same file as the plain figures, plus the last weeks for the charts
   const lang = getLang();
   if (r.status === "unavailable") {
     return h("section", { class: "rl-card" },
@@ -74,9 +108,8 @@ async function fuelCard(ctx, retry) {
     value == null ? null : h("span", { class: "rl-fig__hint" }, t(hintKey)));
   let plain = null;
   if (v.change != null) {
-    const amt = fmtRM(Math.abs(v.change)), when = fmtDate(v.prevDate, lang);
-    plain = v.change === 0 ? t("fuel_same", { date: when })
-      : t(v.change < 0 ? "fuel_down" : "fuel_up", { amount: amt, date: when });
+    const amt = fmtNum(Math.abs(v.change), 2, lang);   // the sentence already says "RM"
+    plain = v.change === 0 ? t("fuel_short_same") : t(v.change < 0 ? "fuel_short_down" : "fuel_short_up", { amount: amt });
   }
   return h("section", { class: "rl-hero rl-rise", id: "home-fuel", "aria-labelledby": "hero-title" },
     h("div", { class: "rl-card__head" },
@@ -84,11 +117,15 @@ async function fuelCard(ctx, retry) {
       chip(r.status)),
     h("div", { class: "rl-figs" }, fig("fuel_market", v.ron95, "fuel_market_hint"), fig("fuel_budi", v.budi95, "fuel_budi_hint")),
     plain ? h("p", { class: "rl-stat__plain" }, plain) : null,
-    v.change ? h("p", { class: "rl-stat__plain" }, t(v.change < 0 ? "lv_fuel_cmp_tank_down" : "lv_fuel_cmp_tank_up", { litres: TANK_LITRES, amount: fmtRM(Math.abs(v.change) * TANK_LITRES) })) : null,
     sourceLine(r, { period: t("fuel_effective", { date: fmtDate(v.date, lang) }), coverage: t("cov_national") }),
-    sparkBlock(v, lang),
-    explain([t("fuel_explain_1"), t("fuel_explain_2"), t("gl_fuel_tank_note", { litres: TANK_LITRES })], r),
+    explain([t("fuel_mean_1"), t("fuel_mean_2")], r, pastWeeks(v, lang)),
+    historyBlock(v, lang),
     shareBar(() => ({ title: t("aq_share_title"), text: fuelInsightText(r), url: absoluteLink(buildHash("home")) }), { labelKey: "aq_share_figure" }));
+}
+
+/* The cards with a divider between each pair (a phone shows the divider; a laptop hides it, see app.css). */
+function withDividers(items) {
+  return items.flatMap((el, i) => (i ? [divider(), el] : [el]));
 }
 
 /* ---- Your area: only what the data supports for the saved state and district ---- */
@@ -287,11 +324,11 @@ export function mount(ctx) {
   Promise.all([wait(headsUp, 1500), scoreHome(ctx)]).then(([hu, scores]) => {
     if (!ctx.alive()) return;
     const cardsInOrder = orderByScore(usual, scores, { first: ["fuel", "recap"] }).map((id) => cards[id]);
-    stack.replaceChildren(...(hu ? [hu] : []), ...cardsInOrder);
+    stack.replaceChildren(...withDividers(hu ? [hu, ...cardsInOrder] : cardsInOrder));
     place();
     // a Heads-up that was slow (more than 1.5 s) is added at the top when it arrives
-    if (hu === undefined) headsUp.then((el) => { if (el && ctx.alive()) { stack.prepend(el); place(); } });
-  }).catch(() => { if (ctx.alive()) { stack.replaceChildren(...usual.map((id) => cards[id])); place(); } });
+    if (hu === undefined) headsUp.then((el) => { if (el && ctx.alive()) { stack.prepend(el, divider()); place(); } });
+  }).catch(() => { if (ctx.alive()) { stack.replaceChildren(...withDividers(usual.map((id) => cards[id]))); place(); } });
 
   return h("div", { class: "rl-view rl-view-enter" },
     greeting, ask.form, ask.answer, stack,
