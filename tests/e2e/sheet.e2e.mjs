@@ -1,4 +1,5 @@
 // Browser checks for the pop-up sheet module (public/rl/sheet.js), driven through the real app shell.
+// The location pop-up (locate-prompt.js) is marked as already asked for this visit, so it does not cover the page under test.
 //   NODE_PATH=$(npm root -g) node tests/e2e/sheet.e2e.mjs
 import { createRequire } from "node:module";
 const { chromium } = createRequire(import.meta.url)("playwright");
@@ -11,6 +12,7 @@ const browser = await chromium.launch();
 
 async function open(opts = {}, prefs = { lang: "en" }) {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: "block", ...opts });
+  await ctx.addInitScript(() => { try { sessionStorage.setItem("rl.locate.asked", "1"); } catch { /* storage blocked */ } });
   await ctx.addInitScript((p) => { for (const [k, v] of Object.entries(p)) localStorage.setItem("rl." + k, String(v)); }, prefs);
   const page = await ctx.newPage();
   const errors = [];

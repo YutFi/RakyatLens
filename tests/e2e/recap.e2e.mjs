@@ -1,4 +1,5 @@
 // Browser checks for Home's live clock, the petrol sparkline, the "Since your last visit" card and reduced motion.
+// The location pop-up (locate-prompt.js) is marked as already asked for this visit, so it does not cover the page under test.
 // Needs Playwright and a Chromium (not part of CI):
 //   NODE_PATH=$(npm root -g) node tests/e2e/recap.e2e.mjs        (SHOTS=/dir saves screenshots)
 // The figures come from the preview server's sample data with moved dates. None of the numbers are real.
@@ -13,6 +14,7 @@ const browser = await chromium.launch();
 
 async function open({ prefs = {}, visit = undefined, width = 390, height = 844, lang = "en", reduce = false, fresh: fresh_ = true } = {}) {
   const ctx = await browser.newContext({ viewport: { width, height }, serviceWorkers: "block", reducedMotion: reduce ? "reduce" : "no-preference" });
+  await ctx.addInitScript(() => { try { sessionStorage.setItem("rl.locate.asked", "1"); } catch { /* storage blocked */ } });
   await ctx.addInitScript(([p, v]) => {
     if (!sessionStorage.getItem("seeded")) {
       for (const [k, val] of Object.entries(p)) localStorage.setItem("rl." + k, typeof val === "string" ? val : JSON.stringify(val));

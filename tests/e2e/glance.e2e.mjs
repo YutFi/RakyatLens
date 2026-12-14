@@ -1,4 +1,5 @@
 // Browser checks for the Home "Today" parts: the Heads-up strip (warnings, river gauges, air quality), the rain strip,
+// The location pop-up (locate-prompt.js) is marked as already asked for this visit, so it does not cover the page under test.
 // the groceries card and the card order. Needs Playwright and a Chromium (not part of CI):
 //   NODE_PATH=$(npm root -g) node tests/e2e/glance.e2e.mjs        (SHOTS=/dir saves screenshots)
 // MetMalaysia and Open-Meteo are replaced by fixed answers inside the browser so the checks do not depend on today's weather;
@@ -28,6 +29,7 @@ const wx = (rain, code = 61) => ({ current: { time: myt(0).slice(0, 16), tempera
 
 async function open(prefs = {}, { warnings = WARNINGS, rain = 80, flood, aqi, warningsFail = false } = {}) {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: "block" });
+  await ctx.addInitScript(() => { try { sessionStorage.setItem("rl.locate.asked", "1"); } catch { /* storage blocked */ } });
   await ctx.addInitScript((p) => { if (!sessionStorage.getItem("seeded")) { for (const [k, v] of Object.entries(p)) localStorage.setItem("rl." + k, typeof v === "string" ? v : JSON.stringify(v)); sessionStorage.setItem("seeded", "1"); } }, prefs);
   const cors = { "access-control-allow-origin": "*" };
   await ctx.route("**/api.data.gov.my/weather/warning/**", (r) => warningsFail ? r.abort() : r.fulfill({ contentType: "application/json", headers: cors, body: JSON.stringify(warnings) }));

@@ -326,8 +326,9 @@
    v104: the Living grocery item panel shows the item's picture beside its price.
    v105: Home petrol sparkline for the recent weeks, a "Since your last visit" card, and a live clock.
    v106: Home fixes: clock and sparkline imports, the recap CSS restored, grocery tables scroll inside their block on a 320 px phone.
-   v107: slimmer phone header and tab bar (header 63 -> 47 px, tab bar 72 -> 56 px, tighter EN | BM switch; laptop unchanged). */
-const VERSION    = "rakyatlens-v107";
+   v107: slimmer phone header and tab bar (header 63 -> 47 px, tab bar 72 -> 56 px, tighter EN | BM switch; laptop unchanged).
+   v108: the state is found automatically: a pop-up asks once per visit for the device location and keeps only the state name (locate.js, locate-prompt.js).  */
+const VERSION    = "rakyatlens-v108";
 const SHELL      = `${VERSION}-shell`;
 const API_CACHE  = `${VERSION}-api`;
 const KEEP       = new Set([SHELL, API_CACHE]);
@@ -341,6 +342,11 @@ const SHELL_ASSETS = [
   "/rl/components.css",
   "/rl/icons.svg",
   "/rl/areas.js",
+  "/rl/locate.js",
+  "/rl/locate-prompt.js",
+  "/rl/locate.css",
+  "/rl/i18n/locate.en.js",
+  "/rl/i18n/locate.ms.js",
   "/rl/calc.js",
   "/rl/derive-living.js",
   "/rl/living.css",

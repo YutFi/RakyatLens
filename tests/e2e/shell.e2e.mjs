@@ -1,4 +1,5 @@
 // Browser checks for the app shell, Home and Settings. Needs Playwright and a Chromium (not part of CI):
+// The location pop-up (locate-prompt.js) is marked as already asked for this visit, so it does not cover the page under test.
 //   NODE_PATH=$(npm root -g) node tests/e2e/shell.e2e.mjs
 // The weather card calls Open-Meteo live, so the sandbox or machine needs internet for that one card.
 import { createRequire } from "node:module";
@@ -14,6 +15,7 @@ const browser = await chromium.launch();
 
 async function open(port, hash, prefs = {}, opts = {}) {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: "block", ...opts });
+  await ctx.addInitScript(() => { try { sessionStorage.setItem("rl.locate.asked", "1"); } catch { /* storage blocked */ } });
   await ctx.addInitScript((p) => { if (!sessionStorage.getItem("seeded")) { for (const [k, v] of Object.entries(p)) localStorage.setItem("rl." + k, typeof v === "string" ? v : JSON.stringify(v)); sessionStorage.setItem("seeded", "1"); } }, prefs);
   const page = await ctx.newPage();
   const errors = [];
@@ -135,6 +137,7 @@ try {
   // ---- Offline with the real service worker: the shell loads from the precache and saved figures are labelled
   {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    await ctx.addInitScript(() => { try { sessionStorage.setItem("rl.locate.asked", "1"); } catch { /* storage blocked */ } });
     await ctx.addInitScript(() => { if (!sessionStorage.getItem("seeded")) { localStorage.setItem("rl.lang", "en"); localStorage.setItem("rl.area", JSON.stringify({ state: "selangor" })); sessionStorage.setItem("seeded", "1"); } });
     const page = await ctx.newPage();
     await page.goto("http://localhost:8131/");
