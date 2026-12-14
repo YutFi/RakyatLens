@@ -13,9 +13,11 @@ import enGlance from "./i18n/glance.en.js";
 import msGlance from "./i18n/glance.ms.js";
 import enRecap from "./i18n/recap.en.js";
 import msRecap from "./i18n/recap.ms.js";
+import enLocate from "./i18n/locate.en.js";
+import msLocate from "./i18n/locate.ms.js";
 
 // each screen keeps its text in its own files (Living: lv_ keys, Discover: dc_ keys, Ask and My Area: aq_ and ar_ keys, Home Today parts: gl_ keys, Home recap and petrol sparkline: rc_ keys)
-export const DICTS = { en: { ...en, ...livingEn, ...enDiscover, ...enAsk, ...enGlance, ...enRecap }, ms: { ...ms, ...livingMs, ...msDiscover, ...msAsk, ...msGlance, ...msRecap } };
+export const DICTS = { en: { ...en, ...livingEn, ...enDiscover, ...enAsk, ...enGlance, ...enRecap, ...enLocate }, ms: { ...ms, ...livingMs, ...msDiscover, ...msAsk, ...msGlance, ...msRecap, ...msLocate } };
 let current = "en";
 
 export const getLang = () => current;

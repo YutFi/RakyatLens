@@ -1,4 +1,5 @@
 // Browser checks for the PWA: install, offline shell, saved copy, update prompt, what the service worker may store.
+// The location pop-up (locate-prompt.js) is marked as already asked for this visit, so it does not cover the page under test.
 // Needs Playwright and a Chromium (not part of CI):   NODE_PATH=$(npm root -g) node tests/e2e/pwa.e2e.mjs
 // A real service worker runs on localhost. A small front server stands in for "a new deploy" by changing the VERSION line
 // of /sw.js on request, so the update flow is exercised end to end. Open-Meteo is a live third party and is not needed.
@@ -63,6 +64,7 @@ try {
 
   // ---- First install, offline shell, saved copy
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: "allow" });
+  await ctx.addInitScript(() => { try { sessionStorage.setItem("rl.locate.asked", "1"); } catch { /* storage blocked */ } });
   await ctx.addInitScript(() => { if (!sessionStorage.getItem("seeded")) { localStorage.setItem("rl.lang", "en"); localStorage.setItem("rl.area", JSON.stringify({ state: "selangor" })); sessionStorage.setItem("seeded", "1"); } });
   const page = await ctx.newPage();
   const errors = [];

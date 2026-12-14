@@ -1,4 +1,5 @@
 // Accessibility, language and layout checks at phone sizes, all four screens, light and dark, English and BM.
+// The location pop-up (locate-prompt.js) is marked as already asked for this visit, so it does not cover the page under test.
 // Needs Playwright and a Chromium (not part of CI):   NODE_PATH=$(npm root -g) node tests/e2e/quality.e2e.mjs
 // Optional: AXE=/path/to/axe.min.js adds an axe-core scan (npm i axe-core somewhere outside the repo).
 // These are automated checks only. They do not replace a screen reader, a real phone, or a native BM reviewer.
@@ -14,6 +15,7 @@ const ROUTES = ["home", "living", "discover", "settings"];
 
 async function open(route, { lang = "en", theme = "light", width = 390, height = 844, reducedMotion = "no-preference", throttle = false } = {}) {
   const ctx = await browser.newContext({ viewport: { width, height }, serviceWorkers: "block", reducedMotion });
+  await ctx.addInitScript(() => { try { sessionStorage.setItem("rl.locate.asked", "1"); } catch { /* storage blocked */ } });
   await ctx.addInitScript(([l, th]) => {
     localStorage.setItem("rl.lang", l); localStorage.setItem("rl.theme", th); localStorage.setItem("rl.area", JSON.stringify({ state: "selangor" }));
     window.__cls = 0;

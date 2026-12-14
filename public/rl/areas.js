@@ -1,6 +1,7 @@
 /* The 16 states and federal territories, with the capital used for the weather card.
  * Coordinates are the capital city, rounded to two decimals: weather is for "your state", never for a
- * person's exact position, and no GPS is used. `geo` is the name OpenDOSM uses for the state (it is
+ * person's exact position. The automatic state (locate.js) matches a device position to the nearest of these towns on
+ * the device only; the position itself is never stored or sent. `geo` is the name OpenDOSM uses for the state (it is
  * also how district rows in geo.json name their state); `hol` is the id used in the holiday rows. */
 export const STATES = [
   { id: "johor", name: "Johor", geo: "Johor", hol: "johor", capital: "Johor Bahru", lat: 1.49, lon: 103.74 },
