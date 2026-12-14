@@ -5,7 +5,7 @@
  *   - freshness is judged in minutes on the time the feed was written: up to 2 hours "live", up to 6 hours
  *     "historical" (and labelled), older than that is not shown.
  * Every result has the same shape as the rest of the data layer: { id, value, status, reason, meta }. */
-import { deriveWarnings, deriveFlood, deriveAir, ageMinutes } from "./glance.js";
+import { deriveWarnings, deriveFlood, deriveAir, deriveAirStates, ageMinutes } from "./glance.js";
 import { stateById } from "./areas.js";
 
 export const WARNINGS_URL = "https://api.data.gov.my/weather/warning/?limit=40";
@@ -36,6 +36,14 @@ export function glanceApi({ loadUrl, now, meta, unavailable }) {
       if (!res.ok) return unavailable("flood", res.reason);
       const value = deriveFlood(res.json, stateById(stateId) ? stateId : null);
       return value ? judged("flood", value, value.updatedMs) : unavailable("flood", "bad_data");
+    },
+
+    /* Discover's environment card: the worst reading of each state, from the same feed as the air line on Home. */
+    async airStates() {
+      const res = await loadUrl("/api/aqi");
+      if (!res.ok) return unavailable("aqi", res.reason);
+      const value = deriveAirStates(res.json);
+      return value ? judged("aqi", value, value.updatedMs) : unavailable("aqi", "bad_data");
     },
 
     async air(stateId) {
