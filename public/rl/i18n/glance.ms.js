@@ -2,6 +2,15 @@
  * runcit, hujung minggu panjang. Bahasa Melayu. Kekunci bermula gl_. Set kekunci mesti sama dengan glance.en.js.
  * Teks ini perlu disemak oleh penutur asli. */
 export default {
+  gl_ov_title: "Malaysia hari ini", gl_ov_place_national: "Malaysia",
+  gl_ov_warn: "Amaran cuaca rasmi sedang berkuat kuasa untuk {place}. Perhatian di atas mempunyai butirannya.",
+  gl_ov_gro_up: "{item} naik {pct}% daripada RM {from} kepada RM {to} antara {mfrom} dan {mto}, pergerakan terbesar dalam bakul.",
+  gl_ov_gro_down: "{item} turun {pct}% daripada RM {from} kepada RM {to} antara {mfrom} dan {mto}, pergerakan terbesar dalam bakul.",
+  gl_ov_fuel_up: "RON95 naik RM {amount} minggu ini, kepada RM {to}.",
+  gl_ov_fuel_down: "RON95 turun RM {amount} minggu ini, kepada RM {to}.",
+  gl_ov_fuel_same: "RON95 tidak berubah minggu ini, kekal pada RM {to}.",
+  gl_ov_calm: "Tiada amaran cuaca rasmi berkuat kuasa, dan tiada barangan harian bergerak 5% atau lebih bulan lepas.",
+  gl_ov_unknown: "Sebahagian angka tidak dapat disemak buat masa ini, jadi kad ini tidak menyatakan semuanya baik.",
   gl_hu_title: "Perhatian untuk {place}", gl_hu_title_national: "Perhatian untuk Malaysia", gl_src_official: "Rasmi",
   gl_hu_calm_both: "Tiada amaran MetMalaysia yang sedang berkuat kuasa menyebut {place}, dan tiada tolok sungai di sana pada tahap Waspada atau lebih tinggi. Disemak {time}.",
   gl_hu_calm_warn: "Tiada amaran MetMalaysia yang sedang berkuat kuasa menyebut {place}. Disemak {time}.",

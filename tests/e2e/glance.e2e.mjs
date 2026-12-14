@@ -46,7 +46,7 @@ async function open(prefs = {}, { warnings = WARNINGS, rain = 80, flood, aqi, wa
   return { ctx, page, errors };
 }
 const text = (page, sel) => page.locator(sel).first().innerText();
-const order = (page) => page.$$eval(".rl-stack > *", (els) => els.map((e) => (e.id === "headsup" ? "headsup" : e.querySelector(".rl-hero") ? "fuel" : e.querySelector("#gro-card") ? "groceries" : e.querySelector("#area-card") ? "area" : e.id === "wx-anchor" ? "weather" : e.querySelector(".rl-brieflist") ? "brief" : "tools")));
+const order = (page) => page.$$eval(".rl-view > .rl-home-head > *, .rl-view > .rl-home-petrol > *, .rl-view > .rl-home-ask, .rl-view > .rl-stack > *", (els) => els.filter((e) => !e.classList.contains("rl-divider")).map((e) => e.id === "headsup" ? "headsup" : e.id === "overview" ? "overview" : e.classList.contains("rl-home-ask") ? "ask" : e.querySelector(".rl-hero") ? "fuel" : e.querySelector("#gro-card") ? "groceries" : e.querySelector("#area-card") ? "area" : e.id === "wx-anchor" ? "weather" : e.querySelector(".rl-brieflist") ? "brief" : "tools"));
 const shot = async (page, name) => { if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/${name}.png`, fullPage: false }); };
 
 try {
@@ -65,7 +65,7 @@ try {
     check("the full warning text opens from a disclosure", (await page.locator("#headsup details summary", { hasText: "Full warning text" }).count()) === 1);
     check("the strip says it is not a flood forecast and how the state is matched", /not a flood forecast/.test(await page.$$eval("#headsup .rl-more__body", (els) => els.map((e) => e.textContent).join(" "))));
     const o = await order(page);
-    check("order: Heads-up, petrol, then rain-likely weather before the rest, tools last", o[0] === "headsup" && o[1] === "fuel" && o[2] === "weather" && o[o.length - 1] === "tools", o.join());
+    check("order: Heads-up, Malaysia today, petrol, the question box, then rain-likely weather before the rest, tools last", o[0] === "headsup" && o[1] === "overview" && o[2] === "fuel" && o[3] === "ask" && o[4] === "weather" && o[o.length - 1] === "tools", o.join());
     const w = await text(page, "#wx-anchor");
     check("weather: rain advice and a three-day strip with today and tomorrow", /Rain is likely today|It is raining near the capital/.test(w) && /Rain chance, next three days/.test(w) && /Today/.test(w) && /Tomorrow/.test(w) && /80%/.test(w) && /85%/.test(w), w);
     const hero = await text(page, ".rl-hero");

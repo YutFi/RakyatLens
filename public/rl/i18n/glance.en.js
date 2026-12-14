@@ -1,6 +1,15 @@
 /* Home "Today" parts: the Heads-up strip (warnings, river gauges, air quality), the three-day rain strip, the groceries card,
  * long weekends. English text. Keys start with gl_. Keep the key set identical to glance.ms.js (tests check). */
 export default {
+  gl_ov_title: "Malaysia today", gl_ov_place_national: "Malaysia",
+  gl_ov_warn: "An official weather warning is in force for {place}. The Heads-up above has the details.",
+  gl_ov_gro_up: "{item} rose {pct}% from RM {from} to RM {to} between {mfrom} and {mto}, the biggest move in the basket.",
+  gl_ov_gro_down: "{item} fell {pct}% from RM {from} to RM {to} between {mfrom} and {mto}, the biggest move in the basket.",
+  gl_ov_fuel_up: "RON95 went up RM {amount} this week, to RM {to}.",
+  gl_ov_fuel_down: "RON95 went down RM {amount} this week, to RM {to}.",
+  gl_ov_fuel_same: "RON95 is unchanged this week at RM {to}.",
+  gl_ov_calm: "No official warning is in force, and no everyday item moved 5% or more last month.",
+  gl_ov_unknown: "Some figures could not be checked just now, so this card does not say that all is clear.",
   gl_hu_title: "Heads-up for {place}", gl_hu_title_national: "Heads-up for Malaysia", gl_src_official: "Official",
   gl_hu_calm_both: "No active MetMalaysia warning names {place}, and no river gauge there is at Alert or above. Checked {time}.",
   gl_hu_calm_warn: "No active MetMalaysia warning names {place}. Checked {time}.",

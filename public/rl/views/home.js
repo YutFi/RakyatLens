@@ -14,6 +14,7 @@ import { headsUpCard, weatherExtras, weatherAlert, groceriesCard, scoreHome } fr
 import { orderByScore, longWeekend } from "../glance.js";
 import { baselineFor } from "../recap.js";
 import { recapCard, rememberFigures } from "./home-recap.js";
+import { overviewCard } from "./home-overview.js";
 
 function greetingKey(hour) {
   if (hour >= 5 && hour < 12) return "greet_morning";
@@ -311,27 +312,39 @@ export function mount(ctx) {
   const hasArea = !!validArea(ctx.store.getArea());
   if (hasArea) cards.area = slot(ctx, loadingCard("ar_title", "map-pin"), (retry) => areaCard(ctx, retry));
   const usual = orderCards("home", Object.keys(cards), ctx.store.getArea());
-
-  // First screen: loading placeholders in the usual order. The Heads-up strip and the card order are settled together, once,
-  // when both are ready or after 1.5 s at most, and everything is swapped in at one time so nothing shuffles as cards arrive.
-  // The petrol card and the others have been loading since the page opened, so most are already finished at that moment.
+  // Home, in this order: the Heads-up and "Malaysia today" (head), the petrol card, the question box, then the other cards.
+  // The score moves only the other cards; tools stays last. Loading placeholders hold the head so nothing shifts when it fills.
+  const restIds = usual.filter((id) => id !== "fuel");
+  const head = h("div", { class: "rl-stack rl-home-head" },
+    loadingCard("gl_hu_title_national", "triangle-alert"), divider(), loadingCard("gl_ov_title", "landmark"));
+  const petrol = h("div", { class: "rl-stack rl-home-petrol" }, cards.fuel);
+  const askBox = h("div", { class: "rl-home-ask" }, ask.form, ask.answer);
   const stack = h("div", { class: "rl-stack" },
-    usual.filter((id) => id !== "tools").map((id) => (id === "fuel" ? loadingCard("fuel_title", "fuel", "a") : loadingCard(TITLES[id][0], TITLES[id][1]))));
+    restIds.filter((id) => id !== "tools").map((id) => loadingCard(TITLES[id][0], TITLES[id][1])));
   // On a laptop the cards sit two to a row with no gaps (app.css, ui.js packRows); a phone keeps one column.
   const place = packRows(stack, () => (matchMedia("(min-width: 64rem)").matches ? 2 : 1));
   const headsUp = headsUpCard(ctx).catch(() => null);
+  const overview = overviewCard(ctx).catch(() => null);
   const wait = (p, ms) => Promise.race([p, new Promise((res) => setTimeout(() => res(undefined), ms))]);
-  Promise.all([wait(headsUp, 1500), scoreHome(ctx)]).then(([hu, scores]) => {
+  // The head, the cards and the score are settled together, once, so nothing shuffles as cards arrive.
+  Promise.all([wait(headsUp, 2500), wait(overview, 2500), scoreHome(ctx)]).then(([hu, ov, scores]) => {
     if (!ctx.alive()) return;
-    const cardsInOrder = orderByScore(usual, scores, { first: ["fuel", "recap"] }).map((id) => cards[id]);
-    stack.replaceChildren(...withDividers(hu ? [hu, ...cardsInOrder] : cardsInOrder));
+    head.replaceChildren(...withDividers([hu, ov].filter(Boolean)));
+    const cardsInOrder = orderByScore(restIds, scores, { first: ["recap"] }).map((id) => cards[id]);
+    stack.replaceChildren(...withDividers(cardsInOrder));
     place();
-    // a Heads-up that was slow (more than 1.5 s) is added at the top when it arrives
-    if (hu === undefined) headsUp.then((el) => { if (el && ctx.alive()) { stack.prepend(el, divider()); place(); } });
-  }).catch(() => { if (ctx.alive()) { stack.replaceChildren(...withDividers(usual.map((id) => cards[id]))); place(); } });
+    // a Heads-up or overview that was slow (more than 2.5 s) is added at the top when it arrives
+    if (hu === undefined) headsUp.then((el) => { if (el && ctx.alive()) { head.prepend(el, divider()); } });
+    if (ov === undefined) overview.then((el) => { if (el && ctx.alive()) { head.append(divider(), el); } });
+  }).catch(() => {
+    if (!ctx.alive()) return;
+    head.replaceChildren();
+    stack.replaceChildren(...withDividers(restIds.map((id) => cards[id])));
+    place();
+  });
 
   return h("div", { class: "rl-view rl-view-enter" },
-    greeting, ask.form, ask.answer, stack,
+    greeting, head, divider(), petrol, divider(), askBox, divider(), stack,
     h("p", { class: "rl-stat__source rl-foot" }, t("foot_independent")));
 }
 
