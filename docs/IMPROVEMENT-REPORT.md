@@ -78,7 +78,7 @@ Cards are consistent, but almost all are the same kind of card with a big number
 
 ### 4.7 Performance
 - 15 or more `modulepreload` and stylesheet links in `index.html`, including Discover modules on every visit.
-- Grocery photos (`public/rl/grocery-photos`, about 250 small WebP files) and two large static JSON files in `public/` (`series.json` about 635 KB, `geo.json` about 194 KB) are cold-start copies, not deployed. Check the real transfer size on a phone before optimising.
+- Grocery photos (`public/rl/grocery-photos`, 181 small WebP files) and two large static JSON files in `public/` (`series.json` about 635 KB, `geo.json` about 194 KB) are cold-start copies, not deployed. Check the real transfer size on a phone before optimising.
 - Chart.js is loaded on demand only for Discover charts; Calculations charts depend on it.
 
 ### 4.8 Mobile and desktop
