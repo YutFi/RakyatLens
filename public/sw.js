@@ -341,8 +341,9 @@
    v118: Stage 2 cleanup: the unused Living placeholder (soon.js) is gone; grocery basket labelled Latest; Calculations footer no longer says Discover.
    v119: rebased Stage 2 onto staging v118 (PR #62 also used v118): the merged shell changes need their own version.
    v120: Stage 3 Home order: Heads-up and "Malaysia today" first, then petrol, then the question box, then the other cards.
-   v121: Malaysia today keeps a fixed height while it loads; the petrol placeholder matches the hero (layout shift on Home).  */
-const VERSION    = "rakyatlens-v121";
+   v121: Malaysia today keeps a fixed height while it loads; the petrol placeholder matches the hero (layout shift on Home).
+   v122: Heads-up and Malaysia today replace their own placeholders in place when they arrive late (no second move of the petrol card).  */
+const VERSION    = "rakyatlens-v122";
 const SHELL      = `${VERSION}-shell`;
 const API_CACHE  = `${VERSION}-api`;
 const KEEP       = new Set([SHELL, API_CACHE]);

@@ -315,8 +315,9 @@ export function mount(ctx) {
   // Home, in this order: the Heads-up and "Malaysia today" (head), the petrol card, the question box, then the other cards.
   // The score moves only the other cards; tools stays last. Loading placeholders hold the head so nothing shifts when it fills.
   const restIds = usual.filter((id) => id !== "fuel");
-  const head = h("div", { class: "rl-stack rl-home-head" },
-    loadingCard("gl_hu_title_national", "triangle-alert"), divider(), loadingCard("gl_ov_title", "landmark", "o"));
+  const phHeadsUp = loadingCard("gl_hu_title_national", "triangle-alert");
+  const phOverview = loadingCard("gl_ov_title", "landmark", "o");
+  const head = h("div", { class: "rl-stack rl-home-head" }, phHeadsUp, divider(), phOverview);
   const petrol = h("div", { class: "rl-stack rl-home-petrol" }, cards.fuel);
   const askBox = h("div", { class: "rl-home-ask" }, ask.form, ask.answer);
   const stack = h("div", { class: "rl-stack" },
@@ -329,13 +330,16 @@ export function mount(ctx) {
   // The head, the cards and the score are settled together, once, so nothing shuffles as cards arrive.
   Promise.all([wait(headsUp, 2500), wait(overview, 2500), scoreHome(ctx)]).then(([hu, ov, scores]) => {
     if (!ctx.alive()) return;
-    head.replaceChildren(...withDividers([hu, ov].filter(Boolean)));
+    // A card that is ready takes the place of its placeholder; a card still loading keeps its placeholder, so it is replaced in place
+    // when it arrives and nothing above the petrol card moves twice.
+    const slots = [hu === undefined ? phHeadsUp : hu, ov === undefined ? phOverview : ov].filter(Boolean);
+    head.replaceChildren(...withDividers(slots));
     const cardsInOrder = orderByScore(restIds, scores, { first: ["recap"] }).map((id) => cards[id]);
     stack.replaceChildren(...withDividers(cardsInOrder));
     place();
     // a Heads-up or overview that was slow (more than 2.5 s) is added at the top when it arrives
-    if (hu === undefined) headsUp.then((el) => { if (el && ctx.alive()) { head.prepend(el, divider()); } });
-    if (ov === undefined) overview.then((el) => { if (el && ctx.alive()) { head.append(divider(), el); } });
+    if (hu === undefined) headsUp.then((el) => { if (ctx.alive()) { if (el) phHeadsUp.replaceWith(el); else phHeadsUp.remove(); } });
+    if (ov === undefined) overview.then((el) => { if (ctx.alive()) { if (el) phOverview.replaceWith(el); else phOverview.remove(); } });
   }).catch(() => {
     if (!ctx.alive()) return;
     head.replaceChildren();
