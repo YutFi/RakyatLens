@@ -52,8 +52,9 @@ try {
     const card = await page.locator("#recap-card").innerText();
     check(`[${width}px] card says what changed in RON95 since the last visit`, /RON95 (went down|went up|is still)/.test(card), card);
     check(`[${width}px] card names the date it compares with and says it is kept in this browser`, /Compared with your last visit on 1 Dec 2026/.test(card) && /this browser only/.test(card), card);
-    const order = await page.$$eval(".rl-stack > *", (els) => els.map((e) => (e.querySelector("#recap-card") ? "recap" : e.querySelector(".rl-hero") ? "fuel" : e.querySelector("#wx-card, #wx-anchor") ? "weather" : e.querySelector("#area-card") ? "area" : e.id === "headsup" || e.querySelector("#headsup") ? "headsup" : "other")));
-    const at = order.indexOf("recap"), fuelAt = order.indexOf("fuel");
+    const order = await page.$$eval(".rl-stack > *", (els) => els.map((e) => (e.querySelector("#recap-card") ? "recap" : e.querySelector(".rl-hero") ? "fuel" : e.querySelector("#wx-card, #wx-anchor") ? "weather" : e.querySelector("#area-card") ? "area" : e.id === "headsup" || e.querySelector("#headsup") ? "headsup" : e.classList.contains("rl-divider") ? "divider" : "other")));
+    const cards = order.filter((x) => x !== "divider");   // the thin dividers between cards are not cards (ask.e2e.mjs does the same)
+    const at = cards.indexOf("recap"), fuelAt = cards.indexOf("fuel");
     check(`[${width}px] the card sits right after the petrol hero`, at === fuelAt + 1, order.join(","));
     check(`[${width}px] no page errors`, errors.length === 0, errors.join(" | "));
     await page.waitForTimeout(1000);
@@ -78,15 +79,24 @@ try {
     await ctx.close();
   }
 
-  // ---- the petrol sparkline: drawn from real weekly rows, with its lowest and highest in words
+  // ---- the petrol "Historical price" chart (replaced the sparkline in #54): drawn from the weekly rows, in words too,
+  // and hovering or tapping a point shows its exact value. The chart sits inside a closed disclosure, so open it first.
   {
     const { ctx, page } = await open({});
-    const n = await page.locator(".rl-spark polyline").count();
-    check("petrol sparkline is drawn when there are weekly prices", n === 1, n);
-    const cap = n ? await page.locator(".rl-sparkfig figcaption").innerText() : "";
-    check("sparkline caption gives the lowest and highest price in words", /lowest RM \d\.\d\d, highest RM \d\.\d\d/.test(cap), cap);
-    const role = await page.locator(".rl-spark").getAttribute("role");
-    check("sparkline is an image with a text label", role === "img" && (await page.locator(".rl-spark").getAttribute("aria-label")).length > 10);
+    const line = await page.locator("#home-fuel svg.rl-chart polyline.rl-chart__line").count();
+    check("petrol price chart is drawn when there are weekly prices", line === 1, line);
+    const chartBox = page.locator("#home-fuel details.rl-more", { has: page.locator("svg.rl-chart") });
+    const label = await page.locator("#home-fuel svg.rl-chart").getAttribute("aria-label");
+    check("petrol chart is an image with a text label", (await page.locator("#home-fuel svg.rl-chart").getAttribute("role")) === "img" && label.length > 10);
+    await chartBox.locator("> summary").click();
+    await page.waitForTimeout(200);
+    const range = await chartBox.locator(".rl-more__body").innerText();
+    check("petrol chart says the highest and lowest price in words", /Highest RM \d\.\d\d, lowest RM \d\.\d\d in the year\./.test(range), range.slice(0, 200));
+    const box = await page.locator("#home-fuel svg.rl-chart").boundingBox();
+    await page.mouse.move(box.x + box.width * 0.5, box.y + box.height * 0.5);
+    await page.waitForTimeout(200);
+    const readout = await page.locator("#home-fuel .rl-chart__readout").innerText();
+    check("hovering the petrol chart shows the exact RM value for that week", /RM\s?\d\.\d{2}/.test(readout), readout);
     await ctx.close();
   }
 
@@ -95,10 +105,10 @@ try {
     const { ctx, page } = await open({ reduce: true });
     const anim = await page.evaluate(() => ({
       dot: getComputedStyle(document.querySelector(".rl-livedot")).animationName,
-      line: getComputedStyle(document.querySelector(".rl-spark__line")).animationName,
+      line: getComputedStyle(document.querySelector(".rl-chart__line")).animationName,
     }));
     check("reduced motion: the live dot does not pulse", anim.dot === "none", anim.dot);
-    check("reduced motion: the sparkline does not animate in", anim.line === "none", anim.line);
+    check("reduced motion: the petrol chart line does not animate in", anim.line === "none", anim.line);
     await ctx.close();
   }
   {
