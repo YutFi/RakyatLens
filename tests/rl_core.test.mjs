@@ -108,7 +108,8 @@ test("i18n: every key the code asks for exists, including built-up keys", () => 
 test("shell: the service worker precaches every module, style and icon the app loads", () => {
   const sw = read("sw.js");
   const list = [...sw.slice(sw.indexOf("const SHELL_ASSETS"), sw.indexOf("];", sw.indexOf("const SHELL_ASSETS"))).matchAll(/"(\/[^"]*)"/g)].map((m) => m[1]);
-  const need = walk("rl").filter((f) => !/styleguide|LUCIDE/.test(f)).map((f) => "/" + f);
+  // grocery-photos/ are data the page loads when a row is shown, not shell: they are not precached.
+  const need = walk("rl").filter((f) => !/styleguide|LUCIDE|grocery-photos\//.test(f)).map((f) => "/" + f);
   assert.deepEqual(need.filter((f) => !list.includes(f)), [], "files under public/rl missing from SHELL_ASSETS");
   for (const f of list) assert.ok(f === "/" || fs.existsSync(path.join(PUB, f)), "precached file does not exist: " + f);
   for (const m of read("index.html").matchAll(/(?:href|src)="(\/rl\/[^"#]+)/g)) assert.ok(list.includes(m[1]), "index.html loads a file the service worker does not precache: " + m[1]);

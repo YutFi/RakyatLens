@@ -172,7 +172,7 @@ export function groceryMovers(g, { minPct = 5, top = 3 } = {}) {
     const pct = round1((pz / pa - 1) * 100);
     if (Math.abs(pct) < minPct) continue;
     const name = itemName(it), prev = byName.get(name);
-    if (!prev || Math.abs(pct) > Math.abs(prev.pct)) byName.set(name, { name, pct, from: round2(pa), to: round2(pz), group: it.k || "" });
+    if (!prev || Math.abs(pct) > Math.abs(prev.pct)) byName.set(name, { name, pct, from: round2(pa), to: round2(pz), group: it.k || "", item: it.n });
   }
   const all = [...byName.values()];
   return {

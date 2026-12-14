@@ -322,7 +322,7 @@
    its own; Home groceries card redone (aligned tables); red and yellow weather alerts on Home; EN and BM strings.
    v103: laptop and phone layout: cards fill each row with no gaps (packRows in ui.js; stretch rows; a lone last card takes
    the full row), a slimmer header; the Heads-up strip is a tinted red or yellow card with an "Official" label on the
-   government readings; each grocery row has a simple picture (grocery-icons.js, drawn here, no photographs).
+   government readings; each grocery row has a simple picture (the item's photo from grocery-photos/ when it has one, else grocery-icons.js, drawn here).
    v104: the Living grocery item panel shows the item's picture beside its price.
    v105: Home petrol sparkline for the recent weeks, a "Since your last visit" card, and a live clock.
    v106: Home fixes: clock and sparkline imports, the recap CSS restored, grocery tables scroll inside their block on a 320 px phone.
@@ -330,8 +330,10 @@
    v108: the state is found automatically: a pop-up asks once per visit for the device location and keeps only the state name (locate.js, locate-prompt.js).
    v109: the petrol card lives on Home again; Living no longer shows it, and #/living?topic=fuel opens Home.
    v110: Living cards keep their height while loading (inflation, household income, grocery hero), so the screen does not jump.
-   v111: Calculations and Grocery screens replace Discover and the Living calculators; the tab bar has five tabs (Home, Living, Grocery, Calculations, Settings).  */
-const VERSION    = "rakyatlens-v111";
+   v111: splash screen on cold start (boot.js): shown at once while the app loads, then handed over; its stylesheet is precached.
+   v111: Calculations and Grocery screens replace Discover and the Living calculators; the tab bar has five tabs (Home, Living, Grocery, Calculations, Settings).
+   v112: grocery item photos beside each item (grocery-photos/, with the drawn icon as fallback); grocery-photos.js is precached.  */
+const VERSION    = "rakyatlens-v112";
 const SHELL      = `${VERSION}-shell`;
 const API_CACHE  = `${VERSION}-api`;
 const KEEP       = new Set([SHELL, API_CACHE]);
@@ -382,6 +384,7 @@ const SHELL_ASSETS = [
   "/rl/glance.js",
   "/rl/glance-data.js",
   "/rl/grocery-icons.js",
+  "/rl/grocery-photos.js",
   "/rl/i18n/glance.en.js",
   "/rl/i18n/glance.ms.js",
   "/rl/views/home-glance.js",
