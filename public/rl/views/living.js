@@ -14,7 +14,7 @@ import { fmtDate, fmtMonth, fmtNum } from "../format.js";
 import { stateById } from "../areas.js";
 import { buildHash } from "../router.js";
 import { compareFuel, compareCpi, compareIncome } from "../derive-living.js";
-import { orderCards } from "../area-priority.js";
+import { orderCards, placeLabel, validArea } from "../area-priority.js";
 import { shareBar as insightShare, absoluteLink } from "../share-ui.js";
 import { fuelInsightText, cpiInsightText } from "../ask-answer.js";
 import { currentSheet, closeSheet } from "../sheet.js";
@@ -78,6 +78,59 @@ async function incomeCard(ctx, retry) {
     explain3({ means: [t("lv_inc_means")], why: [t("lv_inc_why")], compare: compareIncome(v, districtVal).map(sentence) }, [r]));
 }
 
+/* ---- Your area: only what the data supports for the saved state and district ---- */
+async function areaCard(ctx, retry) {
+  const area = validArea(ctx.store.getArea()), st = area && stateById(area.state), lang = getLang();
+  if (!st) return null;
+  const [cpi, states, dist] = await Promise.all([ctx.data.stateCpi(st.id), ctx.data.states(), area.district ? ctx.data.districtPopulation(st.id) : Promise.resolve(null)]);
+  const rows = [], notes = [];
+  const people = (k) => (k >= 1000 ? fmtNum(k / 1000, k >= 10000 ? 1 : 2, lang) + " " + t("dc_million") : fmtNum(Math.round(k * 1000), 0, lang));
+  const row = (iconName, text, r, period, coverage) => rows.push(h("li", { class: "rl-brief" },
+    h("span", { class: "rl-brief__icon" }, icon(iconName)),
+    h("div", { class: "rl-brief__body" }, h("p", { class: "rl-brief__text" }, text, r.status === "latest" ? null : [" ", chip(r.status)]), sourceLine(r, { period, coverage }))));
+  if (cpi.status !== "unavailable") {
+    const p = cpi.value.pct;
+    row(p < 0 ? "trending-down" : "trending-up", t(p > 0 ? "lv_cpi_state_up" : p < 0 ? "lv_cpi_state_down" : "lv_cpi_state_flat", { state: st.name, pct: fmtNum(Math.abs(p), 1, lang) }),
+      cpi, fmtMonth(cpi.value.month, lang), t("lv_cov_state", { state: st.name }));
+  }
+  const sRow = states.status !== "unavailable" ? states.value.rows.find((x) => x.id === st.id) : null;
+  if (sRow) row("users", t("ar_pop_state", { people: people(sRow.pop), state: st.name }), states, t("dc_period_year", { year: states.value.year }), t("lv_cov_state", { state: st.name }));
+  if (area.district && dist) {
+    if (dist.status === "unavailable") { /* district figures not available: say nothing about the district rather than guess */ }
+    else if (!dist.value.rows.length) notes.push(t("ar_no_districts", { state: st.name }));
+    else {
+      const d = dist.value.rows.find((x) => x.name === area.district);
+      if (!d) notes.push(t("ar_district_missing", { district: area.district }));
+      else {
+        const growth = d.yearChangePct == null ? null : (d.yearChangePct > 0 ? "+" : d.yearChangePct < 0 ? "−" : "") + fmtNum(Math.abs(d.yearChangePct), 1, lang) + "%";
+        row("map-pin", growth ? t("ar_pop_district_change", { district: d.name, people: people(d.pop), growth }) : t("ar_pop_district", { district: d.name, people: people(d.pop) }),
+          dist, t("dc_period_year", { year: dist.value.year }), t("lv_cov_district", { district: d.name }));
+      }
+    }
+  }
+  if (!rows.length && cpi.status === "unavailable" && states.status === "unavailable") {
+    return h("section", { class: "rl-card" }, h("h2", { class: "rl-card__title" }, icon("map-pin"), t("ar_title")), unavailableBox("ar_unavailable", cpi.reason, retry));
+  }
+  return h("section", { class: "rl-card rl-rise rl-delay-1", id: "area-card" },
+    h("div", { class: "rl-card__head" }, h("h2", { class: "rl-card__title" }, icon("map-pin"), t("ar_title"), ": ", placeLabel(area))),
+    rows.length ? h("ul", { class: "rl-arealist" }, rows) : null,
+    notes.map((n) => h("p", { class: "rl-stat__source" }, n)),
+    h("p", { class: "rl-stat__source" }, t("ar_nocost")));
+}
+
+/* ============================== Jobs ============================== */
+/* The unemployment rate for the country, from the monthly labour force survey (moved here from the Home brief). */
+async function jobsCard(ctx, retry) {
+  const r = await ctx.data.jobs(), lang = getLang();
+  if (r.status === "unavailable") return section("lv-jobs", "lv_jobs_title", "users", null, unavailableBox("jobs_unavailable", r.reason, retry));
+  const v = r.value;
+  return section("lv-jobs", "lv_jobs_title", "users", r.status,
+    h("p", { class: "rl-big" }, h("span", { class: "rl-stat__value" }, fmtNum(v.rate, 1, lang) + "%")),
+    h("p", { class: "rl-stat__plain" }, t("jobs_rate", { rate: fmtNum(v.rate, 1, lang) })),
+    sourceLine(r, { period: fmtMonth(v.month, lang), coverage: t("cov_national") }),
+    explain3({ means: [t("jobs_explain")], why: [t("lv_jobs_why")], compare: [] }, [r]));
+}
+
 /* One card that fails to build shows its own "could not be checked" box; the rest of the screen still shows. */
 function safeCard(build) {
   try { return build(); } catch (e) {
@@ -111,10 +164,14 @@ export function mount(ctx) {
 
   // Inflation and income: the figures for the saved area come from their own cards (My area is on Home).
   const CARDS = {
+    area: { id: "area-card", jump: "lv_j_area", build: () => slot("ar_title", "map-pin", (retry) => areaCard(ctx, retry), "e") },
     inflation: { id: "lv-inflation", jump: "lv_j_inflation", build: () => slot("lv_cpi_title", "trending-up", (retry) => inflationCard(ctx, retry), "c") },
     income: { id: "lv-income", jump: "lv_j_income", build: () => slot("lv_inc_title", "wallet", (retry) => incomeCard(ctx, retry), "d") },
+    jobs: { id: "lv-jobs", jump: "lv_j_jobs", build: () => slot("lv_jobs_title", "users", (retry) => jobsCard(ctx, retry)) },
   };
-  const order = orderCards("living", Object.keys(CARDS), null);
+  const area = validArea(ctx.store.getArea());
+  if (!area) delete CARDS.area;   // the area card is only shown for a saved area
+  const order = orderCards("living", Object.keys(CARDS), area);
 
   const q = ctx.params.q;
   // The cards, two to a row on a laptop with no gaps (rules in app.css; packRows in ui.js), one column on a phone.

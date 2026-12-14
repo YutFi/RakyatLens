@@ -32,7 +32,8 @@ try {
     check("laptop: the Menu button floats at the bottom right", await shown(page, "#rl-menu-btn") && await page.evaluate(() => {
       const r = document.getElementById("rl-menu-btn").getBoundingClientRect(); return r.right > innerWidth - 60 && r.bottom > innerHeight - 60; }));
     check("laptop: the Menu button is in the header no more", (await page.locator(".rl-header #rl-menu-btn").count()) === 0);
-    check("laptop: the Menu button is 44 px or taller", await page.evaluate(() => document.getElementById("rl-menu-btn").getBoundingClientRect().height >= 44));
+    check("laptop: the Menu button is 48 px or taller and easy to see", await page.evaluate(() => document.getElementById("rl-menu-btn").getBoundingClientRect().height >= 48));
+    check("laptop: the header brand and language switch are 44 px or taller", await page.evaluate(() => [".rl-header__brand", ".rl-header .rl-seg__btn"].every((s) => [...document.querySelectorAll(s)].every((e) => e.getBoundingClientRect().height >= 44))));
     check("laptop: the tab bar is closed until Menu opens it", !(await shown(page, "#rl-tabbar")) && (await page.getAttribute("#rl-menu-btn", "aria-expanded")) === "false");
 
     await page.click("#rl-menu-btn");
@@ -74,6 +75,11 @@ try {
     await page.waitForTimeout(400);
     check("laptop: the header stays while the panel is open", !(await hidden(page)));
     await page.keyboard.press("Escape");
+    await page.evaluate(() => window.scrollTo(0, 1200));
+    await page.waitForTimeout(400);
+    check("laptop: the Menu button stays in view and fully opaque while the header is hidden", await hidden(page) && await page.evaluate(() => {
+      const b = document.getElementById("rl-menu-btn"); const r = b.getBoundingClientRect();
+      return r.bottom <= innerHeight && r.right <= innerWidth && getComputedStyle(b).opacity === "1"; }));
     check("laptop: no horizontal scroll at 1100 px", await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     check("laptop: no console errors", errors.length === 0, errors.join(" | "));
     await ctx.close();

@@ -30,7 +30,7 @@ test("an open menu, focus in the bar, or the pointer at the top keeps the header
 test("nav.js is in the service worker's shell and the markup has the Menu button wired to the panel", () => {
   const sw = read("sw.js");
   assert.match(sw, /"\/rl\/nav\.js"/, "nav.js is precached");
-  assert.match(sw, /const VERSION\s+= "rakyatlens-v115"/);
+  assert.match(sw, /const VERSION\s+= "rakyatlens-v117"/);
   const html = read("index.html");
   assert.match(html, /<button class="rl-glass rl-menu-toggle" type="button" id="rl-menu-btn" aria-controls="rl-tabbar" aria-expanded="false"/);
   assert.match(html, /<nav class="rl-tabbar rl-glass" id="rl-tabbar"/);
@@ -46,5 +46,6 @@ test("the laptop rules are inside the 42rem breakpoint, so phones keep their lay
 
 test("Menu has a label in both languages", () => {
   assert.match(read("rl/i18n/en.js"), /menu: "Menu"/);
+  assert.match(read("rl/app.css"), /\.rl-menu-toggle \{[^}]*background: var\(--rl-primary\)/, "a solid, high-contrast button");
   assert.match(read("rl/i18n/ms.js"), /menu: "Menu"/);
 });

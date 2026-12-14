@@ -335,8 +335,10 @@
    v112: grocery item photos beside each item (grocery-photos/, with the drawn icon as fallback); grocery-photos.js is precached.
    v113: heads-up card: summary first, locations by state, no repeats, glow for active issues (#51).
    v114: laptop navigation: a floating Menu button (bottom right) opens the tab bar's links; the header slides away while reading (nav.js); a slimmer laptop header. Phones unchanged.
-   v115: Home petrol card: "What does this mean?" with the two weeks before and a year ago compared with this week; a Historical price line chart that shows the value and change on hover or touch; dividers between Home cards on a phone.  */
-const VERSION    = "rakyatlens-v115";
+   v115: Home petrol card: "What does this mean?" with the two weeks before and a year ago compared with this week; a Historical price line chart that shows the value and change on hover or touch; dividers between Home cards on a phone.
+   v116: laptop brand and EN | BM switch 44 px tall; the floating Menu button is a larger solid blue button.
+   v117: Living shows My area (when a state is saved) and the Jobs and unemployment card.  */
+const VERSION    = "rakyatlens-v117";
 const SHELL      = `${VERSION}-shell`;
 const API_CACHE  = `${VERSION}-api`;
 const KEEP       = new Set([SHELL, API_CACHE]);

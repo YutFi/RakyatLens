@@ -186,12 +186,12 @@ try {
   {
     const none = await open(8151, "#/living", { lang: "en" });
     await none.page.waitForSelector("#lv-inflation");
-    check("Living with no area: usual order", (await order(none.page, ".rl-stack > .rl-slot > section")).join() === "lv-inflation,lv-income", (await order(none.page, ".rl-stack > .rl-slot > section")).join());
+    check("Living with no area: usual order", (await order(none.page, ".rl-stack > .rl-slot > section")).join() === "lv-inflation,lv-income,lv-jobs", (await order(none.page, ".rl-stack > .rl-slot > section")).join());
     await none.ctx.close();
     const mine = await open(8151, "#/living", { lang: "en", area: { state: "selangor", district: "Petaling" } });
     await mine.page.waitForSelector("#lv-inflation");
-    check("Living with an area: cards that use it come first", (await order(mine.page, ".rl-stack > .rl-slot > section")).join() === "lv-inflation,lv-income", (await order(mine.page, ".rl-stack > .rl-slot > section")).join());
-    check("Living jump links follow the same order", (await mine.page.$$eval(".rl-jump button", (b) => b.length)) === 2);
+    check("Living with an area: cards that use it come first", (await order(mine.page, ".rl-stack > .rl-slot > section")).join() === "area-card,lv-inflation,lv-income,lv-jobs", (await order(mine.page, ".rl-stack > .rl-slot > section")).join());
+    check("Living jump links follow the same order", (await mine.page.$$eval(".rl-jump button", (b) => b.length)) === 4);
     check("Living income shows the district figure only where the data has it", /Petaling, Selangor, the median household income/.test(await text(mine.page, "#lv-income")) || /not available right now/.test(await text(mine.page, "#lv-income")));
     await mine.ctx.close();
     const dnone = await open(8151, "#/discover", { lang: "en" });
@@ -205,7 +205,7 @@ try {
     const hnone = await open(8151, "", { lang: "en" });
     await hnone.page.waitForSelector(".rl-hero");
     await hnone.page.waitForSelector(".rl-brieflist");
-    const ids = await hnone.page.$$eval(".rl-stack > *", (els) => els.map((e) => e.id || e.className.split(" ")[0]));
+    const ids = (await hnone.page.$$eval(".rl-stack > *", (els) => els.map((e) => e.id || e.className.split(" ")[0]))).filter((x) => x !== "rl-divider");   // the thin dividers are not cards
     check("Home with no area: the weather invitation moves below the economy and no area card is shown", ids.indexOf("wx-anchor") > ids.length - 3 && (await hnone.page.locator("#area-card").count()) === 0, ids.join());
     await hnone.ctx.close();
     const hmine = await open(8151, "", { lang: "en", area: { state: "selangor", district: "Petaling" } });
@@ -214,7 +214,7 @@ try {
     await hmine.page.reload(); await hmine.page.waitForSelector("#area-card");
     const ac = await text(hmine.page, "#area-card");
     check("Home area card: state prices as a rate, state people, district people, and no cost-of-living claim", /In Selangor, prices are/.test(ac) && /people live in Selangor/.test(ac) && /Petaling: about [\d.]+ million people/.test(ac) && /no cost-of-living figure for a state or district/.test(ac), ac);
-    const homeOrder = (await hmine.page.$$eval(".rl-stack > *", (els) => els.map((e) => (e.querySelector("#area-card") ? "area" : e.querySelector(".rl-hero") ? "fuel" : e.querySelector("#gro-card") ? "groceries" : e.id || "other")))).filter((x) => x !== "headsup");
+    const homeOrder = (await hmine.page.$$eval(".rl-stack > *", (els) => els.map((e) => (e.querySelector("#area-card") ? "area" : e.querySelector(".rl-hero") ? "fuel" : e.querySelector("#gro-card") ? "groceries" : e.id || (e.classList.contains("rl-divider") ? "rl-divider" : "other"))))).filter((x) => x !== "headsup" && x !== "rl-divider");
     check("Home with a saved area: petrol first, the area card above the (dry) weather card, tools last", homeOrder[0] === "fuel" && homeOrder.indexOf("area") > 0 && homeOrder.indexOf("area") < homeOrder.indexOf("wx-anchor") && homeOrder[homeOrder.length - 1] === "other", homeOrder.join());
     await hmine.ctx.close();
     const odd = await open(8151, "", { lang: "en", area: { state: "selangor", district: "Nowhere" } });
