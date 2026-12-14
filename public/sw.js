@@ -334,8 +334,9 @@
    v111: Calculations and Grocery screens replace Discover and the Living calculators; the tab bar has five tabs (Home, Living, Grocery, Calculations, Settings).
    v112: grocery item photos beside each item (grocery-photos/, with the drawn icon as fallback); grocery-photos.js is precached.
    v113: heads-up card: summary first, locations by state, no repeats, glow for active issues (#51).
-   v114: laptop navigation: a floating Menu button (bottom right) opens the tab bar's links; the header slides away while reading (nav.js); a slimmer laptop header. Phones unchanged. */
-const VERSION    = "rakyatlens-v114";
+   v114: laptop navigation: a floating Menu button (bottom right) opens the tab bar's links; the header slides away while reading (nav.js); a slimmer laptop header. Phones unchanged.
+   v115: laptop brand and EN | BM switch 44 px tall; the floating Menu button is a larger solid blue button. */
+const VERSION    = "rakyatlens-v115";
 const SHELL      = `${VERSION}-shell`;
 const API_CACHE  = `${VERSION}-api`;
 const KEEP       = new Set([SHELL, API_CACHE]);
