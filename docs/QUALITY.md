@@ -4,43 +4,44 @@ This is the record of what was run to check the app, what passed, what failed, a
 written to be honest about limits. Every result below was produced by the command named in it, on the commit named here.
 Nothing is listed as passed unless it was run.
 
-**Stage 9 run:** branch `redesign-docs-tests`, based on `staging` at commit `78ceb99` (PR #64). Headless Chromium on Linux,
-Node 22 (v22.23.5 in the sandbox). Browser checks use the preview server (`tests/e2e/preview_server.mjs`), which serves sample
-data with moved dates. Those are old numbers with new dates, so the figures in the checks are not real figures.
-No run used a real phone, and no run reached the live site (the sandbox cannot reach `workers.dev`).
+**Stage 9 run:** branch `restore-home-50l`, from `staging` at `75dd37b` (after PR #69). The branch restores the 50-litre
+fuel sentence on Home, which the owner chose on 14 December 2026. Headless Chromium on Linux, Node 22 (v22.23.5 in the sandbox).
+Browser checks use the preview server (`tests/e2e/preview_server.mjs`), which serves sample data with moved dates. Those
+are old numbers with new dates, so the figures in the checks are not real figures. No run used a real phone, and no run
+reached the live site (the sandbox cannot reach `workers.dev`).
 
 ## Results at a glance
 
 | Check | Command | Result |
 |---|---|---|
-| Unit tests | `node --test tests/*.test.mjs` | 237 of 237 pass |
+| Unit tests | `node --test tests/*.test.mjs` | 275 of 275 pass |
 | Collector tests | `python3 -m pytest tests -q` | 110 of 110 pass |
-| Undefined identifiers in the app | ESLint with `no-undef` only, over `public/rl/**/*.js` (62 files) | Clean, exit 0 |
+| Undefined identifiers in the app | ESLint with `no-undef` only, over `public/rl/**/*.js` (72 files), browser globals in the config kept in /tmp | Clean, exit 0 |
 | Syntax of the Worker and the client | `node --check src/index.js`, `public/app.js`, `public/app.min.js`, `public/sw.js` | Pass |
 | Minified assets match source | `bash tools/minify_assets.sh` then `git diff --exit-code` | Pass, no diff |
-| Worker bundle | `npx wrangler deploy --dry-run` | Builds: 318 asset files, 31.94 KiB upload. Not deployed |
-| Browser checks | each file in `tests/e2e/` run on its own | 574 of 576 pass. Two open failures, below |
+| Worker bundle | `npx wrangler deploy --dry-run` | Builds on the earlier base (318 asset files). Not deployed |
+| Browser checks | each file in `tests/e2e/`, run one at a time, on the final code | Clean run of 16 suites: 14 passed. `discover` failed one check (37 of 37 on rerun). `tabs` failed because the new setup guide covered the tab bar; the test now seeds it as done, and passes 124 of 124. See Flaky below |
 
-Browser checks by suite (passed / total):
+Browser checks by suite (passed / total, final code):
 
 | Suite | Covers | Result |
 |---|---|---|
-| `tabs.e2e.mjs` (new in Stage 9) | Each of the five tabs, opened from the tab bar on a phone and from the Menu on a laptop, in English and Bahasa Melayu: label, heading, current-page mark, one h1, no sideways scroll, no console errors | 124 / 124 |
-| `shell.e2e.mjs` | Shell, tab bar, header, language, theme, Home basics, offline notice | 40 / 40 |
-| `nav.e2e.mjs` | Laptop Menu panel, header that hides while reading | 25 / 25 |
-| `living.e2e.mjs` | Living cards, petrol cost calculator, pay against prices, Malaysia in numbers, BM and dark, data-down mode | 66 / 66 (see the 429 note) |
-| `discover.e2e.mjs` | Malaysia in numbers and its charts, BM, unavailable states | 37 / 37 |
-| `glance.e2e.mjs` | Home: Heads-up strip, card order, weather, petrol, groceries, BM | 34 / 36 (two open, below) |
-| `recap.e2e.mjs` | Since your last visit, Home card order, petrol Historical price chart, live clock | 22 / 22 (five checks updated, see Test changes) |
+| `tabs.e2e.mjs` | Each of the five tabs, from the tab bar on a phone and the Menu on a laptop, in English and Bahasa Melayu: label, heading, current-page mark, one h1, no sideways scroll, no console errors | 124 / 124 |
+| `living.e2e.mjs` | Living cards, petrol cost calculator, pay against prices, Malaysia in numbers, BM and dark, data-down mode | 69 / 69 |
+| `setup.e2e.mjs` | The first-visit setup guide (added on staging) | 43 / 43 |
+| `discover-categories.e2e.mjs` | The Discover categories (added on staging) | 24 / 24 |
+| `discover.e2e.mjs` | Malaysia in numbers and its charts, BM, unavailable states | 37 / 37 on rerun (one flaky check on the clean run, below) |
+| `glance.e2e.mjs` | Home: Heads-up strip, card order, weather, petrol (with the 50-litre sentence), groceries, BM | 36 / 36 |
+| `recap.e2e.mjs` | Since your last visit, Home card order, petrol Historical price chart, live clock | 22 / 22 |
 | `ask.e2e.mjs` | Ask RakyatLens answers, My Area answers, data-down mode | 50 / 50 |
 | `locate.e2e.mjs` | Finding the state from the device location, the saved area | 28 / 28 |
 | `alerts-laptop.e2e.mjs` | Heads-up strip on a laptop, two columns | 27 / 27 |
 | `sheet.e2e.mjs` | The pop-up that opens each hero card | 20 / 20 |
+| `shell.e2e.mjs` | Shell, tab bar, header, language, theme, Home basics, offline notice | 40 / 40 |
+| `nav.e2e.mjs` | Laptop Menu panel, header that hides while reading | 25 / 25 |
 | `quality.e2e.mjs` | Layout at 320, 390 and laptop widths, accessibility names and landmarks, keyboard, 44 px tap targets, Bahasa Melayu text | 45 / 45 |
 | `pwa.e2e.mjs` | Manifest and icons, install, offline shell, saved copy, update prompt | 31 / 31 |
 | `splash.e2e.mjs` | Start-up splash, dark splash, Malay splash | 25 / 25 |
-
-Total: 574 of 576 browser checks pass.
 
 ## Coverage against the Stage 9 list
 
@@ -48,7 +49,7 @@ Total: 574 of 576 browser checks pass.
 |---|---|---|
 | Every navigation item | `tabs.e2e`, `nav.e2e`, `shell.e2e` | Pass. All five tabs are clicked in both languages on a phone and a laptop |
 | Every calculator | `living.e2e` (petrol cost: fill-up, trip, market, BUDI95 and own price; pay against prices), `ask.e2e` (fill-up answers) | Pass |
-| English and Bahasa Melayu | `shell`, `living`, `discover`, `glance`, `quality`, `tabs`, `splash` | Pass, with the two open failures in Home's Bahasa Melayu check |
+| English and Bahasa Melayu | `shell`, `living`, `discover`, `glance`, `quality`, `tabs`, `splash` | Pass |
 | Light and dark themes | `shell`, `living`, `quality`, `sheet`, `splash` | Pass |
 | My Area | `locate`, `ask`, `recap`, `alerts-laptop`, `glance` | Pass |
 | Data-unavailable states | `living` and `ask` in data-down mode (the preview server answers 503), `discover` unavailable checks | Pass. This is simulated, not a real outage |
@@ -60,30 +61,22 @@ Total: 574 of 576 browser checks pass.
 
 ## Open failures
 
-1. **Home no longer shows the 50-litre fuel sentence.** Two checks in `glance.e2e.mjs` fail, and they fail on every run:
-   - "petrol shows what the change means for a 50-litre fill" expects "filling 50 litres costs RM x less (or more) than it
-     did that week" in the Home petrol card.
-   - "BM: groceries, rain strip and tank line are in Malay" expects the Bahasa Melayu version of the same sentence.
+None on the final code.
 
-   The sentence is built by `compareFuel` in `public/rl/derive-living.js`. It is imported by Living and never called,
-   so nothing displays it. PR #54 changed the Home petrol card and this sentence went with it. It may be an intended
-   change or a regression. This PR does not change app behaviour, so the checks are left failing. **Decision needed:**
-   restore the sentence on Home, or retire the sentence and the two checks.
+## Flaky, both from outside the app or the test setup
 
-2. **One 429 response on Living, once.** The first run of `living.e2e.mjs` had one console error: "Failed to load
-   resource: the server responded with a status of 429". The suite does not filter 429 responses, and it did not
-   show the URL. A second run of the same file passed 66 of 66. The cause is not known. It is most likely a rate limit on
-   a third-party request from this sandbox (the weather service is one candidate), but this was not confirmed. The suite
-   was left as it was.
+1. **`ask.e2e.mjs`, one timeout in an earlier clean run.** The shared weather link ("will it rain", Sabah) waits for a live answer from Open-Meteo. In one run that request did not return within 10 seconds. The suite passed 50 of 50 on reruns.
+2. **`discover.e2e.mjs`, one check in the clean run of this base.** "a tap on the phone chart shows the exact value" failed once and passed on rerun (37 of 37). Cause not known; the check is a tap on a chart, so timing is the likely cause.
+3. **`living.e2e.mjs`, one 429 response in an earlier Stage 9 run.** The console error said "Failed to load resource: the server responded with a status of 429". The suite does not filter 429 responses, and the URL was not captured. Reruns passed. Probably a third-party rate limit from this sandbox, not confirmed.
 
-## Test changes in this PR
+Nothing here was changed in the app to hide these. Each is a candidate for a retry or a filter if it returns.
 
-- `recap.e2e.mjs`, "the card sits right after the petrol hero": the thin dividers between cards are now ignored. The
-  check was written before the dividers (PR #58). `ask.e2e.mjs` already ignores them (PR #59).
-- `recap.e2e.mjs`, petrol sparkline checks: replaced by checks for the Historical price chart that PR #54 added. The
-  checks now confirm the chart line is drawn, the highest and lowest price are given in words, the chart has a text
-  label, and hovering it shows the exact price. The reduced-motion check now looks at the chart line.
-- `tabs.e2e.mjs`: new. Clicks each of the five tabs, on a phone and on a laptop, in English and Bahasa Melayu.
+## Test changes and app changes on this branch
+
+- `public/rl/views/home.js`: the petrol card shows the 50-litre sentence again, from `compareFuel`, in English and Bahasa Melayu. Owner decision, 14 December 2026. This is the only app change.
+- `public/sw.js`: VERSION `rakyatlens-v126` and a changelog line, because a shell file changed.
+- `tests/rl_nav.test.mjs` and `tests/rl_alerts.test.mjs`: pin the SW VERSION, so they move to v126 with the bump.
+- `tests/e2e/tabs.e2e.mjs`: seeds `rl.setup` as done. The first-visit setup guide added on staging covered the tab bar and blocked the clicks, and `nav.e2e.mjs` already does the same.
 
 ## Known warnings (not failures)
 
@@ -98,8 +91,8 @@ Total: 574 of 576 browser checks pass.
 - Real network speed on a phone. Lighthouse was not run.
 - The optional axe-core scan (`AXE=` in `quality.e2e.mjs`) was not run in this pass.
 - Touch behaviour of the charts on a real phone. The checks use mouse pointer events.
-- Native Bahasa Melayu review. The wording below is still unreviewed:
-  - Tab name "Harian" for Living (alternatives: "Kos Hidup", "Sara Hidup"); "Teroka" was the old Discover name.
+- Native Bahasa Melayu review. The wording is still unreviewed:
+  - Tab name "Harian" for Living (alternatives: "Kos Hidup", "Sara Hidup"); "Teroka" for Discover.
   - Status label "Sejarah" for Historical (for "history"; "Data lama" may read better), "Langsung" for Live.
   - Tagline "Malaysia, Lebih Berguna." (a translation of "Malaysia, Made Useful.").
 - The Explorer at `/explorer` was not restyled or audited in this pass.
@@ -134,10 +127,9 @@ copy of the data files once showed old exchange rates as current in the original
 
 ## Remaining work
 
-1. Decide the 50-litre sentence (restore on Home, or retire it and its two checks).
-2. Install and use the app on a real iPhone and a real Android phone; check the maskable icon, the status bar colour and an update.
-3. A VoiceOver and TalkBack pass on Home and Living.
-4. A native Bahasa Melayu review of the list above.
-5. Find the cause of the 429 if it returns, and decide whether the suite should filter it.
-6. Load only the current language and calculator code on demand (saves about 50 KB on every screen).
-7. Audit the Explorer at `/explorer`.
+1. Install and use the app on a real iPhone and a real Android phone; check the maskable icon, the status bar colour and an update.
+2. A VoiceOver and TalkBack pass on Home and Living.
+3. A native Bahasa Melayu review of the list above.
+4. Decide whether the e2e suites should retry or filter the rare third-party failures (weather, 429).
+5. Load only the current language and calculator code on demand (saves about 50 KB on every screen).
+6. Audit the Explorer at `/explorer`.

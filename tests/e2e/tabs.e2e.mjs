@@ -22,6 +22,7 @@ const TABS = [
 async function open({ width, lang }) {
   const ctx = await browser.newContext({ viewport: { width, height: 900 }, serviceWorkers: "block", reducedMotion: "reduce" });
   await ctx.addInitScript((l) => {
+    localStorage.setItem("rl.setup", "done");   // the first-visit setup guide would cover the tab bar
     localStorage.setItem("rl.lang", l);
     localStorage.setItem("rl.theme", "light");
     localStorage.setItem("rl.area", JSON.stringify({ state: "selangor" }));
