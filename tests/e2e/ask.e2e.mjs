@@ -186,12 +186,12 @@ try {
   {
     const none = await open(8151, "#/living", { lang: "en" });
     await none.page.waitForSelector("#lv-inflation");
-    check("Living with no area: usual order", (await order(none.page, ".rl-stack > .rl-slot > section")).join() === "lv-inflation,lv-income", (await order(none.page, ".rl-stack > .rl-slot > section")).join());
+    check("Living with no area: usual order (the two calculator heroes, then inflation and income)", (await order(none.page, ".rl-stack > .rl-slot > section")).join() === "lv-hero-fuelcalc,lv-hero-pay,lv-inflation,lv-income", (await order(none.page, ".rl-stack > .rl-slot > section")).join());
     await none.ctx.close();
     const mine = await open(8151, "#/living", { lang: "en", area: { state: "selangor", district: "Petaling" } });
     await mine.page.waitForSelector("#lv-inflation");
-    check("Living with an area: cards that use it come first", (await order(mine.page, ".rl-stack > .rl-slot > section")).join() === "area-card,lv-inflation,lv-income", (await order(mine.page, ".rl-stack > .rl-slot > section")).join());
-    check("Living jump links follow the same order (area, inflation, income, Malaysia in numbers)", (await mine.page.$$eval(".rl-jump button", (b) => b.length)) === 4);
+    check("Living with an area: the area card comes after the calculator heroes, before inflation and income", (await order(mine.page, ".rl-stack > .rl-slot > section")).join() === "lv-hero-fuelcalc,lv-hero-pay,area-card,lv-inflation,lv-income", (await order(mine.page, ".rl-stack > .rl-slot > section")).join());
+    check("Living jump links: toolkit, area, inflation, income, Malaysia in numbers", (await mine.page.$$eval(".rl-jump button", (b) => b.length)) === 5);
     check("Living income shows the district figure only where the data has it", /Petaling, Selangor, the median household income/.test(await text(mine.page, "#lv-income")) || /not available right now/.test(await text(mine.page, "#lv-income")));
     await mine.ctx.close();
     const dnone = await open(8151, "#/discover", { lang: "en" });

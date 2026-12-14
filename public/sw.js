@@ -341,9 +341,11 @@
    v118: Stage 2 cleanup: the unused Living placeholder (soon.js) is gone; grocery basket labelled Latest; Calculations footer no longer says Discover.
    v119: rebased Stage 2 onto staging v118 (PR #62 also used v118): the merged shell changes need their own version.
    v120: one card language: "See details" dropdown on Home, Living, Grocery and Calculations, with a divider; big figures count up once (countup.js); stacked cards rise in one after another; grocery table names wrap by word.
+   v121: Living is the everyday toolkit: the two calculators as pop-up cards, plus links to petrol prices (Home) and grocery prices.
+   v121: Discover is a tab again: six categories (economy and jobs, population and society, transport and vehicles, tourism, environment, state comparisons) on views/discover.js, with an air quality card from /api/aqi. #/discover links open it.
    v122: Discover card fixes (one percent sign, smaller figures) and six tabs fit a phone (smaller labels).
-   v121: Discover is a tab again: six categories (economy and jobs, population and society, transport and vehicles, tourism, environment, state comparisons) on views/discover.js, with an air quality card from /api/aqi. #/discover links open it.  */
-const VERSION    = "rakyatlens-v122";
+   v123: Living toolkit (PR #65) merged with Discover on staging: the version moves past both.  */
+const VERSION    = "rakyatlens-v123";
 const SHELL      = `${VERSION}-shell`;
 const API_CACHE  = `${VERSION}-api`;
 const KEEP       = new Set([SHELL, API_CACHE]);

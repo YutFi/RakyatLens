@@ -71,6 +71,15 @@ try {
     check("closing and reopening keeps what was typed", /RM 31\.67/.test(await text(page, "#lv-fuelcalc .rl-calc__result")));
     await closeCard(page);
 
+    // everyday toolkit on Living: the two calculators open in the pop-up with a live result; petrol and grocery cards are links
+    await gotoScreen(page, "living", "#lv-toolkit");
+    const kit = await text(page, "#lv-toolkit");
+    check("Living opens with an everyday toolkit: two calculator cards, two link cards and a tags legend", /Everyday toolkit/.test(kit) && /Petrol cost calculator/.test(kit) && /Is pay keeping up with prices\?/.test(kit) && /Petrol prices/.test(kit) && /Grocery prices/.test(kit) && /Official figure/.test(kit) && /You entered/.test(kit) && /Estimate/.test(kit), kit);
+    await openCard(page, "fuelcalc");
+    check("the petrol calculator on Living gives an instant result in its pop-up", /RM 188\.50/.test(await text(page, "#lv-fuelcalc .rl-calc__result")));
+    await closeCard(page);
+    check("petrol and grocery toolkit cards link to Home and Grocery", /#\/home$/.test(await page.getAttribute("#lv-hero-petrol .rl-lvhero__btn", "href")) && /#\/grocery$/.test(await page.getAttribute("#lv-hero-grocery .rl-lvhero__btn", "href")));
+
     // inflation, income
     await gotoScreen(page, "living", "#lv-inflation .rl-stat__value");
     const cpi = await text(page, "#lv-inflation");

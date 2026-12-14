@@ -84,6 +84,11 @@ h4.rl-sub__title { font-size: var(--rl-text-sm); }
 
 /* Hero cards (petrol cost calculator, pay versus prices, grocery prices): short, the whole card opens the pop-up.
  * The fixed minimum height is the same while loading and when loaded, so the page does not jump. */
+/* Everyday toolkit: a heading, a short intro and the tags legend, then the tool cards. The divider closes the block. */
+.rl-toolkit { margin: var(--rl-space-5) 0 0; }
+.rl-toolkit__title { margin: 0 0 var(--rl-space-2); font-size: var(--rl-text-xl); font-weight: var(--rl-weight-bold); }
+.rl-toolkit__legend { display: flex; flex-wrap: wrap; align-items: center; gap: var(--rl-space-2); margin: var(--rl-space-2) 0 var(--rl-space-4); }
+.rl-toolkit .rl-divider { margin-top: var(--rl-space-5); }
 .rl-lvhero { min-height: 12.5rem; display: flex; flex-direction: column; }
 .rl-lvhero .rl-card__head { align-items: center; }
 .rl-lvhero__lead { margin: 0 0 var(--rl-space-3); font-size: var(--rl-text-md); line-height: 1.4; }
