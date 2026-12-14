@@ -2,7 +2,8 @@
 export default {
   // skrin
   lv_intro: "Berapa harga barang, dan sama ada wang anda mencukupi.", lv_jump: "Pergi ke bahagian", lv_asked: "Anda bertanya: “{q}”.",
- lv_j_inflation: "Inflasi", lv_j_income: "Pendapatan",
+ lv_j_inflation: "Inflasi", lv_j_income: "Pendapatan", lv_j_area: "Kawasan saya", lv_j_jobs: "Pekerjaan",
+ lv_jobs_title: "Pekerjaan dan pengangguran", lv_jobs_why: "Kadar yang naik bermakna lebih ramai orang tiada kerja; kadar yang turun bermakna lebih ramai orang bekerja.",
   lv_limits: "Sengaja tidak dipaparkan: kedai paling murah hari ini, kedudukan negeri mengikut kos sara hidup, dan sama ada anda layak untuk BUDI95. Data tidak menyokongnya.",
   // label dikongsi
   lv_kind_official: "Angka rasmi", lv_kind_user: "Anda masukkan", lv_explain: "Terangkan ini",
