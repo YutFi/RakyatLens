@@ -38,7 +38,7 @@ try {
       {}, () => { navigator.share = async (d) => { window.__shared = d; }; });
     await loaded(page);
     const body = await text(page, "#view");
-    check("one h1 and the Discover tab is marked", (await page.locator("h1").count()) === 1 && (await page.getAttribute('.rl-tabbar__item[data-route="discover"]', "aria-current")) === "page");
+    check("one h1 and the Discover tab is marked", (await page.locator("h1").count()) === 1 && (await page.getAttribute('.rl-tabbar__item[data-route="calculations"]', "aria-current")) === "page");
     for (const id of ["population", "gdp", "jobs", "states", "districts", "tourism", "transport"]) {
       check("hero card present: " + id, (await page.locator(`#dc-${id} .rl-hcard`).count()) === 1 && (await page.locator(`#dc-${id} button.rl-hcard__btn`).count()) === 1);
     }
@@ -67,7 +67,7 @@ try {
 
     // Opening: a pop-up with the lead sentence and the provenance line
     const gridBefore = await page.evaluate(() => { const r = document.querySelector(".rl-dc__grid").getBoundingClientRect(); return [r.left, r.width]; });
-    await page.evaluate(() => window.scrollTo(0, 120));
+    await page.evaluate(() => document.getElementById("dc-gdp").scrollIntoView({ block: "center" }));
     const scrollBefore = await page.evaluate(() => window.scrollY);
     await openCard(page, "gdp");
     const dlg = page.locator(SHEET);
@@ -110,12 +110,12 @@ try {
     check("a tap on the dim area closes it", true);
 
     // Back button closes the pop-up and the screen is not rebuilt (scroll kept)
-    await page.evaluate(() => { document.querySelector(".rl-dc__grid").__mark = 1; window.scrollTo(0, 150); });
+    await page.evaluate(() => { document.querySelector(".rl-dc__grid").__mark = 1; document.getElementById("dc-jobs").scrollIntoView({ block: "center" }); window.__y = window.scrollY; });
     await openCard(page, "jobs");
     await page.goBack();
     await closed(page);
     await page.waitForTimeout(200);
-    check("Back closes the pop-up, stays on Discover, keeps the screen and its scroll", await page.evaluate(() => location.hash.startsWith("#/discover") && document.querySelector(".rl-dc__grid").__mark === 1 && Math.abs(window.scrollY - 150) < 3), await page.evaluate(() => location.hash + " " + window.scrollY));
+    check("Back closes the pop-up, stays on the screen, keeps the screen and its scroll", await page.evaluate(() => location.hash.startsWith("#/discover") && document.querySelector(".rl-dc__grid").__mark === 1 && Math.abs(window.scrollY - window.__y) < 3), await page.evaluate(() => location.hash + " " + window.scrollY));
 
     // Population pop-up: provenance, then the chart (Chart.js only now)
     await openCard(page, "population");
@@ -183,7 +183,7 @@ try {
     await page.locator(SHEET + " .rl-dc__share button").click();
     await page.waitForFunction(() => !!window.__shared);
     const shared = await page.evaluate(() => window.__shared);
-    check("native share gets a deep link to the card and the headline", /#\/discover\?topic=gdp$/.test(shared.url) && /The economy/.test(shared.text), JSON.stringify(shared));
+    check("native share gets a deep link to the card and the headline", /#\/calculations\?topic=gdp$/.test(shared.url) && /The economy/.test(shared.text), JSON.stringify(shared));
     check("share confirms", /Shared/.test(await text(page, SHEET + " .rl-dc__status")));
     check("no console errors", errors.length === 0, errors.join(" | "));
     await ctx.close();
@@ -197,7 +197,7 @@ try {
     await page.locator(SHEET + " .rl-dc__share button").click();
     await page.waitForFunction(() => /Link copied/.test(document.querySelector("dialog .rl-dc__status").textContent));
     const clip = await page.evaluate(() => navigator.clipboard.readText());
-    check("without a share sheet the link is copied", /#\/discover\?topic=jobs$/.test(clip), clip);
+    check("without a share sheet the link is copied", /#\/calculations\?topic=jobs$/.test(clip), clip);
     await ctx.close();
   }
 
@@ -211,7 +211,7 @@ try {
     await page.keyboard.press("Escape"); await closed(page);
     check("closing a deep-link pop-up focuses its card and leaves a clean address", (await page.evaluate(() => !!document.activeElement.closest("#dc-jobs"))) && !/topic=/.test(page.url()), page.url());
     await page.click('.rl-header [data-lang="ms"]');
-    await page.waitForFunction(() => /Ketik satu kad/.test(document.body.textContent));
+    await page.waitForFunction(() => /Ketik kad untuk angka penuh/.test(document.body.textContent));
     check("a language change after closing does not open the pop-up again", (await page.locator("dialog.rl-sheet").count()) === 0);
     await ctx.close();
 
@@ -247,7 +247,7 @@ try {
     const { ctx, page, errors } = await open(8141, "#/discover", { lang: "ms", theme: "dark", area: { state: "johor" } });
     await loaded(page);
     const body = await text(page, "#view");
-    check("BM text, no missing-key markers", /Terokai Malaysia|Ketik satu kad/.test(body) && /Pekerjaan/.test(body) && /Kenderaan baharu/.test(body) && /Lihat butiran/.test(body) && !/\[dc_|\[src_|\[sheet_/.test(body), body.slice(0, 300));
+    check("BM text, no missing-key markers", /Malaysia dalam angka|Ketik kad untuk angka penuh/.test(body) && /Pekerjaan/.test(body) && /Kenderaan baharu/.test(body) && /Lihat butiran/.test(body) && !/\[dc_|\[src_|\[sheet_/.test(body), body.slice(0, 300));
     await openCard(page, "population");
     check("BM pop-up: source line and Close label", /Sumber: OpenDOSM/.test(await sheetText(page)) && (await page.getAttribute(".rl-sheet__close", "aria-label")) === "Tutup", await sheetText(page));
     await page.keyboard.press("Escape"); await closed(page);
