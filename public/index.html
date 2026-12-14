@@ -69,6 +69,7 @@
 <link rel="modulepreload" href="/rl/i18n/ask.ms.js">
 <link rel="modulepreload" href="/rl/router.js">
 <link rel="modulepreload" href="/rl/pwa.js">
+<link rel="modulepreload" href="/rl/nav.js">
 <link rel="modulepreload" href="/rl/views/home.js">
 <link rel="modulepreload" href="/rl/i18n/recap.en.js">
 <link rel="modulepreload" href="/rl/i18n/recap.ms.js">
@@ -156,7 +157,9 @@
   </noscript>
 </main>
 
-<nav class="rl-tabbar rl-glass" data-i18n-label="nav_label" aria-label="Main">
+<!-- Laptop only: a floating Menu button that opens the tab bar's links as a panel (nav.js). Hidden on phones. -->
+<button class="rl-glass rl-menu-toggle" type="button" id="rl-menu-btn" aria-controls="rl-tabbar" aria-expanded="false"><svg class="rl-icon" aria-hidden="true"><use href="/rl/icons.svg#chevron-down"/></svg><span data-i18n="menu">Menu</span></button>
+<nav class="rl-tabbar rl-glass" id="rl-tabbar" data-i18n-label="nav_label" aria-label="Main">
   <a class="rl-tabbar__item" href="#/home" data-route="home"><svg class="rl-icon rl-icon--lg" aria-hidden="true"><use href="/rl/icons.svg#house"/></svg><span data-i18n="tab_home">Home</span></a>
   <a class="rl-tabbar__item" href="#/living" data-route="living"><svg class="rl-icon rl-icon--lg" aria-hidden="true"><use href="/rl/icons.svg#trending-up"/></svg><span data-i18n="tab_living">Living</span></a>
   <a class="rl-tabbar__item" href="#/grocery" data-route="grocery"><svg class="rl-icon rl-icon--lg" aria-hidden="true"><use href="/rl/icons.svg#shopping-basket"/></svg><span data-i18n="tab_grocery">Grocery</span></a>

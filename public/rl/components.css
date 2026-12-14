@@ -235,6 +235,17 @@ a { color: var(--rl-primary); text-underline-offset: 0.2em; }
   .rl-tabbar__item { gap: 1px; border-radius: calc(var(--rl-radius-lg) - 4px); }
   .rl-tabbar__item .rl-icon--lg { width: 1.375rem; height: 1.375rem; }
 }
+/* Laptop: no bottom bar. The floating Menu button opens these same links as a small glass panel above it (nav.js).
+ * Each link is a full 48 px row (--rl-touch). The panel is hidden until it is opened. */
+@media (min-width: 42rem) {
+  .rl-tabbar { display: none; left: auto; right: var(--rl-space-5); top: auto;
+    bottom: calc(var(--rl-space-5) + 2.75rem + var(--rl-space-2)); width: 13.5rem; max-width: none; margin: 0;
+    flex-direction: column; justify-content: flex-start; align-items: stretch; gap: 2px; padding: 6px; border-radius: var(--rl-radius-lg); }
+  .rl-tabbar.rl-tabbar--open { display: flex; }
+  .rl-tabbar__item { flex: none; flex-direction: row; justify-content: flex-start; gap: var(--rl-space-3); min-height: var(--rl-touch);
+    padding: 0 var(--rl-space-3); font-size: var(--rl-text-sm); }
+  .rl-tabbar__item .rl-icon--lg { width: 1.25rem; height: 1.25rem; }
+}
 
 /* ---------- Sheet: the pop-up (public/rl/sheet.js). A native <dialog>: bottom sheet on a phone, centred panel on a wide screen ----------
  * The dialog fills the screen (its background is the dim area); the panel sits at the bottom. Only the sticky head uses glass. */
