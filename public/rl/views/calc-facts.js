@@ -19,8 +19,8 @@ import { orderCards, placeLabel, validArea } from "../area-priority.js";
 let liveCharts = [];      // Chart objects on this screen; destroyed when the screen is built again
 let wanted = null;        // the topic a link asked for (scrolled to once its card is in place)
 
-const destroyCharts = () => { liveCharts.forEach((c) => { try { c.destroy(); } catch { /* already gone */ } }); liveCharts = []; };
-function dropChart(node) {
+export const destroyCharts = () => { liveCharts.forEach((c) => { try { c.destroy(); } catch { /* already gone */ } }); liveCharts = []; };
+export function dropChart(node) {
   const canvas = node && node.querySelector ? node.querySelector("canvas") : null;
   if (!canvas || !canvas.__chart) return;
   try { canvas.__chart.destroy(); } catch { /* already gone */ }
@@ -31,17 +31,17 @@ function dropChart(node) {
 /* ---------------------------------------------------------------- words and numbers for the reader's language */
 
 /* A head count in thousands as a number and a unit ("34.1" + "million"). */
-function peopleParts(thousands, lang) {
+export function peopleParts(thousands, lang) {
   if (thousands >= 1000) return { num: fmtNum(thousands / 1000, thousands >= 10000 ? 1 : 2, lang), unit: t("dc_million") };
   return { num: fmtNum(Math.round(thousands * 1000), 0, lang), unit: "" };
 }
-function people(thousands, lang) {
+export function people(thousands, lang) {
   const p = peopleParts(thousands, lang);
   return p.unit ? p.num + " " + p.unit : p.num;
 }
-const formatter = (lang) => ({ n: (x, d = 1) => fmtNum(x, d, lang), month: (iso) => fmtMonth(iso, lang), people: (k) => people(k, lang) });
-const signed = (x, lang) => (Math.abs(x) < 0.05 ? "0.0" : (x > 0 ? "+" : "−") + fmtNum(Math.abs(x), 1, lang)) + "%";
-const say = (item) => t(item.key, item.params);
+export const formatter = (lang) => ({ n: (x, d = 1) => fmtNum(x, d, lang), month: (iso) => fmtMonth(iso, lang), people: (k) => people(k, lang) });
+export const signed = (x, lang) => (Math.abs(x) < 0.05 ? "0.0" : (x > 0 ? "+" : "−") + fmtNum(Math.abs(x), 1, lang)) + "%";
+export const say = (item) => t(item.key, item.params);
 
 /* ---------------------------------------------------------------- charts: visible on the card, exact value on hover or tap */
 
@@ -55,7 +55,7 @@ function dataTable(caption, heads, rows) {
 /* c = { alt, spec: () => chartSpec, caption, heads, rows, tall? }. The chart draws once it is on the page. Its tooltip shows the
  * series name, the exact value and the unit for the point under the pointer (or the finger on a phone). If Chart.js cannot
  * load, the numbers are shown in a table instead. */
-function liveChart(ctx, c) {
+export function liveChart(ctx, c) {
   const lang = getLang();
   const canvas = h("canvas", { role: "img", "aria-label": c.alt });
   const frame = h("div", { class: "rl-dc__chart" + (c.tall ? " rl-dc__chart--tall" : "") }, canvas);
@@ -104,7 +104,7 @@ function card(o) {
 const figureNode = (f) => h("span", {}, h("span", { class: "rl-stat__value" }, f.num), f.unit ? [" ", h("span", { class: "rl-fig__unit" }, f.unit)] : null);
 
 /* "Explain this" in plain words, from the fixed rules in discover.js. */
-function explainBlock(ex, r) {
+export function explainBlock(ex, r) {
   const m = r && r.meta;
   return h("div", { class: "rl-dc__explain" },
     h("h3", {}, t("dc_means")), h("p", {}, say(ex.means)),
@@ -427,6 +427,18 @@ async function districtsCard(ctx) {
   });
   await load();
   return card_;
+}
+
+/* The Discover screen (views/discover.js) uses the same charts and sources. This keeps the charts on its page in step with the theme. */
+export function followTheme(ctx) {
+  const retheme = () => {
+    if (!ctx.alive()) { observer.disconnect(); mq.removeEventListener("change", retheme); destroyCharts(); return; }
+    liveCharts.forEach((c) => { try { recolor(c); } catch { /* chart gone */ } });
+  };
+  const observer = new MutationObserver(retheme);
+  observer.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+  const mq = matchMedia("(prefers-color-scheme: dark)");
+  mq.addEventListener("change", retheme);
 }
 
 /* ---------------------------------------------------------------- the section */
