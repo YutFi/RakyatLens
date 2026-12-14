@@ -6,7 +6,7 @@ export default {
   title_calculations: "Calculations", title_grocery: "Grocery",
   calc_intro: "Work out what things cost and whether your pay keeps up. Each result is an estimate from numbers you type and published figures.",
   calc_facts_title: "Malaysia in numbers",
-  calc_facts_intro: "People, jobs, the economy, states, districts, tourism and new vehicles. Tap a card for the full figure, its source and an explanation.",
+  calc_facts_intro: "People, jobs, the economy, states, districts, tourism and new vehicles. Each card has a chart; tap See details for the source and more.",
   lv_moved_calc: "Petrol cost and pay against prices are on Calculations",
   lv_moved_gro: "Grocery prices, the basket, the biggest moves and districts are on Grocery",
   gro_intro: "Everyday food prices from PriceCatcher: the basket over time, the biggest moves, the price of one item, and how districts compare.",

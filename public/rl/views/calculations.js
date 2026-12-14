@@ -1,12 +1,11 @@
-/* Calculations: the price calculators (petrol cost, and pay against prices) as hero cards that open in the pop-up, then
- * "Malaysia in numbers" (the former Discover cards, calc-facts.js). Links: #/calculations?calc=fuel or pay open a calculator
- * straight away. The old #/discover and #/living?calc= links land here too (router.js). */
+/* Calculations: the price calculators (petrol cost, and pay against prices) as hero cards that open in the pop-up. "Malaysia in
+ * numbers" moved to the Living screen (calc-facts.js). Links: #/calculations?calc=fuel or pay open a calculator straight away.
+ * The old #/discover and #/living?calc= links land here too (router.js). */
 import { t } from "../i18n.js";
 import { h, packRows } from "../ui.js";
 import { currentSheet, closeSheet } from "../sheet.js";
 import { makeHeroes } from "./kit.js";
 import { CALC_SHEETS, CALC_SHEET } from "./calc-cards.js";
-import { factsSection } from "./calc-facts.js";
 export { ready } from "./kit.js";
 
 export function mount(ctx) {
@@ -21,6 +20,5 @@ export function mount(ctx) {
     h("p", { class: "rl-greet__sub" }, t("calc_intro")),
     ctx.params.q ? h("p", { class: "rl-stat__source" }, t("lv_asked", { q: ctx.params.q })) : null,
     stack,
-    factsSection(ctx),
     h("p", { class: "rl-stat__source rl-foot" }, t("foot_independent")));
 }

@@ -11,7 +11,7 @@ export default {
   src_label: "Source: {source}", updated_on: "Updated {when}", saved_from: "Saved copy from {when}",
   cov_national: "Malaysia (national)", what_mean: "What does this mean?", licence_line: "Licence: {licence}.",
   publisher_link: "See the publisher", try_again: "Try again", err_generic: "Something went wrong on this screen.",
-  back_home: "Back to Home", soon: "Soon", not_available: "Not available right now",
+  back_home: "Back to Home", not_available: "Not available right now",
   why_network: "We could not reach the data. Check your connection and try again.",
   why_no_data_yet: "This data has not been collected yet.",
   why_kv_error: "The data store is not responding right now.",
@@ -67,10 +67,6 @@ export default {
   tools_title: "Quick tools", tool_fuel: "What does a tank of petrol cost?", tool_pay: "Is my pay keeping up with prices?",
   foot_independent: "RakyatLens is independent and not a government service.",
   // placeholders
-  soon_living: "Fuel costs, grocery prices, inflation and household figures will live here.",
-  soon_discover: "Population, states, the economy and transport will live here. Until then, the full data explorer has all of it.",
-  soon_asked: "You asked: “{q}”. This screen will answer it once it is built.",
-  soon_calc_fuel: "The petrol cost calculator is coming.", soon_calc_pay: "The pay-versus-prices calculator is coming.",
   // settings
   settings_title: "Settings", appearance_title: "Language and look", lang_group: "Language / Bahasa",
   theme: "Theme", theme_auto: "Auto", theme_light: "Light", theme_dark: "Dark",

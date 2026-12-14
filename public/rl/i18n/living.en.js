@@ -3,8 +3,7 @@
 export default {
   // screen
   lv_intro: "What things cost, and whether your money keeps up.", lv_jump: "Jump to a section", lv_asked: "You asked: “{q}”.",
- lv_j_inflation: "Inflation", lv_j_income: "Income", lv_j_area: "My area", lv_j_jobs: "Jobs",
- lv_jobs_title: "Jobs and unemployment", lv_jobs_why: "A rising rate means more people are out of work; a falling rate means more people have jobs.",
+ lv_j_inflation: "Inflation", lv_j_income: "Income", lv_j_area: "My area",
   lv_limits: "Not shown on purpose: the cheapest shop today, a ranking of states by cost of living, and whether you qualify for BUDI95. The data does not support them.",
   // labels shared by the cards
   lv_kind_official: "Official figure", lv_kind_user: "You entered", lv_explain: "See details",
