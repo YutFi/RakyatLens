@@ -6,6 +6,7 @@ import { createData } from "./data.js";
 import { setLang, t } from "./i18n.js";
 import { parseHash, buildHash } from "./router.js";
 import { createPwa } from "./pwa.js";
+import { initNav } from "./nav.js";
 import { maybeAskForLocation } from "./locate-prompt.js";
 
 const store = createStore();
@@ -125,6 +126,7 @@ syncOnline();
 if (!/^#\/(home|living|grocery|calculations|discover|settings)(\?|\/|$)/.test(location.hash)) history.replaceState(null, "", buildHash("home"));
 render({ announce: false });
 
+initNav();   // laptop: the floating Menu button and the header that hides while reading (nav.js); phones are unchanged
 pwa.start();   // registers the service worker (offline shell + update prompt); the app works without it
 /* Automatic state: once per visit, when no state is saved, the location pop-up asks (locate-prompt.js). Waits a moment so the first screen paints first. */
 setTimeout(() => { maybeAskForLocation({ store, onSaved: () => render({ keepScroll: true, announce: false }) }); }, 1500);

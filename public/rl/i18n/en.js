@@ -2,7 +2,7 @@
 export default {
   // shell
   skip: "Skip to content", nav_label: "Main", offline: "You are offline. Showing saved data where we have it.",
-  tab_home: "Home", tab_living: "Living", tab_discover: "Discover", tab_settings: "Settings",
+  tab_home: "Home", tab_living: "Living", tab_discover: "Discover", tab_settings: "Settings", menu: "Menu",
   title_home: "Home", title_living: "Living", title_discover: "Discover", title_settings: "Settings",
   tagline: "Malaysia, Made Useful.", loading: "Loading...",
   // common
