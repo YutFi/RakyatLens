@@ -8,8 +8,9 @@ import { stateById } from "./areas.js";
 export const AREA_PLAN = {
   // anchor: stays first. use: cards that read the saved area. late: cards that only invite a choice when no area is saved.
   home: { anchor: ["fuel"], use: ["area", "weather"], late: ["weather"] },
-  living: { anchor: ["fuel"], use: ["inflation", "income", "groceries"], late: [] },
-  discover: { anchor: ["population"], use: ["states", "districts"], late: [] },
+  living: { anchor: ["fuel"], use: ["inflation", "income"], late: [] },
+  grocery: { anchor: ["basket"], use: ["places"], late: [] },
+  calculations: { anchor: ["population"], use: ["states", "districts"], late: [] },
 };
 
 /* The saved area if it names a real state, else null. A district is kept only when the state is known. */

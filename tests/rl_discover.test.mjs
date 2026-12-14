@@ -214,7 +214,7 @@ test("hero cards are short: captions and the hint are brief and the long text st
 });
 
 test("Discover opens its content in the shared pop-up and builds nothing from strings", () => {
-  const view = text("rl/views/discover.js");
+  const view = text("rl/views/calc-facts.js");
   assert.match(view, /from "\.\.\/sheet\.js"/);
   assert.match(view, /openSheet\(/);
   assert.doesNotMatch(view, /innerHTML|insertAdjacentHTML|outerHTML/);
