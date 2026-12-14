@@ -55,6 +55,8 @@ h1[tabindex="-1"]:focus { outline: none; }
 .rl-card--reserve-s { min-height: 15rem; }     /* Home weather */
 .rl-card--reserve-a { min-height: 26.5rem; }   /* Home petrol */
 .rl-card--reserve-b { min-height: 32.5rem; }   /* Living petrol prices */
+.rl-card--reserve-c { min-height: 33rem; }     /* Living inflation, first on screen with a saved area (527 px at 390 px) */
+.rl-card--reserve-d { min-height: 30rem; }     /* Living household income, next under it (477 px at 390 px) */
 
 /* Home: greeting and question box */
 .rl-greet { margin-bottom: var(--rl-space-4); }

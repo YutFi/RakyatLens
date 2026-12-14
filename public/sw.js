@@ -328,8 +328,9 @@
    v106: Home fixes: clock and sparkline imports, the recap CSS restored, grocery tables scroll inside their block on a 320 px phone.
    v107: slimmer phone header and tab bar (header 63 -> 47 px, tab bar 72 -> 56 px, tighter EN | BM switch; laptop unchanged).
    v108: the state is found automatically: a pop-up asks once per visit for the device location and keeps only the state name (locate.js, locate-prompt.js).
-   v109: the petrol card lives on Home again; Living no longer shows it, and #/living?topic=fuel opens Home.  */
-const VERSION    = "rakyatlens-v109";
+   v109: the petrol card lives on Home again; Living no longer shows it, and #/living?topic=fuel opens Home.
+   v110: Living cards keep their height while loading (inflation, household income, grocery hero), so the screen does not jump.  */
+const VERSION    = "rakyatlens-v110";
 const SHELL      = `${VERSION}-shell`;
 const API_CACHE  = `${VERSION}-api`;
 const KEEP       = new Set([SHELL, API_CACHE]);

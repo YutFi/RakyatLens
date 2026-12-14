@@ -565,8 +565,8 @@ export function mount(ctx) {
   // The cards that use the saved area (state inflation, district income, district groceries) come right after petrol prices.
   const CARDS = {
     fuelcalc: { id: "lv-hero-fuelcalc", jump: "lv_j_fuelcalc", sheet: "fuelcalc", build: () => heroCard("fuelcalc") },
-    inflation: { id: "lv-inflation", jump: "lv_j_inflation", build: () => slot("lv_cpi_title", "trending-up", (retry) => inflationCard(ctx, retry)) },
-    income: { id: "lv-income", jump: "lv_j_income", build: () => slot("lv_inc_title", "wallet", (retry) => incomeCard(ctx, retry)) },
+    inflation: { id: "lv-inflation", jump: "lv_j_inflation", build: () => slot("lv_cpi_title", "trending-up", (retry) => inflationCard(ctx, retry), "c") },
+    income: { id: "lv-income", jump: "lv_j_income", build: () => slot("lv_inc_title", "wallet", (retry) => incomeCard(ctx, retry), "d") },
     pay: { id: "lv-hero-pay", jump: "lv_j_pay", sheet: "pay", build: () => heroCard("pay") },
     groceries: { id: "lv-hero-groceries", jump: "lv_j_groceries", sheet: "groceries", build: () => heroCard("groceries") },
   };
