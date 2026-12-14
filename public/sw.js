@@ -330,8 +330,10 @@
    v108: the state is found automatically: a pop-up asks once per visit for the device location and keeps only the state name (locate.js, locate-prompt.js).
    v109: the petrol card lives on Home again; Living no longer shows it, and #/living?topic=fuel opens Home.
    v110: Living cards keep their height while loading (inflation, household income, grocery hero), so the screen does not jump.
-   v111: Calculations and Grocery screens replace Discover and the Living calculators; the tab bar has five tabs (Home, Living, Grocery, Calculations, Settings).  */
-const VERSION    = "rakyatlens-v111";
+   v111: splash screen on cold start (boot.js): shown at once while the app loads, then handed over; its stylesheet is precached.
+   v111: Calculations and Grocery screens replace Discover and the Living calculators; the tab bar has five tabs (Home, Living, Grocery, Calculations, Settings).
+   v112: grocery item photos beside each item (grocery-photos/, with the drawn icon as fallback); grocery-photos.js is precached.  */
+const VERSION    = "rakyatlens-v112";
 const SHELL      = `${VERSION}-shell`;
 const API_CACHE  = `${VERSION}-api`;
 const KEEP       = new Set([SHELL, API_CACHE]);
