@@ -266,6 +266,7 @@ h1[tabindex="-1"]:focus { outline: none; }
   .rl-stack > .rl-slot { display: flex; flex-direction: column; min-width: 0; }   /* the card inside fills the slot */
   .rl-stack > .rl-slot > * { flex: 1 1 auto; min-width: 0; }
   .rl-stack > .rl-headsup { margin-top: 0; }
+  .rl-stack > .rl-divider { display: none; }   /* laptops show the cards in rows, with no dividers */
   .rl-stack > .rl-card, .rl-stack > .rl-slot > .rl-card { margin: 0; }
 }
 
@@ -295,3 +296,23 @@ h1[tabindex="-1"]:focus { outline: none; }
 @media (prefers-reduced-motion: reduce) {
   .rl-livedot, .rl-spark__line, .rl-spark__dot { animation: none; }
 }
+
+/* ---------- Home petrol card: "What does this mean?", the two weeks before (with comparisons), and the Historical price chart ---------- */
+.rl-divider { display: block; width: 100%; height: 0; margin: 0; border: 0; border-top: 1px solid var(--rl-border-strong); }
+.rl-past { display: grid; gap: var(--rl-space-3); margin-top: var(--rl-space-3); }
+.rl-past__title { margin: 0; font-weight: var(--rl-weight-bold); }
+.rl-past__row { margin: 0; padding-top: var(--rl-space-3); border-top: 1px solid var(--rl-pill-edge); }
+.rl-past__row .rl-stat__source { margin: var(--rl-space-1) 0 0; font-size: var(--rl-text-sm); font-weight: var(--rl-weight-medium); }
+.rl-past__head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--rl-space-2); font-size: var(--rl-text-sm); }
+.rl-chartfig { margin: var(--rl-space-3) 0 0; }
+.rl-chartwrap { display: block; }
+.rl-chart { display: block; width: 100%; height: auto; overflow: visible; color: inherit; cursor: crosshair; touch-action: pan-y; }
+.rl-chart:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; border-radius: 4px; }
+.rl-chart__grid { stroke: currentColor; stroke-opacity: 0.2; stroke-width: 1; }
+.rl-chart__tick { fill: currentColor; font-size: 12px; opacity: 0.85; }
+.rl-chart__line { fill: none; stroke: currentColor; stroke-width: 2.25; stroke-linejoin: round; stroke-linecap: round; }
+.rl-chart__dot { fill: currentColor; }
+.rl-chart__guide { stroke: currentColor; stroke-width: 1; stroke-dasharray: 3 3; stroke-opacity: 0.6; opacity: 0; }
+.rl-chart__hover { fill: currentColor; opacity: 0; }
+.rl-chart--active .rl-chart__guide, .rl-chart--active .rl-chart__hover { opacity: 1; }
+.rl-chart__readout { margin: var(--rl-space-2) 0 0; min-height: 1.5em; font-size: var(--rl-text-sm); font-weight: var(--rl-weight-bold); }

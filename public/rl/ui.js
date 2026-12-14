@@ -64,6 +64,84 @@ export function sparkline(values, label) {
   return svg;
 }
 
+/* An interactive line chart: values up the left, dates along the bottom. Hovering (mouse), touching or dragging (phone),
+ * or the arrow keys when it has focus, show the value and a short KPI for that point in a readout under the chart.
+ * The latest point is shown first. The drawing is redone to the width it is given (ResizeObserver), so one unit is one
+ * screen pixel and the labels stay the same size on a phone and a laptop. Plain SVG with attributes only (the CSP forbids
+ * inline styles). Every chart on the site must work this way: see the project's chart rule. */
+export function lineChart(points, { label, fmtY, fmtX, fmtDate, fmtV, kpi }) {
+  if (!Array.isArray(points) || points.length < 2 || !points.every((p) => Number.isFinite(p.ron95))) return null;
+  const n = points.length;
+  const vals = points.map((p) => p.ron95);
+  const lo0 = Math.min(...vals), hi0 = Math.max(...vals), pad = (hi0 - lo0) * 0.12 || 0.1;
+  const lo = lo0 - pad, hi = hi0 + pad;
+  const el = (name, attrs, text) => {
+    const e = document.createElementNS(SVG, name);
+    for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, String(v));
+    if (text != null) e.textContent = text;
+    return e;
+  };
+  const svg = el("svg", { class: "rl-chart", role: "img", "aria-label": label, tabindex: 0 });
+  const readout = h("p", { class: "rl-chart__readout", "aria-live": "polite" });
+  const wrap = h("div", { class: "rl-chartwrap" }, svg, readout);
+  let geo = null, guide = null, hover = null, current = n - 1;
+
+  const show = (i) => {
+    if (!geo) return;
+    current = Math.max(0, Math.min(n - 1, i));
+    const p = points[current], cx = geo.x(current).toFixed(1);
+    guide.setAttribute("x1", cx); guide.setAttribute("x2", cx);
+    hover.setAttribute("cx", cx); hover.setAttribute("cy", geo.y(p.ron95).toFixed(1));
+    svg.classList.add("rl-chart--active");
+    readout.textContent = [fmtDate ? fmtDate(p.date) : p.date, fmtV ? fmtV(p.ron95) : String(p.ron95), kpi ? kpi(current) : ""]
+      .filter(Boolean).join(" · ");
+  };
+  const draw = () => {
+    const W = Math.max(240, Math.round(wrap.clientWidth || 320));
+    const H = Math.min(240, Math.max(170, Math.round(W * 0.5)));
+    const L = 48, R = 12, T = 12, B = 30;
+    const x = (i) => L + (i * (W - L - R)) / (n - 1);
+    const y = (v) => T + (1 - (v - lo) / (hi - lo)) * (H - T - B);
+    geo = { W, x, y, L, R };
+    svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+    const parts = [];
+    for (const v of [lo0, (lo0 + hi0) / 2, hi0]) {
+      parts.push(el("line", { class: "rl-chart__grid", x1: L, x2: W - R, y1: y(v).toFixed(1), y2: y(v).toFixed(1) }));
+      parts.push(el("text", { class: "rl-chart__tick", x: L - 6, y: (y(v) + 4).toFixed(1), "text-anchor": "end" }, fmtY(v)));
+    }
+    [[0, "start"], [Math.floor((n - 1) / 2), "middle"], [n - 1, "end"]].forEach(([i, anchor]) =>
+      parts.push(el("text", { class: "rl-chart__tick", x: x(i).toFixed(1), y: H - 8, "text-anchor": anchor }, fmtX(points[i].date))));
+    parts.push(el("polyline", { class: "rl-chart__line", points: points.map((p, i) => x(i).toFixed(1) + "," + y(p.ron95).toFixed(1)).join(" ") }));
+    guide = el("line", { class: "rl-chart__guide", x1: 0, x2: 0, y1: T, y2: H - B });
+    hover = el("circle", { class: "rl-chart__hover", r: 5, cx: 0, cy: 0 });
+    svg.replaceChildren(...parts, guide, hover);
+    show(current);
+  };
+  const at = (e) => {
+    const r = svg.getBoundingClientRect();
+    const px = ((e.clientX - r.left) / r.width) * geo.W;
+    return Math.round(((px - geo.L) / (geo.W - geo.L - geo.R)) * (n - 1));
+  };
+  svg.addEventListener("pointermove", (e) => show(at(e)));   // mouse hover, and a finger dragging on a phone
+  svg.addEventListener("pointerdown", (e) => show(at(e)));   // a tap on a phone
+  svg.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") show(n - 1); });   // back to the latest point
+  svg.addEventListener("keydown", (e) => {
+    const move = { ArrowLeft: -1, ArrowRight: 1, Home: -n, End: n }[e.key];
+    if (move == null) return;
+    e.preventDefault(); show(current + move);
+  });
+  if (typeof ResizeObserver !== "undefined") new ResizeObserver(() => draw()).observe(wrap);
+  else draw();
+  return wrap;
+}
+
+/* A disclosure that opens to any content. Used for the Home petrol card's dropdowns. */
+export function disclosure(title, children) {
+  return h("details", { class: "rl-more" },
+    h("summary", { class: "rl-more__sum" }, h("span", {}, title), icon("chevron-down")),
+    h("div", { class: "rl-more__body" }, children));
+}
+
 const CHIP = {
   live: ["radio", "status_live"],
   latest: ["check", "status_latest"],
@@ -102,12 +180,12 @@ export function sourceLine(result, { period, coverage }) {
 }
 
 /* "What does this mean?" disclosure: plain-language text, then licence and a link to the publisher. */
-export function explain(paragraphs, result) {
+export function explain(paragraphs, result, extra = null) {
   const m = result && result.meta;
   return h("details", { class: "rl-more" },
     h("summary", { class: "rl-more__sum" }, h("span", {}, t("what_mean")), icon("chevron-down")),
     h("div", { class: "rl-more__body" },
-      paragraphs.map((p) => h("p", {}, p)),
+      paragraphs.map((p) => h("p", {}, p)), extra,
       m ? h("p", { class: "rl-stat__source" }, t("licence_line", { licence: licenceText(m.licence) }), " ",
         h("a", { href: m.url, rel: "noopener noreferrer", target: "_blank" }, t("publisher_link"))) : null));
 }
@@ -133,6 +211,11 @@ export function card(titleKey, iconName, ...kids) {
  * columns and two left over, the second-last one spans two. `columns()` says how many columns the grid has right now.
  * Returns place(), which must be called again after the cards in the grid are replaced. It also runs whenever the
  * grid's width changes, so a resize across a breakpoint re-packs it. */
+/* The thin line between the Home cards on a phone (app.css hides it on a laptop, where the cards sit in rows). */
+export function divider() {
+  return h("hr", { class: "rl-divider rl-wide", "aria-hidden": "true" });
+}
+
 export function packRows(grid, columns) {
   const place = () => {
     const n = Math.max(1, columns());
