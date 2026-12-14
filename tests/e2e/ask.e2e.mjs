@@ -109,11 +109,7 @@ try {
   // ---- key insights: the petrol and inflation cards share a link that opens that card
   {
     const { ctx, page } = await open(8151, "#/living", { lang: "en" });
-    await page.waitForSelector("#lv-fuel .rl-share button");
     await page.evaluate(() => { window.__shared = null; navigator.share = async (d) => { window.__shared = d; }; });
-    await page.click("#lv-fuel .rl-share button");
-    const f = await page.evaluate(() => window.__shared);
-    check("Living petrol card shares both prices with source and date, and a link to the card", f && /RON95 market price is RM 3\.77/.test(f.text) && /BUDI95 is RM 1\.99/.test(f.text) && /Source: data\.gov\.my/.test(f.text) && /#\/living\?topic=fuel$/.test(f.url), JSON.stringify(f));
     await page.waitForSelector("#lv-inflation .rl-share button");
     await page.click("#lv-inflation .rl-share button");
     const i = await page.evaluate(() => window.__shared);
@@ -126,7 +122,10 @@ try {
     await h.page.waitForSelector(".rl-hero .rl-share button");
     await h.page.evaluate(() => { window.__shared = null; navigator.share = async (d) => { window.__shared = d; }; });
     await h.page.click(".rl-hero .rl-share button");
-    check("Home petrol card shares too", /#\/living\?topic=fuel$/.test((await h.page.evaluate(() => window.__shared)).url));
+    await h.page.waitForSelector("#home-fuel .rl-share button");
+    await h.page.click("#home-fuel .rl-share button");
+    const f = await h.page.evaluate(() => window.__shared);
+    check("Home petrol card shares both prices with source and date, and a link to Home", f && /RON95 market price is RM 3\.77/.test(f.text) && /BUDI95 is RM 1\.99/.test(f.text) && /Source: data\.gov\.my/.test(f.text) && /#\/home$/.test(f.url), JSON.stringify(f));
     await h.ctx.close();
   }
 
@@ -187,13 +186,13 @@ try {
   {
     const none = await open(8151, "#/living", { lang: "en" });
     await none.page.waitForSelector("#lv-hero-groceries");
-    check("Living with no area: usual order", (await order(none.page, ".rl-stack > .rl-slot > section")).join() === "lv-fuel,lv-hero-fuelcalc,lv-inflation,lv-income,lv-hero-pay,lv-hero-groceries", (await order(none.page, ".rl-stack > .rl-slot > section")).join());
+    check("Living with no area: usual order", (await order(none.page, ".rl-stack > .rl-slot > section")).join() === "lv-hero-fuelcalc,lv-inflation,lv-income,lv-hero-pay,lv-hero-groceries", (await order(none.page, ".rl-stack > .rl-slot > section")).join());
     check("Living with no area invites choosing a state", /Choose your state in Settings/.test(await text(none.page, "#lv-area-note")));
     await none.ctx.close();
     const mine = await open(8151, "#/living", { lang: "en", area: { state: "selangor", district: "Petaling" } });
     await mine.page.waitForSelector("#lv-hero-groceries");
-    check("Living with an area: cards that use it come right after petrol", (await order(mine.page, ".rl-stack > .rl-slot > section")).join() === "lv-fuel,lv-inflation,lv-income,lv-hero-groceries,lv-hero-fuelcalc,lv-hero-pay", (await order(mine.page, ".rl-stack > .rl-slot > section")).join());
-    check("Living jump links follow the same order", (await mine.page.$$eval(".rl-jump button", (b) => b.length)) === 6);
+    check("Living with an area: cards that use it come first", (await order(mine.page, ".rl-stack > .rl-slot > section")).join() === "lv-inflation,lv-income,lv-hero-groceries,lv-hero-fuelcalc,lv-hero-pay", (await order(mine.page, ".rl-stack > .rl-slot > section")).join());
+    check("Living jump links follow the same order", (await mine.page.$$eval(".rl-jump button", (b) => b.length)) === 5);
     check("Living says which place put those cards first", /Selangor, Petaling/.test(await text(mine.page, "#lv-area-note")));
     check("Living income shows the district figure only where the data has it", /Petaling, Selangor, the median household income/.test(await text(mine.page, "#lv-income")) || /not available right now/.test(await text(mine.page, "#lv-income")));
     await mine.ctx.close();

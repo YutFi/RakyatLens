@@ -97,7 +97,7 @@ h4.rl-sub__title { font-size: var(--rl-text-sm); }
 .rl-lvhero__btn:focus-visible { outline: none; }
 .rl-lvhero__btn:focus-visible::after { outline: 3px solid var(--rl-focus); outline-offset: 2px; }
 .rl-lvhero:active .rl-lvhero__btn { transform: scale(0.96); }
-.rl-lvhero--loading { gap: var(--rl-space-2); }
+.rl-lvhero--loading { gap: var(--rl-space-2); min-height: 20rem; }   /* the grocery hero reserves its loaded height (320 px at 390 px) */
 .rl-lvhero--loading .rl-skeleton--lg { margin-top: var(--rl-space-3); }
 @media (hover: hover) { .rl-lvhero:hover { box-shadow: var(--rl-glass-shine), var(--rl-shadow-up); } }
 @media (prefers-reduced-motion: reduce) { .rl-lvhero:active .rl-lvhero__btn { transform: none; } }

@@ -15,13 +15,13 @@ import { fmtDate, fmtMonth, fmtNum } from "../format.js";
 import { stateById } from "../areas.js";
 import { buildHash } from "../router.js";
 import {
-  compareFuel, compareCpi, compareIncome, deriveHouseholdPower, basketChange, itemTrend, districtEnough, districtGap, districtLevel,
+  compareCpi, compareIncome, deriveHouseholdPower, basketChange, itemTrend, districtEnough, districtGap, districtLevel,
   lowestShops, GROUP_KEYS, MIN_DISTRICT_ITEMS, MIN_DISTRICT_PREMISES,
 } from "../derive-living.js";
 import { parseAmount, fuelFill, fuelTrip, priceGap, payVsPrices } from "../calc.js";
 import { shareResult } from "../share.js";
 import { shareBar as insightShare, absoluteLink } from "../share-ui.js";
-import { fuelInsightText, cpiInsightText } from "../ask-answer.js";
+import { cpiInsightText } from "../ask-answer.js";
 import { orderCards, placeLabel, validArea } from "../area-priority.js";
 import { openSheet, closeSheet } from "../sheet.js";
 import { groceryPicture } from "../grocery-icons.js";
@@ -39,7 +39,7 @@ export const ready = new Promise((resolve) => {
 /* Links from Home, the question box and shared results name a topic or a calculator. Petrol, inflation and income stay on the
  * screen, so a link scrolls to them. The calculators, pay-versus-prices and groceries are hero cards that open as a pop-up, so
  * a link opens that pop-up. */
-const TOPIC_TARGET = { fuel: "lv-fuel", inflation: "lv-inflation", income: "lv-income" };
+const TOPIC_TARGET = { inflation: "lv-inflation", income: "lv-income" };
 const TOPIC_SHEET = { groceries: "groceries" };
 const CALC_SHEET = { fuel: "fuelcalc", pay: "pay" };
 const TANK_LITRES = 50;
@@ -127,30 +127,6 @@ function shareBar(getPayload) {
 const linkTo = (params) => location.origin + location.pathname + buildHash("living", params);
 
 /* ============================== Fuel prices ============================== */
-async function fuelCard(ctx, retry) {
-  const r = await ctx.data.fuelDetail(), lang = getLang();
-  if (r.status === "unavailable") return section("lv-fuel", "lv_fuel_title", "fuel", null, unavailableBox("fuel_unavailable", r.reason, retry));
-  const v = r.value;
-  const fig = (labelKey, value, hintKey) => h("div", { class: "rl-fig" },
-    h("span", { class: "rl-fig__label" }, t(labelKey)),
-    value == null ? h("span", { class: "rl-fig__none" }, t("fuel_budi_missing")) : h("span", { class: "rl-stat__value" }, fmtNum(value, 2, lang)),
-    value == null ? null : h("span", { class: "rl-fig__unit" }, t("fuel_unit")),
-    value == null ? null : h("span", { class: "rl-fig__hint" }, t(hintKey)));
-  const changeText = (c) => (c == null ? "" : c === 0 ? t("lv_same") : signed(c, 2));
-  return section("lv-fuel", "lv_fuel_title", "fuel", r.status,
-    h("div", { class: "rl-figs" }, fig("fuel_market", v.ron95, "fuel_market_hint"), fig("fuel_budi", v.budi95, "fuel_budi_hint")),
-    h("p", { class: "rl-stat__plain" }, t("lv_fuel_note")),
-    sourceLine(r, { period: t("fuel_effective", { date: fmtDate(v.date, lang) }), coverage: t("cov_national") }),
-    h("details", { class: "rl-more" },
-      h("summary", { class: "rl-more__sum" }, h("span", {}, t("lv_fuel_history")), icon("chevron-down")),
-      h("div", { class: "rl-more__body" },
-        h("p", { class: "rl-stat__source" }, t("lv_fuel_history_note")),
-        h("ul", { class: "rl-hist" }, v.recent.map((row) => h("li", {},
-          h("span", {}, fmtDate(row.date, lang)), h("span", { class: "rl-hist__price" }, rm(row.ron95)), h("span", { class: "rl-hist__chg" }, changeText(row.change))))))),
-    explain3({ means: [t("fuel_explain_1"), t("fuel_explain_2")], why: [t("lv_fuel_why")], compare: compareFuel(v, TANK_LITRES).map(sentence) }, [r]),
-    insightShare(() => ({ title: t("aq_share_title"), text: fuelInsightText(r), url: absoluteLink(buildHash("living", { topic: "fuel" })) }), { labelKey: "aq_share_figure" }));
-}
-
 /* ============================== Fuel cost calculator ============================== */
 async function fuelCalcCard(ctx, retry) {
   const r = await ctx.data.fuelDetail(), lang = getLang();
@@ -588,10 +564,9 @@ export function mount(ctx) {
 
   // The cards that use the saved area (state inflation, district income, district groceries) come right after petrol prices.
   const CARDS = {
-    fuel: { id: "lv-fuel", jump: "lv_j_fuel", build: () => slot("lv_fuel_title", "fuel", (retry) => fuelCard(ctx, retry), "b") },
     fuelcalc: { id: "lv-hero-fuelcalc", jump: "lv_j_fuelcalc", sheet: "fuelcalc", build: () => heroCard("fuelcalc") },
-    inflation: { id: "lv-inflation", jump: "lv_j_inflation", build: () => slot("lv_cpi_title", "trending-up", (retry) => inflationCard(ctx, retry)) },
-    income: { id: "lv-income", jump: "lv_j_income", build: () => slot("lv_inc_title", "wallet", (retry) => incomeCard(ctx, retry)) },
+    inflation: { id: "lv-inflation", jump: "lv_j_inflation", build: () => slot("lv_cpi_title", "trending-up", (retry) => inflationCard(ctx, retry), "c") },
+    income: { id: "lv-income", jump: "lv_j_income", build: () => slot("lv_inc_title", "wallet", (retry) => incomeCard(ctx, retry), "d") },
     pay: { id: "lv-hero-pay", jump: "lv_j_pay", sheet: "pay", build: () => heroCard("pay") },
     groceries: { id: "lv-hero-groceries", jump: "lv_j_groceries", sheet: "groceries", build: () => heroCard("groceries") },
   };
