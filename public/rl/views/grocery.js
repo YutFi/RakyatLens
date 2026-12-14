@@ -22,7 +22,7 @@ const monthLabelOf = (lang) => (m) => fmtMonth(m + "-01", lang);
 const itemLabel = (it) => titleCase(it.n) + (it.u && !it.n.toLowerCase().includes(it.u.toLowerCase()) ? " (" + it.u + ")" : "");
 function groupLabel(g) { return GROUP_KEYS[g] ? t(GROUP_KEYS[g]) : titleCase(g); }
 
-/* The basket index as the hero figure: the fixed-basket change, as an estimate, with a short source line. Never invented:
+/* The basket index as the hero figure: the fixed-basket change, as the latest published figure, with a short source line. Never invented:
  * if the data is missing the hero says so, and if there is no basket figure it falls back to the prompt. */
 async function basketLead(ctx) {
   const r = await ctx.data.groceries(), lang = getLang();
@@ -32,7 +32,7 @@ async function basketLead(ctx) {
   if (!bc) return { status: r.status, lead: [h("p", { class: "rl-lvhero__lead" }, t("gro_basket_lead")), src] };
   const month = monthLabelOf(lang);
   return { status: r.status, lead: [
-    h("p", { class: "rl-lvhero__fig" }, h("span", { class: "rl-stat__value" }, signed(bc.pct, 1) + "%"), " ", chip("estimate")),
+    h("p", { class: "rl-lvhero__fig" }, h("span", { class: "rl-stat__value" }, signed(bc.pct, 1) + "%"), " ", chip("latest")),
     h("p", { class: "rl-lvhero__lead" }, t("lv_hero_gro_basket", { n: g.basket.n || g.items.length, from: month(bc.fromMonth), to: month(bc.toMonth) })),
     src] };
 }
@@ -44,7 +44,7 @@ async function basketCard(ctx, retry) {
   const kids = [h("p", { class: "rl-stat__plain" }, t("lv_gro_scope", { date: when })),
     sourceLine(r, { period: t("lv_gro_period", { from: month(g.months[0]), to: month(g.months[g.months.length - 1]) }), coverage: t("lv_gro_coverage") })];
   if (bc) kids.push(h("div", { class: "rl-sub" },
-    h("h3", { class: "rl-sub__title" }, t("lv_gro_basket_title"), " ", chip("estimate")),
+    h("h3", { class: "rl-sub__title" }, t("lv_gro_basket_title"), " ", chip("latest")),
     h("p", { class: "rl-stat__plain" }, t(bc.pct > 0 ? "lv_gro_basket_up" : bc.pct < 0 ? "lv_gro_basket_down" : "lv_gro_basket_flat",
       { pct: fmtNum(Math.abs(bc.pct), 1, lang), from: month(bc.fromMonth), to: month(bc.toMonth), n: g.basket.n || g.items.length })),
     bc.partialMonth ? h("p", { class: "rl-stat__source" }, t("lv_gro_partial", { month: month(bc.partialMonth), date: when })) : null));
