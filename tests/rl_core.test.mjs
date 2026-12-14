@@ -51,7 +51,7 @@ test("router: tabs, queries, unknown hashes", () => {
   assert.deepEqual(parseHash("#/living?topic=fuel&q=how%20much"), { name: "home", params: {} });   // petrol moved to Home (old links land there)
   assert.deepEqual(parseHash("#/living?topic=inflation"), { name: "living", params: { topic: "inflation" } });
   assert.equal(parseHash("").name, "home"); assert.equal(parseHash("#/nope").name, "home"); assert.equal(parseHash("#transport").name, "home");
-  assert.equal(parseHash("#/DISCOVER").name, "calculations", "the old Discover address opens Calculations");
+  assert.equal(parseHash("#/DISCOVER").name, "living", "the old Discover address opens Living, where its cards are now");
   assert.equal(parseHash("#/calculations?calc=fuel").name, "calculations");
   assert.equal(parseHash("#/living?calc=pay").name, "calculations", "old calculator links move to Calculations");
   assert.equal(parseHash("#/living?topic=groceries").name, "grocery", "old grocery links move to Grocery");
