@@ -329,7 +329,8 @@
    v107: slimmer phone header and tab bar (header 63 -> 47 px, tab bar 72 -> 56 px, tighter EN | BM switch; laptop unchanged).
    v108: the state is found automatically: a pop-up asks once per visit for the device location and keeps only the state name (locate.js, locate-prompt.js).
    v109: the petrol card lives on Home again; Living no longer shows it, and #/living?topic=fuel opens Home.
-   v110: Living cards keep their height while loading (inflation, household income, grocery hero), so the screen does not jump.  */
+   v110: Living cards keep their height while loading (inflation, household income, grocery hero), so the screen does not jump.
+   v111: Calculations and Grocery screens replace Discover and the Living calculators; the tab bar has five tabs (Home, Living, Grocery, Calculations, Settings).  */
 const VERSION    = "rakyatlens-v111";
 const SHELL      = `${VERSION}-shell`;
 const API_CACHE  = `${VERSION}-api`;
@@ -341,6 +342,7 @@ const SHELL_ASSETS = [
   "/rl/app.js",
   "/rl/app.css",
   "/rl/tokens.css",
+  "/rl/splash.css",
   "/rl/components.css",
   "/rl/icons.svg",
   "/rl/areas.js",
@@ -391,7 +393,13 @@ const SHELL_ASSETS = [
   "/rl/discover.css",
   "/rl/i18n/discover.en.js",
   "/rl/i18n/discover.ms.js",
-  "/rl/views/discover.js",
+  "/rl/i18n/pages.en.js",
+  "/rl/i18n/pages.ms.js",
+  "/rl/views/kit.js",
+  "/rl/views/calc-cards.js",
+  "/rl/views/calc-facts.js",
+  "/rl/views/calculations.js",
+  "/rl/views/grocery.js",
   "/rl/version.js",
   "/rl/weather.js",
   "/rl/views/home.js",

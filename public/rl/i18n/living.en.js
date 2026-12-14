@@ -3,7 +3,7 @@
 export default {
   // screen
   lv_intro: "What things cost, and whether your money keeps up.", lv_jump: "Jump to a section", lv_asked: "You asked: “{q}”.",
-  lv_j_fuelcalc: "Petrol cost", lv_j_inflation: "Inflation", lv_j_income: "Income", lv_j_pay: "Pay vs prices", lv_j_groceries: "Groceries",
+ lv_j_inflation: "Inflation", lv_j_income: "Income",
   lv_limits: "Not shown on purpose: the cheapest shop today, a ranking of states by cost of living, and whether you qualify for BUDI95. The data does not support them.",
   // labels shared by the cards
   lv_kind_official: "Official figure", lv_kind_user: "You entered", lv_explain: "Explain this",
@@ -100,7 +100,7 @@ export default {
   lv_pay_compare: "The household check uses only official figures. The calculator uses your numbers against the official price index. The two answer different questions and are not combined.",
   lv_share_pay: "RakyatLens estimate: since {since}, average prices rose {prices}% and my pay changed {pay}%, so my pay is {verdict} ({real}%). Worked out from my own numbers.",
   // groceries
-  lv_gro_title: "Grocery prices", lv_gro_unavailable: "Grocery prices are not available right now",
+ lv_gro_unavailable: "Grocery prices are not available right now",
   lv_gro_scope: "Prices recorded by government enumerators in shops. The data has no date for each shop or price, only for the whole set: data up to {date}. This is not what a shop charges today.",
   lv_gro_period: "{from} to {to}", lv_gro_coverage: "Malaysia (national and by district)",
   lv_gro_basket_title: "A fixed basket over time",
@@ -144,7 +144,6 @@ export default {
   lv_open: "Open",
   lv_hero_fuelcalc: "Work out what a fill-up or a trip costs.",
   lv_hero_pay: "Check whether your pay has kept up with prices.",
-  lv_hero_gro: "Everyday item prices, a fixed basket over time, and places to compare.",
   lv_hero_gro_upto: "data up to {date}",
   lv_hero_gro_basket: "Fixed basket of {n} everyday items, {from} to {to}",
 };
