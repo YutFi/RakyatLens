@@ -7,7 +7,7 @@ export default {
  lv_jobs_title: "Jobs and unemployment", lv_jobs_why: "A rising rate means more people are out of work; a falling rate means more people have jobs.",
   lv_limits: "Not shown on purpose: the cheapest shop today, a ranking of states by cost of living, and whether you qualify for BUDI95. The data does not support them.",
   // labels shared by the cards
-  lv_kind_official: "Official figure", lv_kind_user: "You entered", lv_explain: "Explain this",
+  lv_kind_official: "Official figure", lv_kind_user: "You entered", lv_explain: "See details",
   lv_what: "What it means", lv_why: "Why you might care", lv_compare: "How it compares",
   lv_enter_numbers: "Enter a number above zero in each box to see the result.",
   lv_share: "Share result", lv_share_title: "RakyatLens estimate", lv_share_manual: "Result and link, to copy",

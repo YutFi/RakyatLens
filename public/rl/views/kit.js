@@ -143,14 +143,14 @@ export function makeHeroes(ctx, SHEETS, { idPrefix = "lv-hero-", failKey = "lv_g
   function hero(key) {
     const def = SHEETS[key], host = h("div", { class: "rl-slot" });
     const titleId = idPrefix + "t-" + key, btnId = idPrefix + "b-" + key;
-    const frame = (status, lead) => h("section", { class: "rl-card rl-lvhero" + (def.lead ? " rl-lvhero--data" : ""), id: idPrefix + key },
+    const frame = (status, lead) => h("section", { class: "rl-card rl-rise rl-lvhero" + (def.lead ? " rl-lvhero--data" : ""), id: idPrefix + key },
       h("div", { class: "rl-card__head" }, h("h2", { class: "rl-card__title", id: titleId }, icon(def.icon), t(def.titleKey)), status ? chip(status) : null),
       lead,
       h("button", { class: "rl-lvhero__btn", type: "button", "aria-haspopup": "dialog", "aria-labelledby": btnId + " " + titleId, onclick: () => openCard(key) },
         h("span", { id: btnId }, t("lv_open")), icon("chevron-right")));
     const run = () => {
       if (!def.lead) { host.replaceChildren(frame(null, h("p", { class: "rl-lvhero__lead" }, t(def.leadKey)))); return; }
-      host.replaceChildren(h("section", { class: "rl-card rl-lvhero rl-lvhero--data rl-lvhero--loading", "aria-busy": "true" },
+      host.replaceChildren(h("section", { class: "rl-card rl-rise rl-lvhero rl-lvhero--data rl-lvhero--loading", "aria-busy": "true" },
         h("h2", { class: "rl-card__title" }, icon(def.icon), t(def.titleKey)), skeleton("rl-skeleton--lg"), skeleton("rl-skeleton--sm")));
       def.lead(ctx).then((b) => { if (ctx.alive()) host.replaceChildren(frame(b.status, b.lead)); })
         .catch((e) => { console.error(e); if (ctx.alive()) host.replaceChildren(frame(null, h("p", { class: "rl-lvhero__lead" }, chip("unavailable"), " ", t(failKey)))); });

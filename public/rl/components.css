@@ -316,6 +316,12 @@ html.rl-scroll-lock--gutter { scrollbar-gutter: stable; }   /* only when the pag
 .rl-delay-1 { animation-delay: calc(1 * var(--rl-stagger)); } .rl-delay-2 { animation-delay: calc(2 * var(--rl-stagger)); }
 .rl-delay-3 { animation-delay: calc(3 * var(--rl-stagger)); } .rl-delay-4 { animation-delay: calc(4 * var(--rl-stagger)); }
 .rl-delay-5 { animation-delay: calc(5 * var(--rl-stagger)); } .rl-delay-6 { animation-delay: calc(6 * var(--rl-stagger)); }
+/* Stacked hero cards (Living, Grocery, Calculations, Home): each one rises in after the one above it, without a class per card. */
+.rl-stack > .rl-slot:nth-child(2) > .rl-rise { animation-delay: calc(1 * var(--rl-stagger)); }
+.rl-stack > .rl-slot:nth-child(3) > .rl-rise { animation-delay: calc(2 * var(--rl-stagger)); }
+.rl-stack > .rl-slot:nth-child(4) > .rl-rise { animation-delay: calc(3 * var(--rl-stagger)); }
+.rl-stack > .rl-slot:nth-child(5) > .rl-rise { animation-delay: calc(4 * var(--rl-stagger)); }
+.rl-stack > .rl-slot:nth-child(n+6) > .rl-rise { animation-delay: calc(5 * var(--rl-stagger)); }
 /* Tab change: the new view fades in. */
 .rl-view-enter { animation: rl-fade var(--rl-dur) var(--rl-ease-out) both; }
 .rl-sheet-enter { animation: rl-sheet-up var(--rl-dur-slow) var(--rl-ease-out) both; }

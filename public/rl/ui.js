@@ -179,11 +179,11 @@ export function sourceLine(result, { period, coverage }) {
   return h("p", { class: "rl-stat__source" }, parts.filter(Boolean).join(" · "));
 }
 
-/* "What does this mean?" disclosure: plain-language text, then licence and a link to the publisher. */
+/* "See details" disclosure (same label as the Living, Grocery and Calculations cards): plain-language text, then licence and a link to the publisher. */
 export function explain(paragraphs, result, extra = null) {
   const m = result && result.meta;
   return h("details", { class: "rl-more" },
-    h("summary", { class: "rl-more__sum" }, h("span", {}, t("what_mean")), icon("chevron-down")),
+    h("summary", { class: "rl-more__sum" }, h("span", {}, t("lv_explain")), icon("chevron-down")),
     h("div", { class: "rl-more__body" },
       paragraphs.map((p) => h("p", {}, p)), extra,
       m ? h("p", { class: "rl-stat__source" }, t("licence_line", { licence: licenceText(m.licence) }), " ",

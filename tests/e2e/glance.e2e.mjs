@@ -46,7 +46,7 @@ async function open(prefs = {}, { warnings = WARNINGS, rain = 80, flood, aqi, wa
   return { ctx, page, errors };
 }
 const text = (page, sel) => page.locator(sel).first().innerText();
-const order = (page) => page.$$eval(".rl-stack > *", (els) => els.map((e) => (e.id === "headsup" ? "headsup" : e.querySelector(".rl-hero") ? "fuel" : e.querySelector("#gro-card") ? "groceries" : e.querySelector("#area-card") ? "area" : e.id === "wx-anchor" ? "weather" : e.querySelector(".rl-brieflist") ? "brief" : "tools")));
+const order = (page) => page.$$eval(".rl-stack > *", (els) => els.filter((e) => e.textContent.trim()).map((e) => (e.id === "headsup" ? "headsup" : e.querySelector(".rl-hero") ? "fuel" : e.querySelector("#gro-card") ? "groceries" : e.querySelector("#area-card") ? "area" : e.id === "wx-anchor" ? "weather" : e.querySelector(".rl-brieflist") ? "brief" : "tools")));
 const shot = async (page, name) => { if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/${name}.png`, fullPage: false }); };
 
 try {
@@ -68,6 +68,7 @@ try {
     check("order: Heads-up, petrol, then rain-likely weather before the rest, tools last", o[0] === "headsup" && o[1] === "fuel" && o[2] === "weather" && o[o.length - 1] === "tools", o.join());
     const w = await text(page, "#wx-anchor");
     check("weather: rain advice and a three-day strip with today and tomorrow", /Rain is likely today|It is raining near the capital/.test(w) && /Rain chance, next three days/.test(w) && /Today/.test(w) && /Tomorrow/.test(w) && /80%/.test(w) && /85%/.test(w), w);
+    await page.waitForTimeout(900);   // the figures count up once (countup.js)
     const hero = await text(page, ".rl-hero");
     check("petrol shows what the change means for a 50-litre fill", /filling 50 litres costs RM \d+\.\d\d (less|more) than it did that week/.test(hero), hero);
     const g = await text(page, "#gro-card");
@@ -139,6 +140,7 @@ try {
     const hu = await text(page, "#headsup");
     check("BM: title, warning in BM, end time, official-warning chip, river line", /Perhatian untuk Selangor/.test(hu) && /Amaran Ribut Petir/.test(hu) && /Sehingga/.test(hu) && /Amaran rasmi/.test(hu) && /Tolok sungai di Selangor: 1 pada tahap Bahaya, 1 pada tahap Waspada/.test(hu), hu);
     check("BM: no English left in the strip", !/Thunderstorms Warning|Until|River gauges|Heads-up/.test(hu), hu);
+    await page.waitForTimeout(900);
     const home = await text(page, "#view");
     check("BM: groceries, rain strip and tank line are in Malay", /Barangan runcit bulan ini/.test(home) && /Kebarangkalian hujan, tiga hari akan datang/.test(home) && /Hari ini/.test(home) && /Esok/.test(home) && /mengisi 50 liter/.test(home), home.slice(0, 600));
     check("BM: no missing-string markers anywhere on Home", !/\[[a-z]{2}_[a-z0-9_]+\]/.test(home), home.match(/\[[a-z]{2}_[a-z0-9_]+\]/g));
