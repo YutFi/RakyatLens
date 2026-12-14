@@ -28,17 +28,20 @@ English and Bahasa Melayu, light and dark mode, installable as a phone app (PWA)
 
 | Screen | What you get |
 |---|---|
-| **Home** | *Today at a glance* for your area: a **Heads-up strip** (official weather warnings, river levels, air quality), a three-day rain outlook, petrol and a grocery insight. Below it, **Ask RakyatLens**: type a question such as "how much is petrol?" or "is inflation going up?" and get a short answer with its source. Answers are written rules, not AI, in English and Bahasa Melayu. |
-| **Living** | Hero cards that open as pop-ups: a **petrol cost calculator** (market price or BUDI95), **Is pay keeping up with prices?** (inflation against the pay you type, always labelled an estimate) and **grocery prices** (dated, by district where the data allows). Also fuel price history, inflation and household income. |
-| **Discover** | Hero cards that open as pop-ups: population, compare up to four states, districts, the economy and jobs, new vehicle registrations and the electric share, tourism arrivals. Each has an "Explain this" note and a chart, and can be shared by link. The original dashboard is kept as the optional **Explorer** at `/explorer`. |
-| **Settings** | Language, light, dark or auto theme, a simple look without blur, your state and district (no GPS), install and offline status, sources and privacy. |
+| Tab | What you get |
+|---|---|
+| **Home** | *Today at a glance*, most urgent first: a **Heads-up strip** (official weather warnings, river levels, air quality), the **petrol** card (market RON95 and BUDI95 prices, dated, with a 52-week price chart you can hover or tap), **Since your last visit** when this browser has an earlier visit, **your area** once a state is saved, a three-day rain outlook, a grocery insight, **In brief** (the economy in a few lines) and links to the calculators. Above the cards, **Ask RakyatLens**: type a question such as "how much is petrol?" and get a short answer with its source. Answers are written rules, not AI, in English and Bahasa Melayu. |
+| **Living** | **Your area** (when saved), **inflation** (headline and your state, as a rate over time), **household income**, and **Malaysia in numbers**: population, compare up to four states, districts, the economy, jobs, tourism arrivals and new vehicles. Cards show source, period and coverage, and most have "Explain this". |
+| **Grocery** | Everyday food prices from PriceCatcher, in four cards that open as pop-ups: the **basket index** over time, **biggest rises and falls**, the **price of one item** (with its picture), and **district price levels** (only districts with enough items and shops). |
+| **Calculations** | Two calculators: **petrol cost** (a fill-up or a trip, at the market price, the BUDI95 price or a price you type) and **pay against prices** (the pay you type against the published CPI). Results are labelled as estimates. |
+| **Settings** | Language (English or Bahasa Melayu), theme (auto, light or dark), a simple look without the glass effect, your state and district (no GPS needed), install and offline status, data sources, privacy and about. The original dashboard is linked here as the **Explorer** at `/explorer`. |
 
-The app can be added to a phone's home screen and keeps its screens available offline; figures need a connection
-to refresh and are shown with their age.
+The app can be added to a phone's home screen and keeps its screens available offline. Figures need a connection
+to refresh and are shown with their age; if a source is down, the card says so instead of showing an old number as current.
 
 ## How it works
 
-Plain HTML, CSS and JavaScript with no framework and no build step, served by a Cloudflare Worker on the free plan
+Plain HTML, CSS and JavaScript with no framework and no build step for the app itself, served by a Cloudflare Worker on the free plan
 (a `workers.dev` address). Python collectors run on GitHub Actions and write data to Cloudflare KV, and the Worker
 serves it to the app. Details: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
@@ -68,9 +71,18 @@ Run it locally:
 
 ```bash
 npx wrangler dev                 # app on http://localhost:8788
-node --test tests/*.test.mjs     # unit tests
+node --test tests/*.test.mjs     # unit tests (237 at the Stage 9 run)
 node tools/brand/check_contrast.mjs   # colour contrast after changing a token in public/rl/tokens.css
 ```
+
+Browser checks run one file at a time, because they share ports. They need Playwright and Chromium, which the
+sandbox provides:
+
+```bash
+NODE_PATH=$(npm root -g) node tests/e2e/shell.e2e.mjs   # any file in tests/e2e/
+```
+
+[docs/QUALITY.md](docs/QUALITY.md) lists every suite, what it covers and the last recorded result.
 
 The `main` branch is the live site and is changed by pull request only. Work goes through `staging` first.
 

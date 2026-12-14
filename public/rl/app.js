@@ -18,10 +18,11 @@ const alerts = createAlerts({ store });   // notification permission, the push s
 const root = document.documentElement;
 const view = document.getElementById("view");
 
-/* Route -> module. Living, Grocery and Calculations each have their own screen module. */
+/* Route -> module. Living, Discover, Grocery and Calculations each have their own screen module. */
 const ROUTE_VIEWS = {
   home: () => import("./views/home.js").then((m) => m.mount),
   living: () => import("./views/living.js").then(async (m) => { await m.ready; return m.mount; }),   // waits for its own stylesheet
+  discover: () => import("./views/discover.js").then((m) => m.mount),   // six categories of figures (Discover)
   grocery: () => import("./views/grocery.js").then(async (m) => { await m.ready; return m.mount; }),
   calculations: () => import("./views/calculations.js").then(async (m) => { await m.ready; return m.mount; }),
   settings: () => import("./views/settings.js").then((m) => m.mount),

@@ -341,8 +341,15 @@
    v118: Stage 2 cleanup: the unused Living placeholder (soon.js) is gone; grocery basket labelled Latest; Calculations footer no longer says Discover.
    v119: rebased Stage 2 onto staging v118 (PR #62 also used v118): the merged shell changes need their own version.
    v120: one card language: "See details" dropdown on Home, Living, Grocery and Calculations, with a divider; big figures count up once (countup.js); stacked cards rise in one after another; grocery table names wrap by word.
-   v121: alerts: a short setup guide after the splash (location, then notifications; on iPhone it first asks to add the app to the Home Screen), push notifications for urgent Heads-up changes (thunderstorm, flood, official warnings), and an Alerts card in Settings.  */
-const VERSION    = "rakyatlens-v121";
+   v121: Living is the everyday toolkit: the two calculators as pop-up cards, plus links to petrol prices (Home) and grocery prices.
+   v121: Discover is a tab again: six categories (economy and jobs, population and society, transport and vehicles, tourism, environment, state comparisons) on views/discover.js, with an air quality card from /api/aqi. #/discover links open it.
+   v122: Discover card fixes (one percent sign, smaller figures) and six tabs fit a phone (smaller labels).
+   v123: Living toolkit (PR #65) merged with Discover on staging: the version moves past both.
+   v121: Stage 8 layout: the laptop Menu button stays solid blue (the glass rule had made its text unreadable); links in source lines are 44 px tap targets.
+   v124: Stage 8 layout merged on top of the Living toolkit and Discover: the version moves past all of them.
+   v121: alerts: a short setup guide after the splash (location, then notifications; on iPhone it first asks to add the app to the Home Screen), push notifications for urgent Heads-up changes (thunderstorm, flood, official warnings), and an Alerts card in Settings.
+   v125: alerts (PR #69) merged on top of the Stage 8 layout, the Living toolkit and Discover: the version moves past all of them.  */
+const VERSION    = "rakyatlens-v125";
 const SHELL      = `${VERSION}-shell`;
 const API_CACHE  = `${VERSION}-api`;
 const KEEP       = new Set([SHELL, API_CACHE]);
@@ -420,6 +427,7 @@ const SHELL_ASSETS = [
   "/rl/views/calc-cards.js",
   "/rl/views/calc-facts.js",
   "/rl/views/calculations.js",
+  "/rl/views/discover.js",
   "/rl/views/grocery.js",
   "/rl/version.js",
   "/rl/weather.js",

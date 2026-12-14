@@ -200,6 +200,24 @@ export function deriveAir(j, stateId) {
   return w ? { scope: "national", city: w.name, aqi: w.aqi, level: aqiLevel(w.aqi), cities: rows.length, updatedMs } : null;
 }
 
+/* Discover's environment card: the worst station of each state (AQI_CITIES places a station in its state), worst first.
+ * Returns null when no station can be placed. Same feed and rules as deriveAir (Home). */
+export function deriveAirStates(j) {
+  if (!j || !Array.isArray(j.stations)) return null;
+  const updatedMs = Date.parse(j.updated);
+  if (!Number.isFinite(updatedMs)) return null;
+  const worst = new Map();
+  for (const s of j.stations) {
+    if (!s || typeof s.name !== "string" || !finite(s.aqi)) continue;
+    const id = AQI_CITIES[s.name];
+    if (!id || !stateById(id)) continue;
+    const cur = worst.get(id);
+    if (!cur || s.aqi > cur.aqi) worst.set(id, { id, name: stateById(id).name, city: s.name, aqi: s.aqi, level: aqiLevel(s.aqi) });
+  }
+  if (!worst.size) return null;
+  return { updatedMs, rows: [...worst.values()].sort((a, b) => b.aqi - a.aqi) };
+}
+
 /* Is a reading high enough to be a heads-up? (unhealthy for sensitive groups and worse) */
 export const aqiAlert = (air) => !!air && air.level !== null && ["sensitive", "unhealthy", "very", "hazardous"].includes(air.level);
 
