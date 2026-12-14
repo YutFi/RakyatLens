@@ -390,7 +390,7 @@ async function groceryCard(ctx, retry) {
     const mom = tr.mom == null ? null : t(tr.mom > 0 ? "lv_gro_mom_up" : tr.mom < 0 ? "lv_gro_mom_down" : "lv_gro_mom_same", { pct: fmtNum(Math.abs(tr.mom), 1, lang), month: monthLabel(tr.momFrom) });
     const start = tr.sinceStart == null ? null : t(tr.sinceStart > 0 ? "lv_gro_start_up" : tr.sinceStart < 0 ? "lv_gro_start_down" : "lv_gro_start_same", { pct: fmtNum(Math.abs(tr.sinceStart), 1, lang), month: monthLabel(tr.startMonth), price: rm(tr.startPrice) });
     itemOut.replaceChildren(
-      h("p", { class: "rl-calc__total rl-gro__item" }, groceryPicture(it.g),
+      h("p", { class: "rl-calc__total rl-gro__item" }, groceryPicture(it.k, it.n),
         h("span", {}, rm(tr.price), " ", h("span", { class: "rl-fig__unit" }, it.u ? t("lv_gro_per", { unit: it.u }) : ""))),
       h("p", { class: "rl-stat__plain" }, t("lv_gro_item_line", { month: monthLabel(tr.month), date: when }), tr.partial ? " " + t("lv_gro_item_partial") : ""),
       h("ul", { class: "rl-facts" }, [mom && h("li", { class: "rl-fact" }, mom), start && h("li", { class: "rl-fact" }, start)].filter(Boolean)),

@@ -185,7 +185,7 @@ export function deriveGroceries(p) {
       || b.national.filter(finite).length < 2) return null;
   const items = (Array.isArray(p.items) ? p.items : [])
     .filter((i) => i && typeof i.n === "string" && i.n && Array.isArray(i.p) && i.p.length === p.months.length && i.p.every((x) => x == null || finite(x)) && i.p.some(finite))
-    .map((i) => ({ n: i.n, u: String(i.u || ""), g: String(i.g || ""), p: i.p }));
+    .map((i) => ({ n: i.n, u: String(i.u || ""), g: String(i.g || ""), k: String(i.k || ""), p: i.p }));
   const districts = {};
   for (const [name, d] of Object.entries(p.districts && typeof p.districts === "object" ? p.districts : {})) {
     if (d && finite(d.idx) && d.idx > 0 && finite(d.ni) && finite(d.np) && typeof d.s === "string") districts[name] = { s: d.s, idx: d.idx, ni: d.ni, np: d.np };

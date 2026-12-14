@@ -178,7 +178,7 @@ function moverTable(titleText, items, lang) {
       h("thead", {}, h("tr", {}, h("th", { scope: "col" }, t("gl_gro_th_item")), h("th", { scope: "col" }, t("gl_gro_th_was")),
         h("th", { scope: "col" }, t("gl_gro_th_now")), h("th", { scope: "col" }, t("gl_gro_th_change")))),
       h("tbody", {}, items.map((x) => h("tr", {},
-        h("th", { scope: "row" }, h("span", { class: "rl-gro__item" }, groceryPicture(x.group), h("span", {}, x.name))),
+        h("th", { scope: "row" }, h("span", { class: "rl-gro__item" }, groceryPicture(x.group, x.item), h("span", {}, x.name))),
         h("td", { class: "rl-gro__nowrap" }, "RM " + fmtNum(x.from, 2, lang)),
         h("td", { class: "rl-gro__nowrap" }, "RM " + fmtNum(x.to, 2, lang)),
         h("td", { class: "rl-gro__nowrap" }, sign(x.pct) + fmtNum(Math.abs(x.pct), 1, lang) + "%"))))));
