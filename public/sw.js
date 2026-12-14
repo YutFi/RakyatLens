@@ -333,8 +333,10 @@
    v111: splash screen on cold start (boot.js): shown at once while the app loads, then handed over; its stylesheet is precached.
    v111: Calculations and Grocery screens replace Discover and the Living calculators; the tab bar has five tabs (Home, Living, Grocery, Calculations, Settings).
    v112: grocery item photos beside each item (grocery-photos/, with the drawn icon as fallback); grocery-photos.js is precached.
-   v114: Living shows My area (when a state is saved) and the Jobs and unemployment card.  */
-const VERSION    = "rakyatlens-v114";
+   v113: heads-up card: summary first, locations by state, no repeats, glow for active issues (#51).
+   v114: laptop navigation: a floating Menu button (bottom right) opens the tab bar's links; the header slides away while reading (nav.js); a slimmer laptop header. Phones unchanged.
+   v115: Living shows My area (when a state is saved) and the Jobs and unemployment card.  */
+const VERSION    = "rakyatlens-v115";
 const SHELL      = `${VERSION}-shell`;
 const API_CACHE  = `${VERSION}-api`;
 const KEEP       = new Set([SHELL, API_CACHE]);
@@ -379,6 +381,7 @@ const SHELL_ASSETS = [
   "/rl/store.js",
   "/rl/ui.js",
   "/rl/pwa.js",
+  "/rl/nav.js",
   "/rl/discover.js",
   "/rl/discover-chart.js",
   "/rl/discover-data.js",
