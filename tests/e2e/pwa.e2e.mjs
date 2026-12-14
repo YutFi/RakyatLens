@@ -77,7 +77,7 @@ try {
   check("first visit: the worker installs and takes control, in a rakyatlens-* cache", !!v1 && /^rakyatlens-v\d+-shell$/.test(v1) && names1.every((n) => n.startsWith("rakyatlens-")), names1.join());
   check("first visit does NOT show the update bar", await page.locator("#rl-update").isHidden());
   const list1 = await cached(page);
-  check("shell precache holds the page, every module and the icons", ["/", "/rl/app.js", "/rl/pwa.js", "/rl/views/living.js", "/rl/views/discover.js", "/rl/icons.svg", "/brand/icon-192.png", "/manifest.webmanifest"].every((u) => list1.some((x) => x.endsWith(" " + u))), list1.length + " entries");
+  check("shell precache holds the page, every module and the icons", ["/", "/rl/app.js", "/rl/pwa.js", "/rl/views/living.js", "/rl/views/calculations.js", "/rl/icons.svg", "/brand/icon-192.png", "/manifest.webmanifest"].every((u) => list1.some((x) => x.endsWith(" " + u))), list1.length + " entries");
   check("no data file and no location lookup is ever in a cache", !list1.some((x) => /\.json$|\/api\//.test(x) && !/manifest/.test(x)), list1.filter((x) => /\.json$|\/api\//.test(x)).join());
   await page.waitForSelector(".rl-brief", { timeout: 8000 });
   await page.waitForSelector("#headsup", { timeout: 8000 });

@@ -1,9 +1,9 @@
-/* Discover: explore Malaysia in plain numbers. The screen is a grid of short hero cards, one per topic (population, the
- * economy, jobs, states, districts, tourism, new vehicles): title, one key figure, a tap hint. Tapping a card opens its
- * full content in a pop-up sheet (sheet.js): a plain sentence, the source line (source, period, coverage, last updated),
- * "Explain this" (written, rule-based text that only restates what the dataset holds), "See the chart" (Chart.js is loaded
- * only when that opens) and Share. Cards load on their own, so a slow or failed source never blocks the others, and a
- * missing figure says so instead of showing a number. A link such as #/discover?topic=gdp opens that pop-up straight away. */
+/* Malaysia in numbers: the Discover cards, now the lower half of the Calculations screen. Each card is a short hero card:
+ * title, one key figure, a tap hint. Tapping one opens its full content in a pop-up (sheet.js): a plain sentence, the source
+ * line (source, period, coverage, last updated), "Explain this" (written, rule-based text that only restates what the dataset
+ * holds), "See the chart" (Chart.js is loaded only when that opens) and Share. Cards load on their own, so a slow or failed
+ * source never blocks the others, and a missing figure says so instead of showing a number. A link such as
+ * #/calculations?topic=gdp opens that pop-up straight away. */
 import { t, getLang } from "../i18n.js";
 import { h, icon, chip, sourceLine, unavailableBox, skeleton, licenceText, packRows } from "../ui.js";
 import { fmtMonth, fmtNum } from "../format.js";
@@ -73,7 +73,7 @@ function openTopic(topic, opener) {
   if (!e) return;
   sc.topic = topic;
   sc.handle = openSheet({
-    id: "discover-" + topic,
+    id: "calculations-" + topic,
     title: () => t(sc.entries[topic].titleKey),
     icon: e.icon,
     status: () => { const r = sc.entries[topic].r; return r && r.status !== "latest" && r.status !== "unavailable" ? chip(r.status) : null; },
@@ -84,8 +84,8 @@ function openTopic(topic, opener) {
       if (sc.topic === topic) { sc.topic = null; sc.handle = null; }
       // A deep link left ?topic= in the address; remove it so a language change does not open the pop-up again.
       const now = parseHash(location.hash);
-      if (now.name === "discover" && (now.params.topic || now.params.states || now.params.dstate)) {
-        try { history.replaceState(history.state, "", buildHash("discover", now.params.q ? { q: now.params.q } : {})); } catch { /* address bar not writable: fine */ }
+      if (now.name === "calculations" && (now.params.topic || now.params.states || now.params.dstate)) {
+        try { history.replaceState(history.state, "", buildHash("calculations", now.params.q ? { q: now.params.q } : {})); } catch { /* address bar not writable: fine */ }
       }
       // The two cards whose pop-up holds a choice show that choice (the states picked, the state whose districts are listed).
       const host = document.querySelector("#dc-" + topic);
@@ -176,8 +176,8 @@ function chartBox(ctx, c, opts = {}) {
 function shareControl(topic, headline, extra) {
   const status = h("p", { class: "rl-stat__source rl-dc__status", role: "status" });
   const btn = h("button", { class: "rl-btn rl-btn--secondary rl-btn--small", type: "button", onclick: async () => {
-    const url = location.origin + location.pathname + buildHash("discover", { topic, ...(extra ? extra() : {}) });
-    const res = await shareOrCopy(navigator, { title: t("tab_discover") + " | RakyatLens", text: t("dc_share_text", { headline: headline() }), url });
+    const url = location.origin + location.pathname + buildHash("calculations", { topic, ...(extra ? extra() : {}) });
+    const res = await shareOrCopy(navigator, { title: t("tab_calculations") + " | RakyatLens", text: t("dc_share_text", { headline: headline() }), url });
     status.textContent = res === "shared" ? t("dc_shared") : res === "copied" ? t("dc_copied") : res === "manual" ? t("dc_manual") + " " + url : "";
   } }, icon("share-2"), t("dc_share"));
   return h("div", { class: "rl-dc__share" }, btn, status);
@@ -337,7 +337,7 @@ async function statesBody(ctx, retry) {
     sc.statesSel = sel;
     note.textContent = "";
     // Keep the choice in the address (replaceState keeps the pop-up's own history entry, so Back still just closes it).
-    try { history.replaceState(history.state, "", buildHash("discover", { topic: "states", states: sel.join(",") })); } catch { /* address bar not writable: fine */ }
+    try { history.replaceState(history.state, "", buildHash("calculations", { topic: "states", states: sel.join(",") })); } catch { /* address bar not writable: fine */ }
     paint();
   }
 
@@ -395,7 +395,7 @@ function districtsBody(ctx) {
     STATES.map((s) => h("option", { value: s.id, selected: s.id === current }, s.name)));
   const body = h("div", { class: "rl-dc__results", "aria-live": "polite" });
   let token = 0;
-  const keepInAddress = () => { try { history.replaceState(history.state, "", buildHash("discover", { topic: "districts", dstate: current })); } catch { /* address bar not writable: fine */ } };
+  const keepInAddress = () => { try { history.replaceState(history.state, "", buildHash("calculations", { topic: "districts", dstate: current })); } catch { /* address bar not writable: fine */ } };
 
   async function load() {
     const mine = ++token;
@@ -449,7 +449,7 @@ function safeCard(build) {
   }
 }
 
-export function mount(ctx) {
+export function factsSection(ctx) {
   if (currentSheet()) closeSheet({ immediate: true });
   destroyCharts();
   // Charts follow a theme change (the switch in Settings, or the system theme when set to Auto).
@@ -483,7 +483,7 @@ export function mount(ctx) {
   };
   const TITLES = { population: ["dc_pop_title", "users"], gdp: ["dc_gdp_title", "landmark"], jobs: ["dc_jobs_title", "briefcase"], tourism: ["dc_tour_title", "plane"], transport: ["dc_veh_title", "car-front"] };
   for (const [k, [titleKey, ic]] of Object.entries(TITLES)) sc.entries[k] = { titleKey, icon: ic, r: null, build: loadingBody };   // a deep link can open before the data is in
-  const order = orderCards("discover", Object.keys(CARDS), area);
+  const order = orderCards("calculations", Object.keys(CARDS), area);
   const grid = h("div", { class: "rl-dc__grid" }, order.map((k) => safeCard(CARDS[k])));
   // Packs the rows: three across on a laptop, two on a tablet, one on a 320 px phone (rules in discover.css).
   packRows(grid, () => (matchMedia("(min-width: 64rem)").matches ? 3 : matchMedia("(max-width: 20rem)").matches ? 1 : 2));
@@ -492,16 +492,14 @@ export function mount(ctx) {
   // (focus then comes back to that card when the pop-up closes).
   if (wanted) setTimeout(() => { if (ctx.alive() && S === sc) openTopic(wanted); }, 0);
 
-  return h("div", { class: "rl-view rl-view-enter" },
-    h("h1", { tabindex: "-1" }, t("tab_discover")),
-    h("p", { class: "rl-dc__intro" }, t("dc_intro")),
+  return h("div", { class: "rl-calc-facts" },
+    h("h2", { class: "rl-calc-facts__title", tabindex: "-1" }, t("calc_facts_title")),
+    h("p", { class: "rl-dc__intro" }, t("calc_facts_intro")),
     h("p", { class: "rl-stat__source", id: "dc-area-note" }, validArea(area) ? t("ar_first", { place: placeLabel(area) }) : t("ar_choose"), " ", h("a", { href: buildHash("settings") }, t("ar_change"))),
-    ctx.params.q ? h("p", { class: "rl-stat__source" }, t("dc_asked", { q: ctx.params.q })) : null,
     grid,
     h("section", { class: "rl-card rl-dc__not" },
       h("h2", { class: "rl-card__title" }, icon("info"), t("dc_not_title")),
       h("p", {}, t("dc_not_body")),
       h("a", { class: "rl-btn rl-btn--secondary rl-btn--small", href: "/explorer" }, icon("compass"), t("about_explorer")),
-      h("p", { class: "rl-stat__source" }, t("dc_explorer"))),
-    h("p", { class: "rl-stat__source rl-foot" }, t("foot_independent")));
+      h("p", { class: "rl-stat__source" }, t("dc_explorer"))));
 }

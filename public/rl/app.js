@@ -14,11 +14,12 @@ const pwa = createPwa();
 const root = document.documentElement;
 const view = document.getElementById("view");
 
-/* Route -> module. Living and Discover each have their own screen module. */
+/* Route -> module. Living, Grocery and Calculations each have their own screen module. */
 const ROUTE_VIEWS = {
   home: () => import("./views/home.js").then((m) => m.mount),
   living: () => import("./views/living.js").then(async (m) => { await m.ready; return m.mount; }),   // waits for its own stylesheet
-  discover: () => import("./views/discover.js").then((m) => m.mount),
+  grocery: () => import("./views/grocery.js").then(async (m) => { await m.ready; return m.mount; }),
+  calculations: () => import("./views/calculations.js").then(async (m) => { await m.ready; return m.mount; }),
   settings: () => import("./views/settings.js").then((m) => m.mount),
 };
 
@@ -121,7 +122,7 @@ window.addEventListener("offline", () => { syncOnline(); });
 
 applyPrefs();
 syncOnline();
-if (!/^#\/(home|living|discover|settings)(\?|\/|$)/.test(location.hash)) history.replaceState(null, "", buildHash("home"));
+if (!/^#\/(home|living|grocery|calculations|discover|settings)(\?|\/|$)/.test(location.hash)) history.replaceState(null, "", buildHash("home"));
 render({ announce: false });
 
 pwa.start();   // registers the service worker (offline shell + update prompt); the app works without it
