@@ -9,6 +9,7 @@ export function parseHash(hash) {
   const raw = String(hash || "").replace(/^#\/?/, "");
   const [path, query = ""] = raw.split("?");
   let name = path.split("/")[0].toLowerCase();
+  const legacyDiscover = name === "discover";   // the old Discover screen, whose cards are now on Living
   name = OLD_NAMES[name] || name;
   const params = {};
   if (query) {
@@ -16,6 +17,8 @@ export function parseHash(hash) {
   }
   if (name === "living" && params.calc) name = "calculations";          // the calculators moved to Calculations
   if (name === "living" && params.topic === "groceries") name = "grocery";  // grocery prices moved to Grocery
+  // "Malaysia in numbers" moved from Calculations to Living: old #/discover?topic=… and #/calculations?topic=… links land there.
+  if (name === "calculations" && !params.calc && (legacyDiscover || params.topic || params.states || params.dstate)) return { name: "living", params };
   // The petrol card lives on Home (SW v109). Old #/living?topic=fuel links land on Home.
   if (name === "living" && params.topic === "fuel") return { name: "home", params: {} };
   return { name: ROUTES.includes(name) ? name : "home", params };
