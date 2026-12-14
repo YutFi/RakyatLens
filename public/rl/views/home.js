@@ -78,7 +78,7 @@ async function fuelCard(ctx, retry) {
     plain = v.change === 0 ? t("fuel_same", { date: when })
       : t(v.change < 0 ? "fuel_down" : "fuel_up", { amount: amt, date: when });
   }
-  return h("section", { class: "rl-hero rl-rise", "aria-labelledby": "hero-title" },
+  return h("section", { class: "rl-hero rl-rise", id: "home-fuel", "aria-labelledby": "hero-title" },
     h("div", { class: "rl-card__head" },
       h("h2", { class: "rl-card__title", id: "hero-title" }, icon("fuel"), t("fuel_title")),
       chip(r.status)),
@@ -88,7 +88,7 @@ async function fuelCard(ctx, retry) {
     sourceLine(r, { period: t("fuel_effective", { date: fmtDate(v.date, lang) }), coverage: t("cov_national") }),
     sparkBlock(v, lang),
     explain([t("fuel_explain_1"), t("fuel_explain_2"), t("gl_fuel_tank_note", { litres: TANK_LITRES })], r),
-    shareBar(() => ({ title: t("aq_share_title"), text: fuelInsightText(r), url: absoluteLink(buildHash("living", { topic: "fuel" })) }), { labelKey: "aq_share_figure" }));
+    shareBar(() => ({ title: t("aq_share_title"), text: fuelInsightText(r), url: absoluteLink(buildHash("home")) }), { labelKey: "aq_share_figure" }));
 }
 
 /* ---- Your area: only what the data supports for the saved state and district ---- */

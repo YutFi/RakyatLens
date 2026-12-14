@@ -36,14 +36,17 @@ const closeCard = async (page) => { await page.keyboard.press("Escape"); await p
 try {
   // ---- English, light, with a state and district chosen
   {
-    const { ctx, page, errors } = await open(8141, "#/living", { lang: "en", theme: "light", area: { state: "selangor", district: "Petaling" } });
+    // petrol is on Home now; Living is checked after it
+    const { ctx, page, errors } = await open(8141, "#/home", { lang: "en", theme: "light", area: { state: "selangor", district: "Petaling" } });
+    await page.waitForSelector("#home-fuel .rl-figs");
+    const fuel = await text(page, "#home-fuel");
+    check("petrol card shows both prices, dated and sourced", /3\.77/.test(fuel) && /1\.99/.test(fuel) && /Effective \d/.test(fuel) && /Source: data\.gov\.my/.test(fuel), fuel);
+    check("petrol card has one explanation, closed until opened", await page.locator("#home-fuel details:has-text('What does this mean')").count() === 1);
+    await page.click("#home-fuel details:has-text('What does this mean') summary");
+    const ex = await text(page, "#home-fuel details:has-text('What does this mean')");
+    check("explain says RakyatLens does not check who qualifies for BUDI95", /does not check/.test(ex) && !/you qualify for|you are eligible|you are entitled/i.test(ex), ex);
+    await page.evaluate(() => { location.hash = "#/living"; });
     await loaded(page);
-    const fuel = await text(page, "#lv-fuel");
-    check("petrol card shows both prices, dated, sourced, and does not claim eligibility", /3\.77/.test(fuel) && /1\.99/.test(fuel) && /Effective \d/.test(fuel) && /Source: data\.gov\.my/.test(fuel) && /does not check/.test(fuel), fuel);
-    check("petrol card has the three-part explanation", await page.locator("#lv-fuel details:has-text('Explain this')").count() === 1);
-    await page.click("#lv-fuel details:has-text('Explain this') summary");
-    const ex = await text(page, "#lv-fuel details:has-text('Explain this')");
-    check("explain has what it means, why you might care, how it compares", /What it means/.test(ex) && /Why you might care/.test(ex) && /How it compares/.test(ex) && /Licence: CC BY 4\.0/.test(ex), ex);
     check("explain never says a person qualifies", !/you qualify for|you are eligible|you are entitled/i.test(ex) || /does not say whether you qualify/.test(ex));
 
     // fuel calculator (a hero card; the calculator opens as a pop-up)
@@ -191,7 +194,7 @@ try {
     const { ctx, page, errors } = await open(8141, "#/living", { lang: "ms", theme: "dark", area: { state: "johor" } });
     await loaded(page);
     const all = await text(page, "#view");
-    check("BM: headings and honesty text are in Bahasa Melayu, no missing-key markers", /Harga petrol/.test(all) && /Angka rasmi|Terangkan ini/.test(all) && !/\[[a-z_0-9]+\]/.test(all), all.slice(0, 400));
+    check("BM: headings and honesty text are in Bahasa Melayu, no missing-key markers", /Inflasi/.test(all) && /Angka rasmi|Terangkan ini/.test(all) && !/\[[a-z_0-9]+\]/.test(all), all.slice(0, 400));
     await openCard(page, "groceries");
     const groMs = await text(page, "#lv-groceries");
     check("BM: the grocery pop-up keeps its honesty text and has no missing-key markers", /tiada tarikh bagi setiap kedai/.test(groMs) && !/\[[a-z_0-9]+\]/.test(groMs), groMs.slice(0, 300));
@@ -203,8 +206,8 @@ try {
     check("BM: fuel calculator works", /RM 188\.50/.test(await text(page, "#lv-fuelcalc .rl-calc__result")) && (await page.locator(".rl-sheet__close").getAttribute("aria-label")) === "Tutup");
     await closeCard(page);
     await page.click('.rl-header [data-lang="en"]');
-    await page.waitForFunction(() => /Petrol prices/.test(document.getElementById("lv-fuel")?.textContent || ""));
-    check("switching language re-renders Living in place", /Petrol prices/.test(await text(page, "#lv-fuel")));
+    await page.waitForFunction(() => /Inflation/.test(document.getElementById("lv-inflation")?.textContent || ""));
+    check("switching language re-renders Living in place", /Inflation/.test(await text(page, "#lv-inflation")));
     check("no console errors in BM dark", errors.length === 0, errors.join(" | "));
     await ctx.close();
   }
@@ -212,9 +215,9 @@ try {
   // ---- Empty store: every card says so honestly, no numbers, calculators still work with typed prices
   {
     const { ctx, page, errors } = await open(8142, "#/living", { lang: "en", area: { state: "selangor", district: "Petaling" } });
-    await page.waitForFunction(() => document.querySelectorAll("#view .rl-empty").length >= 3 && /Grocery prices are not available/.test(document.getElementById("lv-hero-groceries")?.textContent || ""), null, { timeout: 10000 });
+    await page.waitForFunction(() => document.querySelectorAll("#view .rl-empty").length >= 2 && /Grocery prices are not available/.test(document.getElementById("lv-hero-groceries")?.textContent || ""), null, { timeout: 10000 });
     const all = await text(page, "#view");
-    check("empty data: the on-screen cards show the 'not available' box with a reason, and the grocery hero says so without a number", (await page.locator("#view .rl-empty").count()) >= 3 && /has not been collected yet/.test(all) && !/\d%/.test(await text(page, "#lv-hero-groceries")));
+    check("empty data: the on-screen cards show the 'not available' box with a reason, and the grocery hero says so without a number", (await page.locator("#view .rl-empty").count()) >= 2 && /has not been collected yet/.test(all) && !/\d%/.test(await text(page, "#lv-hero-groceries")));
     await openCard(page, "groceries");
     check("empty data: the grocery pop-up shows the 'not available' box with Try again", (await page.locator("dialog .rl-empty").count()) === 1 && (await page.locator("dialog .rl-empty button").count()) === 1);
     await closeCard(page);

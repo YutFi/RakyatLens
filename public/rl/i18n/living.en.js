@@ -3,21 +3,19 @@
 export default {
   // screen
   lv_intro: "What things cost, and whether your money keeps up.", lv_jump: "Jump to a section", lv_asked: "You asked: “{q}”.",
-  lv_j_fuel: "Petrol", lv_j_fuelcalc: "Petrol cost", lv_j_inflation: "Inflation", lv_j_income: "Income", lv_j_pay: "Pay vs prices", lv_j_groceries: "Groceries",
+  lv_j_fuelcalc: "Petrol cost", lv_j_inflation: "Inflation", lv_j_income: "Income", lv_j_pay: "Pay vs prices", lv_j_groceries: "Groceries",
   lv_limits: "Not shown on purpose: the cheapest shop today, a ranking of states by cost of living, and whether you qualify for BUDI95. The data does not support them.",
   // labels shared by the cards
   lv_kind_official: "Official figure", lv_kind_user: "You entered", lv_explain: "Explain this",
   lv_what: "What it means", lv_why: "Why you might care", lv_compare: "How it compares",
-  lv_same: "no change", lv_enter_numbers: "Enter a number above zero in each box to see the result.",
+  lv_enter_numbers: "Enter a number above zero in each box to see the result.",
   lv_share: "Share result", lv_share_title: "RakyatLens estimate", lv_share_manual: "Result and link, to copy",
   lv_share_copied: "Result and link copied.", lv_share_shared: "Shared.", lv_share_failed: "Sharing and copying are not available here. The text is below: select it and copy.",
   lv_cov_state: "{state} (state)", lv_cov_district: "{district} (district)", lv_cov_households: "Malaysia (national), all households",
   lv_period_survey: "Survey year {year}", lv_period_wave: "Latest survey wave (the year is not recorded in our copy)", lv_period_range: "{since} to {latest}",
   // petrol prices
-  lv_fuel_title: "Petrol prices",
-  lv_fuel_note: "Both prices are published. Which one applies to you depends on the government's rules. RakyatLens does not check.",
-  lv_fuel_history: "Recent weeks (market price)", lv_fuel_history_note: "RON95 market price by week. The BUDI95 price is only in the data for the latest weeks, so it has no history here.",
-  lv_fuel_why: "Petrol is a cost most households pay every week, so a small change adds up over a month. The weekly price is a national figure; a station may charge a little differently.",
+  
+  
   lv_fuel_cmp_week_down: "This week's market price is {amount} lower than the week of {date}.",
   lv_fuel_cmp_week_up: "This week's market price is {amount} higher than the week of {date}.",
   lv_fuel_cmp_week_same: "This week's market price is unchanged from the week of {date}.",

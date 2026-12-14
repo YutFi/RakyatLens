@@ -68,7 +68,7 @@ const stateName = (id) => stateById(id).name;
 /* ---------------------------------------------------------------- fuel */
 
 function fuelActions(litres) {
-  return [link("fuel", "aq_open_fuel", "living", { topic: "fuel" }), link("calculator", "aq_open_calc", "living", { calc: "fuel", ...(litres ? { m: "fill", src: "market", l: litres } : {}) })];
+  return [link("fuel", "aq_open_fuel", "home"), link("calculator", "aq_open_calc", "living", { calc: "fuel", ...(litres ? { m: "fill", src: "market", l: litres } : {}) })];
 }
 
 async function fuel(p, c) {
@@ -86,7 +86,7 @@ async function fuel(p, c) {
   if (p.states.length || p.cmp) notes.push(t("aq_fuel_national"));
   return answer("fuel", "data", {
     status: statusOf([r]), headline, lines, notes, sources: [{ r, period, coverage: t("cov_national") }], actions: fuelActions(),
-    share: { text: shareText(headline + (v.budi95 != null ? " " + t("aq_fuel_budi_short", { price: rm(v.budi95) }) : ""), shortSrc(r, period)), hash: buildHash("living", { topic: "fuel" }) },
+    share: { text: shareText(headline + (v.budi95 != null ? " " + t("aq_fuel_budi_short", { price: rm(v.budi95) }) : ""), shortSrc(r, period)), hash: buildHash("home") },
   });
 }
 
@@ -395,7 +395,7 @@ async function today(p, c) {
   const notes = missing.length ? [t("aq_today_missing", { items: missing.join(", ") })] : [];
   const headline = t("aq_today_head", { date: fmtWeekdayDate(todayMY(c.now()), lang()) });
   return answer("today", "summary", { status: statusOf(rs), headline, lines, notes,
-    actions: [link("fuel", "aq_open_fuel", "living", { topic: "fuel" }), link("briefcase", "aq_open_jobs", "discover", { topic: "jobs" })],
+    actions: [link("fuel", "aq_open_fuel", "home"), link("briefcase", "aq_open_jobs", "discover", { topic: "jobs" })],
     share: { text: shareText(headline + " " + lines.slice(0, 3).map((x) => x.text).join(" ")), hash: askHash(p, area ? area.state : null) } });
 }
 

@@ -11,6 +11,8 @@ export function parseHash(hash) {
   if (query) {
     for (const [k, v] of new URLSearchParams(query)) params[k] = v.slice(0, 200);
   }
+  // The petrol card lives on Home (SW v109). Old #/living?topic=fuel links land on Home.
+  if (name === "living" && params.topic === "fuel") return { name: "home", params: {} };
   return { name: ROUTES.includes(name) ? name : "home", params };
 }
 
