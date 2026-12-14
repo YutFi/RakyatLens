@@ -69,9 +69,9 @@ try {
 
   // ---- the hidden manual-copy box really is hidden (it was a bare textarea with display:block)
   {
-    const { ctx, page } = await open(8151, "", { lang: "en" });
-    await page.waitForSelector(".rl-hero .rl-share");
-    check("Home petrol card: the manual-copy box is not shown until needed", !(await page.locator(".rl-hero .rl-share__text").isVisible()));
+    const { ctx, page } = await open(8151, "#/home", { lang: "en" });
+    await page.waitForSelector("#lv-fuel .rl-share");
+    check("Petrol card (Living): the manual-copy box is not shown until needed", !(await page.locator("#lv-fuel .rl-share__text").isVisible()));
     await ctx.close();
   }
 
@@ -108,12 +108,13 @@ try {
 
   // ---- key insights: the petrol and inflation cards share a link that opens that card
   {
-    const { ctx, page } = await open(8151, "#/living", { lang: "en" });
+    const { ctx, page } = await open(8151, "#/home", { lang: "en" });
     await page.waitForSelector("#lv-fuel .rl-share button");
     await page.evaluate(() => { window.__shared = null; navigator.share = async (d) => { window.__shared = d; }; });
     await page.click("#lv-fuel .rl-share button");
     const f = await page.evaluate(() => window.__shared);
-    check("Living petrol card shares both prices with source and date, and a link to the card", f && /RON95 market price is RM 3\.77/.test(f.text) && /BUDI95 is RM 1\.99/.test(f.text) && /Source: data\.gov\.my/.test(f.text) && /#\/living\?topic=fuel$/.test(f.url), JSON.stringify(f));
+    check("Home petrol card shares both prices with source and date, and a link to the card", f && /RON95 market price is RM 3\.77/.test(f.text) && /BUDI95 is RM 1\.99/.test(f.text) && /Source: data\.gov\.my/.test(f.text) && /#\/home$/.test(f.url), JSON.stringify(f));
+    await page.goto("http://localhost:8151/#/living");
     await page.waitForSelector("#lv-inflation .rl-share button");
     await page.click("#lv-inflation .rl-share button");
     const i = await page.evaluate(() => window.__shared);
@@ -122,11 +123,11 @@ try {
     await c2.page.waitForFunction(() => window.scrollY > 200, null, { timeout: 8000 });
     check("the shared inflation link scrolls to the inflation card", true);
     await c2.ctx.close(); await ctx.close();
-    const h = await open(8151, "", { lang: "en" });
-    await h.page.waitForSelector(".rl-hero .rl-share button");
+    const h = await open(8151, "#/home", { lang: "en" });
+    await h.page.waitForSelector("#lv-fuel .rl-share button");
     await h.page.evaluate(() => { window.__shared = null; navigator.share = async (d) => { window.__shared = d; }; });
-    await h.page.click(".rl-hero .rl-share button");
-    check("Home petrol card shares too", /#\/living\?topic=fuel$/.test((await h.page.evaluate(() => window.__shared)).url));
+    await h.page.click("#lv-fuel .rl-share button");
+    check("Petrol card (Home) shares too", /#\/home$/.test((await h.page.evaluate(() => window.__shared)).url));
     await h.ctx.close();
   }
 
@@ -186,14 +187,14 @@ try {
   // ---- My Area: card order and district support
   {
     const none = await open(8151, "#/living", { lang: "en" });
-    await none.page.waitForSelector("#lv-hero-groceries");
-    check("Living with no area: usual order", (await order(none.page, ".rl-stack > .rl-slot > section")).join() === "lv-fuel,lv-hero-fuelcalc,lv-inflation,lv-income,lv-hero-pay,lv-hero-groceries", (await order(none.page, ".rl-stack > .rl-slot > section")).join());
+    await none.page.waitForSelector("#lv-inflation");
+    check("Living with no area: usual order", (await order(none.page, ".rl-stack > .rl-slot > section")).join() === "lv-inflation,lv-income,lv-jobs", (await order(none.page, ".rl-stack > .rl-slot > section")).join());
     check("Living with no area invites choosing a state", /Choose your state in Settings/.test(await text(none.page, "#lv-area-note")));
     await none.ctx.close();
     const mine = await open(8151, "#/living", { lang: "en", area: { state: "selangor", district: "Petaling" } });
-    await mine.page.waitForSelector("#lv-hero-groceries");
-    check("Living with an area: cards that use it come right after petrol", (await order(mine.page, ".rl-stack > .rl-slot > section")).join() === "lv-fuel,lv-inflation,lv-income,lv-hero-groceries,lv-hero-fuelcalc,lv-hero-pay", (await order(mine.page, ".rl-stack > .rl-slot > section")).join());
-    check("Living jump links follow the same order", (await mine.page.$$eval(".rl-jump button", (b) => b.length)) === 6);
+    await mine.page.waitForSelector("#lv-inflation");
+    check("Living with an area: your area, then the cards that use it, come right after petrol", (await order(mine.page, ".rl-stack > .rl-slot > section")).join() === "area-card,lv-inflation,lv-income,lv-jobs", (await order(mine.page, ".rl-stack > .rl-slot > section")).join());
+    check("Living jump links follow the same order", (await mine.page.$$eval(".rl-jump button", (b) => b.length)) === 4);
     check("Living says which place put those cards first", /Selangor, Petaling/.test(await text(mine.page, "#lv-area-note")));
     check("Living income shows the district figure only where the data has it", /Petaling, Selangor, the median household income/.test(await text(mine.page, "#lv-income")) || /not available right now/.test(await text(mine.page, "#lv-income")));
     await mine.ctx.close();
@@ -206,25 +207,23 @@ try {
     check("Discover with an area: compare states and districts come right after population", (await order(dmine.page, ".rl-dc__grid > .rl-slot")).join() === "dc-population,dc-states,dc-districts,dc-gdp,dc-jobs,dc-tourism,dc-transport", (await order(dmine.page, ".rl-dc__grid > .rl-slot")).join());
     await dmine.ctx.close();
     const hnone = await open(8151, "", { lang: "en" });
-    await hnone.page.waitForSelector(".rl-hero");
-    await hnone.page.waitForSelector(".rl-brieflist");
-    const ids = await hnone.page.$$eval(".rl-stack > *", (els) => els.map((e) => e.id || e.className.split(" ")[0]));
-    check("Home with no area: the weather invitation moves below the economy and no area card is shown", ids.indexOf("wx-anchor") > ids.length - 3 && (await hnone.page.locator("#area-card").count()) === 0, ids.join());
+    await hnone.page.waitForSelector("#wx-anchor");
+    check("Home with no area: no area card on Home (the area card is on Living, for a saved state)", (await hnone.page.locator("#area-card").count()) === 0);
     await hnone.ctx.close();
-    const hmine = await open(8151, "", { lang: "en", area: { state: "selangor", district: "Petaling" } });
+    const hmine = await open(8151, "#/living", { lang: "en", area: { state: "selangor", district: "Petaling" } });
     // the order of the middle cards follows today's data; the live weather is replaced by a dry day so the order is fixed
     await hmine.page.route("**/api.open-meteo.com/**", (r) => r.fulfill({ contentType: "application/json", body: JSON.stringify({ current: { time: "2026-12-09T10:45", temperature_2m: 31, weather_code: 3 }, daily: { time: ["2026-12-09"], weather_code: [3], temperature_2m_max: [33], temperature_2m_min: [24], precipitation_probability_max: [10] } }) }));
     await hmine.page.reload(); await hmine.page.waitForSelector("#area-card");
-    const ac = await text(hmine.page, "#area-card");
+    const ac = await hmine.page.locator("#area-card").textContent();
     check("Home area card: state prices as a rate, state people, district people, and no cost-of-living claim", /In Selangor, prices are/.test(ac) && /people live in Selangor/.test(ac) && /Petaling: about [\d.]+ million people/.test(ac) && /no cost-of-living figure for a state or district/.test(ac), ac);
-    const homeOrder = (await hmine.page.$$eval(".rl-stack > *", (els) => els.map((e) => (e.querySelector("#area-card") ? "area" : e.querySelector(".rl-hero") ? "fuel" : e.querySelector("#gro-card") ? "groceries" : e.id || "other")))).filter((x) => x !== "headsup");
-    check("Home with a saved area: petrol first, the area card above the (dry) weather card, tools last", homeOrder[0] === "fuel" && homeOrder.indexOf("area") > 0 && homeOrder.indexOf("area") < homeOrder.indexOf("wx-anchor") && homeOrder[homeOrder.length - 1] === "other", homeOrder.join());
+    const homeOrder = (await hmine.page.$$eval(".rl-stack > *", (els) => els.map((e) => (e.querySelector("#area-card") ? "area" : e.querySelector("#lv-fuel") ? "fuel" : e.querySelector("#lv-inflation") ? "inflation" : e.id || "other"))));
+    check("Living with a saved area: the area card first, then state inflation", homeOrder[0] === "area" && homeOrder[1] === "inflation", homeOrder.join());
     await hmine.ctx.close();
-    const odd = await open(8151, "", { lang: "en", area: { state: "selangor", district: "Nowhere" } });
+    const odd = await open(8151, "#/living", { lang: "en", area: { state: "selangor", district: "Nowhere" } });
     await odd.page.waitForSelector("#area-card");
     check("a saved district that is not in the data is not given figures", /not in the district figures we have/.test(await text(odd.page, "#area-card")) && !/Nowhere: about/.test(await text(odd.page, "#area-card")));
     await odd.ctx.close();
-    const terr = await open(8151, "", { lang: "en", area: { state: "wp-labuan", district: "Anywhere" } });
+    const terr = await open(8151, "#/living", { lang: "en", area: { state: "wp-labuan", district: "Anywhere" } });
     await terr.page.waitForSelector("#area-card");
     check("a federal territory has no district numbers, and the card says so", /one area in the official figures/.test(await text(terr.page, "#area-card")));
     await terr.ctx.close();

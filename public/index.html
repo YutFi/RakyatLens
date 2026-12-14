@@ -54,6 +54,7 @@
 <link rel="modulepreload" href="/rl/i18n/glance.ms.js">
 <link rel="modulepreload" href="/rl/views/home-glance.js">
 <link rel="modulepreload" href="/rl/grocery-icons.js">
+<link rel="modulepreload" href="/rl/grocery-photos.js">
 <link rel="modulepreload" href="/rl/i18n.js">
 <link rel="modulepreload" href="/rl/i18n/en.js">
 <link rel="modulepreload" href="/rl/i18n/ms.js">
@@ -61,8 +62,15 @@
 <link rel="modulepreload" href="/rl/i18n/living.ms.js">
 <link rel="modulepreload" href="/rl/i18n/discover.en.js">
 <link rel="modulepreload" href="/rl/i18n/discover.ms.js">
+<link rel="modulepreload" href="/rl/i18n/pages.en.js">
+<link rel="modulepreload" href="/rl/i18n/pages.ms.js">
 <link rel="modulepreload" href="/rl/i18n/ask.en.js">
 <link rel="modulepreload" href="/rl/i18n/ask.ms.js">
+<link rel="modulepreload" href="/rl/i18n/locate.en.js">
+<link rel="modulepreload" href="/rl/i18n/locate.ms.js">
+<link rel="modulepreload" href="/rl/locate.js">
+<link rel="modulepreload" href="/rl/locate-prompt.js">
+<link rel="modulepreload" href="/rl/sheet.js">
 <link rel="modulepreload" href="/rl/router.js">
 <link rel="modulepreload" href="/rl/pwa.js">
 <link rel="modulepreload" href="/rl/views/home.js">
@@ -78,11 +86,8 @@
 <link rel="modulepreload" href="/rl/share-ui.js">
 <link rel="modulepreload" href="/rl/share.js">
 <link rel="modulepreload" href="/rl/area-priority.js">
-<link rel="modulepreload" href="/rl/i18n/locate.en.js">
-<link rel="modulepreload" href="/rl/i18n/locate.ms.js">
-<link rel="modulepreload" href="/rl/locate.js">
-<link rel="modulepreload" href="/rl/locate-prompt.js">
-<link rel="modulepreload" href="/rl/sheet.js">
+<link rel="modulepreload" href="/rl/nav.js">
+<link rel="modulepreload" href="/rl/views/kit.js">
 <script type="module" src="/rl/app.js"></script>
 </head>
 <body class="rl-app">
@@ -93,10 +98,12 @@
     <img class="rl-logo rl-logo--light" src="/brand/logo-horizontal.svg" alt="RakyatLens" width="160" height="32">
     <img class="rl-logo rl-logo--dark" src="/brand/logo-horizontal-dark.svg" alt="" width="160" height="32">
   </a>
+  <div class="rl-header__end">
   <!-- Language switch: shows both languages and marks the current one; the label is bilingual on purpose. -->
   <div class="rl-header__lang rl-seg" role="group" aria-label="Language / Bahasa">
     <button class="rl-seg__btn" type="button" lang="en" data-lang="en" aria-pressed="true">EN</button>
     <button class="rl-seg__btn" type="button" lang="ms" data-lang="ms" aria-pressed="false">BM</button>
+  </div>
   </div>
 </header>
 
@@ -121,10 +128,13 @@
   </noscript>
 </main>
 
-<nav class="rl-tabbar rl-glass" data-i18n-label="nav_label" aria-label="Main">
+<!-- Laptop only: a floating Menu button that opens the tab bar's links as a panel (nav.js). Hidden on phones. -->
+<button class="rl-glass rl-menu-toggle" type="button" id="rl-menu-btn" aria-controls="rl-tabbar" aria-expanded="false"><svg class="rl-icon" aria-hidden="true"><use href="/rl/icons.svg#chevron-down"/></svg><span data-i18n="menu">Menu</span></button>
+<nav class="rl-tabbar rl-glass" id="rl-tabbar" data-i18n-label="nav_label" aria-label="Main">
   <a class="rl-tabbar__item" href="#/home" data-route="home"><svg class="rl-icon rl-icon--lg" aria-hidden="true"><use href="/rl/icons.svg#house"/></svg><span data-i18n="tab_home">Home</span></a>
-  <a class="rl-tabbar__item" href="#/living" data-route="living"><svg class="rl-icon rl-icon--lg" aria-hidden="true"><use href="/rl/icons.svg#shopping-basket"/></svg><span data-i18n="tab_living">Living</span></a>
-  <a class="rl-tabbar__item" href="#/discover" data-route="discover"><svg class="rl-icon rl-icon--lg" aria-hidden="true"><use href="/rl/icons.svg#compass"/></svg><span data-i18n="tab_discover">Discover</span></a>
+  <a class="rl-tabbar__item" href="#/living" data-route="living"><svg class="rl-icon rl-icon--lg" aria-hidden="true"><use href="/rl/icons.svg#trending-up"/></svg><span data-i18n="tab_living">Living</span></a>
+  <a class="rl-tabbar__item" href="#/grocery" data-route="grocery"><svg class="rl-icon rl-icon--lg" aria-hidden="true"><use href="/rl/icons.svg#shopping-basket"/></svg><span data-i18n="tab_grocery">Grocery</span></a>
+  <a class="rl-tabbar__item" href="#/calculations" data-route="calculations"><svg class="rl-icon rl-icon--lg" aria-hidden="true"><use href="/rl/icons.svg#calculator"/></svg><span data-i18n="tab_calculations">Calculations</span></a>
   <a class="rl-tabbar__item" href="#/settings" data-route="settings"><svg class="rl-icon rl-icon--lg" aria-hidden="true"><use href="/rl/icons.svg#settings"/></svg><span data-i18n="tab_settings">Settings</span></a>
 </nav>
 </body>

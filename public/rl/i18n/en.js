@@ -2,7 +2,7 @@
 export default {
   // shell
   skip: "Skip to content", nav_label: "Main", offline: "You are offline. Showing saved data where we have it.",
-  tab_home: "Home", tab_living: "Living", tab_discover: "Discover", tab_settings: "Settings",
+  tab_home: "Home", tab_living: "Living", tab_discover: "Discover", tab_settings: "Settings", menu: "Menu",
   title_home: "Home", title_living: "Living", title_discover: "Discover", title_settings: "Settings",
   tagline: "Malaysia, Made Useful.", loading: "Loading...",
   // common
@@ -33,6 +33,16 @@ export default {
   fuel_same: "RON95 is unchanged from the week of {date}.",
   fuel_explain_1: "Two prices are shown because the data has both. The market price is the standard RON95 pump price. The BUDI95 price is a separate, lower price that applies only if you qualify under the government's rules. RakyatLens does not check whether you do.",
   fuel_explain_2: "Prices are in ringgit per litre and published weekly. They are national figures, not what one station charges.",
+  fuel_short_down: "Down RM {amount} from last week.", fuel_short_up: "Up RM {amount} from last week.", fuel_short_same: "Same as last week.",
+  fuel_mean_1: "RON95 is the standard pump price. BUDI95 is lower, and only for people who qualify.",
+  fuel_mean_2: "Prices are national, set weekly, in RM per litre.",
+  fuel_past_title: "The two weeks before this one", fuel_past_week: "Week of {date}", fuel_past_year: "A year ago, week of {date}",
+  fuel_cmp_higher: "RM {amount} higher than this week ({pct}%)", fuel_cmp_lower: "RM {amount} lower than this week ({pct}%)",
+  fuel_cmp_same: "Same as this week.",
+  fuel_hist_title: "Historical price", fuel_hist_note: "The weekly market RON95 price for the last year.",
+  fuel_hist_caption: "RM per litre, weekly, national.", fuel_hist_label: "Line chart of the weekly RON95 market price in RM per litre over the last year.",
+  fuel_hist_up: "up RM {amount} ({pct}%) from the week before", fuel_hist_down: "down RM {amount} ({pct}%) from the week before",
+  fuel_hist_same: "same as the week before", fuel_hist_range: "Highest RM {high}, lowest RM {low} in the year.",
   fuel_unavailable: "Fuel prices are not available right now",
   wx_title: "Weather", wx_choose: "Choose your state to see the weather near its capital.",
   wx_period: "Now and today", wx_coverage: "Near {capital}, {state}",
@@ -47,6 +57,7 @@ export default {
   cpi_up: "Prices are {pct}% higher than a year ago.", cpi_down: "Prices are {pct}% lower than a year ago.",
   cpi_flat: "Prices are about the same as a year ago.",
   jobs_rate: "The unemployment rate is {rate}%.",
+  hol_title: "Public holidays", hol_unavailable: "Public holidays are not available right now",
   holiday_next: "Next public holiday: {name}, {date} ({when}).",
   when_today: "today", when_tomorrow: "tomorrow", when_days: "in {n} days",
   hol_scope_state: "Public holidays for {state}", hol_scope_national: "National public holidays",

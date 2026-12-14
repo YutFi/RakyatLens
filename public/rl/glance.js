@@ -76,6 +76,69 @@ export function deriveWarnings(rows, stateId, nowMs) {
   return { items, scope: st ? "state" : "national" };
 }
 
+/* ---------- Locations named in a warning's own text ----------
+ * "over the states of Kelantan (Pasir Puteh, Bachok) • Sarawak: Kapit (Song), Sibu (Kanowit)" ->
+ * [{ state: "Kelantan", places: ["Pasir Puteh", "Bachok"] }, { state: "Sarawak", places: ["Kapit (Song)", "Sibu (Kanowit)"] }].
+ * Returns [] when the text names no places; the full text is still shown then. Bahasa Melayu text says "negeri". */
+
+/* Split on commas and on "and" / "dan" outside brackets, so "Kapit (Song), Sibu (Kanowit)" keeps each place whole. */
+function splitPlaces(s) {
+  const out = [];
+  let depth = 0, cur = "";
+  for (let i = 0; i < s.length; i++) {
+    const c = s[i];
+    if (depth === 0 && c === ",") { out.push(cur); cur = ""; continue; }
+    if (depth === 0) {
+      const sep = /^ (?:and|dan) /i.exec(s.slice(i, i + 6));
+      if (sep) { out.push(cur); cur = ""; i += sep[0].length - 1; continue; }
+    }
+    if (c === "(") depth++;
+    else if (c === ")") depth = Math.max(0, depth - 1);
+    cur += c;
+  }
+  out.push(cur);
+  return out.map((x) => x.trim()).filter(Boolean);
+}
+
+/* Where the location list sits in a warning's text: from after "states of" (or "negeri") to the time ("until") or ";". */
+function locationSpan(src) {
+  const m = /\b(?:states?\s+of|negeri(?:-negeri)?)\s+/i.exec(src);
+  if (!m) return null;
+  const from = m.index + m[0].length;
+  const rest = src.slice(from);
+  const cut = rest.search(/;|\s(?:until|sehingga)\s/i);
+  const part = (cut >= 0 ? rest.slice(0, cut) : rest).replace(/\.\s*$/, "");
+  return { start: m.index, end: from + part.length, list: part.trim() };
+}
+
+export function parseLocations(text) {
+  const span = locationSpan(String(text || ""));
+  if (!span) return [];
+  const groups = [];
+  for (const seg of span.list.split(/\s*[•·]\s*/)) {
+    const colon = seg.indexOf(":"), paren = seg.indexOf("(");
+    let state, tail;
+    if (colon >= 0 && (paren < 0 || colon < paren)) { state = seg.slice(0, colon); tail = seg.slice(colon + 1); }
+    else if (paren > 0) { state = seg.slice(0, paren); tail = seg.slice(paren); }
+    else { state = seg; tail = ""; }
+    state = state.trim();
+    let body = tail.trim();
+    if (body.startsWith("(") && body.endsWith(")")) body = body.slice(1, -1);
+    const places = splitPlaces(body);
+    if (state && state.length <= 40 && !/\d/.test(state) && places.length) groups.push({ state, places });
+  }
+  return groups;
+}
+
+/* The same warning text with the location list taken out, so the list is not repeated below it:
+ * "... expected over the states of Kelantan (...) until 12:00 PM" -> "... expected over the areas listed above until 12:00 PM". */
+export function withoutLocations(text, area) {
+  const src = String(text || "");
+  const span = locationSpan(src);
+  if (!span) return src;
+  return src.slice(0, span.start) + area + src.slice(span.end);
+}
+
 /* ---------- River gauges (JPS, via /api/flood) ---------- */
 
 const LEVEL_ORDER = { Danger: 0, Warning: 1, Alert: 2 };
@@ -172,7 +235,7 @@ export function groceryMovers(g, { minPct = 5, top = 3 } = {}) {
     const pct = round1((pz / pa - 1) * 100);
     if (Math.abs(pct) < minPct) continue;
     const name = itemName(it), prev = byName.get(name);
-    if (!prev || Math.abs(pct) > Math.abs(prev.pct)) byName.set(name, { name, pct, from: round2(pa), to: round2(pz), group: it.k || "" });
+    if (!prev || Math.abs(pct) > Math.abs(prev.pct)) byName.set(name, { name, pct, from: round2(pa), to: round2(pz), group: it.k || "", item: it.n });
   }
   const all = [...byName.values()];
   return {

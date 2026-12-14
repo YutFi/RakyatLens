@@ -33,15 +33,10 @@ try {
   // ---- Home, English, light, state chosen
   {
     const { ctx, page, errors } = await open(8131, "", { lang: "en", theme: "light", area: { state: "selangor" } });
-    await page.waitForSelector(".rl-hero");
-    const hero = await text(page, ".rl-hero");
-    check("hero shows market RON95 and BUDI95 side by side", /RON95 market price/.test(hero) && /BUDI95 price/.test(hero) && /3\.77/.test(hero) && /1\.99/.test(hero), hero);
-    check("hero is dated and sourced", /Effective \d/.test(hero) && /Source: data\.gov\.my/.test(hero) && /Updated/.test(hero) && /Malaysia/.test(hero), hero);
-    check("hero says it does not check eligibility", /does not check whether you do/.test(await page.locator(".rl-hero .rl-more__body").innerText().catch(() => "") || await page.locator(".rl-hero").evaluate((e) => e.textContent)));
-    await page.waitForSelector(".rl-brief", { timeout: 8000 });
-    const brief = await page.locator(".rl-stack > .rl-slot .rl-brieflist").innerText();
-    check("economy lines show source, period, coverage, updated", /OpenDOSM/.test(brief) && /Malaysia \(national\)/.test(brief) && /Updated/.test(brief) && /higher than a year ago|lower than a year ago|about the same/.test(brief), brief);
-    check("holiday line shows when the data has one", /Sample Holiday/.test(brief));
+    await page.waitForSelector("#wx-anchor", { timeout: 15000 });
+    await page.waitForFunction(() => /Sample Holiday/.test(document.querySelector("#view")?.textContent || ""), null, { timeout: 8000 }).catch(() => {});
+    check("Home shows the next public holiday card when the data has one", /Sample Holiday/.test(await text(page, "#view")));
+    check("Home has no petrol hero (petrol and prices are on Living)", (await page.locator(".rl-hero").count()) === 0);
     await page.waitForSelector(".rl-wx", { timeout: 15000 }).catch(() => {});
     const wx = await page.locator("#wx-anchor").innerText();
     check("weather card names the capital or says it is unavailable", /Near Shah Alam, Selangor/.test(wx) || /could not be checked right now/.test(wx), wx);
@@ -66,8 +61,8 @@ try {
 
     // language
     await page.click('.rl-header [data-lang="ms"]');
-    await page.waitForFunction(() => document.documentElement.lang === "ms" && /Harga pasaran RON95/.test(document.querySelector(".rl-hero")?.textContent || ""));
-    check("BM switch updates the page without reload", /Selamat/.test(await text(page, "h1")) && /Harga pasaran RON95/.test(await text(page, ".rl-hero")) && (await text(page, '.rl-tabbar__item[data-route="home"]')) === "Utama");
+    await page.waitForFunction(() => document.documentElement.lang === "ms" && /Selamat/.test(document.querySelector("#view h1")?.textContent || ""));
+    check("BM switch updates the page without reload", /Selamat/.test(await text(page, "h1")) && (await text(page, '.rl-tabbar__item[data-route="home"]')) === "Utama");
     check("BM choice is saved", (await page.evaluate(() => localStorage.getItem("rl.lang"))) === "ms");
     await ctx.close();
   }
@@ -111,22 +106,42 @@ try {
 
   // ---- Data down: honest empty states, no numbers
   {
-    const { ctx, page } = await open(8132, "", { lang: "en", theme: "light", area: { state: "perak" } });
+    const { ctx, page } = await open(8132, "#/home", { lang: "en", theme: "light", area: { state: "perak" } });
     await page.waitForSelector(".rl-empty");
     await page.waitForFunction(() => document.querySelectorAll(".rl-card--loading").length === 0, null, { timeout: 15000 });
     const body = await text(page, "#view");
     check("fuel says unavailable and shows no price", /Fuel prices are not available right now/.test(body) && !/3\.\d\d/.test(await page.locator("#view .rl-slot").first().innerText()));
-    check("economy says unavailable, never a placeholder number", /Inflation and unemployment figures are not available/.test(body));
+    await page.goto("http://localhost:8132/#/living");
+    await page.waitForSelector(".rl-empty");
+    await page.waitForFunction(() => document.querySelectorAll(".rl-card--loading").length === 0, null, { timeout: 15000 });
+    const body2 = await text(page, "#view");
+    check("economy says unavailable, never a placeholder number", /Inflation is not available right now/.test(body2));
     check("a retry button is offered", (await page.locator("button", { hasText: "Try again" }).count()) >= 1);
+    await ctx.close();
+  }
+
+  // ---- Living: petrol, prices and the other economy figures
+  {
+    const { ctx, page, errors } = await open(8131, "#/home", { lang: "en", theme: "light", area: { state: "selangor" } });
+    await page.waitForSelector("#lv-fuel", { timeout: 15000 });
+    const hero = await page.locator("#lv-fuel").textContent();
+    check("petrol card (Living) shows market RON95 and BUDI95 side by side", /RON95 market price/.test(hero) && /BUDI95 price/.test(hero) && /3\.77/.test(hero) && /1\.99/.test(hero), hero);
+    check("petrol card is dated and sourced", /Effective \d/.test(hero) && /Source: data\.gov\.my/.test(hero) && /Updated/.test(hero) && /Malaysia/.test(hero), hero);
+    check("petrol card says it does not check eligibility", /does not check whether you do/.test(hero));
+    await page.goto("http://localhost:8131/#/living");
+    await page.waitForSelector("#lv-inflation", { timeout: 8000 });
+    const econ = await page.locator("#lv-inflation").textContent();
+    check("economy lines show source, period, coverage, updated", /OpenDOSM/.test(econ) && /Malaysia \(national\)/.test(econ) && /Updated/.test(econ) && /higher than a year ago|lower than a year ago|about the same/.test(econ), econ);
+    check("no console errors on Living", errors.length === 0, errors.join(" | "));
     await ctx.close();
   }
 
   // ---- Offline banner, reduced motion, narrow phone
   {
     const { ctx, page } = await open(8131, "", { lang: "en" }, { reducedMotion: "reduce", viewport: { width: 320, height: 640 } });
-    await page.waitForSelector(".rl-hero");
+    await page.waitForSelector("#wx-anchor");
     check("no horizontal scroll at 320px", await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
-    const dur = await page.locator(".rl-hero").evaluate((e) => parseFloat(getComputedStyle(e).animationDuration));
+    const dur = await page.locator(".rl-rise").first().evaluate((e) => parseFloat(getComputedStyle(e).animationDuration));
     check("reduced motion removes the card animation time", dur < 0.001, String(dur));
     await ctx.setOffline(true);
     await page.evaluate(() => window.dispatchEvent(new Event("offline")));
@@ -141,18 +156,25 @@ try {
     await ctx.addInitScript(() => { if (!sessionStorage.getItem("seeded")) { localStorage.setItem("rl.lang", "en"); localStorage.setItem("rl.area", JSON.stringify({ state: "selangor" })); sessionStorage.setItem("seeded", "1"); } });
     const page = await ctx.newPage();
     await page.goto("http://localhost:8131/");
-    await page.waitForSelector(".rl-hero");
+    await page.waitForSelector("#wx-anchor");
     await page.evaluate(() => navigator.serviceWorker.ready);
     await page.waitForFunction(async () => (await caches.keys()).some((k) => k.endsWith("-shell")) && (await (await caches.open((await caches.keys()).find((k) => k.endsWith("-shell")))).keys()).length > 20);
     await page.reload();                                    // now controlled by the worker
-    await page.waitForSelector(".rl-hero");
+    await page.waitForSelector("#wx-anchor");
+    await page.goto("http://localhost:8131/#/home");      // online once: the petrol figures are saved for offline use
+    await page.waitForSelector("#lv-fuel .rl-figs", { timeout: 15000 });
+    await page.goto("http://localhost:8131/");
+    await page.waitForSelector("#wx-anchor");
     await ctx.setOffline(true);
     await page.reload();
     await page.waitForSelector("#view h1", { timeout: 15000 });
-    await page.waitForSelector(".rl-hero", { timeout: 15000 });
+    await page.waitForSelector("#wx-anchor", { timeout: 15000 });
     const off = await text(page, "#view");
     check("offline reload still opens the app shell", /Good|Selamat/.test(off));
-    check("offline fuel card shows the saved copy, labelled as saved and historical", /Saved copy from/.test(await text(page, ".rl-hero")) && /Historical/.test(await text(page, ".rl-hero")), await text(page, ".rl-hero"));
+    await page.goto("http://localhost:8131/#/home");
+    await page.waitForSelector("#lv-fuel", { timeout: 15000 });
+    await page.waitForFunction(() => !!document.querySelector("#lv-fuel .rl-figs"), null, { timeout: 15000 }).catch(() => {});
+    check("offline petrol card (Living) shows the saved copy, labelled as saved and historical", /Saved copy from/.test(await text(page, "#lv-fuel")) && /Historical/.test(await text(page, "#lv-fuel")), await text(page, "#lv-fuel"));
     check("offline banner is visible after a reload", await page.locator("#rl-offline").isVisible());
     await ctx.close();
   }

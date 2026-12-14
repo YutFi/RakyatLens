@@ -250,8 +250,8 @@ test("shared links open the right screen and state", async () => {
     const a = await ask(q, d);
     assert.ok(a.share, q);
     const { name, params } = parseHash(a.share.hash);
-    assert.ok(["home", "living", "discover"].includes(name), q + " " + a.share.hash);
-    if (name === "home") { assert.ok(params.ask, q); assert.equal(params.st, "selangor", "a saved state is carried so the link shows the same state"); }
+    assert.ok(["home", "living", "calculations", "grocery"].includes(name), q + " " + a.share.hash);
+    if (name === "home" && !params.topic) { assert.ok(params.ask, q); assert.equal(params.st, "selangor", "a saved state is carried so the link shows the same state"); }
     else assert.ok(params.topic || params.calc, q + " " + a.share.hash);
     assert.match(a.share.text, /Via RakyatLens\.$/);
   }
@@ -264,7 +264,7 @@ test("shared links open the right screen and state", async () => {
 });
 
 test("every text key used by the answers exists in English and Bahasa Melayu", () => {
-  const src = ["ask-answer.js", "ask-view.js", "share-ui.js", "views/home.js", "views/living.js", "views/discover.js"].map((f) => fs.readFileSync(new URL("../public/rl/" + f, import.meta.url), "utf8")).join("\n");
+  const src = ["ask-answer.js", "ask-view.js", "share-ui.js", "views/home.js", "views/living.js", "views/calculations.js", "views/calc-facts.js", "views/calc-cards.js", "views/grocery.js", "views/kit.js"].map((f) => fs.readFileSync(new URL("../public/rl/" + f, import.meta.url), "utf8")).join("\n");
   const used = new Set([...src.matchAll(/"((?:aq|ar)_[a-z_0-9]+)"/g)].map((m) => m[1]));
   assert.ok(used.size > 40, String(used.size));
   for (const k of [...used].filter((x) => !x.endsWith("_"))) for (const lang of ["en", "ms"]) assert.ok(DICTS[lang][k], lang + " is missing " + k);
@@ -273,13 +273,16 @@ test("every text key used by the answers exists in English and Bahasa Melayu", (
 /* ---------------------------------------------------------------- My Area */
 
 test("My Area: cards that use the area come first, nothing is dropped, and with no area the usual order stays", () => {
-  const living = ["fuel", "fuelcalc", "inflation", "income", "pay", "groceries"];
+  const living = ["fuel", "inflation", "income"];
   assert.deepEqual(orderCards("living", living, null), living);
   assert.deepEqual(orderCards("living", living, { state: "atlantis" }), living, "an unknown state counts as no area");
-  assert.deepEqual(orderCards("living", living, { state: "selangor" }), ["fuel", "inflation", "income", "groceries", "fuelcalc", "pay"]);
+  assert.deepEqual(orderCards("living", living, { state: "selangor" }), ["fuel", "inflation", "income"]);
+  const grocery = ["basket", "movers", "items", "places"];
+  assert.deepEqual(orderCards("grocery", grocery, null), grocery);
+  assert.deepEqual(orderCards("grocery", grocery, { state: "selangor" }), ["basket", "places", "movers", "items"]);
   const discover = ["population", "gdp", "jobs", "states", "districts", "tourism", "transport"];
-  assert.deepEqual(orderCards("discover", discover, null), discover);
-  assert.deepEqual(orderCards("discover", discover, { state: "johor", district: "Muar" }), ["population", "states", "districts", "gdp", "jobs", "tourism", "transport"]);
+  assert.deepEqual(orderCards("calculations", discover, null), discover);
+  assert.deepEqual(orderCards("calculations", discover, { state: "johor", district: "Muar" }), ["population", "states", "districts", "gdp", "jobs", "tourism", "transport"]);
   const home = ["fuel", "weather", "brief", "tools"];
   assert.deepEqual(orderCards("home", home, null), ["fuel", "brief", "tools", "weather"], "without a state the weather card is only an invitation, so it moves down");
   assert.deepEqual(orderCards("home", ["fuel", "weather", "brief", "tools", "area"], { state: "perak" }), ["fuel", "area", "weather", "brief", "tools"]);

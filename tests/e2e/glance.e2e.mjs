@@ -42,11 +42,12 @@ async function open(prefs = {}, { warnings = WARNINGS, rain = 80, flood, aqi, wa
   page.on("console", (m) => { if (m.type() === "error" && !/status of 503|ERR_FAILED|Failed to load resource/.test(m.text())) errors.push(m.text()); });
   await page.goto("http://localhost:8171/");
   await page.waitForSelector("#headsup", { timeout: 10000 });
-  await page.waitForSelector("#gro-card", { timeout: 10000 });
+  await page.waitForSelector("#wx-anchor", { timeout: 10000 });
   return { ctx, page, errors };
 }
 const text = (page, sel) => page.locator(sel).first().innerText();
-const order = (page) => page.$$eval(".rl-stack > *", (els) => els.map((e) => (e.id === "headsup" ? "headsup" : e.querySelector(".rl-hero") ? "fuel" : e.querySelector("#gro-card") ? "groceries" : e.querySelector("#area-card") ? "area" : e.id === "wx-anchor" ? "weather" : e.querySelector(".rl-brieflist") ? "brief" : "tools")));
+// Home now: Heads-up, weather, public holidays (petrol, groceries and the economy are on Living).
+const order = (page) => page.$$eval(".rl-stack > :not(hr)", (els) => els.map((e) => (e.id === "headsup" ? "headsup" : e.querySelector("#lv-fuel") ? "fuel" : e.id === "wx-anchor" ? "weather" : "holidays")));
 const shot = async (page, name) => { if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/${name}.png`, fullPage: false }); };
 
 try {
@@ -65,15 +66,23 @@ try {
     check("the full warning text opens from a disclosure", (await page.locator("#headsup details summary", { hasText: "Full warning text" }).count()) === 1);
     check("the strip says it is not a flood forecast and how the state is matched", /not a flood forecast/.test(await page.$$eval("#headsup .rl-more__body", (els) => els.map((e) => e.textContent).join(" "))));
     const o = await order(page);
-    check("order: Heads-up, petrol, then rain-likely weather before the rest, tools last", o[0] === "headsup" && o[1] === "fuel" && o[2] === "weather" && o[o.length - 1] === "tools", o.join());
+    check("order: Heads-up, then petrol, then weather, then the public holiday card", o[0] === "headsup" && o[1] === "fuel" && o[2] === "weather" && o[3] === "holidays", o.join());
     const w = await text(page, "#wx-anchor");
     check("weather: rain advice and a three-day strip with today and tomorrow", /Rain is likely today|It is raining near the capital/.test(w) && /Rain chance, next three days/.test(w) && /Today/.test(w) && /Tomorrow/.test(w) && /80%/.test(w) && /85%/.test(w), w);
-    const hero = await text(page, ".rl-hero");
-    check("petrol shows what the change means for a 50-litre fill", /filling 50 litres costs RM \d+\.\d\d (less|more) than it did that week/.test(hero), hero);
-    const g = await text(page, "#gro-card");
-    check("groceries: basket change in RM 100 terms, biggest rises, source and a link to Living", /costs [\d.]+% (more|less) than in/.test(g) && /RM 100/.test(g) && /Biggest rises/.test(g) && /PriceCatcher/.test(g) && /Source:/.test(g), g);
-    check("groceries card links to the grocery section of Living", (await page.locator('#gro-card a[href="#/living?topic=groceries"]').count()) === 1);
-    check("economy lines add what the inflation figure means in RM", /a typical basket that cost RM 100 a year ago costs about RM/.test(await text(page, ".rl-stack > .rl-slot .rl-brieflist")));
+    // The petrol and inflation cards are on Living; groceries is its own screen now.
+    await page.goto("http://localhost:8171/#/home");
+    await page.waitForFunction(() => /Source:|Sumber:/.test(document.querySelector("#lv-fuel")?.textContent || ""), null, { timeout: 15000 });
+    const hero = (await page.locator("#lv-fuel").textContent());
+    check("petrol (Living) shows what the change means for a 50-litre fill", /filling 50 litres costs RM \d+\.\d\d (less|more) than it did that week/.test(hero), hero);
+    await page.goto("http://localhost:8171/#/grocery");
+    await page.click("#gro-hero-basket .rl-lvhero__btn");
+    await page.waitForSelector("dialog #lv-gro-basket", { timeout: 15000 });
+    const g = await page.locator("dialog #lv-gro-basket").innerText();
+    check("groceries (Grocery pop-up): basket change, PriceCatcher and a source line", /PriceCatcher/.test(g) && /Source:/.test(g) && /%/.test(g), g);
+    await page.keyboard.press("Escape");
+    await page.goto("http://localhost:8171/#/living");
+    await page.waitForFunction(() => /Source:|Sumber:/.test(document.querySelector("#lv-inflation")?.textContent || ""), null, { timeout: 15000 });
+    check("inflation (Living) says what the figure means in RM", /RM/.test((await page.locator("#lv-inflation").textContent())), (await page.locator("#lv-inflation").textContent()));
     check("no inline style attributes (CSP)", (await page.locator("[style]").count()) === 0);
     check("no console or page errors", errors.length === 0, errors.join(" | "));
     await shot(page, "home-en-light-warning");
@@ -88,7 +97,7 @@ try {
     check("the air quality caveat says it is a model, not the official reading", /model estimate/.test(await page.$$eval("#headsup .rl-more__body", (els) => els.map((e) => e.textContent).join(" "))));
     check("no warning is invented for a state none names", !/Thunderstorms Warning/.test(hu) && !/River gauges/.test(hu), hu);
     const o = await order(page);
-    check("dry weather: the area-less steady order has weather below groceries", o.indexOf("weather") > o.indexOf("groceries"), o.join());
+    check("dry weather: Heads-up first, then the weather card", o[0] === "headsup" && o[2] === "weather", o.join());
     check("no errors (Sarawak)", errors.length === 0, errors.join(" | "));
     await ctx.close();
   }
@@ -128,9 +137,9 @@ try {
   {
     const { ctx, page } = await open({ lang: "en" }, { rain: 10 });
     const hu = await text(page, "#headsup");
-    check("no state: national heading, land warnings in force, and gauges at Danger by state", /Heads-up for Malaysia/.test(hu) && /Thunderstorms Warning/.test(hu) && /River gauges at Danger level: Selangor \(1\)/.test(hu) && !/Old Warning|Rough Seas/.test(hu), hu);
+    check("no state: national heading, land warnings in force, and gauges at Danger by state", /Heads-up for Malaysia/.test(hu) && /Thunderstorms Warning/.test(hu) && /River gauges at Danger level:/.test(hu) && /Selangor \(1 gauge\)/.test(hu) && !/Old Warning|Rough Seas/.test(hu), hu);
     const o = await order(page);
-    check("no state: the weather card (only an invitation) goes below the economy", o.indexOf("weather") > o.indexOf("brief"), o.join());
+    check("no state: the weather card is still there, as an invitation to choose a state", o.includes("weather"), o.join());
     await ctx.close();
   }
   // ---- Bahasa Melayu, dark
@@ -140,7 +149,10 @@ try {
     check("BM: title, warning in BM, end time, official-warning chip, river line", /Perhatian untuk Selangor/.test(hu) && /Amaran Ribut Petir/.test(hu) && /Sehingga/.test(hu) && /Amaran rasmi/.test(hu) && /Tolok sungai di Selangor: 1 pada tahap Bahaya, 1 pada tahap Waspada/.test(hu), hu);
     check("BM: no English left in the strip", !/Thunderstorms Warning|Until|River gauges|Heads-up/.test(hu), hu);
     const home = await text(page, "#view");
-    check("BM: groceries, rain strip and tank line are in Malay", /Barangan runcit bulan ini/.test(home) && /Kebarangkalian hujan, tiga hari akan datang/.test(home) && /Hari ini/.test(home) && /Esok/.test(home) && /mengisi 50 liter/.test(home), home.slice(0, 600));
+    check("BM: rain strip is in Malay", /Kebarangkalian hujan, tiga hari akan datang/.test(home) && /Hari ini/.test(home) && /Esok/.test(home), home.slice(0, 600));
+    await page.goto("http://localhost:8171/#/home");
+    await page.waitForFunction(() => /Source:|Sumber:/.test(document.querySelector("#lv-fuel")?.textContent || ""), null, { timeout: 15000 });
+    check("BM: petrol tank line (Living) is in Malay", /mengisi 50 liter/.test((await page.locator("#lv-fuel").textContent())), ((await page.locator("#lv-fuel").textContent())).slice(0, 300));
     check("BM: no missing-string markers anywhere on Home", !/\[[a-z]{2}_[a-z0-9_]+\]/.test(home), home.match(/\[[a-z]{2}_[a-z0-9_]+\]/g));
     check("no errors (BM, dark)", errors.length === 0, errors.join(" | "));
     await shot(page, "home-ms-dark-warning");

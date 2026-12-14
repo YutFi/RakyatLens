@@ -27,7 +27,7 @@ async function open({ prefs = {}, visit = undefined, width = 390, height = 844, 
   page.on("pageerror", (e) => errors.push(e.message));
   page.on("console", (m) => { if (m.type() === "error" && !/status of 503|ERR_FAILED|Failed to load resource/.test(m.text())) errors.push(m.text()); });
   await page.goto("http://localhost:8172/");
-  await page.waitForSelector(".rl-spark, .rl-hero", { timeout: 15000 });
+  await page.waitForSelector(".rl-spark, #wx-anchor", { timeout: 15000 });
   await page.waitForSelector(".rl-clock__time", { timeout: 5000 });
   return { ctx, page, errors };
 }
@@ -52,9 +52,10 @@ try {
     const card = await page.locator("#recap-card").innerText();
     check(`[${width}px] card says what changed in RON95 since the last visit`, /RON95 (went down|went up|is still)/.test(card), card);
     check(`[${width}px] card names the date it compares with and says it is kept in this browser`, /Compared with your last visit on 1 Dec 2026/.test(card) && /this browser only/.test(card), card);
-    const order = await page.$$eval(".rl-stack > *", (els) => els.map((e) => (e.querySelector("#recap-card") ? "recap" : e.querySelector(".rl-hero") ? "fuel" : e.querySelector("#wx-card, #wx-anchor") ? "weather" : e.querySelector("#area-card") ? "area" : e.id === "headsup" || e.querySelector("#headsup") ? "headsup" : "other")));
-    const at = order.indexOf("recap"), fuelAt = order.indexOf("fuel");
-    check(`[${width}px] the card sits right after the petrol hero`, at === fuelAt + 1, order.join(","));
+    await page.waitForFunction(() => !!document.querySelector("#wx-card") && !!document.querySelector("#lv-fuel"), null, { timeout: 15000 }).catch(() => {});
+    const order = await page.$$eval(".rl-stack > *", (els) => els.map((e) => (e.querySelector("#recap-card") ? "recap" : e.querySelector("#lv-fuel") ? "fuel" : e.querySelector("#wx-card, #wx-anchor") ? "weather" : e.querySelector("#area-card") ? "area" : e.id === "headsup" || e.querySelector("#headsup") ? "headsup" : "other")));
+    const at = order.indexOf("recap");
+    check(`[${width}px] the card sits above the weather card`, at >= 0 && at < order.indexOf("weather"), order.join(","));
     check(`[${width}px] no page errors`, errors.length === 0, errors.join(" | "));
     await page.waitForTimeout(1000);
     await shot(page, `home-${width}-recap`);

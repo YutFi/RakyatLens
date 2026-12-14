@@ -9,18 +9,22 @@ import { describeCode } from "../weather.js";
 import { buildHash } from "../router.js";
 import { validArea, placeLabel } from "../area-priority.js";
 import { basketChange } from "../derive-living.js";
-import { aqiAlert, groceryMovers, rm100, rainAdvice, homeScores } from "../glance.js";
+import { aqiAlert, groceryMovers, rm100, rainAdvice, homeScores, parseLocations, withoutLocations } from "../glance.js";
 import { groceryPicture } from "../grocery-icons.js";
 
 const KIND_ICON = { rain: "cloud-lightning", wind: "wind", heat: "thermometer", other: "triangle-alert" };
 
+/* "SABAH" -> "Sabah", "W.P. KUALA LUMPUR" -> "W.P. Kuala Lumpur" (the feed sends state names in capitals). */
+const titleCase = (s) => String(s || "").toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase());
+
 /* One row: icon, the fact, what it means, where it comes from. */
-function alertRow({ iconName, text, so, result, period, coverage, status, official, extra }) {
+function alertRow({ iconName, text, list, so, result, period, coverage, status, official, extra }) {
   return h("li", { class: "rl-brief" },
     h("span", { class: "rl-brief__icon" }, icon(iconName)),
     h("div", { class: "rl-brief__body" },
       h("p", { class: "rl-brief__text" }, text, " ", official ? [chip("warning", t("gl_src_official")), " "] : null, chip(status || result.status)),
       so ? h("p", { class: "rl-stat__plain" }, so) : null,
+      list ? h("ul", { class: "rl-flood-list" }, list.map((x) => h("li", {}, x))) : null,
       extra || null,
       sourceLine(result, { period, coverage })));
 }
@@ -30,9 +34,14 @@ function warningRows(w, place, lang) {
   const rows = shown.map((it) => {
     const title = lang === "ms" ? (it.title_bm || it.title_en) : it.title_en;
     const full = lang === "ms" ? (it.text_bm || it.text_en) : it.text_en;
+    const named = parseLocations(full), groups = named.map((g) => h("div", { class: "rl-locs" },
+      h("p", { class: "rl-stat__plain" }, h("strong", {}, g.state)),
+      h("ul", { class: "rl-flood-list" }, g.places.map((p) => h("li", {}, p)))));
     const detail = h("details", { class: "rl-more" },
       h("summary", { class: "rl-more__sum" }, h("span", {}, t("gl_warn_full")), icon("chevron-down")),
-      h("div", { class: "rl-more__body" }, h("p", {}, full)));
+      h("div", { class: "rl-more__body" },
+        h("p", {}, named.length ? withoutLocations(full, t("gl_warn_areas")) : full),
+        groups.length ? [h("p", { class: "rl-stat__plain" }, t("gl_warn_locations")), groups] : null));
     return alertRow({
       iconName: KIND_ICON[it.kind], text: title, so: t("gl_warn_" + it.kind), result: w, status: "warning",
       period: t("gl_warn_until", { until: fmtUpdated(it.until, lang) }),
@@ -60,8 +69,10 @@ function floodRows(f, st, lang) {
     })];
   }
   if (!v.dangerStates.length) return [];
+  const states = [...v.dangerStates].sort((a, b) => titleCase(a.state).localeCompare(titleCase(b.state)));
   return [alertRow({
-    iconName: "waves", text: t("gl_flood_head_national", { parts: v.dangerStates.slice(0, 4).map((x) => `${x.state} (${x.count})`).join(", ") }),
+    iconName: "waves", text: t("gl_flood_head_national"),
+    list: states.map((x) => t(x.count === 1 ? "gl_flood_item_one" : "gl_flood_item", { state: titleCase(x.state), n: x.count })),
     so: t("gl_flood_so_danger"), result: f, official: true, period: null, coverage: t("cov_national"),
   })];
 }
@@ -87,14 +98,17 @@ export async function headsUpCard(ctx) {
   const wxLevel = wx && wx.status !== "unavailable" && wx.value ? weatherAlert(wx.value, wOk ? w : null).level : null;
   const danger = fOk && !!(f.value.danger || (Array.isArray(f.value.dangerStates) && f.value.dangerStates.length));
   const level = danger || wxLevel === "red" ? "red" : "yellow";
-  const rows = [...(wOk ? warningRows(w, st ? st.name : null, lang) : []), ...(fOk ? floodRows(f, st, lang) : []), ...(aOk ? airRows(a, lang) : [])];
+  const floods = fOk ? floodRows(f, st, lang) : [];
+  const rows = [...(wOk ? warningRows(w, st ? st.name : null, lang) : []), ...floods, ...(aOk ? airRows(a, lang) : [])];
+  // An issue glows: a red card, an official warning in force, or a river gauge at Alert or above.
+  const glow = level === "red" || (wOk && w.value.items.length > 0) || floods.length > 0;
   const place = st ? placeLabel(area) : null;
   const primary = (wOk && w.value.items.length) ? w : (fOk ? f : (aOk ? a : w));
   const notes = [wOk ? t("gl_warn_scope") : null, fOk ? t("gl_flood_note") : null, aOk ? t("gl_air_note") : null].filter(Boolean);
   const title = h("h2", { class: "rl-card__title" }, icon("triangle-alert"), st ? t("gl_hu_title", { place }) : t("gl_hu_title_national"));
 
   if (rows.length) {
-    return h("section", { class: "rl-card rl-wide rl-headsup rl-headsup--" + level + " rl-rise", id: "headsup" }, title,
+    return h("section", { class: "rl-card rl-wide rl-headsup rl-headsup--" + level + " rl-rise" + (glow ? " rl-headsup--glow" : ""), id: "headsup" }, title,
       h("ul", { class: "rl-brieflist" }, rows), explain(notes, primary));
   }
   const time = fmtTime(new Date(), lang);
@@ -178,10 +192,10 @@ function moverTable(titleText, items, lang) {
       h("thead", {}, h("tr", {}, h("th", { scope: "col" }, t("gl_gro_th_item")), h("th", { scope: "col" }, t("gl_gro_th_was")),
         h("th", { scope: "col" }, t("gl_gro_th_now")), h("th", { scope: "col" }, t("gl_gro_th_change")))),
       h("tbody", {}, items.map((x) => h("tr", {},
-        h("th", { scope: "row" }, h("span", { class: "rl-gro__item" }, groceryPicture(x.group), h("span", {}, x.name))),
-        h("td", { class: "rl-gro__nowrap" }, "RM " + fmtNum(x.from, 2, lang)),
-        h("td", { class: "rl-gro__nowrap" }, "RM " + fmtNum(x.to, 2, lang)),
-        h("td", { class: "rl-gro__nowrap" }, sign(x.pct) + fmtNum(Math.abs(x.pct), 1, lang) + "%"))))));
+        h("th", { scope: "row" }, h("span", { class: "rl-gro__item" }, groceryPicture(x.group, x.item), h("span", {}, x.name))),
+        h("td", { class: "rl-gro__nowrap", "data-label": t("gl_gro_th_was") }, "RM " + fmtNum(x.from, 2, lang)),
+        h("td", { class: "rl-gro__nowrap", "data-label": t("gl_gro_th_now") }, "RM " + fmtNum(x.to, 2, lang)),
+        h("td", { class: "rl-gro__nowrap", "data-label": t("gl_gro_th_change") }, sign(x.pct) + fmtNum(Math.abs(x.pct), 1, lang) + "%"))))));
 }
 
 export async function groceriesCard(ctx, retry) {

@@ -48,9 +48,14 @@ test("store: listeners are told about changes", () => {
 
 test("router: tabs, queries, unknown hashes", () => {
   assert.deepEqual(parseHash("#/settings"), { name: "settings", params: {} });
-  assert.deepEqual(parseHash("#/living?topic=fuel&q=how%20much"), { name: "living", params: { topic: "fuel", q: "how much" } });
+  assert.deepEqual(parseHash("#/living?topic=fuel&q=how%20much"), { name: "home", params: { topic: "fuel", q: "how much" } });
   assert.equal(parseHash("").name, "home"); assert.equal(parseHash("#/nope").name, "home"); assert.equal(parseHash("#transport").name, "home");
-  assert.equal(parseHash("#/DISCOVER").name, "discover");
+  assert.equal(parseHash("#/DISCOVER").name, "calculations", "the old Discover address opens Calculations");
+  assert.equal(parseHash("#/calculations?calc=fuel").name, "calculations");
+  assert.equal(parseHash("#/living?calc=pay").name, "calculations", "old calculator links move to Calculations");
+  assert.equal(parseHash("#/living?topic=groceries").name, "grocery", "old grocery links move to Grocery");
+  assert.equal(parseHash("#/grocery?topic=places").name, "grocery");
+  assert.equal(parseHash("#/living?topic=fuel").name, "home");
   assert.equal(parseHash("#/home?q=" + "a".repeat(500)).params.q.length, 200);
   assert.equal(buildHash("living", { topic: "fuel", q: "a b" }), "#/living?topic=fuel&q=a+b");
   assert.equal(buildHash("home"), "#/home");
@@ -103,7 +108,8 @@ test("i18n: every key the code asks for exists, including built-up keys", () => 
 test("shell: the service worker precaches every module, style and icon the app loads", () => {
   const sw = read("sw.js");
   const list = [...sw.slice(sw.indexOf("const SHELL_ASSETS"), sw.indexOf("];", sw.indexOf("const SHELL_ASSETS"))).matchAll(/"(\/[^"]*)"/g)].map((m) => m[1]);
-  const need = walk("rl").filter((f) => !/styleguide|LUCIDE/.test(f)).map((f) => "/" + f);
+  // grocery-photos/ are data the page loads when a row is shown, not shell: they are not precached (about 2 MB).
+  const need = walk("rl").filter((f) => !/styleguide|LUCIDE|grocery-photos\//.test(f)).map((f) => "/" + f);
   assert.deepEqual(need.filter((f) => !list.includes(f)), [], "files under public/rl missing from SHELL_ASSETS");
   for (const f of list) assert.ok(f === "/" || fs.existsSync(path.join(PUB, f)), "precached file does not exist: " + f);
   for (const m of read("index.html").matchAll(/(?:href|src)="(\/rl\/[^"#]+)/g)) assert.ok(list.includes(m[1]), "index.html loads a file the service worker does not precache: " + m[1]);

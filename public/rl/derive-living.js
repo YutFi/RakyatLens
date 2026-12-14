@@ -37,7 +37,9 @@ export function deriveFuelDetail(slow, limit = 8) {
     const gap = Math.abs((parseDay(r.date) - parseDay(target)) / DAY);
     if (gap < best) { best = gap; yearAgo = r; }
   }
-  return { ...base, recent, yearAgo: yearAgo && yearAgo.date !== base.date ? yearAgo : null };
+  // the last 52 weeks, oldest first, for the Historical price chart on Home
+  const history = rows.slice(-52).map((r) => ({ date: r.date, ron95: r.ron95 }));
+  return { ...base, recent, history, yearAgo: yearAgo && yearAgo.date !== base.date ? yearAgo : null };
 }
 
 /* How the petrol prices compare, from fixed rules. */
@@ -185,7 +187,7 @@ export function deriveGroceries(p) {
       || b.national.filter(finite).length < 2) return null;
   const items = (Array.isArray(p.items) ? p.items : [])
     .filter((i) => i && typeof i.n === "string" && i.n && Array.isArray(i.p) && i.p.length === p.months.length && i.p.every((x) => x == null || finite(x)) && i.p.some(finite))
-    .map((i) => ({ n: i.n, u: String(i.u || ""), g: String(i.g || ""), p: i.p }));
+    .map((i) => ({ n: i.n, u: String(i.u || ""), g: String(i.g || ""), k: String(i.k || ""), p: i.p }));
   const districts = {};
   for (const [name, d] of Object.entries(p.districts && typeof p.districts === "object" ? p.districts : {})) {
     if (d && finite(d.idx) && d.idx > 0 && finite(d.ni) && finite(d.np) && typeof d.s === "string") districts[name] = { s: d.s, idx: d.idx, ni: d.ni, np: d.np };

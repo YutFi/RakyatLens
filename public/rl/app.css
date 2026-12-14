@@ -19,9 +19,12 @@
 }
 .rl-header__brand { display: flex; align-items: center; min-height: 2.75rem; border-radius: var(--rl-radius-sm); }   /* 44 px tall tap target */
 .rl-header .rl-logo { height: 1.75rem; }   /* a slimmer bar on phones; the tap target above stays 44 px */
-@media (min-width: 42rem) {   /* laptop: a thinner bar and a smaller logo; a mouse target of 40 px is enough here */
-  .rl-header .rl-logo { height: 1.5rem; }
-  .rl-header__brand { min-height: 2.5rem; }
+@media (min-width: 42rem) {   /* laptop: a slimmer bar and a smaller logo; a mouse target of 36 px is enough here */
+  .rl-header { padding-block: calc(env(safe-area-inset-top) + 0.125rem) 0.125rem; }
+  .rl-header .rl-logo { height: 1.25rem; }
+  .rl-header__brand { min-height: 2.25rem; }
+  .rl-header .rl-seg { padding: 0; gap: 0; margin: 0; overflow: hidden; }   /* Living's .rl-seg margin would make the bar taller on laptops too */
+  .rl-header .rl-seg__btn { min-height: 2.25rem; }
 }
 /* Phones: a slim bar. No padding above or below, so the bar is just the 44 px tap row; the EN | BM switch is a tight pill
    whose two buttons are the full 44 px (no outer padding), so the bar stays slim without a smaller tap target. */
@@ -32,6 +35,24 @@
   .rl-header .rl-seg__btn { min-width: 2.75rem; padding: 0 var(--rl-space-3); font-size: var(--rl-text-xs); }
 }
 body[data-route="settings"] .rl-header__lang { display: none; }   /* Settings has its own language row */
+.rl-header__end { display: flex; align-items: center; gap: var(--rl-space-2); }
+.rl-menu-toggle { display: none; }   /* laptop only, see the laptop rules below */
+/* Laptop: a floating Menu button in the bottom-right corner opens the tab bar's links (components.css). The header slides away while
+ * the person reads down the page (nav.js adds .rl-header--hidden), and the Menu stays put. Phones never see these rules. */
+@media (min-width: 42rem) {
+  .rl-header { transition: transform var(--rl-dur) var(--rl-ease-out); }
+  .rl-header--hidden { transform: translateY(-100%); }
+  .rl-menu-toggle { display: inline-flex; position: fixed; z-index: 10; right: var(--rl-space-5); bottom: var(--rl-space-5);
+    align-items: center; gap: var(--rl-space-2); min-height: 2.75rem; padding: 0 var(--rl-space-4);
+    font: inherit; font-size: var(--rl-text-sm); font-weight: var(--rl-weight-medium); color: var(--rl-text);
+    border: 1px solid var(--rl-border-strong); border-radius: var(--rl-radius-pill); box-shadow: var(--rl-shadow-up);
+    cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .rl-menu-toggle .rl-icon { width: 1rem; height: 1rem; transition: transform var(--rl-dur) var(--rl-ease-out); }
+  .rl-menu-toggle[aria-expanded="true"] { color: var(--rl-primary); background: var(--rl-bubble); }
+  .rl-menu-toggle[aria-expanded="true"] .rl-icon { transform: rotate(180deg); }
+  .rl-menu-toggle:focus-visible { outline: 3px solid var(--rl-focus); outline-offset: 2px; }
+}
+@media (prefers-reduced-motion: reduce) { .rl-header, .rl-menu-toggle .rl-icon { transition: none; } }
 
 .rl-wrap { max-width: var(--rl-content-max); margin-inline: auto; padding: var(--rl-space-3) var(--rl-space-4) 0; }
 .rl-banner .rl-icon { width: 1.1rem; height: 1.1rem; }
@@ -45,6 +66,8 @@ body[data-route="settings"] .rl-header__lang { display: none; }   /* Settings ha
 h1[tabindex="-1"]:focus { outline: none; }
 .rl-view h1 { margin: var(--rl-space-3) 0 var(--rl-space-3); }
 .rl-stack { display: flex; flex-direction: column; gap: var(--rl-space-4); }
+/* The thin line between Home cards: visible on a phone, hidden on a laptop where the cards sit in rows (see ui.js divider). */
+.rl-divider { display: block; width: 100%; height: 0; margin: 0; border: 0; border-top: 1px solid var(--rl-border-strong); }
 .rl-stack > .rl-card, .rl-stack > .rl-slot > .rl-card, .rl-stack > .rl-slot > .rl-hero { margin-top: 0; }
 .rl-slot { display: block; }
 .rl-card__head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--rl-space-3); }
@@ -105,12 +128,25 @@ h1[tabindex="-1"]:focus { outline: none; }
  * yellow = get ready (an official warning in force, a river at Warning or Alert, rain possible). Same pairs as the weather alert. */
 .rl-headsup--red { background: var(--rl-warning-bg); color: var(--rl-warning-fg); border-inline-start-color: var(--rl-warning-fg); }
 .rl-headsup--yellow { background: var(--rl-estimate-bg); color: var(--rl-estimate-fg); border-inline-start-color: var(--rl-estimate-fg); }
+/* An active issue glows in the warning colour. The pulse only runs when the person has not asked for less motion. */
+.rl-headsup--glow { box-shadow: 0 0 0 2px var(--rl-warning-fg), 0 0 18px 4px color-mix(in srgb, var(--rl-warning-fg) 45%, transparent); }
+/* The glow pulses in and out (about 1.8 seconds a beat), and the card still rises in with .rl-rise.
+ * It is still for anyone with reduced motion turned on in the system settings. */
+@media (prefers-reduced-motion: no-preference) {
+  .rl-card.rl-headsup--glow { animation: rl-rise var(--rl-dur-slow) var(--rl-ease-out) both, rl-headsup-glow 1.8s ease-in-out 0.6s infinite; }
+}
+@keyframes rl-headsup-glow {
+  0%, 100% { box-shadow: 0 0 0 2px var(--rl-warning-fg), 0 0 6px 0 color-mix(in srgb, var(--rl-warning-fg) 30%, transparent); }
+  50% { box-shadow: 0 0 0 2px var(--rl-warning-fg), 0 0 32px 12px color-mix(in srgb, var(--rl-warning-fg) 70%, transparent); }
+}
 .rl-headsup--red .rl-card__title, .rl-headsup--yellow .rl-card__title { font-size: var(--rl-text-lg); }
 .rl-headsup--red .rl-brief__icon, .rl-headsup--yellow .rl-brief__icon { background: var(--rl-surface); color: inherit; }
 .rl-headsup--calm { border-inline-start-color: var(--rl-primary); }
 .rl-headsup--calm .rl-brief__text { display: flex; gap: var(--rl-space-2); align-items: flex-start; font-weight: var(--rl-weight-regular); }
 .rl-headsup--calm .rl-brief__text .rl-icon { flex: none; margin-top: 0.2em; color: var(--rl-primary); }
 .rl-headsup .rl-stat__plain { margin: var(--rl-space-1) 0 0; }
+.rl-flood-list { margin: var(--rl-space-1) 0 0; padding-left: 1.4em; }
+.rl-locs { margin: var(--rl-space-3) 0 0; }
 .rl-headsup .rl-more { margin-top: var(--rl-space-2); }
 .rl-rainstrip { margin-top: var(--rl-space-3); }
 .rl-rainstrip__list { list-style: none; margin: var(--rl-space-2) 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--rl-space-2); }
@@ -243,12 +279,24 @@ h1[tabindex="-1"]:focus { outline: none; }
 .rl-gro__table th:first-child { font-weight: var(--rl-weight-medium); overflow-wrap: anywhere; }
 .rl-gro__table thead th { font-size: var(--rl-text-xs); color: var(--rl-text-3); font-weight: var(--rl-weight-medium); }
 .rl-gro__nowrap { white-space: nowrap; }
-/* A picture beside each item: a plain line drawing (grocery-icons.js), in the same tint as the other icons. */
+/* A picture beside each item: a photo, or a plain line drawing (grocery-icons.js) in the same tint as the other icons. */
 .rl-gro__item { display: flex; align-items: center; gap: var(--rl-space-2); min-width: 0; }
 .rl-gro__item > span:last-child { min-width: 0; overflow-wrap: anywhere; }
 .rl-gro__pic { flex: none; width: 2rem; height: 2rem; padding: 0.3rem; border-radius: var(--rl-radius-sm); background: var(--rl-bubble);
   color: var(--rl-primary); fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.rl-gro__pic--photo { width: 2.5rem; height: 2.5rem; padding: 0; background: none; object-fit: contain; }
 .rl-gro__table th[scope="row"] { font-weight: var(--rl-weight-medium); }
+/* Phones: each item is a small card, with its name across the top and the three figures under it, labelled. */
+@media (max-width: 41.99rem) {
+  .rl-gro__table thead { display: none; }
+  .rl-gro__table, .rl-gro__table tbody { display: block; width: 100%; }
+  .rl-gro__table tr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--rl-space-2); padding: var(--rl-space-3) 0; border-bottom: 1px solid var(--rl-border); }
+  .rl-gro__table tbody tr:last-child { border-bottom: 0; }
+  .rl-gro__table th[scope="row"] { grid-column: 1 / -1; display: block; padding: 0; border: 0; text-align: left; }
+  .rl-gro__table td { display: grid; gap: 2px; padding: 0; border: 0; text-align: left; }
+  .rl-gro__table td::before { content: attr(data-label); font-size: var(--rl-text-xs); color: var(--rl-text-3); font-weight: var(--rl-weight-medium); }
+  .rl-gro__table td:last-child { font-weight: var(--rl-weight-bold); }
+}
 .rl-gro__note { margin: var(--rl-space-4) 0 0; padding-top: var(--rl-space-2); border-top: 1px solid var(--rl-border);
   font-size: var(--rl-text-xs); color: var(--rl-text-3); }
 
@@ -263,6 +311,7 @@ h1[tabindex="-1"]:focus { outline: none; }
   .rl-stack > .rl-slot { display: flex; flex-direction: column; min-width: 0; }   /* the card inside fills the slot */
   .rl-stack > .rl-slot > * { flex: 1 1 auto; min-width: 0; }
   .rl-stack > .rl-headsup { margin-top: 0; }
+  .rl-stack > .rl-divider { display: none; }
   .rl-stack > .rl-card, .rl-stack > .rl-slot > .rl-card { margin: 0; }
 }
 
@@ -273,6 +322,26 @@ h1[tabindex="-1"]:focus { outline: none; }
 .rl-spark__line { fill: none; stroke: currentColor; stroke-width: 2.25; stroke-linejoin: round; stroke-linecap: round; opacity: 0.9; }
 .rl-spark__dot { fill: currentColor; }
 .rl-sparkfig figcaption { margin: var(--rl-space-2) 0 0; }
+/* Home petrol card, "What does this mean?": the two weeks before this one, each with a bar on one scale from zero. */
+.rl-past { display: grid; gap: var(--rl-space-3); margin-top: var(--rl-space-3); }
+.rl-past__title { margin: 0; font-weight: var(--rl-weight-bold); }
+.rl-past__row { margin: 0; padding-top: var(--rl-space-3); border-top: 1px solid var(--rl-pill-edge); }
+.rl-past__row .rl-stat__source { margin: var(--rl-space-1) 0 0; font-size: var(--rl-text-sm); font-weight: var(--rl-weight-medium); }
+.rl-past__head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--rl-space-2); font-size: var(--rl-text-sm); }
+.rl-chartfig { margin: var(--rl-space-3) 0 0; }
+.rl-chart { display: block; width: 100%; height: auto; overflow: visible; color: inherit; }
+.rl-chart__grid { stroke: currentColor; stroke-opacity: 0.2; stroke-width: 1; }
+.rl-chart__tick { fill: currentColor; font-size: 12px; opacity: 0.85; }
+.rl-chart__line { fill: none; stroke: currentColor; stroke-width: 2.25; stroke-linejoin: round; stroke-linecap: round; }
+.rl-chart__dot { fill: currentColor; }
+/* Interactive: the guide line and point appear on hover, touch or the arrow keys; the readout names the point. */
+.rl-chart { cursor: crosshair; touch-action: pan-y; }
+.rl-chart:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; border-radius: 4px; }
+.rl-chart__guide { stroke: currentColor; stroke-width: 1; stroke-dasharray: 3 3; stroke-opacity: 0.6; opacity: 0; }
+.rl-chart__hover { fill: currentColor; opacity: 0; }
+.rl-chart--active .rl-chart__guide, .rl-chart--active .rl-chart__hover { opacity: 1; }
+.rl-chartwrap { display: block; }
+.rl-chart__readout { margin: var(--rl-space-2) 0 0; min-height: 1.5em; font-size: var(--rl-text-sm); font-weight: var(--rl-weight-bold); }
 
 /* Home: the live clock under the greeting. A small dot pulses while it runs, and the time uses tabular figures so the digits
  * do not jiggle as they change. */

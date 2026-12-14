@@ -322,13 +322,20 @@
    its own; Home groceries card redone (aligned tables); red and yellow weather alerts on Home; EN and BM strings.
    v103: laptop and phone layout: cards fill each row with no gaps (packRows in ui.js; stretch rows; a lone last card takes
    the full row), a slimmer header; the Heads-up strip is a tinted red or yellow card with an "Official" label on the
-   government readings; each grocery row has a simple picture (grocery-icons.js, drawn here, no photographs).
+   government readings; each grocery row has a picture: the item's photo (grocery-photos/, fetched when shown and not precached, so offline it falls back) or a simple drawn one (grocery-icons.js).
    v104: the Living grocery item panel shows the item's picture beside its price.
    v105: Home petrol sparkline for the recent weeks, a "Since your last visit" card, and a live clock.
    v106: Home fixes: clock and sparkline imports, the recap CSS restored, grocery tables scroll inside their block on a 320 px phone.
    v107: slimmer phone header and tab bar (header 63 -> 47 px, tab bar 72 -> 56 px, tighter EN | BM switch; laptop unchanged).
-   v108: the state is found automatically: a pop-up asks once per visit for the device location and keeps only the state name (locate.js, locate-prompt.js).  */
-const VERSION    = "rakyatlens-v108";
+   v108: slimmer laptop header (bar 36 px, logo 20 px) and a slimmer laptop tab bar (56 px, 40 px targets).
+   v109: Home petrol card shorter: one line for the change, no line chart; "What does this mean?" shows the two weeks before with a bar each.
+   v110: laptop navigation: one Menu button in the header opens the tab bar's links; the header slides away while reading (nav.js). Phones unchanged.
+   v111: Home petrol card: the two weeks before as values with weeks-up and weeks-down counts; a "Historical price" dropdown with a line chart of the last year.
+   v112: the chart is interactive: hover, touch or arrow keys show each week's value and change, and it fills the card's width. The petrol card compares the two weeks before, and a year ago, with this week.
+   v116: Home shows the key sources only (Heads-up with flood and weather warnings, river gauges and air quality; weather; public holidays; since your last visit). Petrol, groceries, jobs, inflation, income, your area and the Discover figures are on Living.
+   v122: Home shows petrol again (price, BUDI95 and the weekly sparkline); Living no longer has a petrol card (groceries stay on their own screen). Old #/living?topic=fuel links open Home.
+   v120: the state is found automatically: a pop-up asks once per visit for the device location and keeps only the state name (locate.js, locate-prompt.js).  */
+const VERSION    = "rakyatlens-v122";
 const SHELL      = `${VERSION}-shell`;
 const API_CACHE  = `${VERSION}-api`;
 const KEEP       = new Set([SHELL, API_CACHE]);
@@ -372,12 +379,14 @@ const SHELL_ASSETS = [
   "/rl/store.js",
   "/rl/ui.js",
   "/rl/pwa.js",
+  "/rl/nav.js",
   "/rl/discover.js",
   "/rl/discover-chart.js",
   "/rl/discover-data.js",
   "/rl/glance.js",
   "/rl/glance-data.js",
   "/rl/grocery-icons.js",
+  "/rl/grocery-photos.js",
   "/rl/i18n/glance.en.js",
   "/rl/i18n/glance.ms.js",
   "/rl/views/home-glance.js",
@@ -388,7 +397,13 @@ const SHELL_ASSETS = [
   "/rl/discover.css",
   "/rl/i18n/discover.en.js",
   "/rl/i18n/discover.ms.js",
-  "/rl/views/discover.js",
+  "/rl/i18n/pages.en.js",
+  "/rl/i18n/pages.ms.js",
+  "/rl/views/kit.js",
+  "/rl/views/calc-cards.js",
+  "/rl/views/calc-facts.js",
+  "/rl/views/calculations.js",
+  "/rl/views/grocery.js",
   "/rl/version.js",
   "/rl/weather.js",
   "/rl/views/home.js",

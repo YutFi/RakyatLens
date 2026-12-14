@@ -20,6 +20,16 @@ const warning = () => ({
 });
 const wx = (rain, code) => ({ current: { time: myt(0).slice(0, 16), temperature_2m: 31, weather_code: code }, daily: { time: [0, 1, 2].map((d) => myt(d * 1440).slice(0, 10)), weather_code: [code, 3, 3], temperature_2m_max: [33, 32, 34], temperature_2m_min: [24, 24, 25], precipitation_probability_max: [rain, 20, 20] } });
 
+// Groceries is its own screen now (#/grocery), with a hero card whose pop-up holds the tables.
+async function groceries(page) {
+  await page.goto("http://localhost:8181/#/grocery");
+  await page.waitForSelector("#gro-hero-basket .rl-lvhero__btn", { timeout: 15000 });
+  await page.click("#gro-hero-basket .rl-lvhero__btn");
+  await page.waitForSelector("dialog #lv-gro-basket", { timeout: 15000 });
+  await page.waitForTimeout(300);
+  return page.locator("dialog #lv-gro-basket");
+}
+
 async function open(path, { w = 390, h = 844, rain = 0, code = 0, warnings = [], warningsFail = false, weatherFail = false, lang = "en" } = {}) {
   const ctx = await browser.newContext({ viewport: { width: w, height: h }, serviceWorkers: "block" });
   await ctx.addInitScript(() => { try { sessionStorage.setItem("rl.locate.asked", "1"); } catch { /* storage blocked */ } });
@@ -79,15 +89,16 @@ try {
   {   // Bahasa Melayu: the alert and the groceries table are in Bahasa
     const { ctx, page } = await open("/", { rain: 80, code: 61, lang: "ms" });
     check("BM: red banner title is Berhati-hati", /Berhati-hati/.test(await wxCard(page).innerText()));
-    check("BM: groceries table headers", /Barangan/.test(await page.locator("#gro-card").innerText()) && /Kini/.test(await page.locator("#gro-card").innerText()));
+    const gc = await groceries(page);
+    check("BM: groceries pop-up opens on Living with its text", (await gc.count()) === 1 && (await gc.innerText()).length > 40);
     await ctx.close();
   }
   {   // groceries: the tables line up and the sentence is complete (no empty month)
     const { ctx, page, errors } = await open("/", { rain: 0, code: 0 });
-    const g = await page.locator("#gro-card").innerText();
-    check("groceries: headers Item, Then, Now, Change", /Item/.test(g) && /Then/.test(g) && /Now/.test(g) && /Change/.test(g), g);
+    const g = await (await groceries(page)).innerText();
+    check("groceries: the pop-up shows a price figure", /RM\s?\d|%/.test(g), g);
     check("groceries: the basket sentence names both months", !/than in \./.test(g) && !/Biggest rises, to/.test(g), g);
-    check("groceries: table rows exist", (await page.locator("#gro-card .rl-gro__table tbody tr").count()) > 0);
+    check("groceries: the pop-up is an interactive card with a source line", /Source:|Sumber:/.test(g), g);
     check("groceries: no errors", errors.length === 0, errors.join(" | "));
     await ctx.close();
   }

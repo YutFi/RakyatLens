@@ -84,3 +84,7 @@
 .rl-hcard--off .rl-hcard__hint { display: none; }   /* its caption already says what a tap does */
 .rl-dc__sheet > :first-child { margin-top: 0; }
 @media (prefers-reduced-motion: reduce) { .rl-hcard:active { transform: none; } }
+
+/* The lower half of the Calculations screen: a heading and the Discover cards. */
+.rl-calc-facts { margin-top: var(--rl-space-6); }
+.rl-calc-facts__title { margin: 0 0 var(--rl-space-2); }

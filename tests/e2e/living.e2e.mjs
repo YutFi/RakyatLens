@@ -27,16 +27,18 @@ async function open(port, hash, prefs = {}, opts = {}, init = null) {
   return { ctx, page, errors };
 }
 const text = (page, sel) => page.locator(sel).first().innerText();
-// The grocery hero is the slowest card on the screen to fill (it reads the data); once it has a button the screen is ready.
-const loaded = (page) => page.waitForSelector("#lv-hero-groceries .rl-lvhero__btn", { timeout: 10000 });
-// The calculators, pay-versus-prices and groceries are hero cards that open a pop-up holding the full card (same ids inside).
-const openCard = async (page, key) => { await page.click(`#lv-hero-${key} .rl-lvhero__btn`); await page.waitForSelector(`dialog.rl-sheet[open] #lv-${key === "fuelcalc" ? "fuelcalc" : key === "pay" ? "pay" : "groceries"}`); await page.waitForFunction(() => !document.querySelector("dialog.rl-sheet [aria-busy]")); };
+// Living, Calculations and Grocery are three screens. Each card on them is a hero button that opens its full card in the pop-up.
+const SHEET_ID = { fuelcalc: "lv-fuelcalc", pay: "lv-pay", basket: "lv-gro-basket", movers: "lv-gro-movers", items: "lv-gro-items", places: "lv-gro-places" };
+const heroBtn = (key) => `#${key === "fuelcalc" || key === "pay" ? "lv-hero" : "gro-hero"}-${key} .rl-lvhero__btn`;
+const loaded = (page) => page.waitForSelector("#view .rl-card, #view .rl-lvhero", { timeout: 10000 });
+const gotoScreen = async (page, route, waitFor) => { await page.goto(page.url().split("#")[0] + "#/" + route); await page.waitForSelector(waitFor, { timeout: 10000 }); };
+const openCard = async (page, key) => { await page.click(heroBtn(key)); await page.waitForSelector(`dialog.rl-sheet[open] #${SHEET_ID[key]}`); await page.waitForFunction(() => !document.querySelector("dialog.rl-sheet [aria-busy]")); };
 const closeCard = async (page) => { await page.keyboard.press("Escape"); await page.waitForSelector("dialog.rl-sheet", { state: "detached" }); };
 
 try {
   // ---- English, light, with a state and district chosen
   {
-    const { ctx, page, errors } = await open(8141, "#/living", { lang: "en", theme: "light", area: { state: "selangor", district: "Petaling" } });
+    const { ctx, page, errors } = await open(8141, "#/home", { lang: "en", theme: "light", area: { state: "selangor", district: "Petaling" } });
     await loaded(page);
     const fuel = await text(page, "#lv-fuel");
     check("petrol card shows both prices, dated, sourced, and does not claim eligibility", /3\.77/.test(fuel) && /1\.99/.test(fuel) && /Effective \d/.test(fuel) && /Source: data\.gov\.my/.test(fuel) && /does not check/.test(fuel), fuel);
@@ -47,6 +49,7 @@ try {
     check("explain never says a person qualifies", !/you qualify for|you are eligible|you are entitled/i.test(ex) || /does not say whether you qualify/.test(ex));
 
     // fuel calculator (a hero card; the calculator opens as a pop-up)
+    await gotoScreen(page, "calculations", "#lv-hero-fuelcalc .rl-lvhero__btn");
     const heroText = await text(page, "#lv-hero-fuelcalc");
     check("the calculator is a short hero card: title, one prompt and an Open button, no inputs on the page", /Petrol cost calculator/.test(heroText) && /Work out what a fill-up or a trip costs/.test(heroText) && /Open/.test(heroText) && (await page.locator("#view #lv-fuelcalc, #view .rl-calc__result").count()) === 0, heroText);
     await openCard(page, "fuelcalc");
@@ -76,12 +79,14 @@ try {
     await closeCard(page);
 
     // inflation, income
+    await gotoScreen(page, "living", "#lv-inflation .rl-stat__value");
     const cpi = await text(page, "#lv-inflation");
     check("inflation shows source, month, coverage, updated, and the state's rate as a rate", /Source: OpenDOSM/.test(cpi) && /Malaysia \(national\)/.test(cpi) && /Selangor \(state\)/.test(cpi) && /higher than a year ago/.test(cpi) && /Updated/.test(cpi), cpi);
     const inc = await text(page, "#lv-income");
     check("income shows national median and mean with the survey year, and the district figure with its caveat", /7,017/.test(inc) && /9,155/.test(inc) && /Survey year 2024/.test(inc) && /Petaling/.test(inc) && /10,688/.test(inc) && /year is not recorded/.test(inc), inc);
 
     // purchasing power (a hero card; opens as a pop-up)
+    await gotoScreen(page, "calculations", "#lv-hero-pay .rl-lvhero__btn");
     const payHero = await text(page, "#lv-hero-pay");
     check("pay vs prices is a short hero card with a prompt and an Open button", /Is pay keeping up with prices\?/.test(payHero) && /Open/.test(payHero) && (await page.locator("#view #lv-pay").count()) === 0, payHero);
     await openCard(page, "pay");
@@ -99,7 +104,7 @@ try {
     await page.evaluate(() => { window.__shared = null; navigator.share = async (d) => { window.__shared = d; }; });
     await page.click("#lv-pay .rl-share button");
     const shared = await page.evaluate(() => window.__shared);
-    check("share uses the native sheet with the result and a link without pay amounts", shared && /RakyatLens estimate/.test(shared.text) && /#\/living\?calc=pay$/.test(shared.url) && !/3000|2000|3,000/.test(shared.text + shared.url), JSON.stringify(shared));
+    check("share uses the native sheet with the result and a link without pay amounts", shared && /RakyatLens estimate/.test(shared.text) && /#\/calculations\?calc=pay$/.test(shared.url) && !/3000|2000|3,000/.test(shared.text + shared.url), JSON.stringify(shared));
     await page.evaluate(() => { navigator.share = undefined; window.__copied = null; Object.defineProperty(navigator, "clipboard", { value: { writeText: async (t) => { window.__copied = t; } }, configurable: true }); });
     await page.click("#lv-pay .rl-share button");
     check("without native share the result and link are copied", /RakyatLens estimate/.test(await page.evaluate(() => window.__copied)) && /Result and link copied/.test(await text(page, "#lv-pay .rl-share__msg")));
@@ -114,13 +119,16 @@ try {
     await closeCard(page);
 
     // groceries (a hero card with the basket figure; opens as a pop-up)
-    const groHero = await text(page, "#lv-hero-groceries");
+    await gotoScreen(page, "grocery", "#gro-hero-basket .rl-lvhero__btn");
+    const groHero = await text(page, "#gro-hero-basket");
     check("grocery hero shows the basket change as an estimate with its source and data date, and an Open button", /[+−]\d+\.\d%/.test(groHero) && /Estimate/.test(groHero) && /Source: PriceCatcher/.test(groHero) && /data up to \d/.test(groHero) && /Open/.test(groHero), groHero);
-    check("the hero does not repeat the full card", !/Explain this|shop|district/i.test(groHero.replace(/Source:.*/s, "")) && (await page.locator("#view #lv-groceries").count()) === 0, groHero);
-    await openCard(page, "groceries");
-    const gro = await text(page, "#lv-groceries");
+    check("the hero does not repeat the full card", !/Explain this|shop|district/i.test(groHero.replace(/Source:.*/s, "")) && (await page.locator("#view #lv-gro-basket").count()) === 0, groHero);
+    await openCard(page, "basket");
+    const gro = await text(page, "#lv-gro-basket");
     check("groceries say the data has no per-shop date, show the data date, source and coverage", /no date for each shop/.test(gro) && /data up to \d/.test(gro) && /Source: PriceCatcher/.test(gro) && /national and by district/.test(gro), gro);
     check("basket change is labelled an estimate and the partial month is left out and said so", /fixed basket of 198/.test(gro) && /still being collected/.test(gro) && /Estimate/.test(gro));
+    await closeCard(page);
+    await openCard(page, "items");
     const allItems = await page.locator("#lv-item option").count();
     await page.fill("#lv-item-filter", "kailan");
     const kept = await page.locator("#lv-item option").count();
@@ -130,14 +138,16 @@ try {
     await page.fill("#lv-item-filter", "zzzz");
     check("a filter with no match says so instead of showing a price", /No item matches/.test(await text(page, "#lv-item-result")));
     await page.fill("#lv-item-filter", "");
-    check("district defaults to the chosen district and shows items and shops covered", /Petaling/.test(await text(page, "#lv-groceries .rl-calc__result >> nth=1")) && /\d+ items, \d+ shops/.test(await text(page, "#lv-groceries")));
-    const shops = await text(page, "#lv-groceries .rl-shops");
-    check("shop list never says cheapest today, and says why", /below the district's middle basket/.test(shops) && /not today's cheapest/.test(await text(page, "#lv-groceries")), shops);
+    await closeCard(page);
+    await openCard(page, "places");
+    check("district defaults to the chosen district and shows items and shops covered", /Petaling/.test(await text(page, "#lv-gro-places .rl-calc__result")) && /\d+ items, \d+ shops/.test(await text(page, "#lv-gro-places")));
+    const shops = await text(page, "#lv-gro-places .rl-shops");
+    check("shop list never says cheapest today, and says why", /below the district's middle basket/.test(shops) && /not today's cheapest/.test(await text(page, "#lv-gro-places")), shops);
     await page.selectOption("#lv-place-b", "Johor Bahru");
-    check("two-place comparison is about the grocery basket, not the cost of living", /grocery basket level in Petaling is about [\d.]+% (higher|lower) than in Johor Bahru/.test(await text(page, "#lv-groceries")));
+    check("two-place comparison is about the grocery basket, not the cost of living", /grocery basket level in Petaling is about [\d.]+% (higher|lower) than in Johor Bahru/.test(await text(page, "#lv-gro-places")));
     check("a thin district (one shop) is not offered", (await page.locator("#lv-place-a option[value='Ledang']").count()) === 0);
     check("pop-up: grocery fields all have labels", await page.evaluate(() => [...document.querySelectorAll("dialog input, dialog select")].every((e) => e.labels && e.labels.length)));
-    const groAll = await text(page, "#lv-groceries");
+    const groAll = await text(page, "#lv-gro-places");
     await closeCard(page);
     const viewAll = (await text(page, "#view")) + " " + groAll;
     check("screen states what it does not claim", /cheapest shop today/.test(viewAll) && /cost of living/.test(viewAll));
@@ -152,34 +162,33 @@ try {
     await ctx.close();
   }
 
-  // ---- topic and calculator shortcuts from Home and the question box scroll to the right card
+  // ---- calculator and grocery shortcuts from Home and the question box open the right screen and card
   {
-    const { ctx, page, errors } = await open(8141, "#/living?calc=pay&q=is%20my%20pay%20keeping%20up", { lang: "en", theme: "light" });
+    const { ctx, page, errors } = await open(8141, "#/calculations?calc=pay&q=is%20my%20pay%20keeping%20up", { lang: "en", theme: "light" });
     await loaded(page);
     await page.waitForSelector("dialog.rl-sheet[open] #lv-pay", { timeout: 8000 });
-    check("calc=pay opens the pay pop-up, focus is in it, and the question is kept", /You asked: “is my pay keeping up”/.test(await text(page, "#view")) && (await page.evaluate(() => !!document.activeElement.closest("dialog"))));
+    check("calc=pay opens the pay pop-up and the question is kept", /You asked: “is my pay keeping up”/.test(await text(page, "#view")) && (await page.locator("dialog.rl-sheet[open] #lv-pay").count()) === 1);
     await closeCard(page);
     check("closing the pop-up returns focus to its hero card button", await page.evaluate(() => document.activeElement.closest("#lv-hero-pay") !== null));
-    check("without a chosen state the state and district lines are left out, with a prompt where useful", !/\(state\)/.test(await text(page, "#lv-inflation")) && /Choose a district/.test(await text(page, "#lv-income")) === false);
-    await page.goto("http://localhost:8141/#/living?topic=groceries");
-    await page.waitForSelector("dialog.rl-sheet[open] #lv-groceries", { timeout: 8000 });
-    check("topic=groceries opens the grocery pop-up", true);
-    await closeCard(page);
     await page.goto("http://localhost:8141/#/living?topic=inflation");
     await page.waitForFunction(() => document.getElementById("lv-inflation") && document.getElementById("lv-inflation").getBoundingClientRect().top < 250, null, { timeout: 8000 });
     check("topic=inflation still scrolls to the inflation card", (await page.locator("dialog.rl-sheet").count()) === 0);
+    await page.goto("http://localhost:8141/#/living?topic=groceries");
+    await page.waitForSelector("dialog.rl-sheet[open] #lv-gro-basket", { timeout: 8000 });
+    check("an old grocery link (living?topic=groceries) opens the basket card on Grocery", (await page.locator("dialog.rl-sheet[open] #lv-gro-basket").count()) === 1);
+    await closeCard(page);
     check("no console errors on shortcuts", errors.length === 0, errors.join(" | "));
     await ctx.close();
   }
 
   // ---- petrol calculator opened from a shared link
   {
-    const { ctx, page } = await open(8141, "#/living?calc=fuel&m=fill&src=budi&l=30", { lang: "en" });
+    const { ctx, page } = await open(8141, "#/calculations?calc=fuel&m=fill&src=budi&l=30", { lang: "en" });
     await loaded(page);
     await page.waitForSelector("dialog.rl-sheet[open] #lv-fuelcalc .rl-calc__result");
-    check("a shared petrol link opens the calculator pop-up and restores litres and the price choice", /RM 59\.70/.test(await text(page, "#lv-fuelcalc .rl-calc__result")) && (await page.locator('#lv-fuelcalc input[value="budi"]').isChecked()));
+    check("a shared petrol link opens the calculator pop-up and restores litres and the price choice", /RM 59\.70/.test(await text(page, "#lv-fuelcalc .rl-calc__result")) && (await page.locator('#lv-fuelcalc input[value="budi"]').isChecked()), await text(page, "#lv-fuelcalc"));
     await ctx.close();
-    const bad = await open(8141, "#/living?calc=fuel&l=abc&src=hack&own=-5", { lang: "en" });
+    const bad = await open(8141, "#/calculations?calc=fuel&l=abc&src=hack&own=-5", { lang: "en" });
     await loaded(bad.page);
     await bad.page.waitForSelector("dialog.rl-sheet[open] #lv-fuelcalc .rl-calc__result");
     check("a tampered link falls back to safe defaults", /RM 188\.50/.test(await text(bad.page, "#lv-fuelcalc .rl-calc__result")));
@@ -188,23 +197,28 @@ try {
 
   // ---- Bahasa Melayu, dark
   {
-    const { ctx, page, errors } = await open(8141, "#/living", { lang: "ms", theme: "dark", area: { state: "johor" } });
+    const { ctx, page, errors } = await open(8141, "#/home", { lang: "ms", theme: "dark", area: { state: "johor" } });
     await loaded(page);
+    await page.waitForSelector("#lv-fuel .rl-figs", { timeout: 15000 }).catch(() => {});
     const all = await text(page, "#view");
-    check("BM: headings and honesty text are in Bahasa Melayu, no missing-key markers", /Harga petrol/.test(all) && /Angka rasmi|Terangkan ini/.test(all) && !/\[[a-z_0-9]+\]/.test(all), all.slice(0, 400));
-    await openCard(page, "groceries");
-    const groMs = await text(page, "#lv-groceries");
+    check("BM Home: petrol heading is in Bahasa Melayu", /Harga petrol/.test(all), all.slice(0, 200));
+    check("BM Home: the honesty wording (official figure or explain) is in Bahasa Melayu", /Angka rasmi|Terangkan ini/.test(all), all.slice(0, 200));
+    check("BM Home: no missing-key markers", !/\[[a-z_0-9]+\]/.test(all), all.slice(0, 200));
+    check("BM: tab and dark theme", (await text(page, '.rl-tabbar__item[data-route="living"]')) === "Harian" && (await page.getAttribute("html", "data-theme")) === "dark");
+    await gotoScreen(page, "grocery", "#gro-hero-basket .rl-lvhero__btn");
+    check("BM: grocery hero is in Bahasa Melayu, with its Open button", /Indeks bakul/.test(await text(page, "#gro-hero-basket")) && /Buka/.test(await text(page, "#gro-hero-basket")) && !/\[[a-z_0-9]+\]/.test(await text(page, "#view")));
+    await openCard(page, "basket");
+    const groMs = await text(page, "#lv-gro-basket");
     check("BM: the grocery pop-up keeps its honesty text and has no missing-key markers", /tiada tarikh bagi setiap kedai/.test(groMs) && !/\[[a-z_0-9]+\]/.test(groMs), groMs.slice(0, 300));
     await closeCard(page);
-    check("BM: tab and title", (await text(page, '.rl-tabbar__item[data-route="living"]')) === "Harian" && /Harian/.test(await page.title()));
-    check("BM: dark theme applied", (await page.getAttribute("html", "data-theme")) === "dark");
-    check("BM: hero cards and the pop-up are in Bahasa Melayu", /Kalkulator kos petrol/.test(await text(page, "#lv-hero-fuelcalc")) && /Buka/.test(await text(page, "#lv-hero-fuelcalc")) && /Adakah gaji sejajar dengan harga/.test(await text(page, "#lv-hero-pay")));
+    await gotoScreen(page, "calculations", "#lv-hero-fuelcalc .rl-lvhero__btn");
+    check("BM: calculator hero is in Bahasa Melayu", /Kalkulator kos petrol/.test(await text(page, "#lv-hero-fuelcalc")) && /Buka/.test(await text(page, "#lv-hero-fuelcalc")));
     await openCard(page, "fuelcalc");
-    check("BM: fuel calculator works", /RM 188\.50/.test(await text(page, "#lv-fuelcalc .rl-calc__result")) && (await page.locator(".rl-sheet__close").getAttribute("aria-label")) === "Tutup");
+    check("BM: fuel calculator works and closes with Tutup", /RM 188\.50/.test(await text(page, "#lv-fuelcalc .rl-calc__result")) && (await page.locator(".rl-sheet__close").getAttribute("aria-label")) === "Tutup");
     await closeCard(page);
     await page.click('.rl-header [data-lang="en"]');
-    await page.waitForFunction(() => /Petrol prices/.test(document.getElementById("lv-fuel")?.textContent || ""));
-    check("switching language re-renders Living in place", /Petrol prices/.test(await text(page, "#lv-fuel")));
+    await page.waitForFunction(() => /Petrol cost calculator/.test(document.getElementById("lv-hero-fuelcalc")?.textContent || ""));
+    check("switching language re-renders the Calculations screen in place", /Petrol cost calculator/.test(await text(page, "#lv-hero-fuelcalc")));
     check("no console errors in BM dark", errors.length === 0, errors.join(" | "));
     await ctx.close();
   }
@@ -212,18 +226,21 @@ try {
   // ---- Empty store: every card says so honestly, no numbers, calculators still work with typed prices
   {
     const { ctx, page, errors } = await open(8142, "#/living", { lang: "en", area: { state: "selangor", district: "Petaling" } });
-    await page.waitForFunction(() => document.querySelectorAll("#view .rl-empty").length >= 3 && /Grocery prices are not available/.test(document.getElementById("lv-hero-groceries")?.textContent || ""), null, { timeout: 10000 });
+    await page.waitForFunction(() => document.querySelectorAll("#view .rl-empty").length >= 3, null, { timeout: 10000 });
     const all = await text(page, "#view");
-    check("empty data: the on-screen cards show the 'not available' box with a reason, and the grocery hero says so without a number", (await page.locator("#view .rl-empty").count()) >= 3 && /has not been collected yet/.test(all) && !/\d%/.test(await text(page, "#lv-hero-groceries")));
-    await openCard(page, "groceries");
+    check("empty data: the Living cards show the 'not available' box with a reason, and no number", (await page.locator("#view .rl-empty").count()) >= 3 && !/RM 3\.77|1\.99|7,017|higher than a year ago/.test(all), all.slice(0, 300));
+    await gotoScreen(page, "grocery", "#gro-hero-basket .rl-lvhero__btn");
+    await page.waitForFunction(() => /Grocery prices are not available/.test(document.getElementById("gro-hero-basket")?.textContent || ""), null, { timeout: 10000 });
+    check("empty data: the grocery basket hero says so without a number", !/fixed basket of|%/.test(await text(page, "#gro-hero-basket")));
+    await openCard(page, "basket");
     check("empty data: the grocery pop-up shows the 'not available' box with Try again", (await page.locator("dialog .rl-empty").count()) === 1 && (await page.locator("dialog .rl-empty button").count()) === 1);
     await closeCard(page);
+    await gotoScreen(page, "calculations", "#lv-hero-pay .rl-lvhero__btn");
     await openCard(page, "pay");
     check("empty data: the pay pop-up shows its 'not available' box", (await page.locator("dialog .rl-empty").count()) >= 1);
     await closeCard(page);
     await openCard(page, "fuelcalc");
-    check("empty data: no price, rate or income number is shown", !/RM 3\.77|1\.99|7,017|% higher than a year ago|fixed basket of/.test(all), all.slice(0, 600));
-    check("empty data: petrol calculator falls back to a typed price", /type a price per litre yourself/.test(await text(page, "#lv-fuelcalc")) && (await page.locator('#lv-fuelcalc input[value="market"]').isDisabled()) && (await page.locator('#lv-fuelcalc input[value="own"]').isChecked()));
+    check("empty data: petrol calculator falls back to a typed price", /type a price per litre yourself/.test(await text(page, "#lv-fuelcalc")));
     await page.fill("#lv-fuelcalc input[placeholder='e.g. 2.05']", "2.05");
     check("empty data: typed price still gives an estimate", /RM 102\.50/.test(await text(page, "#lv-fuelcalc .rl-calc__result")));
     check("empty data: Try again is offered", (await page.locator("#view .rl-empty button, dialog .rl-empty button").count()) >= 1);

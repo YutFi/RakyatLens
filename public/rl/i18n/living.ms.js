@@ -2,7 +2,8 @@
 export default {
   // skrin
   lv_intro: "Berapa harga barang, dan sama ada wang anda mencukupi.", lv_jump: "Pergi ke bahagian", lv_asked: "Anda bertanya: “{q}”.",
-  lv_j_fuel: "Petrol", lv_j_fuelcalc: "Kos petrol", lv_j_inflation: "Inflasi", lv_j_income: "Pendapatan", lv_j_pay: "Gaji vs harga", lv_j_groceries: "Barang runcit",
+  lv_j_inflation: "Inflasi", lv_j_income: "Pendapatan", lv_j_area: "Kawasan saya", lv_j_jobs: "Pekerjaan",
+  lv_jobs_title: "Pekerjaan dan pengangguran", lv_jobs_why: "Kadar yang naik bermakna lebih ramai orang tiada kerja; kadar yang turun bermakna lebih ramai orang bekerja.",
   lv_limits: "Sengaja tidak dipaparkan: kedai paling murah hari ini, kedudukan negeri mengikut kos sara hidup, dan sama ada anda layak untuk BUDI95. Data tidak menyokongnya.",
   // label dikongsi
   lv_kind_official: "Angka rasmi", lv_kind_user: "Anda masukkan", lv_explain: "Terangkan ini",
@@ -101,21 +102,19 @@ export default {
   lv_pay_compare: "Semakan isi rumah hanya menggunakan angka rasmi. Kalkulator menggunakan nombor anda berbanding indeks harga rasmi. Kedua-duanya menjawab soalan berbeza dan tidak digabungkan.",
   lv_share_pay: "Anggaran RakyatLens: sejak {since}, purata harga naik {prices}% dan gaji saya berubah {pay}%, jadi gaji saya {verdict} ({real}%). Dikira daripada nombor saya sendiri.",
   // barang runcit
-  lv_gro_title: "Harga barang runcit", lv_gro_unavailable: "Harga barang runcit tidak tersedia buat masa ini",
+  lv_gro_unavailable: "Harga barang runcit tidak tersedia buat masa ini",
   lv_gro_scope: "Harga yang direkod oleh pegawai penguat kuasa kerajaan di kedai. Data tiada tarikh bagi setiap kedai atau harga, hanya untuk keseluruhan set: data sehingga {date}. Ini bukan harga yang dikenakan kedai hari ini.",
   lv_gro_period: "{from} hingga {to}", lv_gro_coverage: "Malaysia (seluruh negara dan mengikut daerah)",
   lv_gro_basket_title: "Bakul tetap dari masa ke masa",
   lv_gro_basket_up: "Bakul tetap {n} barang harian berharga {pct}% lebih tinggi pada {to} berbanding {from}.",
   lv_gro_basket_down: "Bakul tetap {n} barang harian berharga {pct}% lebih rendah pada {to} berbanding {from}.",
   lv_gro_basket_flat: "Bakul tetap {n} barang harian berharga hampir sama pada {to} seperti pada {from}.",
-  lv_gro_partial: "{month} masih dikumpulkan (data sehingga {date}), jadi ia ditinggalkan daripada perbandingan ini.",
-  lv_gro_item_title: "Satu barang", lv_gro_filter: "Cari barang", lv_gro_filter_ph: "Taip sebahagian nama", lv_gro_pick_item: "Barang",
+  lv_gro_partial: "{month} masih dikumpulkan (data sehingga {date}), jadi ia ditinggalkan daripada perbandingan ini.", lv_gro_item_title: "Satu barang", lv_gro_filter: "Cari barang", lv_gro_filter_ph: "Taip sebahagian nama", lv_gro_pick_item: "Barang",
   lv_gro_nomatch: "Tiada barang yang sepadan.", lv_gro_other: "Lain-lain",
   lv_gro_per: "setiap {unit}", lv_gro_item_line: "Harga pertengahan kebangsaan pada {month} (data sehingga {date}).", lv_gro_item_partial: "Bulan ini masih dikumpulkan.",
   lv_gro_mom_up: "{pct}% lebih tinggi daripada {month}.", lv_gro_mom_down: "{pct}% lebih rendah daripada {month}.", lv_gro_mom_same: "Tidak berubah daripada {month}.",
   lv_gro_start_up: "{pct}% lebih tinggi daripada {month} ({price}).", lv_gro_start_down: "{pct}% lebih rendah daripada {month} ({price}).", lv_gro_start_same: "Tidak berubah daripada {month} ({price}).",
-  lv_gro_recent: "Bulan-bulan terkini", lv_gro_so_far: "setakat ini",
-  lv_gro_place_title: "Bandingkan tempat", lv_gro_place_note: "Hanya paras harga barang runcit, bukan kos sara hidup. Hanya daerah yang mempunyai cukup kedai dan barang disenaraikan.",
+  lv_gro_recent: "Bulan-bulan terkini", lv_gro_so_far: "setakat ini", lv_gro_place_title: "Bandingkan tempat", lv_gro_place_note: "Hanya paras harga barang runcit, bukan kos sara hidup. Hanya daerah yang mempunyai cukup kedai dan barang disenaraikan.",
   lv_gro_place_a: "Tempat", lv_gro_place_b: "Bandingkan dengan (pilihan)", lv_gro_choose: "Pilih daerah", lv_gro_none: "Tiada tempat kedua",
   lv_gro_choose_hint: "Pilih daerah untuk melihat paras harga barang runcitnya.",
   lv_gro_place_line: "Bagaimana {a} dibandingkan dengan bakul purata kebangsaan.",
@@ -145,7 +144,6 @@ export default {
   lv_open: "Buka",
   lv_hero_fuelcalc: "Kira kos mengisi tangki atau sesuatu perjalanan.",
   lv_hero_pay: "Semak sama ada gaji anda sejajar dengan kenaikan harga.",
-  lv_hero_gro: "Harga barang harian, bakul tetap dari masa ke masa dan tempat untuk dibandingkan.",
   lv_hero_gro_upto: "data sehingga {date}",
   lv_hero_gro_basket: "Bakul tetap {n} barang harian, {from} hingga {to}",
 };
