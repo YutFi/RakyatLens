@@ -296,7 +296,7 @@ export function mount(ctx) {
   const ask = createAsk(ctx);
 
   const cards = {
-    fuel: slot(ctx, loadingCard("fuel_title", "fuel", "a"), (retry) => fuelCard(ctx, retry)),
+    fuel: slot(ctx, loadingCard("fuel_title", "fuel", "b"), (retry) => fuelCard(ctx, retry)),
     weather: Object.assign(slot(ctx, loadingCard("wx_title", "cloud-sun", "s"), (retry) => weatherCard(ctx, retry)), { id: "wx-anchor" }),
     groceries: slot(ctx, loadingCard("gl_gro_title", "shopping-basket"), (retry) => groceriesCard(ctx, retry)),
     brief: slot(ctx, loadingCard("brief_title", "landmark"), (retry) => briefCard(ctx, retry)),
@@ -316,7 +316,7 @@ export function mount(ctx) {
   // The score moves only the other cards; tools stays last. Loading placeholders hold the head so nothing shifts when it fills.
   const restIds = usual.filter((id) => id !== "fuel");
   const head = h("div", { class: "rl-stack rl-home-head" },
-    loadingCard("gl_hu_title_national", "triangle-alert"), divider(), loadingCard("gl_ov_title", "landmark"));
+    loadingCard("gl_hu_title_national", "triangle-alert"), divider(), loadingCard("gl_ov_title", "landmark", "o"));
   const petrol = h("div", { class: "rl-stack rl-home-petrol" }, cards.fuel);
   const askBox = h("div", { class: "rl-home-ask" }, ask.form, ask.answer);
   const stack = h("div", { class: "rl-stack" },
