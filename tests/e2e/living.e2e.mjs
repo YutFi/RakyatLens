@@ -116,12 +116,12 @@ try {
     await gotoScreen(page, "grocery", "#gro-hero-basket .rl-lvhero__btn");
     await page.waitForTimeout(900);
     const groHero = await text(page, "#gro-hero-basket");
-    check("grocery hero shows the basket change as an estimate with its source and data date, and an Open button", /[+−]\d+\.\d%/.test(groHero) && /Estimate/.test(groHero) && /Source: PriceCatcher/.test(groHero) && /data up to \d/.test(groHero) && /Open/.test(groHero), groHero);
+    check("grocery hero shows the basket change as the latest figure with its source and data date, and an Open button", /[+−]\d+\.\d%/.test(groHero) && /Latest/.test(groHero) && /Source: PriceCatcher/.test(groHero) && /data up to \d/.test(groHero) && /Open/.test(groHero), groHero);
     check("the hero does not repeat the full card", !/Explain this|shop|district/i.test(groHero.replace(/Source:.*/s, "")) && (await page.locator("#view #lv-gro-basket").count()) === 0, groHero);
     await openCard(page, "basket");
     const gro = await text(page, "#lv-gro-basket");
     check("groceries say the data has no per-shop date, show the data date, source and coverage", /no date for each shop/.test(gro) && /data up to \d/.test(gro) && /Source: PriceCatcher/.test(gro) && /national and by district/.test(gro), gro);
-    check("basket change is labelled an estimate and the partial month is left out and said so", /fixed basket of 198/.test(gro) && /still being collected/.test(gro) && /Estimate/.test(gro));
+    check("basket change is labelled Latest and the partial month is left out and said so", /fixed basket of 198/.test(gro) && /still being collected/.test(gro) && /Latest/.test(gro));
     await closeCard(page);
     await openCard(page, "items");
     const allItems = await page.locator("#lv-item option").count();

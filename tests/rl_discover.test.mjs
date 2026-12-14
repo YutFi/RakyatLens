@@ -213,12 +213,14 @@ test("hero cards are short: captions and the hint are brief and the long text st
   }
 });
 
-test("Discover opens its content in the shared pop-up and builds nothing from strings", () => {
+test("Malaysia in numbers: each card is short, with a chart and a See details dropdown, and builds nothing from strings", () => {
   const view = text("rl/views/calc-facts.js");
-  assert.match(view, /from "\.\.\/sheet\.js"/);
-  assert.match(view, /openSheet\(/);
+  assert.match(view, /liveChart\(/);
+  assert.match(view, /dc_chart_hint/);
+  assert.match(view, /<details|h\("details"/);
+  assert.match(view, /dc_hc_open/);
   assert.doesNotMatch(view, /innerHTML|insertAdjacentHTML|outerHTML/);
-  // every topic has a hero card and a deep-link id
+  // every topic has a card and a deep-link id
   for (const id of ["population", "gdp", "jobs", "states", "districts", "tourism", "transport"]) assert.match(view, new RegExp(`${id}: \\(\\) =>`));
 });
 
