@@ -40,6 +40,14 @@ weekly shop, a student wondering whether prices are really rising. No account, n
 - Calm neutrals plus one electric blue accent, chosen from current UI colour guidance (see STYLE_GUIDE.md section 3): bright and airy, not gloomy. Depth comes from gloss, glass and shadow. No green, no flag, crescent, star or stripes, and nothing that suggests an official service. Status is shown by icon, word and edge style as well as colour.
 - A modern, glossy, iOS-like look: frosted-glass bars that float above the content, layered depth and gloss, large rounded shapes, big rounded numerals. It must degrade to plain opaque surfaces on slow phones or when the user asks for less transparency. Details: STYLE_GUIDE.md.
 
+Standing display rules from the owner (14 December 2026). Every screen should follow them:
+
+- **Every chart is interactive.** On a laptop, hovering shows the exact value and its date for that point; on a phone, a tap or a drag does the same.
+- **Location lists are grouped by state.** A state heading, then a bullet list of its areas. The list is not repeated below the card.
+- **Sections and rows are separated by a thin divider line**, the same style as the petrol "two weeks before" list.
+
+The five screens and what each one does are listed in [FEATURES.md](FEATURES.md).
+
 ## What RakyatLens will not claim (known data limits)
 
 These come from the Stage 1 audit (AUDIT.md section 4) and shape the wording of every feature:
