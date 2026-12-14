@@ -11,4 +11,12 @@
   var theme = get("theme");
   if (theme === "light" || theme === "dark") root.setAttribute("data-theme", theme);
   if (get("glass") === "off") root.setAttribute("data-glass", "off");
+  /* Splash (splash.css): a cold start only. Going back or forward to another page is not a start, and a change of
+   * screen inside the app (the address hash) never runs this file again, so no splash then either. */
+  var entry = typeof performance !== "undefined" && performance.getEntriesByType ? performance.getEntriesByType("navigation")[0] : null;
+  if (!entry || entry.type !== "back_forward") {
+    root.setAttribute("data-splash", "on");
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) root.setAttribute("data-motion", "reduce");
+  }
 })();
+
