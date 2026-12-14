@@ -2,21 +2,19 @@
 export default {
   // skrin
   lv_intro: "Berapa harga barang, dan sama ada wang anda mencukupi.", lv_jump: "Pergi ke bahagian", lv_asked: "Anda bertanya: “{q}”.",
-  lv_j_fuel: "Petrol", lv_j_fuelcalc: "Kos petrol", lv_j_inflation: "Inflasi", lv_j_income: "Pendapatan", lv_j_pay: "Gaji vs harga", lv_j_groceries: "Barang runcit",
+  lv_j_fuelcalc: "Kos petrol", lv_j_inflation: "Inflasi", lv_j_income: "Pendapatan", lv_j_pay: "Gaji vs harga", lv_j_groceries: "Barang runcit",
   lv_limits: "Sengaja tidak dipaparkan: kedai paling murah hari ini, kedudukan negeri mengikut kos sara hidup, dan sama ada anda layak untuk BUDI95. Data tidak menyokongnya.",
   // label dikongsi
   lv_kind_official: "Angka rasmi", lv_kind_user: "Anda masukkan", lv_explain: "Terangkan ini",
   lv_what: "Apa maksudnya", lv_why: "Kenapa ia penting", lv_compare: "Bagaimana ia dibandingkan",
-  lv_same: "tiada perubahan", lv_enter_numbers: "Masukkan nombor lebih daripada sifar dalam setiap kotak untuk melihat hasilnya.",
+  lv_enter_numbers: "Masukkan nombor lebih daripada sifar dalam setiap kotak untuk melihat hasilnya.",
   lv_share: "Kongsi hasil", lv_share_title: "Anggaran RakyatLens", lv_share_manual: "Hasil dan pautan, untuk disalin",
   lv_share_copied: "Hasil dan pautan telah disalin.", lv_share_shared: "Dikongsi.", lv_share_failed: "Perkongsian dan salinan tidak tersedia di sini. Teks ada di bawah: pilih dan salin.",
   lv_cov_state: "{state} (negeri)", lv_cov_district: "{district} (daerah)", lv_cov_households: "Malaysia (seluruh negara), semua isi rumah",
   lv_period_survey: "Tahun tinjauan {year}", lv_period_wave: "Gelombang tinjauan terkini (tahunnya tidak direkodkan dalam salinan kami)", lv_period_range: "{since} hingga {latest}",
   // harga petrol
-  lv_fuel_title: "Harga petrol",
-  lv_fuel_note: "Kedua-dua harga diterbitkan. Yang mana satu terpakai kepada anda bergantung pada peraturan kerajaan. RakyatLens tidak menyemaknya.",
-  lv_fuel_history: "Minggu-minggu terkini (harga pasaran)", lv_fuel_history_note: "Harga pasaran RON95 mengikut minggu. Harga BUDI95 hanya ada dalam data untuk minggu terkini, jadi tiada sejarah di sini.",
-  lv_fuel_why: "Petrol ialah kos yang dibayar kebanyakan isi rumah setiap minggu, jadi perubahan kecil bertambah dalam sebulan. Harga mingguan ialah angka seluruh negara; sesebuah stesen mungkin mengenakan harga yang sedikit berbeza.",
+  
+  
   lv_fuel_cmp_week_down: "Harga pasaran minggu ini lebih rendah {amount} berbanding minggu {date}.",
   lv_fuel_cmp_week_up: "Harga pasaran minggu ini lebih tinggi {amount} berbanding minggu {date}.",
   lv_fuel_cmp_week_same: "Harga pasaran minggu ini tidak berubah daripada minggu {date}.",
