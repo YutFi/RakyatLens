@@ -108,7 +108,7 @@ export default {
   dc_dist_chart_label: "Penduduk (ribu)", dc_dist_chart_alt: "Carta palang: {n} daerah terbesar di {state} mengikut penduduk.",
   dc_dist_unavailable: "Angka daerah tidak tersedia sekarang",
 
-  dc_not_title: "Apa yang tidak ditunjukkan Discover",
+  dc_not_title: "Apa yang tidak ditunjukkan skrin ini",
   dc_not_body: "Ia tidak menyusun negeri mengikut kos sara hidup. Tiada set data yang memberi harga mengikut negeri, dan inflasi mengikut negeri hanya menunjukkan bagaimana harga berubah, bukan setinggi mana harga itu. Kos perumahan, pengangkutan dan perkhidmatan juga tidak diliputi.",
   dc_explorer: "Mahu semua carta dan jadual? Penjelajah data penuh ada kesemuanya.",
 

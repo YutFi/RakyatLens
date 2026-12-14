@@ -337,8 +337,9 @@
    v114: laptop navigation: a floating Menu button (bottom right) opens the tab bar's links; the header slides away while reading (nav.js); a slimmer laptop header. Phones unchanged.
    v115: Home petrol card: "What does this mean?" with the two weeks before and a year ago compared with this week; a Historical price line chart that shows the value and change on hover or touch; dividers between Home cards on a phone.
    v116: laptop brand and EN | BM switch 44 px tall; the floating Menu button is a larger solid blue button.
-   v117: Living shows My area (when a state is saved) and the Jobs and unemployment card.  */
-const VERSION    = "rakyatlens-v117";
+   v117: Living shows My area (when a state is saved) and the Jobs and unemployment card.
+   v118: Stage 2 cleanup: the unused Living placeholder (soon.js) is gone; grocery basket labelled Latest; Calculations footer no longer says Discover.  */
+const VERSION    = "rakyatlens-v118";
 const SHELL      = `${VERSION}-shell`;
 const API_CACHE  = `${VERSION}-api`;
 const KEEP       = new Set([SHELL, API_CACHE]);
@@ -413,7 +414,6 @@ const SHELL_ASSETS = [
   "/rl/views/home.js",
   "/rl/views/living.js",
   "/rl/views/settings.js",
-  "/rl/views/soon.js",
   "/brand/logo-horizontal.svg",
   "/brand/logo-horizontal-dark.svg",
   "/brand/favicon.svg",

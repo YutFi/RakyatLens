@@ -108,7 +108,7 @@ export default {
   dc_dist_chart_label: "People (thousands)", dc_dist_chart_alt: "Bar chart: the {n} biggest districts of {state} by population.",
   dc_dist_unavailable: "District figures are not available right now",
 
-  dc_not_title: "What Discover does not show",
+  dc_not_title: "What this screen does not show",
   dc_not_body: "It does not rank states by cost of living. No dataset gives prices state by state, and inflation by state only shows how prices changed, not how high they are. Housing, transport and service costs are not covered either.",
   dc_explorer: "Want every chart and table? The full data explorer has them.",
 
