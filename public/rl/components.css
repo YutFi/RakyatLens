@@ -239,7 +239,7 @@ a { color: var(--rl-primary); text-underline-offset: 0.2em; }
  * Each link is a full 48 px row (--rl-touch). The panel is hidden until it is opened. */
 @media (min-width: 42rem) {
   .rl-tabbar { display: none; left: auto; right: var(--rl-space-5); top: auto;
-    bottom: calc(var(--rl-space-5) + 2.75rem + var(--rl-space-2)); width: 13.5rem; max-width: none; margin: 0;
+    bottom: calc(var(--rl-space-5) + 3rem + var(--rl-space-2)); width: 13.5rem; max-width: none; margin: 0;
     flex-direction: column; justify-content: flex-start; align-items: stretch; gap: 2px; padding: 6px; border-radius: var(--rl-radius-lg); }
   .rl-tabbar.rl-tabbar--open { display: flex; }
   .rl-tabbar__item { flex: none; flex-direction: row; justify-content: flex-start; gap: var(--rl-space-3); min-height: var(--rl-touch);

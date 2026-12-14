@@ -46,5 +46,6 @@ test("the laptop rules are inside the 42rem breakpoint, so phones keep their lay
 
 test("Menu has a label in both languages", () => {
   assert.match(read("rl/i18n/en.js"), /menu: "Menu"/);
+  assert.match(read("rl/app.css"), /\.rl-menu-toggle \{[^}]*background: var\(--rl-primary\)/, "a solid, high-contrast button");
   assert.match(read("rl/i18n/ms.js"), /menu: "Menu"/);
 });
