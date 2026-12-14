@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import {
   stateKey, deriveWarnings, warningKind, deriveFlood, deriveAir, aqiLevel, aqiAlert, AQI_CITIES, rainAdvice,
-  groceryMovers, rm100, longWeekend, homeScores, orderByScore, ageMinutes,
+  groceryMovers, rm100, longWeekend, homeScores, orderByScore, ageMinutes, parseLocations, withoutLocations,
 } from "../public/rl/glance.js";
 import { deriveWeather, weatherUrl } from "../public/rl/weather.js";
 import { deriveGroceries } from "../public/rl/derive-living.js";
@@ -248,4 +248,25 @@ test("strings: English and Malay have the same keys and the same {values}; nothi
   for (const kind of ["rain", "wind", "heat", "other"]) assert.ok(DICTS.en["gl_warn_" + kind]);          // "gl_warn_" + kind is built at run time
   for (const lvl of ["sensitive", "unhealthy", "very", "hazardous"]) assert.ok(DICTS.en["gl_aqi_" + lvl]);
   for (const lvl of ["danger", "warning", "alert"]) assert.ok(DICTS.en["gl_lvl_" + lvl]);
+});
+
+test("warning locations: the states and places named in the text, in order; text without places gives none", () => {
+  const en = "Thunderstorms, heavy rain and strong winds are expected over the states of Kelantan (Pasir Puteh, Bachok, Kota Bharu, Tumpat and Pasir Mas) • Terengganu (Marang, Kuala Terengganu, Kuala Nerus, Setiu and Besut) • Sarawak: Kapit (Song), Sibu (Kanowit), Sarikei (Julau) until 12:00 PM; Monday, 14 December 2026.";
+  assert.deepEqual(parseLocations(en), [
+    { state: "Kelantan", places: ["Pasir Puteh", "Bachok", "Kota Bharu", "Tumpat", "Pasir Mas"] },
+    { state: "Terengganu", places: ["Marang", "Kuala Terengganu", "Kuala Nerus", "Setiu", "Besut"] },
+    { state: "Sarawak", places: ["Kapit (Song)", "Sibu (Kanowit)", "Sarikei (Julau)"] },
+  ]);
+  assert.deepEqual(parseLocations("Heavy rain over the state of Selangor: Petaling, Klang."), [{ state: "Selangor", places: ["Petaling", "Klang"] }]);
+  assert.deepEqual(parseLocations("Ribut petir dijangka di negeri Selangor: Petaling, Klang."), [{ state: "Selangor", places: ["Petaling", "Klang"] }]);
+  assert.deepEqual(parseLocations("Strong winds over the waters of Selangor."), []);
+  assert.deepEqual(parseLocations(""), []);
+});
+
+test("warning text without its location list: the list is not repeated, the time stays", () => {
+  const en = "Thunderstorms, heavy rain and strong winds are expected over the states of Kelantan (Pasir Puteh, Bachok) • Sarawak: Kapit (Song), Sibu (Kanowit) until 12:00 PM; Monday, 14 December 2026.";
+  assert.equal(withoutLocations(en, "areas listed below"), "Thunderstorms, heavy rain and strong winds are expected over the areas listed below until 12:00 PM; Monday, 14 December 2026.");
+  assert.equal(withoutLocations("Heavy rain over the state of Selangor: Petaling, Klang.", "areas listed below"), "Heavy rain over the areas listed below.");
+  assert.equal(withoutLocations("Ribut petir di negeri Selangor: Petaling, Klang.", "kawasan yang disenaraikan di bawah"), "Ribut petir di kawasan yang disenaraikan di bawah.");
+  assert.equal(withoutLocations("Strong winds over the waters of Selangor.", "areas listed below"), "Strong winds over the waters of Selangor.");
 });
