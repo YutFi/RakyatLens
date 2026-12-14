@@ -1,4 +1,5 @@
 // Browser checks for the Discover screen: hero cards that open their content in a pop-up sheet. Needs Playwright and a Chromium (not part of CI):
+// The location pop-up (locate-prompt.js) is marked as already asked for this visit, so it does not cover the page under test.
 //   NODE_PATH=$(npm root -g) node tests/e2e/discover.e2e.mjs
 // Uses the preview server's sample data (old numbers with moved dates), so it checks behaviour, not real figures.
 import { createRequire } from "node:module";
@@ -12,6 +13,7 @@ const browser = await chromium.launch();
 
 async function open(port, hash, prefs = {}, opts = {}, init = null) {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: "block", ...opts });
+  await ctx.addInitScript(() => { try { sessionStorage.setItem("rl.locate.asked", "1"); } catch { /* storage blocked */ } });
   await ctx.addInitScript((p) => { if (!sessionStorage.getItem("seeded")) { for (const [k, v] of Object.entries(p)) localStorage.setItem("rl." + k, typeof v === "string" ? v : JSON.stringify(v)); sessionStorage.setItem("seeded", "1"); } }, prefs);
   if (init) await ctx.addInitScript(init);
   const page = await ctx.newPage();

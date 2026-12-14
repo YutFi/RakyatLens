@@ -1,4 +1,5 @@
 // Browser checks for Ask RakyatLens, sharing and My Area ordering. Needs Playwright and a Chromium (not part of CI):
+// The location pop-up (locate-prompt.js) is marked as already asked for this visit, so it does not cover the page under test.
 //   NODE_PATH=$(npm root -g) node tests/e2e/ask.e2e.mjs
 // Runs against tests/e2e/preview_server.mjs: sample data with moved dates, so the numbers are old numbers in new dates.
 // The weather card calls Open-Meteo live; a blocked network there is handled by the card, so those requests are not app errors.
@@ -15,6 +16,7 @@ const browser = await chromium.launch();
 
 async function open(port, hash, prefs = {}, opts = {}) {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: "block", ...opts });
+  await ctx.addInitScript(() => { try { sessionStorage.setItem("rl.locate.asked", "1"); } catch { /* storage blocked */ } });
   await ctx.addInitScript((p) => { if (!sessionStorage.getItem("seeded")) { for (const [k, v] of Object.entries(p)) localStorage.setItem("rl." + k, typeof v === "string" ? v : JSON.stringify(v)); sessionStorage.setItem("seeded", "1"); } }, prefs);
   const page = await ctx.newPage();
   const errors = [];

@@ -1,0 +1,19 @@
+/* Location pop-up (locate-prompt.js). Uses the sheet from sheet.js; this file only lays out its body.
+ * Glossy orb, soft gradient, and a gentle pulse that stops for people who ask for reduced motion. */
+.rl-loc { display: grid; gap: var(--rl-space-4); padding: var(--rl-space-2) 0 var(--rl-space-3); }
+.rl-loc__hero { display: grid; place-items: center; }
+.rl-loc__orb { width: 4.75rem; height: 4.75rem; border-radius: 50%; display: grid; place-items: center; color: var(--rl-primary);
+  background: radial-gradient(circle at 32% 26%, var(--rl-white) 0, var(--rl-bubble) 62%);
+  box-shadow: var(--rl-glow), inset 0 1px 0 rgba(255, 255, 255, 0.75), 0 10px 24px rgba(31, 79, 224, 0.18);
+  animation: rl-loc-pulse 2.8s var(--rl-ease-in-out) infinite; }
+.rl-loc__orb .rl-icon { width: 2.1rem; height: 2.1rem; }
+.rl-loc__orb--ok { color: var(--rl-live-fg); background: radial-gradient(circle at 32% 26%, var(--rl-white) 0, var(--rl-live-bg) 62%); animation: none; }
+.rl-loc__lead { margin: 0; text-align: center; font-size: var(--rl-text-lg); font-weight: var(--rl-weight-bold); line-height: 1.3; }
+.rl-loc__text { margin: 0; text-align: center; color: var(--rl-text-2); }
+.rl-loc__privacy { display: flex; gap: var(--rl-space-2); align-items: flex-start; margin: 0; padding: var(--rl-space-3);
+  border-radius: var(--rl-radius-md); background: var(--rl-surface-2); border: 1px solid var(--rl-border); font-size: var(--rl-text-sm); color: var(--rl-text-2); }
+.rl-loc__privacy .rl-icon { flex: none; width: 1.1rem; height: 1.1rem; margin-top: 0.1rem; color: var(--rl-primary); }
+.rl-loc__actions { display: grid; gap: var(--rl-space-2); }
+.rl-loc__actions .rl-btn { width: 100%; justify-content: center; }
+@keyframes rl-loc-pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.04); } }
+@media (prefers-reduced-motion: reduce) { .rl-loc__orb { animation: none; } }

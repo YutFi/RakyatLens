@@ -1,4 +1,5 @@
 // Browser checks for the Home weather alert (red, yellow, "could not be checked"), the groceries tables, and the laptop layout.
+// The location pop-up (locate-prompt.js) is marked as already asked for this visit, so it does not cover the page under test.
 // Needs Playwright and a Chromium (not part of CI):
 //   NODE_PATH=$(npm root -g) node tests/e2e/alerts-laptop.e2e.mjs --trace off
 // Open-Meteo and MetMalaysia are replaced by fixed answers inside the browser, so nothing depends on today's weather.
@@ -21,6 +22,7 @@ const wx = (rain, code) => ({ current: { time: myt(0).slice(0, 16), temperature_
 
 async function open(path, { w = 390, h = 844, rain = 0, code = 0, warnings = [], warningsFail = false, weatherFail = false, lang = "en" } = {}) {
   const ctx = await browser.newContext({ viewport: { width: w, height: h }, serviceWorkers: "block" });
+  await ctx.addInitScript(() => { try { sessionStorage.setItem("rl.locate.asked", "1"); } catch { /* storage blocked */ } });
   await ctx.addInitScript((l) => { if (!sessionStorage.getItem("seeded")) { localStorage.setItem("rl.lang", l); localStorage.setItem("rl.area", JSON.stringify({ state: "selangor", district: "Petaling" })); sessionStorage.setItem("seeded", "1"); } }, lang);
   const cors = { "access-control-allow-origin": "*" };
   await ctx.route("**/api.data.gov.my/weather/warning/**", (r) => warningsFail ? r.abort() : r.fulfill({ contentType: "application/json", headers: cors, body: JSON.stringify(warnings) }));

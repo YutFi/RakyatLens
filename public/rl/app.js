@@ -6,6 +6,7 @@ import { createData } from "./data.js";
 import { setLang, t } from "./i18n.js";
 import { parseHash, buildHash } from "./router.js";
 import { createPwa } from "./pwa.js";
+import { maybeAskForLocation } from "./locate-prompt.js";
 
 const store = createStore();
 const data = createData({ store });
@@ -124,3 +125,5 @@ if (!/^#\/(home|living|discover|settings)(\?|\/|$)/.test(location.hash)) history
 render({ announce: false });
 
 pwa.start();   // registers the service worker (offline shell + update prompt); the app works without it
+/* Automatic state: once per visit, when no state is saved, the location pop-up asks (locate-prompt.js). Waits a moment so the first screen paints first. */
+setTimeout(() => { maybeAskForLocation({ store, onSaved: () => render({ keepScroll: true, announce: false }) }); }, 1500);
