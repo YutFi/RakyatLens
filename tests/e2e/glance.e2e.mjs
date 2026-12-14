@@ -128,7 +128,7 @@ try {
   {
     const { ctx, page } = await open({ lang: "en" }, { rain: 10 });
     const hu = await text(page, "#headsup");
-    check("no state: national heading, land warnings in force, and gauges at Danger by state", /Heads-up for Malaysia/.test(hu) && /Thunderstorms Warning/.test(hu) && /River gauges at Danger level: Selangor \(1\)/.test(hu) && !/Old Warning|Rough Seas/.test(hu), hu);
+    check("no state: national heading, land warnings in force, and gauges at Danger by state", /Heads-up for Malaysia/.test(hu) && /Thunderstorms Warning/.test(hu) && /River gauges at Danger level:/.test(hu) && /Selangor \(1 gauge\)/.test(hu) && !/Old Warning|Rough Seas/.test(hu), hu);
     const o = await order(page);
     check("no state: the weather card (only an invitation) goes below the economy", o.indexOf("weather") > o.indexOf("brief"), o.join());
     await ctx.close();
