@@ -17,3 +17,17 @@
 .rl-loc__actions .rl-btn { width: 100%; justify-content: center; }
 @keyframes rl-loc-pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.04); } }
 @media (prefers-reduced-motion: reduce) { .rl-loc__orb { animation: none; } }
+
+/* Setup guide (setup-guide.js): the step counter, the iPhone install steps, and the state picker. */
+.rl-loc__step { margin: 0; text-align: center; font-size: var(--rl-text-sm); color: var(--rl-text-2); font-weight: var(--rl-weight-bold); }
+.rl-loc__steps { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--rl-space-2); counter-reset: rl-step; }
+.rl-loc__steps li { display: flex; gap: var(--rl-space-3); align-items: center; padding: var(--rl-space-3); border-radius: var(--rl-radius-md);
+  background: var(--rl-surface-2); border: 1px solid var(--rl-border); }
+.rl-loc__steps .rl-icon { flex: none; width: 1.5rem; height: 1.5rem; color: var(--rl-primary); }
+.rl-loc__pick, .rl-loc__need { display: grid; gap: var(--rl-space-2); }
+.rl-loc__pick .rl-btn { width: 100%; justify-content: center; }
+.rl-loc__label { font-size: var(--rl-text-sm); color: var(--rl-text-2); font-weight: var(--rl-weight-bold); }
+.rl-loc__need { padding-top: var(--rl-space-3); border-top: 1px solid var(--rl-border); }
+/* Settings: the Alerts card */
+.rl-alerts__status { margin: 0 0 var(--rl-space-3); }
+.rl-alerts__actions { display: flex; flex-wrap: wrap; gap: var(--rl-space-2); }

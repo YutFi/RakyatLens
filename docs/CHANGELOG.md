@@ -5,6 +5,15 @@ released version yet; everything is under Unreleased until the first deployment.
 
 ## [Unreleased]
 
+### Added (alerts and the setup guide, service worker `rakyatlens-v121`)
+
+- Setup guide after the splash screen (`rl/setup-guide.js`): asks to allow the location (or lets the person pick the state), then to allow notifications. On iPhone and iPad in a browser tab it first shows how to add the app to the Home Screen, because iOS only allows alerts there (iOS 16.4 or later). Shown once; Settings > Alerts can run it again.
+- Alerts for the Heads-up card's urgent states: a river gauge at Danger, a thunderstorm, rain falling or very likely, and any official MetMalaysia land warning that names the state. Each notification says what it is about in its title and body, in the person's language, with the Heads-up card's own sentences (`rl/alerts.js`, `rl/i18n/alerts.*.js`). Tapping it opens Home on the Heads-up card.
+- Real push with the app closed: Web Push from the Worker on a free cron trigger (`src/push.js`, `src/alerts-cron.js`), RFC 8291 encryption and VAPID with Web Crypto only (no library, no paid service, no account). Needs one secret, `VAPID_KEYS` (`tools/gen-vapid.mjs`). Until it is set, alerts fall back to showing while the app is open (`rl/alerts-local.js`).
+- Settings > Alerts card (`rl/views/alerts-card.js`): status, turn on or off, send a test alert (through the server when push is on), run the guide again. "Clear my saved data" also deletes the device's record on the server.
+- Four icons (bell, bell-ring, share, square-plus) added to the sprite.
+- Tests: `tests/worker_push.test.mjs` (17: RFC 8291 example reproduced, independent decryption, routes, cron, batching, dedupe), `tests/rl_alerts.test.mjs` (18: rules, wording EN and BM, platforms, push client, service worker handlers), `tests/e2e/setup.e2e.mjs` (43 browser checks).
+
 ### Fixed and changed (Stage 7: final verification, see VERIFICATION.md)
 
 - Groceries card said "not available" on real collector output (null basket index for the month still being collected). Fixed by PR #10/#11; this PR adds a second regression test.

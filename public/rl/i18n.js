@@ -17,9 +17,13 @@ import enRecap from "./i18n/recap.en.js";
 import msRecap from "./i18n/recap.ms.js";
 import enLocate from "./i18n/locate.en.js";
 import msLocate from "./i18n/locate.ms.js";
+import enAlerts from "./i18n/alerts.en.js";
+import msAlerts from "./i18n/alerts.ms.js";
+import enSetup from "./i18n/setup.en.js";
+import msSetup from "./i18n/setup.ms.js";
 
-// each screen keeps its text in its own files (Living: lv_ keys, Discover: dc_ keys, Ask and My Area: aq_ and ar_ keys, Home Today parts: gl_ keys, Home recap and petrol sparkline: rc_ keys)
-export const DICTS = { en: { ...en, ...livingEn, ...enDiscover, ...enPages, ...enAsk, ...enGlance, ...enRecap, ...enLocate }, ms: { ...ms, ...livingMs, ...msDiscover, ...msPages, ...msAsk, ...msGlance, ...msRecap, ...msLocate } };
+// each screen keeps its text in its own files (Living: lv_ keys, Discover: dc_ keys, Ask and My Area: aq_ and ar_ keys, Home Today parts: gl_ keys, Home recap and petrol sparkline: rc_ keys, alert notifications: al_ keys, setup guide and Alerts card: su_ keys)
+export const DICTS = { en: { ...en, ...livingEn, ...enDiscover, ...enPages, ...enAsk, ...enGlance, ...enRecap, ...enLocate, ...enAlerts, ...enSetup }, ms: { ...ms, ...livingMs, ...msDiscover, ...msPages, ...msAsk, ...msGlance, ...msRecap, ...msLocate, ...msAlerts, ...msSetup } };
 let current = "en";
 
 export const getLang = () => current;

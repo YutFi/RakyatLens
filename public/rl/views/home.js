@@ -326,6 +326,8 @@ export function mount(ctx) {
     const cardsInOrder = orderByScore(usual, scores, { first: ["fuel", "recap"] }).map((id) => cards[id]);
     stack.replaceChildren(...withDividers(hu ? [hu, ...cardsInOrder] : cardsInOrder));
     place();
+    // a tap on an alert notification opens #/home?alert=1: bring the Heads-up card into view
+    if (ctx.params && ctx.params.alert) { const el = document.getElementById("headsup"); if (el) el.scrollIntoView({ block: "start" }); }
     // a Heads-up that was slow (more than 1.5 s) is added at the top when it arrives
     if (hu === undefined) headsUp.then((el) => { if (el && ctx.alive()) { stack.prepend(el, divider()); place(); } });
   }).catch(() => { if (ctx.alive()) { stack.replaceChildren(...withDividers(usual.map((id) => cards[id]))); place(); } });
