@@ -296,12 +296,12 @@ test("text: every lv_ key the Living code can ask for exists in English and Baha
 test("text: the honesty wording is present in both languages", () => {
   for (const lang of ["en", "ms"]) {
     const d = DICTS[lang];
-    for (const k of ["lv_kind_official", "lv_kind_user", "lv_limits", "lv_gro_scope", "lv_gro_shops_note", "lv_fuel_note", "lv_pay_note", "lv_hp_note", "lv_gro_means_2"]) assert.ok(d[k] && d[k].length > 10, lang + " " + k);
+    for (const k of ["lv_kind_official", "lv_kind_user", "lv_limits", "lv_gro_scope", "lv_gro_shops_note", "fuel_explain_1", "lv_pay_note", "lv_hp_note", "lv_gro_means_2"]) assert.ok(d[k] && d[k].length > 10, lang + " " + k);
   }
   assert.match(DICTS.en.lv_gro_shops_note, /not today's cheapest/);
   assert.match(DICTS.en.lv_gro_scope, /no date for each shop/);
   assert.match(DICTS.en.lv_limits, /cheapest shop today/); assert.match(DICTS.en.lv_limits, /cost of living/);
-  assert.match(DICTS.en.lv_fuel_note, /does not check/);
+  assert.match(DICTS.en.fuel_explain_1, /does not check/);
   assert.match(DICTS.en.lv_gro_means_2, /not the official consumer price index/);
   // nowhere may the app say a shop is the cheapest right now
   for (const lang of ["en", "ms"]) for (const [k, v] of Object.entries(DICTS[lang])) if (k.startsWith("lv_") && k !== "lv_limits") assert.ok(!/\b(cheapest (shop|store) (today|now)|currently cheapest|termurah hari ini)\b/i.test(v.replace(/not today's cheapest|bukan yang termurah hari ini/i, "")), k);

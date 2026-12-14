@@ -251,7 +251,8 @@ test("shared links open the right screen and state", async () => {
     assert.ok(a.share, q);
     const { name, params } = parseHash(a.share.hash);
     assert.ok(["home", "living", "discover"].includes(name), q + " " + a.share.hash);
-    if (name === "home") { assert.ok(params.ask, q); assert.equal(params.st, "selangor", "a saved state is carried so the link shows the same state"); }
+    if (q === "how much is petrol") assert.equal(name, "home", "petrol now lives on Home");
+    else if (name === "home") { assert.ok(params.ask, q); assert.equal(params.st, "selangor", "a saved state is carried so the link shows the same state"); }
     else assert.ok(params.topic || params.calc, q + " " + a.share.hash);
     assert.match(a.share.text, /Via RakyatLens\.$/);
   }

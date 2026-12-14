@@ -48,7 +48,8 @@ test("store: listeners are told about changes", () => {
 
 test("router: tabs, queries, unknown hashes", () => {
   assert.deepEqual(parseHash("#/settings"), { name: "settings", params: {} });
-  assert.deepEqual(parseHash("#/living?topic=fuel&q=how%20much"), { name: "living", params: { topic: "fuel", q: "how much" } });
+  assert.deepEqual(parseHash("#/living?topic=fuel&q=how%20much"), { name: "home", params: {} });   // petrol moved to Home (old links land there)
+  assert.deepEqual(parseHash("#/living?topic=inflation"), { name: "living", params: { topic: "inflation" } });
   assert.equal(parseHash("").name, "home"); assert.equal(parseHash("#/nope").name, "home"); assert.equal(parseHash("#transport").name, "home");
   assert.equal(parseHash("#/DISCOVER").name, "discover");
   assert.equal(parseHash("#/home?q=" + "a".repeat(500)).params.q.length, 200);
