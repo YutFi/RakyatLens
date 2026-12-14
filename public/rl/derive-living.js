@@ -37,7 +37,9 @@ export function deriveFuelDetail(slow, limit = 8) {
     const gap = Math.abs((parseDay(r.date) - parseDay(target)) / DAY);
     if (gap < best) { best = gap; yearAgo = r; }
   }
-  return { ...base, recent, yearAgo: yearAgo && yearAgo.date !== base.date ? yearAgo : null };
+  // the last 52 weeks, oldest first, for the Historical price chart on Home
+  const history = rows.slice(-52).map((r) => ({ date: r.date, ron95: r.ron95 }));
+  return { ...base, recent, history, yearAgo: yearAgo && yearAgo.date !== base.date ? yearAgo : null };
 }
 
 /* How the petrol prices compare, from fixed rules. */
