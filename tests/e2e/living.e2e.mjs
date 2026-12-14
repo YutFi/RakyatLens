@@ -75,6 +75,7 @@ try {
     await gotoScreen(page, "living", "#lv-inflation .rl-stat__value");
     const cpi = await text(page, "#lv-inflation");
     check("inflation shows source, month, coverage, updated, and the state's rate as a rate", /Source: OpenDOSM/.test(cpi) && /Malaysia \(national\)/.test(cpi) && /Selangor \(state\)/.test(cpi) && /higher than a year ago/.test(cpi) && /Updated/.test(cpi), cpi);
+    await page.waitForTimeout(900);   // figures count up once when their card appears (countup.js)
     const inc = await text(page, "#lv-income");
     check("income shows national median and mean with the survey year, and the district figure with its caveat", /7,017/.test(inc) && /9,155/.test(inc) && /Survey year 2024/.test(inc) && /Petaling/.test(inc) && /10,688/.test(inc) && /year is not recorded/.test(inc), inc);
 
@@ -113,6 +114,7 @@ try {
 
     // groceries (a hero card with the basket figure; opens as a pop-up)
     await gotoScreen(page, "grocery", "#gro-hero-basket .rl-lvhero__btn");
+    await page.waitForTimeout(900);
     const groHero = await text(page, "#gro-hero-basket");
     check("grocery hero shows the basket change as the latest figure with its source and data date, and an Open button", /[+−]\d+\.\d%/.test(groHero) && /Latest/.test(groHero) && /Source: PriceCatcher/.test(groHero) && /data up to \d/.test(groHero) && /Open/.test(groHero), groHero);
     check("the hero does not repeat the full card", !/Explain this|shop|district/i.test(groHero.replace(/Source:.*/s, "")) && (await page.locator("#view #lv-gro-basket").count()) === 0, groHero);
@@ -194,7 +196,7 @@ try {
     await loaded(page);
     const all = await text(page, "#view");
     check("BM Living: inflation heading is in Bahasa Melayu", /Inflasi/.test(all), all.slice(0, 200));
-    check("BM Living: the honesty wording (official figure or explain) is in Bahasa Melayu", /Angka rasmi|Terangkan ini/.test(all), all.slice(0, 200));
+    check("BM Living: the honesty wording (official figure or explain) is in Bahasa Melayu", /Angka rasmi|Lihat butiran/.test(all), all.slice(0, 200));
     check("BM Living: no missing-key markers", !/\[[a-z_0-9]+\]/.test(all), all.slice(0, 200));
     check("BM: tab and dark theme", (await text(page, '.rl-tabbar__item[data-route="living"]')) === "Harian" && (await page.getAttribute("html", "data-theme")) === "dark");
     await gotoScreen(page, "grocery", "#gro-hero-basket .rl-lvhero__btn");

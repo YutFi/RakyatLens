@@ -339,8 +339,9 @@
    v116: laptop brand and EN | BM switch 44 px tall; the floating Menu button is a larger solid blue button.
    v117: Living shows My area (when a state is saved) and the Jobs and unemployment card.
    v118: Stage 2 cleanup: the unused Living placeholder (soon.js) is gone; grocery basket labelled Latest; Calculations footer no longer says Discover.
-   v119: rebased Stage 2 onto staging v118 (PR #62 also used v118): the merged shell changes need their own version.  */
-const VERSION    = "rakyatlens-v119";
+   v119: rebased Stage 2 onto staging v118 (PR #62 also used v118): the merged shell changes need their own version.
+   v120: one card language: "See details" dropdown on Home, Living, Grocery and Calculations, with a divider; big figures count up once (countup.js); stacked cards rise in one after another; grocery table names wrap by word.  */
+const VERSION    = "rakyatlens-v120";
 const SHELL      = `${VERSION}-shell`;
 const API_CACHE  = `${VERSION}-api`;
 const KEEP       = new Set([SHELL, API_CACHE]);
@@ -349,6 +350,7 @@ const SHELL_ASSETS = [
   "/manifest.webmanifest",
   "/rl/boot.js",
   "/rl/app.js",
+  "/rl/countup.js",
   "/rl/app.css",
   "/rl/tokens.css",
   "/rl/splash.css",

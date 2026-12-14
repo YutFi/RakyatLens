@@ -8,6 +8,7 @@ import { parseHash, buildHash } from "./router.js";
 import { createPwa } from "./pwa.js";
 import { initNav } from "./nav.js";
 import { maybeAskForLocation } from "./locate-prompt.js";
+import { startCountUp } from "./countup.js";
 
 const store = createStore();
 const data = createData({ store });
@@ -126,6 +127,7 @@ syncOnline();
 if (!/^#\/(home|living|grocery|calculations|discover|settings)(\?|\/|$)/.test(location.hash)) history.replaceState(null, "", buildHash("home"));
 render({ announce: false });
 
+startCountUp(document.body);   // big figures count up once when their card appears (countup.js)
 initNav();   // laptop: the floating Menu button and the header that hides while reading (nav.js); phones are unchanged
 pwa.start();   // registers the service worker (offline shell + update prompt); the app works without it
 /* Automatic state: once per visit, when no state is saved, the location pop-up asks (locate-prompt.js). Waits a moment so the first screen paints first. */
