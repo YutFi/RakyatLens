@@ -48,9 +48,9 @@
 /* ---------- Hero cards (Discover): compact tiles that open a pop-up. Two across on a phone, three on a laptop.
  * Rows are packed by packRows() in ui.js: a card left alone at the end of a row takes the full row (rl-fill-all),
  * and with three columns two left over, the second-last one spans two (rl-fill-2). Stretch keeps each row level. ---------- */
-.rl-dc__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; gap: var(--rl-space-3); }
+.rl-dc__grid { display: grid; grid-template-columns: minmax(0, 1fr); align-items: stretch; gap: var(--rl-space-3); }
 @media (max-width: 20rem) { .rl-dc__grid { grid-template-columns: minmax(0, 1fr); } }
-@media (min-width: 64rem) { .rl-dc__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 64rem) { .rl-dc__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .rl-dc__grid > .rl-slot { display: flex; min-width: 0; }
 .rl-dc__grid > .rl-slot > * { flex: 1 1 auto; min-width: 0; }
 .rl-dc__grid > .rl-fill-all { grid-column: 1 / -1; }
@@ -86,3 +86,16 @@
 @media (prefers-reduced-motion: reduce) { .rl-hcard:active { transform: none; } }
 .rl-calc-facts { margin-top: var(--rl-space-6); }
 .rl-calc-facts__title { margin: 0 0 var(--rl-space-2); }
+
+/* Malaysia in numbers (Living): one card per topic. The card is short: figure, caption and chart, then "See details".
+ * Thin dividers separate the blocks of a card and the groups of a list (the same line as the petrol list). */
+.rl-calc-facts { margin-top: var(--rl-space-6); scroll-margin-top: 5rem; }
+.rl-fcard { display: flex; flex-direction: column; min-width: 0; }
+.rl-fcard .rl-card__head { margin-bottom: 0; }
+.rl-fcard__sec { margin-top: var(--rl-space-3); padding-top: var(--rl-space-3); border-top: 1px solid var(--rl-border); min-width: 0; }
+.rl-fcard__sec > :first-child { margin-top: 0; }
+.rl-fcard__more > :first-child { margin-top: 0; }
+.rl-fchart > .rl-stat__source { margin: var(--rl-space-1) 0 0; }
+.rl-fgroup + .rl-fgroup { margin-top: var(--rl-space-3); padding-top: var(--rl-space-3); border-top: 1px solid var(--rl-border); }
+.rl-fgroup__name { margin: 0 0 var(--rl-space-1); font-weight: var(--rl-weight-bold); }
+.rl-fcard--off .rl-fcard__sec:last-child .rl-more { margin-top: 0; }

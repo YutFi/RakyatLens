@@ -1,4 +1,5 @@
-/* Living: fuel prices, inflation and household income, as plain cards with their figures, source, period and "Explain this".
+/* Living: inflation and household income, as plain cards with their figures, source, period and "Explain this", then
+ * "Malaysia in numbers" (population, states, districts, the economy, jobs, tourism, new vehicles; calc-facts.js).
  * Petrol cost and pay vs prices are on the Calculations screen; grocery prices are on the Grocery screen.
  *
  * Honesty rules this screen follows (they are tested in tests/rl_living*.test.mjs and tests/e2e):
@@ -19,6 +20,7 @@ import { shareBar as insightShare, absoluteLink } from "../share-ui.js";
 import { fuelInsightText, cpiInsightText } from "../ask-answer.js";
 import { currentSheet, closeSheet } from "../sheet.js";
 import { rm, signed, sentence, section, explain3, loading, TANK_LITRES } from "./kit.js";
+import { factsSection } from "./calc-facts.js";
 export { ready } from "./kit.js";
 
 /* Links from elsewhere name a topic; the card scrolls into view once the cards have their real height. */
@@ -118,19 +120,6 @@ async function areaCard(ctx, retry) {
     h("p", { class: "rl-stat__source" }, t("ar_nocost")));
 }
 
-/* ============================== Jobs ============================== */
-/* The unemployment rate for the country, from the monthly labour force survey (moved here from the Home brief). */
-async function jobsCard(ctx, retry) {
-  const r = await ctx.data.jobs(), lang = getLang();
-  if (r.status === "unavailable") return section("lv-jobs", "lv_jobs_title", "users", null, unavailableBox("jobs_unavailable", r.reason, retry));
-  const v = r.value;
-  return section("lv-jobs", "lv_jobs_title", "users", r.status,
-    h("p", { class: "rl-big" }, h("span", { class: "rl-stat__value" }, fmtNum(v.rate, 1, lang) + "%")),
-    h("p", { class: "rl-stat__plain" }, t("jobs_rate", { rate: fmtNum(v.rate, 1, lang) })),
-    sourceLine(r, { period: fmtMonth(v.month, lang), coverage: t("cov_national") }),
-    explain3({ means: [t("jobs_explain")], why: [t("lv_jobs_why")], compare: [] }, [r]));
-}
-
 /* One card that fails to build shows its own "could not be checked" box; the rest of the screen still shows. */
 function safeCard(build) {
   try { return build(); } catch (e) {
@@ -163,11 +152,11 @@ export function mount(ctx) {
   }
 
   // Inflation and income: the figures for the saved area come from their own cards (My area is on Home).
+  // Jobs is in "Malaysia in numbers" below, so it is not repeated here.
   const CARDS = {
     area: { id: "area-card", jump: "lv_j_area", build: () => slot("ar_title", "map-pin", (retry) => areaCard(ctx, retry), "e") },
     inflation: { id: "lv-inflation", jump: "lv_j_inflation", build: () => slot("lv_cpi_title", "trending-up", (retry) => inflationCard(ctx, retry), "c") },
     income: { id: "lv-income", jump: "lv_j_income", build: () => slot("lv_inc_title", "wallet", (retry) => incomeCard(ctx, retry), "d") },
-    jobs: { id: "lv-jobs", jump: "lv_j_jobs", build: () => slot("lv_jobs_title", "users", (retry) => jobsCard(ctx, retry)) },
   };
   const area = validArea(ctx.store.getArea());
   if (!area) delete CARDS.area;   // the area card is only shown for a saved area
@@ -181,11 +170,14 @@ export function mount(ctx) {
     h("h1", { tabindex: "-1" }, t("tab_living")),
     h("p", { class: "rl-greet__sub" }, t("lv_intro")),
     q ? h("p", { class: "rl-stat__source" }, t("lv_asked", { q })) : null,
-    h("nav", { class: "rl-jump", "aria-label": t("lv_jump") }, order.map((k) => h("button", { class: "rl-btn rl-btn--secondary rl-btn--small", type: "button", onclick: () => scrollTo(CARDS[k].id) }, t(CARDS[k].jump)))),
+    h("nav", { class: "rl-jump", "aria-label": t("lv_jump") },
+      order.map((k) => h("button", { class: "rl-btn rl-btn--secondary rl-btn--small", type: "button", onclick: () => scrollTo(CARDS[k].id) }, t(CARDS[k].jump))),
+      h("button", { class: "rl-btn rl-btn--secondary rl-btn--small", type: "button", onclick: () => scrollTo("malaysia-numbers") }, t("calc_facts_title"))),
     h("ul", { class: "rl-bullets" },
       h("li", {}, h("a", { href: buildHash("calculations") }, t("lv_moved_calc"))),
       h("li", {}, h("a", { href: buildHash("grocery") }, t("lv_moved_gro")))),
     stackEl,
+    factsSection(ctx),
     h("p", { class: "rl-stat__source rl-foot" }, t("lv_limits")),
     h("p", { class: "rl-stat__source rl-foot" }, t("foot_independent")));
 
