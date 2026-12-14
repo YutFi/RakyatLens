@@ -33,7 +33,7 @@ Home lists what matters today for the saved area, most urgent first. Cards load 
 | Greeting and clock | Built | Greeting by time of day, Malaysia time, and the saved state (or a prompt to choose one). |
 | **Ask RakyatLens** box | Built | Rule-based question reader and answer builder (`rl/ask.js`, `rl/ask-answer.js`). See Signature features. |
 | **Heads-up** strip | Built | Official MetMalaysia weather warnings and JPS river levels for your state, and air quality. It stays at the top when there is an active issue, and gives an all-clear with the time it was checked when there is none. Not a flood forecast. |
-| Petrol card (hero, full width) | Built | Market RON95 and BUDI95 prices, each dated. Shows the change since last week in words. "What does this mean?" explains the figures from fixed rules. "Historical price" is a 52-week line chart: hover or tap a point to see its date and exact price, and the highest and lowest price in words. Shows "BUDI95 not available" rather than a guess. |
+| Petrol card (hero, full width) | Built | Market RON95 and BUDI95 prices, each dated. Shows the change since last week in words. "What does this mean?" explains the figures from fixed rules, and says what a change means for a 50-litre fill (in English and Bahasa Melayu, restored on Home by the owner's decision on 14 December 2026). "Historical price" is a 52-week line chart: hover or tap a point to see its date and exact price, and the highest and lowest price in words. Shows "BUDI95 not available" rather than a guess. |
 | **Since your last visit** | Built | Appears only when this browser has an earlier visit to compare with: how RON95 has moved, the date it compares with, and a note that it is kept in this browser only. |
 | **Your area** | Built | Appears when a state is saved. Population of the state and district where available, and a clear note where the district has no figures. |
 | Weather today | Built | Today and a three-day rain outlook with a strip for each day. Rain advice comes first when rain is likely. Source: Open-Meteo, last good reading kept for six hours. |
@@ -108,11 +108,3 @@ Two calculators as hero cards. Each opens in a pop-up and its result is labelled
 News radar and trends, rapid-bus alerts, flight boards, highway traffic ticker, TomTom incidents, election results,
 Gemini summaries, MCP and AI-agent endpoints, donation links. The collectors for these stay in the repository, switched off.
 The tourism collector is also off, so the tourism card says "not available" until it is turned on.
-
-## Known open question
-
-- The Home petrol card no longer shows what a change means for a 50-litre fill ("filling 50 litres costs RM x less or more
-  than it did that week"). That sentence came from `compareFuel` in `rl/derive-living.js`. The Home card was changed in
-  PR #54, and `compareFuel` is now imported by Living but never called, so nothing displays it. Two browser checks in
-  `glance.e2e.mjs` expect it. Whether this is a regression or an intended change is for the owner to decide; see
-  [QUALITY.md](QUALITY.md).

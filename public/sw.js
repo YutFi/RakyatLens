@@ -348,8 +348,9 @@
    v121: Stage 8 layout: the laptop Menu button stays solid blue (the glass rule had made its text unreadable); links in source lines are 44 px tap targets.
    v124: Stage 8 layout merged on top of the Living toolkit and Discover: the version moves past all of them.
    v121: alerts: a short setup guide after the splash (location, then notifications; on iPhone it first asks to add the app to the Home Screen), push notifications for urgent Heads-up changes (thunderstorm, flood, official warnings), and an Alerts card in Settings.
-   v125: alerts (PR #69) merged on top of the Stage 8 layout, the Living toolkit and Discover: the version moves past all of them.  */
-const VERSION    = "rakyatlens-v125";
+   v125: alerts (PR #69) merged on top of the Stage 8 layout, the Living toolkit and Discover: the version moves past all of them.
+   v126: Home petrol card shows what a change means for a 50-litre fill again (owner decision, 14 Dec 2026).  */
+const VERSION    = "rakyatlens-v126";
 const SHELL      = `${VERSION}-shell`;
 const API_CACHE  = `${VERSION}-api`;
 const KEEP       = new Set([SHELL, API_CACHE]);
