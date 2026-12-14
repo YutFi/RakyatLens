@@ -19,9 +19,12 @@
 }
 .rl-header__brand { display: flex; align-items: center; min-height: 2.75rem; border-radius: var(--rl-radius-sm); }   /* 44 px tall tap target */
 .rl-header .rl-logo { height: 1.75rem; }   /* a slimmer bar on phones; the tap target above stays 44 px */
-@media (min-width: 42rem) {   /* laptop: a thinner bar and a smaller logo; a mouse target of 40 px is enough here */
-  .rl-header .rl-logo { height: 1.5rem; }
-  .rl-header__brand { min-height: 2.5rem; }
+@media (min-width: 42rem) {   /* laptop: a slimmer bar and a smaller logo; a mouse target of 36 px is enough here */
+  .rl-header { padding-block: calc(env(safe-area-inset-top) + 0.125rem) 0.125rem; }
+  .rl-header .rl-logo { height: 1.25rem; }
+  .rl-header__brand { min-height: 2.25rem; }
+  .rl-header .rl-seg { padding: 0; gap: 0; margin: 0; overflow: hidden; }   /* Living's .rl-seg margin would make the bar taller on laptops too */
+  .rl-header .rl-seg__btn { min-height: 2.25rem; }
 }
 /* Phones: a slim bar. No padding above or below, so the bar is just the 44 px tap row; the EN | BM switch is a tight pill
    whose two buttons are the full 44 px (no outer padding), so the bar stays slim without a smaller tap target. */
@@ -32,6 +35,23 @@
   .rl-header .rl-seg__btn { min-width: 2.75rem; padding: 0 var(--rl-space-3); font-size: var(--rl-text-xs); }
 }
 body[data-route="settings"] .rl-header__lang { display: none; }   /* Settings has its own language row */
+.rl-menu-toggle { display: none; }   /* laptop only, see the laptop rules below */
+/* Laptop: a floating Menu button in the bottom-right corner opens the tab bar's links (components.css). The header slides away while
+ * the person reads down the page (nav.js adds .rl-header--hidden), and the Menu stays put. Phones never see these rules. */
+@media (min-width: 42rem) {
+  .rl-header { transition: transform var(--rl-dur) var(--rl-ease-out); }
+  .rl-header--hidden { transform: translateY(-100%); }
+  .rl-menu-toggle { display: inline-flex; position: fixed; z-index: 10; right: var(--rl-space-5); bottom: var(--rl-space-5);
+    align-items: center; gap: var(--rl-space-2); min-height: 2.75rem; padding: 0 var(--rl-space-4);
+    font: inherit; font-size: var(--rl-text-sm); font-weight: var(--rl-weight-medium); color: var(--rl-text);
+    border: 1px solid var(--rl-border-strong); border-radius: var(--rl-radius-pill); box-shadow: var(--rl-shadow-up);
+    cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .rl-menu-toggle .rl-icon { width: 1rem; height: 1rem; transition: transform var(--rl-dur) var(--rl-ease-out); }
+  .rl-menu-toggle[aria-expanded="true"] { color: var(--rl-primary); background: var(--rl-bubble); }
+  .rl-menu-toggle[aria-expanded="true"] .rl-icon { transform: rotate(180deg); }
+  .rl-menu-toggle:focus-visible { outline: 3px solid var(--rl-focus); outline-offset: 2px; }
+}
+@media (prefers-reduced-motion: reduce) { .rl-header, .rl-menu-toggle .rl-icon { transition: none; } }
 
 .rl-wrap { max-width: var(--rl-content-max); margin-inline: auto; padding: var(--rl-space-3) var(--rl-space-4) 0; }
 .rl-banner .rl-icon { width: 1.1rem; height: 1.1rem; }
@@ -107,12 +127,25 @@ h1[tabindex="-1"]:focus { outline: none; }
  * yellow = get ready (an official warning in force, a river at Warning or Alert, rain possible). Same pairs as the weather alert. */
 .rl-headsup--red { background: var(--rl-warning-bg); color: var(--rl-warning-fg); border-inline-start-color: var(--rl-warning-fg); }
 .rl-headsup--yellow { background: var(--rl-estimate-bg); color: var(--rl-estimate-fg); border-inline-start-color: var(--rl-estimate-fg); }
+/* An active issue glows in the warning colour. */
+.rl-headsup--glow { box-shadow: 0 0 0 2px var(--rl-warning-fg), 0 0 18px 4px color-mix(in srgb, var(--rl-warning-fg) 45%, transparent); }
+/* The glow pulses in and out (about 1.8 seconds a beat), and the card still rises in with .rl-rise.
+ * It is still for anyone with reduced motion turned on in the system settings. */
+@media (prefers-reduced-motion: no-preference) {
+  .rl-card.rl-headsup--glow { animation: rl-rise var(--rl-dur-slow) var(--rl-ease-out) both, rl-headsup-glow 1.8s ease-in-out 0.6s infinite; }
+}
+@keyframes rl-headsup-glow {
+  0%, 100% { box-shadow: 0 0 0 2px var(--rl-warning-fg), 0 0 6px 0 color-mix(in srgb, var(--rl-warning-fg) 30%, transparent); }
+  50% { box-shadow: 0 0 0 2px var(--rl-warning-fg), 0 0 32px 12px color-mix(in srgb, var(--rl-warning-fg) 70%, transparent); }
+}
 .rl-headsup--red .rl-card__title, .rl-headsup--yellow .rl-card__title { font-size: var(--rl-text-lg); }
 .rl-headsup--red .rl-brief__icon, .rl-headsup--yellow .rl-brief__icon { background: var(--rl-surface); color: inherit; }
 .rl-headsup--calm { border-inline-start-color: var(--rl-primary); }
 .rl-headsup--calm .rl-brief__text { display: flex; gap: var(--rl-space-2); align-items: flex-start; font-weight: var(--rl-weight-regular); }
 .rl-headsup--calm .rl-brief__text .rl-icon { flex: none; margin-top: 0.2em; color: var(--rl-primary); }
 .rl-headsup .rl-stat__plain { margin: var(--rl-space-1) 0 0; }
+.rl-flood-list { margin: var(--rl-space-1) 0 0; padding-left: 1.4em; }
+.rl-locs { margin: var(--rl-space-3) 0 0; }
 .rl-headsup .rl-more { margin-top: var(--rl-space-2); }
 .rl-rainstrip { margin-top: var(--rl-space-3); }
 .rl-rainstrip__list { list-style: none; margin: var(--rl-space-2) 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--rl-space-2); }
