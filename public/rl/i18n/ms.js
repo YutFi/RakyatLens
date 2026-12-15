@@ -61,7 +61,7 @@ export default {
   cpi_unavailable: "Inflasi tidak tersedia buat masa ini", jobs_unavailable: "Kadar pengangguran tidak tersedia buat masa ini",
   cpi_explain: "Inflasi di sini bermaksud berapa banyak harga sebakul barang dan perkhidmatan biasa berubah berbanding bulan yang sama setahun lalu, menggunakan indeks harga pengguna negara. Ia purata, jadi perbelanjaan anda sendiri mungkin berbeza.",
   jobs_explain: "Kadar pengangguran ialah bahagian tenaga buruh yang tiada pekerjaan dan sedang mencari kerja, daripada tinjauan tenaga buruh bulanan.",
-  tools_title: "Alat pantas", tool_fuel: "Berapa kos sebuah tangki petrol?", tool_pay: "Adakah gaji saya sejajar dengan harga?",
+  tools_title: "Alat pantas", tool_fuel: "Berapa kos petrol untuk pemanduan harian anda?", tool_pay: "Adakah gaji saya sejajar dengan harga?",
   foot_independent: "RakyatLens bebas dan bukan perkhidmatan kerajaan.",
   settings_title: "Tetapan", appearance_title: "Bahasa dan rupa", lang_group: "Language / Bahasa",
   theme: "Tema", theme_auto: "Auto", theme_light: "Cerah", theme_dark: "Gelap",
