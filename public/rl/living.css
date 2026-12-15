@@ -91,6 +91,16 @@ h4.rl-sub__title { font-size: var(--rl-text-sm); }
 .rl-toolkit .rl-divider { margin-top: var(--rl-space-5); }
 .rl-lvhero { min-height: 12.5rem; display: flex; flex-direction: column; }
 .rl-lvhero .rl-card__head { align-items: center; }
+/* The how-to on each calculator card: two numbered steps with thin dividers, then one worked example as a figure. */
+.rl-howto { display: grid; gap: var(--rl-space-3); margin: 0 0 var(--rl-space-3); }
+.rl-howto__steps { list-style: none; margin: 0; padding: 0; display: grid; }
+.rl-howto__steps li { display: flex; align-items: center; gap: var(--rl-space-3); min-height: var(--rl-touch); padding: var(--rl-space-2) 0; border-top: 1px solid var(--rl-border); font-size: var(--rl-text-md); line-height: 1.35; }
+.rl-howto__steps li:first-child { border-top: 0; padding-top: 0; }
+.rl-howto__num { flex: none; display: inline-grid; place-items: center; width: 1.75rem; height: 1.75rem; border-radius: var(--rl-radius-pill); background: var(--rl-primary); color: var(--rl-on-primary); font-size: var(--rl-text-sm); font-weight: var(--rl-weight-bold); }
+.rl-howto__example { display: grid; gap: 2px; padding: var(--rl-space-3) var(--rl-space-4); border-radius: var(--rl-radius-lg); background: var(--rl-bubble); }
+.rl-howto__label { font-size: var(--rl-text-xs); font-weight: var(--rl-weight-bold); letter-spacing: .06em; text-transform: uppercase; color: var(--rl-text-2); }
+.rl-howto__figure { font-family: var(--rl-font-display); font-size: var(--rl-text-2xl); font-weight: var(--rl-weight-heavy); line-height: 1.1; color: var(--rl-primary); font-variant-numeric: tabular-nums; }
+.rl-howto__caption { font-size: var(--rl-text-sm); color: var(--rl-text-2); }
 .rl-lvhero__lead { margin: 0 0 var(--rl-space-3); font-size: var(--rl-text-md); line-height: 1.4; }
 .rl-lvhero__fig { display: flex; flex-wrap: wrap; align-items: center; gap: var(--rl-space-2); margin: 0 0 var(--rl-space-1); }
 .rl-lvhero .rl-stat__source { margin: 0 0 var(--rl-space-3); }

@@ -137,8 +137,9 @@ export default {
   src_groceries_coverage: "Malaysia, mengikut daerah (jika cukup kedai direkod)", src_groceries_freq: "Dikumpulkan setiap hari, dipaparkan mengikut bulan",
   sheet_close: "Tutup",
   lv_open: "Buka",
-  lv_hero_fuelcalc: "Cara: pilih isi minyak atau perjalanan, kemudian taip liter atau jarak anda. Contoh: 45 liter pada RM 2.05 seliter ialah RM 92.25.",
-  lv_hero_pay: "Cara: taip gaji anda dahulu dan sekarang, dan pilih bulan permulaan. Contoh dengan nombor olahan: RM 3,000 dahulu dan RM 3,150 sekarang, dengan harga naik 3%, gaji kekal kira-kira 1.9% ke hadapan.",
+  calc_step_fuel_1: "Pilih isi minyak atau perjalanan.", calc_step_fuel_2: "Taip liter atau jarak anda.",
+  calc_step_pay_1: "Taip gaji anda dahulu dan sekarang.", calc_step_pay_2: "Pilih bulan permulaan.",
+  calc_example: "Contoh", calc_ex_fuel: "45 liter × RM 2.05 seliter", calc_ex_pay: "RM 3,000 dahulu, RM 3,150 sekarang, harga naik 3% (nombor olahan): gaji anda ke hadapan",
   
   // Papan pemuka barangan runcit (views/grocery.js). DRAF: perlu semakan penutur asli Bahasa Melayu.
   lv_gd_cats: "Kategori", lv_gd_cat_all: "Semua",

@@ -149,7 +149,7 @@ export function makeHeroes(ctx, SHEETS, { idPrefix = "lv-hero-", failKey = "lv_g
       h("button", { class: "rl-lvhero__btn", type: "button", "aria-haspopup": "dialog", "aria-labelledby": btnId + " " + titleId, onclick: () => openCard(key) },
         h("span", { id: btnId }, t("lv_open")), icon("chevron-right")));
     const run = () => {
-      if (!def.lead) { host.replaceChildren(frame(null, h("p", { class: "rl-lvhero__lead" }, t(def.leadKey)))); return; }
+      if (!def.lead) { host.replaceChildren(frame(null, def.guide ? def.guide() : h("p", { class: "rl-lvhero__lead" }, t(def.leadKey)))); return; }
       host.replaceChildren(h("section", { class: "rl-card rl-rise rl-lvhero rl-lvhero--data rl-lvhero--loading", "aria-busy": "true" },
         h("h2", { class: "rl-card__title" }, icon(def.icon), t(def.titleKey)), skeleton("rl-skeleton--lg"), skeleton("rl-skeleton--sm")));
       def.lead(ctx).then((b) => { if (ctx.alive()) host.replaceChildren(frame(b.status, b.lead)); })
