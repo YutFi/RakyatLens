@@ -6,7 +6,7 @@ import { stateById } from "../areas.js";
 
 export function alertsCard(ctx) {
   const { store, alerts } = ctx;
-  const body = h("div", { class: "rl-stack" });
+  const body = h("div", {});   // a plain block: .rl-stack would turn it into a two-column grid on laptops
   let busy = false, note = "";
 
   async function run(fn) {
@@ -42,7 +42,7 @@ export function alertsCard(ctx) {
     kids.push(h("p", { class: "rl-alerts__status", role: "status", "data-alerts-mode": mode }, busy ? t("su_card_busy") : status),
       h("div", { class: "rl-alerts__actions" }, buttons),
       note ? h("p", { class: "rl-stat__source", role: "status" }, t(note)) : null);
-    body.replaceChildren(...kids);
+    body.replaceChildren(...kids.filter(Boolean));   // replaceChildren(null) would print the word "null"
   }
   paint();
   return h("section", { class: "rl-card rl-rise rl-delay-2", id: "alerts-card" }, h("h2", { class: "rl-card__title" }, icon("bell"), t("su_card_title")), body);
