@@ -176,3 +176,47 @@ test("run_worker_first lists every path the Worker handles, so no route silently
   const apiRoutes = [...src.matchAll(/pathname === "(\/[^"]+)"/g)].map((m) => m[1]).filter((p) => !p.startsWith("/api/") && !first.includes(p) && p !== "/explorer/" && p !== "/index.html");
   assert.deepEqual(apiRoutes, [], "the Worker compares pathname with paths that are not in run_worker_first");
 });
+
+/* /api/aqi: a KV copy is served only while it is fresh. GitHub's collector can skip hours,
+   so a stale copy is replaced by a live Open-Meteo read, and kept only if that read fails. */
+async function withFetch(stub, fn) {
+  const real = globalThis.fetch;
+  globalThis.fetch = stub;
+  try { return await fn(); } finally { globalThis.fetch = real; }
+}
+const liveAqi = () => new Response(JSON.stringify({
+  current: { us_aqi: 88.4, pm2_5: 20.04, time: "2026-12-15T09:00" },
+}), { headers: { "content-type": "application/json" } });
+const aqiArray = () => new Response(JSON.stringify(
+  Array.from({ length: 18 }, () => ({ current: { us_aqi: 50, pm2_5: 9, time: "2026-12-15T09:00" } }))
+), { headers: { "content-type": "application/json" } });
+
+test("/api/aqi serves a fresh KV copy without asking Open-Meteo", async () => {
+  const saved = { updated: new Date().toISOString(), stations: [{ name: "Kuala Lumpur", aqi: 76 }, { name: "Miri", aqi: 40 }] };
+  const { env } = makeEnv({ kv: { aqi: JSON.stringify(saved) } });
+  let calls = 0;
+  const res = await withFetch(async () => { calls++; return aqiArray(); }, () => get(env, "/api/aqi"));
+  assert.equal(res.status, 200);
+  assert.equal((await res.json()).stations[0].aqi, 76);
+  assert.equal(calls, 0);
+});
+
+test("/api/aqi reads Open-Meteo when the KV copy is more than an hour old", async () => {
+  const old = { updated: new Date(Date.now() - 15 * 3600e3).toISOString(), stations: [{ name: "Miri", aqi: 40 }] };
+  const { env } = makeEnv({ kv: { aqi: JSON.stringify(old) } });
+  const res = await withFetch(async () => aqiArray(), () => get(env, "/api/aqi"));
+  const body = await res.json();
+  assert.equal(res.status, 200);
+  assert.equal(body.stations.length, 18, "live read replaces the stale copy");
+  assert.ok(Date.now() - Date.parse(body.updated) < 60e3, "the live copy is stamped with the time it was read");
+});
+
+test("/api/aqi falls back to the old KV copy when the live read fails, so the page can judge its age", async () => {
+  const old = { updated: new Date(Date.now() - 15 * 3600e3).toISOString(), stations: [{ name: "Miri", aqi: 40 }] };
+  const { env } = makeEnv({ kv: { aqi: JSON.stringify(old) } });
+  const res = await withFetch(async () => new Response("down", { status: 503 }), () => get(env, "/api/aqi"));
+  const body = await res.json();
+  assert.equal(res.status, 200);
+  assert.equal(body.updated, old.updated);
+  assert.equal(body.stations[0].aqi, 40);
+});

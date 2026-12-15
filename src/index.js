@@ -24,6 +24,8 @@ const NOMINATIM = "https://nominatim.openstreetmap.org/reverse";
 // Nominatim's usage policy requires an identifying User-Agent. Point this at your own repo or site.
 const UA = "RakyatLens/0.1 (+https://github.com/YutFi/RakyatLens)";
 const CACHE_TTL = 86400;   // a coordinate's town doesn't change; cache a day
+// The air-quality copy in KV is used only while it is this fresh; past it, the Worker reads Open-Meteo itself.
+const AQI_KV_MAX_AGE_MS = 60 * 60 * 1000;
 
 
 const json = (body, status = 200, extra = {}) =>
@@ -624,14 +626,21 @@ export default {
       if (denied) return denied;
 
       /* KV-first: collect_aqi.py fans out to Open-Meteo on a schedule and
-         stores the ranked result. The live fan-out below remains the fallback
-         for cold starts / KV cleared. */
+         stores the ranked result. GitHub runs that schedule late or skips
+         hours (the 2026-12-14 copy was 15 hours old), so a KV copy older than
+         AQI_KV_MAX_AGE_MS is not served while a live read works. The live
+         fan-out below is that fallback, and it is cached at the edge. */
+      let kvCopy = null;
       try {
         const kv = await env.RAKYATLENS_DATA.get("aqi");
         if (kv != null) {
           const parsed = JSON.parse(kv);
           if (parsed && Array.isArray(parsed.stations) && parsed.stations.length) {
-            return json(parsed, 200, { "cache-control": "public, max-age=600" });
+            kvCopy = parsed;
+            const savedMs = Date.parse(parsed.updated);
+            if (Number.isFinite(savedMs) && Date.now() - savedMs <= AQI_KV_MAX_AGE_MS) {
+              return json(parsed, 200, { "cache-control": "public, max-age=600" });
+            }
           }
         }
       } catch { /* corrupt or missing KV value - fall through to live fetch */ }
@@ -688,6 +697,9 @@ export default {
       } catch { /* upstream error */ }
 
       stations.sort((a, b) => b.aqi - a.aqi);
+      /* Live read failed: an old KV copy is still better than nothing. Its own `updated` time
+         lets the page judge it (too old -> "not available"), so it is labelled honestly. */
+      if (!stations.length && kvCopy) return json(kvCopy, 200, { "cache-control": "no-store" });
       const out = json({
         updated: new Date().toISOString(),
         reading_time: stations.length && stations[0].time ? stations[0].time : null,
