@@ -359,7 +359,7 @@
    v133: News visibility (PR #88), as merged in staging.
    v134: Heads-up: river gauges at Danger are grouped by state (bold heading, district bullets), with thin dividers between rows.
    v135: Grocery item list is open: a scrolling table box with a sticky header on laptops, category bubbles above it, and the phone list runs down the page.  */
-const VERSION    = "rakyatlens-v135";
+const VERSION    = "rakyatlens-v136";
 const SHELL      = `${VERSION}-shell`;
 const API_CACHE  = `${VERSION}-api`;
 const KEEP       = new Set([SHELL, API_CACHE]);
