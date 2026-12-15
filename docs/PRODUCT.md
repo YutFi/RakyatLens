@@ -1,6 +1,6 @@
 # RakyatLens: Product
 
-**Malaysia, Made Useful.** (BM, proposed: *Malaysia, Lebih Berguna.*)
+**Made in Malaysia, Only for Malaysian.** (BM, proposed: *Dibuat di Malaysia, Hanya untuk Rakyat Malaysia.*)
 
 RakyatLens is an independent Malaysian information app. It turns public data into plain answers to everyday questions.
 It is not a government service, is not affiliated with any ministry or agency, and never uses government logos.

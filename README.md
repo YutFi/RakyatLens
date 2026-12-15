@@ -1,12 +1,12 @@
 <div align="center">
 
-<img src="public/brand/og-image.png" alt="RakyatLens: Malaysia, Made Useful." width="100%" />
+<img src="public/brand/og-image.png" alt="RakyatLens: Made in Malaysia, Only for Malaysian." width="100%" />
 
 <br />
 
 # RakyatLens
 
-**Malaysia, Made Useful.** (Bahasa Melayu, proposed: *Malaysia, Lebih Berguna.*)
+**Made in Malaysia, Only for Malaysian.** (Bahasa Melayu, proposed: *Dibuat di Malaysia, Hanya untuk Rakyat Malaysia.*)
 
 **Plain answers from Malaysia's public data**, for a phone or a laptop: Is petrol more expensive this week? Are grocery prices going up? Is pay keeping up with prices? Will it rain today? Is there a flood warning near me?
 
@@ -201,6 +201,6 @@ Code: MIT (see [LICENSE](LICENSE)). Data belongs to its publishers and is fetche
 
 <br />
 
-Made with care in Malaysia 🇲🇾 · **Malaysia, Made Useful.**
+Made with care in Malaysia 🇲🇾 · **Made in Malaysia, Only for Malaysian.**
 
 </div>

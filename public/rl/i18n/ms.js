@@ -3,7 +3,7 @@ export default {
   skip: "Langkau ke kandungan", nav_label: "Utama", offline: "Anda di luar talian. Memaparkan data tersimpan jika ada.",
   tab_home: "Utama", tab_discover: "Teroka", tab_news: "Berita", tab_settings: "Tetapan", menu: "Menu",
   title_home: "Utama", title_discover: "Teroka", title_settings: "Tetapan",
-  tagline: "Malaysia, Lebih Berguna.", loading: "Memuatkan...",
+  tagline: "Dibuat di Malaysia, Hanya untuk Rakyat Malaysia.", loading: "Memuatkan...",
   status_live: "Langsung", status_latest: "Terkini", status_historical: "Sejarah", status_estimate: "Anggaran",
   status_warning: "Amaran rasmi", status_unavailable: "Tiada data",
   src_label: "Sumber: {source}", updated_on: "Dikemas kini {when}", saved_from: "Salinan tersimpan dari {when}",
