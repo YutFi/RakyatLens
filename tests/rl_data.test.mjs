@@ -97,7 +97,7 @@ test("weather without a state is unavailable (no_area) and makes no request", as
   assert.equal(r.reason, "no_area"); assert.equal(fetchFn.calls.length, 0);
 });
 
-test("weather: live when the request works, uses the capital's rounded coordinates, saved copy expires after 6 hours", async () => {
+test("weather: live when the request works, uses the capital's rounded coordinates, saved copy expires after 30 minutes", async () => {
   const om = { current: { time: "2026-12-09T10:45", temperature_2m: 30.4, weather_code: 3 }, daily: { temperature_2m_max: [32], temperature_2m_min: [24], precipitation_probability_max: [60] } };
   const store = createStore(memoryStorage(), { language: "en" });
   const fetchFn = net({ "/v1/forecast": () => json(om) });
@@ -105,9 +105,9 @@ test("weather: live when the request works, uses the capital's rounded coordinat
   assert.equal(live.status, "live"); assert.equal(live.value.temp, 30); assert.equal(live.value.rainChance, 60);
   assert.match(fetchFn.calls[0], /latitude=3\.07&longitude=101\.52/);
   const failing = net({ "/v1/forecast": () => new Error("offline") });
-  const soon = await createData({ fetchFn: failing, store, now: () => new Date(NOW.getTime() + 3600e3) }).weather("selangor");
+  const soon = await createData({ fetchFn: failing, store, now: () => new Date(NOW.getTime() + 10 * 60e3) }).weather("selangor");
   assert.equal(soon.status, "historical"); assert.equal(soon.meta.saved, true);
-  const late = await createData({ fetchFn: failing, store, now: () => new Date(NOW.getTime() + 7 * 3600e3) }).weather("selangor");
+  const late = await createData({ fetchFn: failing, store, now: () => new Date(NOW.getTime() + 60 * 60e3) }).weather("selangor");
   assert.equal(late.status, "unavailable");
 });
 

@@ -18,7 +18,9 @@ import { discoverApi } from "./discover-data.js";
 import { glanceApi } from "./glance-data.js";
 
 const TIMEOUT_MS = 12000;
-const WEATHER_SAVED_MAX_MS = 6 * 3600 * 1000;
+/* Weather is live data: a saved reading is shown only when the live request fails, and only for the same 30 minutes
+ * the Worker feeds use. Older than that, the card says "not available" rather than showing an old forecast. */
+const WEATHER_SAVED_MAX_MS = 30 * 60 * 1000;
 
 export function createData({ fetchFn = (...a) => globalThis.fetch(...a), store = null, now = () => new Date() } = {}) {
   const files = new Map();    // name -> Promise<{ ok, json?, reason? }>
