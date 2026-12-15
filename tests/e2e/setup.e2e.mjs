@@ -57,13 +57,69 @@ async function open({ ua = "android", lang = "en", geo = { latitude: 3.0738, lon
   await page.waitForSelector("#view h1");
   return { ctx, page, errors, api };
 }
-const sheet = (page, ms = 9000) => page.waitForSelector("dialog.rl-sheet[open]", { timeout: ms });
+const sheetRaw = (page, ms = 9000) => page.waitForSelector("dialog.rl-sheet[open]", { timeout: ms });
+/* Waits for the guide and moves past its About screen (Get started), so the older checks see the first real step. */
+const sheet = async (page, ms = 9000) => {
+  const el = await sheetRaw(page, ms);
+  const begin = page.locator("dialog.rl-sheet [data-focus-id=setup-begin]");
+  if ((await begin.count()) > 0) await begin.click();
+  return el;
+};
 const text = (page) => page.locator("dialog.rl-sheet").innerText();
 const notes = (page) => page.evaluate(async () => (await (await navigator.serviceWorker.ready).getNotifications()).map((n) => ({ title: n.title, body: n.body, tag: n.tag, data: n.data })));
 const click = (page, name) => page.locator("dialog.rl-sheet").getByRole("button", { name }).click();
 const ls = (page, k) => page.evaluate((key) => localStorage.getItem("rl." + key), k);
 
 try {
+  // 0. The About screen opens the guide: what the app is for, then Get started or Skip the setup.
+  {
+    const { ctx, page, errors } = await open();
+    await sheetRaw(page);
+    const t = await text(page);
+    check("the guide opens on 'Welcome to RakyatLens' with the tagline", /Welcome to RakyatLens/.test(t) && /Malaysia, Made Useful\./.test(t), t);
+    check("About: three numbered points say what the app does (glance, toolkit, alerts)", (await page.locator("dialog.rl-sheet .rl-loc__points li").count()) === 3 && /Today at a glance/.test(t) && /everyday toolkit/.test(t) && /Alerts that say what they are about/.test(t), t);
+    check("About: says it is free, has no account and is not a government service", /No account, no ads, no paid AI/.test(t) && /not a government service/.test(t), t);
+    check("About: is not counted as a step (no 'Step n of N')", !/Step \d of/.test(t));
+    check("About: the logo is decoration (empty alt text)", (await page.locator("dialog.rl-sheet img.rl-loc__logo").getAttribute("alt")) === "");
+    check("About: the primary button is 'Get started' and 'Skip the setup' is also offered", (await page.locator("dialog.rl-sheet").getByRole("button", { name: "Get started" }).count()) === 1 && (await page.locator("dialog.rl-sheet").getByRole("button", { name: "Skip the setup" }).count()) === 1);
+    const box = await page.locator("dialog.rl-sheet [data-focus-id=setup-begin]").boundingBox();
+    check("About: the Get started button is at least 44 px tall", box && box.height >= 44, JSON.stringify(box));
+    check("About: nothing was asked yet (no location, no notification)", (await ls(page, "area")) === null && (await ls(page, "alerts")) === null);
+    await click(page, "Get started");
+    await page.waitForSelector("text=Allow location");
+    check("Get started goes to step 1 of 2 (location)", /Step 1 of 2/.test(await text(page)));
+    check("About: no page errors", errors.length === 0, errors.join(" | "));
+    await ctx.close();
+  }
+  {
+    const { ctx, page } = await open();
+    await sheetRaw(page);
+    await click(page, "Skip the setup");
+    await page.waitForSelector("dialog.rl-sheet", { state: "detached" });
+    check("Skip the setup closes the guide, remembers it, and asks for nothing", (await ls(page, "setup")) === "done" && (await ls(page, "area")) === null && (await ls(page, "alerts")) === null);
+    await ctx.close();
+  }
+  {
+    const { ctx, page } = await open({ lang: "ms" });
+    await sheetRaw(page);
+    const t = await text(page);
+    check("BM: the About screen is in Bahasa Melayu", /Selamat datang ke RakyatLens/.test(t) && /Malaysia, Lebih Berguna\./.test(t) && /Mulakan/.test(t) && /Langkau persediaan/.test(t) && !/Get started/.test(t), t);
+    await ctx.close();
+  }
+  {
+    const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, locale: "en-MY", permissions: ["geolocation"] });
+    await ctx.addInitScript(() => { localStorage.setItem("rl.lang", "en"); });
+    const page = await ctx.newPage();
+    await page.goto(`http://localhost:${PORT}/#/home`);
+    await sheetRaw(page);
+    const r = await page.locator("dialog.rl-sheet").boundingBox();
+    check("laptop: the About screen fits on screen without scrolling off", r && r.y >= 0 && r.y + r.height <= 800, JSON.stringify(r));
+    const free = await page.locator("dialog.rl-sheet .rl-loc__privacy").boundingBox(), act = await page.locator("dialog.rl-sheet .rl-loc__actions").boundingBox();
+    check("laptop: the whole About screen fits, the 'Free' line is not hidden behind the buttons", free && act && free.y + free.height <= act.y + 1, JSON.stringify({ free, act }));
+    check("laptop: Get started is in view", await page.locator("dialog.rl-sheet [data-focus-id=setup-begin]").isVisible());
+    await ctx.close();
+  }
+
   // 1. Android, the whole path: splash first, then location, then notifications; a welcome notification; a pushed alert.
   {
     const { ctx, page, errors, api } = await open();

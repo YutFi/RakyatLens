@@ -31,3 +31,24 @@
 /* Settings: the Alerts card */
 .rl-alerts__status { margin: 0 0 var(--rl-space-3); }
 .rl-alerts__actions { display: flex; flex-wrap: wrap; gap: var(--rl-space-2); }
+
+/* Setup guide: the About screen (mark, tagline, numbered points) */
+.rl-loc__logo { width: 4.75rem; height: 4.75rem; border-radius: 1.2rem; box-shadow: var(--rl-shadow); }
+.rl-loc__tag { margin: 0; text-align: center; font-size: var(--rl-text-sm); color: var(--rl-primary); font-weight: var(--rl-weight-bold); letter-spacing: .01em; }
+.rl-loc__points { list-style: none; margin: 0; padding: 0; counter-reset: rl-point; }
+.rl-loc__points li { display: flex; gap: var(--rl-space-3); align-items: flex-start; padding: var(--rl-space-3) 0; border-top: 1px solid var(--rl-border); }
+.rl-loc__points li:first-child { border-top: 0; padding-top: 0; }
+.rl-loc__points .rl-loc__num { flex: none; width: 2rem; height: 2rem; border-radius: 50%; display: grid; place-items: center; font-weight: var(--rl-weight-bold);
+  font-size: var(--rl-text-sm); color: var(--rl-primary); background: var(--rl-surface-2); border: 1px solid var(--rl-border); }
+.rl-loc__points .rl-loc__num::before { counter-increment: rl-point; content: counter(rl-point); }
+.rl-loc__points li > div { display: grid; gap: .15rem; min-width: 0; }
+.rl-loc__points strong { font-size: var(--rl-text-md); }
+.rl-loc__points span:not(.rl-loc__num) { color: var(--rl-text-2); font-size: var(--rl-text-sm); }
+/* About screen: the buttons stay in view while the points scroll (small phones), with a soft fade above them. */
+.rl-loc[data-setup-view="about"] .rl-loc__actions { position: sticky; bottom: 0; margin-top: var(--rl-space-1); padding: var(--rl-space-3) 0 var(--rl-space-1);
+  background: linear-gradient(to bottom, transparent, var(--rl-surface) 0.9rem); }
+.rl-loc[data-setup-view="about"] { gap: var(--rl-space-3); }
+.rl-loc__logo { width: 4rem; height: 4rem; border-radius: 1rem; }
+.rl-loc[data-setup-view="about"] .rl-loc__points li { padding: var(--rl-space-2) 0; }
+.rl-loc[data-setup-view="about"] .rl-loc__points li:first-child { padding-top: 0; }
+@media (min-width: 42rem) { .rl-loc__logo { width: 3.25rem; height: 3.25rem; border-radius: .85rem; } .rl-loc[data-setup-view="about"] { gap: var(--rl-space-2); } }

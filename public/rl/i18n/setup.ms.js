@@ -1,6 +1,15 @@
 /* Panduan persediaan (setup-guide.js) dan kad Amaran dalam Tetapan (settings.js, alerts-card.js). Teks Bahasa Melayu. Kunci bermula dengan su_.
  * Langkah lokasi menggunakan semula kunci loc_ pop-up lokasi. Set kunci mesti sama dengan setup.en.js (ujian menyemak). */
 export default {
+  // Skrin Tentang, yang pertama dalam panduan
+  su_ab_title: "Tentang RakyatLens",
+  su_ab_lead: "Selamat datang ke RakyatLens",
+  su_ab_text: "RakyatLens menukar data awam Malaysia kepada jawapan yang mudah difahami tentang perkara yang mempengaruhi hari anda.",
+  su_ab_1_t: "Ringkasan hari ini", su_ab_1: "Harga minyak, cuaca, paras sungai dan amaran rasmi untuk negeri anda, dalam satu skrin Utama.",
+  su_ab_2_t: "Alat untuk kegunaan harian", su_ab_2: "Harga barangan runcit, dan kalkulator untuk minyak, perjalanan dan gaji.",
+  su_ab_3_t: "Amaran yang menyatakan perkaranya", su_ab_3: "Satu pemberitahuan apabila banjir, ribut petir atau amaran rasmi MetMalaysia menjejaskan negeri anda.",
+  su_ab_free: "Percuma. Tiada akaun, tiada iklan, tiada AI berbayar. Bebas: bukan perkhidmatan kerajaan.",
+  su_ab_start: "Mulakan", su_ab_skip: "Langkau persediaan",
   su_title: "Sediakan RakyatLens", su_step: "Langkah {n} daripada {total}", su_skip: "Langkau buat masa ini", su_next: "Seterusnya",
   su_pick_instead: "Pilih negeri saya sendiri", su_pick_lead: "Pilih negeri anda", su_pick_label: "Negeri anda", su_pick_save: "Simpan negeri saya",
   su_ios_lead: "Tambah RakyatLens ke Skrin Utama anda",

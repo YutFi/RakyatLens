@@ -1,5 +1,8 @@
 /* The setup guide: a short walk-through shown once, right after the splash screen.
  *
+ *   0. About      "About RakyatLens": what the app is for, in a few plain lines, then Get started (or skip the setup).
+ *                 It is not counted in "Step n of N": it is the welcome, the steps follow. Laid out like the start of Aturan:
+ *                 mark and tagline, one headline, one paragraph, numbered points, one primary button.
  *   1. Location   asks to allow the device location (once, on this device) to find the state; or the person picks the state.
  *   2. Install    iPhone and iPad only, and only in a Safari tab: alerts need the app on the Home Screen (iOS 16.4 or later),
  *                 so it shows the three taps. The Home Screen app is a separate copy of the app, so it runs this guide again.
@@ -56,11 +59,16 @@ export function startSetup({ store, alerts, onSaved, onFinish, force = false } =
   markVisitAsked();            // the older "find your state" pop-up must not also open this visit
   ensureLocateCss();
 
-  let step = 0, view = steps[0], note = null, result = null, handle = null;
+  let step = 0, view = "about", note = null, result = null, handle = null;
   const stateId = () => { const a = store.getArea(); return a ? a.state : null; };
   const place = () => { const s = stateById(stateId()); return s ? s.name : t("al_place_none"); };
   const refresh = () => { handle.refresh(); const lead = handle.el.querySelector("[data-lead]"); if (lead) lead.focus({ preventScroll: true }); };
   const go = (v) => { view = v; refresh(); };
+  /* Leave the welcome for the first real step. A location that the browser already blocks cannot be asked again: go straight to choosing a state. */
+  const begin = () => {
+    step = 0; note = null; go(steps[0]);
+    if (steps[0] === "location") permissionState().then((s) => { if (s === "denied" && view === "location") { note = "loc_denied"; go("location-failed"); } });
+  };
   const next = () => {
     step += 1;
     if (step >= steps.length) { closeSheet(); return; }
@@ -104,7 +112,19 @@ export function startSetup({ store, alerts, onSaved, onFinish, force = false } =
     go("location-failed");
   }
 
+  const point = (title, body) => h("li", {}, h("span", { class: "rl-loc__num", "aria-hidden": "true" }), h("div", {}, h("strong", {}, t(title)), h("span", {}, t(body))));
   const views = {
+    about: () => h("div", { class: "rl-loc", "data-setup-view": "about" },
+      h("div", { class: "rl-loc__hero" }, h("img", { class: "rl-loc__logo", src: "/brand/icon-192.png", width: 76, height: 76, alt: "", "aria-hidden": "true" })),
+      h("p", { class: "rl-loc__lead", role: "status", tabindex: "-1", "data-lead": "" }, t("su_ab_lead")),
+      h("p", { class: "rl-loc__tag" }, t("tagline")),
+      text("su_ab_text"),
+      h("ol", { class: "rl-loc__points" },
+        point("su_ab_1_t", "su_ab_1"), point("su_ab_2_t", "su_ab_2"), point("su_ab_3_t", "su_ab_3")),
+      h("p", { class: "rl-loc__privacy" }, icon("shield-check"), h("span", {}, t("su_ab_free"))),
+      h("div", { class: "rl-loc__actions" },
+        btn("su_ab_start", begin, { id: "setup-begin" }),
+        btn("su_ab_skip", () => closeSheet(), { secondary: true }))),
     location: () => screen(orb("map-pin"), lead("loc_lead"), text("loc_why"), privacy("su_loc_privacy"),
       h("div", { class: "rl-loc__actions" },
         btn("loc_allow", allowLocation, { iconName: "map-pin", id: "setup-allow-location" }),
@@ -182,13 +202,11 @@ export function startSetup({ store, alerts, onSaved, onFinish, force = false } =
 
   /* Remember that the guide has run once it closes, however it was closed. */
   handle = openSheet({
-    id: "setup", title: () => t("su_title"), icon: "bell", body: () => views[view](),
+    id: "setup", title: () => t(view === "about" ? "su_ab_title" : "su_title"), icon: "bell", body: () => views[view](),
     returnFocusTo: () => document.getElementById("view"),
     onClose: () => { store.set(SETUP_KEY, "done"); if (onFinish) onFinish(); },
   });
   // Warm up while the first screen is read: the server key and the service worker, so the tap on "Turn on alerts" has nothing slow in it.
   if (steps.includes("alerts")) alerts.prepare();
-  // A location that the browser already blocks cannot be asked again: go straight to choosing a state.
-  if (view === "location") permissionState().then((s) => { if (s === "denied" && view === "location") { note = "loc_denied"; go("location-failed"); } });
   return handle;
 }
