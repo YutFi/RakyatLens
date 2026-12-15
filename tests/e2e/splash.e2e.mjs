@@ -114,7 +114,7 @@ try {
     const page = await ctx.newPage();
     await page.goto(base, { waitUntil: "domcontentloaded" });
     await sleep(100);
-    check("dark theme: splash background is the dark page colour", (await style(page, ".rl-splash", "backgroundColor")) === "rgb(18, 18, 20)");
+    check("dark theme: splash background is the dark page colour", (await style(page, ".rl-splash", "backgroundColor")) === "rgb(14, 15, 20)");
     if (process.env.SPLASH_FRAMES_DIR) {
       await page.evaluate(() => { for (const a of document.getAnimations()) { a.pause(); a.currentTime = 1000; } });
       fs.writeFileSync(path.join(process.env.SPLASH_FRAMES_DIR, "dark-frame-1000ms.png"), await page.screenshot({ type: "png" }));
