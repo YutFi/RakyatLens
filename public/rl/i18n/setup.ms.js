@@ -1,6 +1,24 @@
 /* Panduan persediaan (setup-guide.js) dan kad Amaran dalam Tetapan (settings.js, alerts-card.js). Teks Bahasa Melayu. Kunci bermula dengan su_.
  * Langkah lokasi menggunakan semula kunci loc_ pop-up lokasi. Set kunci mesti sama dengan setup.en.js (ujian menyemak). */
 export default {
+  // Skrin Tentang, yang pertama dalam panduan
+  // Tambah ke Skrin Utama pada Android
+  su_add_lead: "Tambah RakyatLens ke Skrin Utama anda",
+  su_add_text: "Buka dengan satu ketikan, seperti aplikasi lain.",
+  su_add_1: "Buka menu pelayar anda (tiga titik).",
+  su_add_2: "Ketik Tambah ke skrin utama, atau Pasang aplikasi.",
+  su_add_btn: "Tambah ke Skrin Utama", su_add_later: "Bukan sekarang", su_add_done_btn: "Seterusnya",
+  su_add_dismissed: "Tidak mengapa. Anda boleh menambahnya kemudian melalui menu pelayar.",
+  su_add_unavailable: "Pelayar ini tidak dapat menunjukkan gesaan. Gunakan menu pelayar.",
+  su_added_lead: "RakyatLens ada di Skrin Utama anda", su_added_text: "Buka dari situ bila-bila masa.",
+  su_ab_title: "Tentang RakyatLens",
+  su_ab_lead: "Selamat datang ke RakyatLens",
+  su_ab_text: "RakyatLens menukar data awam Malaysia kepada jawapan yang mudah difahami tentang perkara yang mempengaruhi hari anda.",
+  su_ab_1_t: "Ringkasan hari ini", su_ab_1: "Harga minyak, cuaca, paras sungai dan amaran rasmi untuk negeri anda, dalam satu skrin Utama.",
+  su_ab_2_t: "Alat untuk kegunaan harian", su_ab_2: "Harga barangan runcit, dan kalkulator untuk minyak, perjalanan dan gaji.",
+  su_ab_3_t: "Amaran yang menyatakan perkaranya", su_ab_3: "Satu pemberitahuan apabila banjir, ribut petir atau amaran rasmi MetMalaysia menjejaskan negeri anda.",
+  su_ab_free: "Percuma. Tiada akaun, tiada iklan, tiada AI berbayar. Bebas: bukan perkhidmatan kerajaan.",
+  su_ab_start: "Mulakan", su_ab_skip: "Langkau persediaan",
   su_title: "Sediakan RakyatLens", su_step: "Langkah {n} daripada {total}", su_skip: "Langkau buat masa ini", su_next: "Seterusnya",
   su_pick_instead: "Pilih negeri saya sendiri", su_pick_lead: "Pilih negeri anda", su_pick_label: "Negeri anda", su_pick_save: "Simpan negeri saya",
   su_ios_lead: "Tambah RakyatLens ke Skrin Utama anda",

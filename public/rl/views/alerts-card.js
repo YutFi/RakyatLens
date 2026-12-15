@@ -38,7 +38,7 @@ export function alertsCard(ctx) {
         buttons.push(btn("su_card_disable", () => run(async () => { await alerts.disable(); note = ""; }), "bell-off", "alerts-off"));
       }
     }
-    buttons.push(btn("su_card_guide", () => { import("../setup-guide.js").then((m) => m.startSetup({ store, alerts, force: true, onFinish: () => ctx.alive() && paint() })); }, "circle-help", "alerts-guide"));
+    buttons.push(btn("su_card_guide", () => { import("../setup-guide.js").then((m) => m.startSetup({ store, alerts, pwa: ctx.pwa, force: true, onFinish: () => ctx.alive() && paint() })); }, "circle-help", "alerts-guide"));
     kids.push(h("p", { class: "rl-alerts__status", role: "status", "data-alerts-mode": mode }, busy ? t("su_card_busy") : status),
       h("div", { class: "rl-alerts__actions" }, buttons),
       note ? h("p", { class: "rl-stat__source", role: "status" }, t(note)) : null);
