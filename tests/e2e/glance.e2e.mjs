@@ -72,8 +72,8 @@ try {
     const hero = await text(page, ".rl-hero");
     check("petrol shows what the change means for a 50-litre fill", /filling 50 litres costs RM \d+\.\d\d (less|more) than it did that week/.test(hero), hero);
     const g = await text(page, "#gro-card");
-    check("groceries: basket change in RM 100 terms, biggest rises, source and a link to Living", /costs [\d.]+% (more|less) than in/.test(g) && /RM 100/.test(g) && /Biggest rises/.test(g) && /PriceCatcher/.test(g) && /Source:/.test(g), g);
-    check("groceries card links to the grocery section of Living", (await page.locator('#gro-card a[href="#/living?topic=groceries"]').count()) === 1);
+    check("groceries: basket change in RM 100 terms, biggest rises, source and a link to Grocery", /costs [\d.]+% (more|less) than in/.test(g) && /RM 100/.test(g) && /Biggest rises/.test(g) && /PriceCatcher/.test(g) && /Source:/.test(g), g);
+    check("groceries card links to the Grocery screen", (await page.locator('#gro-card a[href="#/grocery"]').count()) === 1);
     check("economy lines add what the inflation figure means in RM", /a typical basket that cost RM 100 a year ago costs about RM/.test(await text(page, ".rl-stack > .rl-slot .rl-brieflist")));
     check("no inline style attributes (CSP)", (await page.locator("[style]").count()) === 0);
     check("no console or page errors", errors.length === 0, errors.join(" | "));

@@ -50,8 +50,6 @@ FILES = {
     "insights": "public/insights.json",
     "forecasts": "public/forecasts.json",
     "cars": "public/cars.json",
-    "tourism": "public/tourism.json",
-    "hotel": "public/hotel.json",
     "travel": "public/travel.json",
     "rapid": "public/rapid_alerts.json",
     "traffic": "public/traffic.json",

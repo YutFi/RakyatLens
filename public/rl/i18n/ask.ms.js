@@ -16,7 +16,7 @@ export default {
   // pautan pada jawapan
   aq_open_fuel: "Buka harga petrol", aq_open_calc: "Buka kalkulator petrol", aq_open_calc_own: "Taip harga anda sendiri dalam kalkulator",
   aq_open_cpi: "Buka inflasi", aq_open_groceries: "Buka harga barang runcit", aq_open_states: "Bandingkan negeri", aq_open_pop: "Buka penduduk",
-  aq_open_gdp: "Buka ekonomi", aq_open_jobs: "Buka pekerjaan", aq_open_tourism: "Buka pelancongan", aq_open_vehicles: "Buka kenderaan baharu",
+  aq_open_gdp: "Buka ekonomi", aq_open_jobs: "Buka pekerjaan", aq_open_vehicles: "Buka kenderaan baharu",
   aq_open_income: "Buka pendapatan isi rumah", aq_open_pay: "Semak gaji saya sendiri", aq_open_settings: "Buka Tetapan", aq_open_home: "Kembali ke Utama",
   // petrol
   aq_fuel_head: "Harga pasaran RON95 ialah {price} seliter, berkuat kuasa {date}.",

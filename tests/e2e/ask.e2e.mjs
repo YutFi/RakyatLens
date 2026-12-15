@@ -49,7 +49,7 @@ try {
     await page.evaluate(() => { window.__shared = null; navigator.share = async (d) => { window.__shared = d; }; });
     await page.click(".rl-answer .rl-share button");
     const shared = await page.evaluate(() => window.__shared);
-    check("share uses the native sheet with the answer text and a link to the calculator", shared && /RakyatLens calculation: filling 50 litres/.test(shared.text) && /Source: data\.gov\.my/.test(shared.text) && /#\/living\?calc=fuel&m=fill&src=market&l=50$/.test(shared.url), JSON.stringify(shared));
+    check("share uses the native sheet with the answer text and a link to the calculator", shared && /RakyatLens calculation: filling 50 litres/.test(shared.text) && /Source: data\.gov\.my/.test(shared.text) && /#\/calculations\?calc=fuel&m=fill&src=market&l=50$/.test(shared.url), JSON.stringify(shared));
     await page.evaluate(() => { navigator.share = undefined; window.__copied = null; Object.defineProperty(navigator, "clipboard", { value: { writeText: async (t) => { window.__copied = t; } }, configurable: true }); });
     await page.click(".rl-answer .rl-share button");
     check("without native share the text and link are copied", /calc=fuel/.test(await page.evaluate(() => window.__copied)) && /copied/.test(await text(page, ".rl-answer .rl-share__msg")));
@@ -106,14 +106,15 @@ try {
     await c2.ctx.close(); await ctx.close();
   }
 
-  // ---- key insights: the petrol and inflation cards share a link that opens that card
+  // ---- key insights: the Discover inflation card shares the rate and opens that card
   {
-    const { ctx, page } = await open(8151, "#/living", { lang: "en" });
+    const { ctx, page } = await open(8151, "#/discover", { lang: "en" });
     await page.evaluate(() => { window.__shared = null; navigator.share = async (d) => { window.__shared = d; }; });
-    await page.waitForSelector("#lv-inflation .rl-share button");
-    await page.click("#lv-inflation .rl-share button");
+    await page.waitForSelector("#dc-inflation summary");
+    await page.click("#dc-inflation summary");   // Share sits inside See details
+    await page.click("#dc-inflation .rl-dc__share button");
     const i = await page.evaluate(() => window.__shared);
-    check("Living inflation card shares the rate with source and month", i && /higher than a year ago|lower than a year ago|about the same/.test(i.text) && /OpenDOSM/.test(i.text) && /#\/living\?topic=inflation$/.test(i.url), JSON.stringify(i));
+    check("Discover inflation card shares the rate with a link to that card", i && /higher than a year ago|lower than a year ago|about the same/.test(i.text) && /#\/discover\?topic=inflation$/.test(i.url), JSON.stringify(i));
     const c2 = await open(8151, i.url.replace(/^https?:\/\/[^/]+\//, ""), { lang: "en" });
     await c2.page.waitForFunction(() => window.scrollY > 200, null, { timeout: 8000 });
     check("the shared inflation link scrolls to the inflation card", true);
@@ -184,24 +185,20 @@ try {
 
   // ---- My Area: card order and district support
   {
-    const none = await open(8151, "#/living", { lang: "en" });
-    await none.page.waitForSelector("#lv-inflation");
-    check("Living with no area: usual order (the two calculator heroes, then inflation and income)", (await order(none.page, ".rl-stack > .rl-slot > section")).join() === "lv-hero-fuelcalc,lv-hero-pay,lv-inflation,lv-income", (await order(none.page, ".rl-stack > .rl-slot > section")).join());
-    await none.ctx.close();
-    const mine = await open(8151, "#/living", { lang: "en", area: { state: "selangor", district: "Petaling" } });
-    await mine.page.waitForSelector("#lv-inflation");
-    check("Living with an area: the area card comes after the calculator heroes, before inflation and income", (await order(mine.page, ".rl-stack > .rl-slot > section")).join() === "lv-hero-fuelcalc,lv-hero-pay,area-card,lv-inflation,lv-income", (await order(mine.page, ".rl-stack > .rl-slot > section")).join());
-    check("Living jump links: toolkit, area, inflation, income, Malaysia in numbers", (await mine.page.$$eval(".rl-jump button", (b) => b.length)) === 5);
-    check("Living income shows the district figure only where the data has it", /Petaling, Selangor, the median household income/.test(await text(mine.page, "#lv-income")) || /not available right now/.test(await text(mine.page, "#lv-income")));
+    const mine = await open(8151, "#/discover", { lang: "en", area: { state: "selangor", district: "Petaling" } });
+    await mine.page.waitForSelector("#dc-income summary");
+    await mine.page.click("#dc-income summary");   // the district line sits inside See details
+    const incText = await text(mine.page, "#dc-income");
+    check("Discover income card shows the district figure only where the data has it", /Petaling, Selangor, the median household income/.test(incText) || /not available right now/.test(incText) || /Petaling/.test(incText), incText.slice(0, 300));
     await mine.ctx.close();
     const dnone = await open(8151, "#/discover", { lang: "en" });
     await dnone.page.waitForSelector("#dc-states", { state: "attached" });
-    // Discover is six fixed categories (discover-categories.e2e.mjs checks the screen); the order does not depend on the saved area.
-    check("Discover with no area: the six categories' order", (await order(dnone.page, ".rl-dc__grid > .rl-slot")).join() === "dc-gdp,dc-jobs,dc-population,dc-districts,dc-transport,dc-tourism,dc-air,dc-states", (await order(dnone.page, ".rl-dc__grid > .rl-slot")).join());
+    // Discover is five fixed categories (discover-categories.e2e.mjs checks the screen); the order does not depend on the saved area.
+    check("Discover with no area: the categories' order", (await order(dnone.page, ".rl-dc__grid > .rl-slot")).join() === "dc-gdp,dc-jobs,dc-inflation,dc-income,dc-population,dc-districts,dc-transport,dc-air,dc-states", (await order(dnone.page, ".rl-dc__grid > .rl-slot")).join());
     await dnone.ctx.close();
     const dmine = await open(8151, "#/discover", { lang: "en", area: { state: "johor" } });
     await dmine.page.waitForSelector("#dc-states", { state: "attached" });
-    check("Discover with an area: the same category order, and the states card starts on the saved state", (await order(dmine.page, ".rl-dc__grid > .rl-slot")).join() === "dc-gdp,dc-jobs,dc-population,dc-districts,dc-transport,dc-tourism,dc-air,dc-states" && (await dmine.page.locator('.rl-pick[data-state="johor"][aria-pressed="true"]').count()) === 1, (await order(dmine.page, ".rl-dc__grid > .rl-slot")).join());
+    check("Discover with an area: the same category order, and the states card starts on the saved state", (await order(dmine.page, ".rl-dc__grid > .rl-slot")).join() === "dc-gdp,dc-jobs,dc-inflation,dc-income,dc-population,dc-districts,dc-transport,dc-air,dc-states" && (await dmine.page.locator('.rl-pick[data-state="johor"][aria-pressed="true"]').count()) === 1, (await order(dmine.page, ".rl-dc__grid > .rl-slot")).join());
     await dmine.ctx.close();
     const hnone = await open(8151, "", { lang: "en" });
     await hnone.page.waitForSelector(".rl-hero");

@@ -99,13 +99,6 @@ Object.assign(SOURCES, {
     licence: "CC BY 4.0",
     fresh: 90, stale: 200, collector: 4,
   },
-  tourism: {
-    file: "tourism",
-    source: "Tourism Malaysia",
-    url: "https://data.tourism.gov.my/",
-    licence: "see publisher terms",
-    fresh: 100, stale: 220, collector: 45,
-  },
   vehicles: {
     file: "series",
     source: "data.gov.my (JPJ)",
@@ -142,4 +135,4 @@ Object.assign(SOURCES, {
 
 /* The order they appear on the Data sources page. */
 export const SOURCE_ORDER = ["fuel", "cpi", "jobs", "income", "groceries", "weather", "warnings", "flood", "aqi", "holidays", "districts",
-  "population", "states", "gdp", "labour", "tourism", "vehicles"];
+  "population", "states", "gdp", "labour", "vehicles"];

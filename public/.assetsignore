@@ -15,14 +15,12 @@ flood.json
 forecasts.json
 geo.json
 health.json
-hotel.json
 insights.json
 prices.json
 radar.json
 rapid_alerts.json
 series.json
 slow.json
-tourism.json
 traffic.json
 traffic_incidents.json
 travel.json

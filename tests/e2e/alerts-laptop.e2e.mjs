@@ -91,7 +91,7 @@ try {
     check("groceries: no errors", errors.length === 0, errors.join(" | "));
     await ctx.close();
   }
-  for (const route of ["/", "/#/living", "/#/discover"]) {   // laptop width: each screen renders, the page is wider, no sideways scroll
+  for (const route of ["/", "/#/calculations", "/#/discover"]) {   // laptop width: each screen renders, the page is wider, no sideways scroll
     const { ctx, page, errors } = await open(route, { w: 1280, h: 800 });
     const h1 = await page.locator("#view h1").first().innerText();
     const bodyText = await page.locator("#view").innerText();

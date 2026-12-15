@@ -1,4 +1,4 @@
-/* Pure derivations for the Living screen: they turn collector JSON into the few figures the screen shows, and pick the
+/* Pure derivations for the price and household figures (Home, Discover, Grocery and Calculations): they turn collector JSON into the few figures the screen shows, and pick the
  * rule-based comparison sentences ("how does this compare?"). No network, no DOM, no clock of their own, so they are
  * easy to test. A comparison is returned as { key, params } (an i18n key and its values); a sentence is never built
  * from free text, so nothing can be claimed that the rules do not allow. */

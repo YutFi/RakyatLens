@@ -1,4 +1,4 @@
-/* The two price calculators, moved from Living to the Calculations screen. The code is unchanged apart from the address a
+/* The two price calculators, on the Calculations screen (they used to sit on the Living screen, now removed). The code is unchanged apart from the address a
  * result links to: petrol cost (a fill-up or a trip, at the market, BUDI95 or your own price) and pay against prices
  * (your pay against the published CPI). Every result is an estimate worked out from numbers the person typed and a
  * published figure, and the screen says so. */

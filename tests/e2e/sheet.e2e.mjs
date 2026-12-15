@@ -78,7 +78,7 @@ try {
     check("tapping the dim area closes it", true);
     // a route change closes it at once
     await page.click("#demo-open"); await page.waitForSelector("dialog.rl-sheet[open]");
-    await page.evaluate(() => { location.hash = "#/living"; });
+    await page.evaluate(() => { location.hash = "#/discover"; });
     await page.waitForSelector("dialog.rl-sheet", { state: "detached" });
     check("a route change closes it and unlocks scrolling", await page.evaluate(() => !document.documentElement.classList.contains("rl-scroll-lock")));
     check("no console errors", errors.length === 0, errors.join(" | "));

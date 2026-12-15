@@ -946,8 +946,6 @@ export default {
       "/insights.json":  { key: "insights",  type: "json" },
       "/forecasts.json": { key: "forecasts", type: "json" },
       "/cars.json": { key: "cars", type: "json" },
-      "/tourism.json": { key: "tourism", type: "json" },
-      "/hotel.json":   { key: "hotel",   type: "json" },
       "/election.json": { key: "election", type: "json" },
       "/aqi.json":     { key: "aqi",     type: "json" },
       "/travel.json":  { key: "travel",  type: "json" },

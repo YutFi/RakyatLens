@@ -179,7 +179,7 @@ export function sourceLine(result, { period, coverage }) {
   return h("p", { class: "rl-stat__source" }, parts.filter(Boolean).join(" · "));
 }
 
-/* "See details" disclosure (same label as the Living, Grocery and Calculations cards): plain-language text, then licence and a link to the publisher. */
+/* "See details" disclosure (same label as the Grocery, Calculations and Discover cards): plain-language text, then licence and a link to the publisher. */
 export function explain(paragraphs, result, extra = null) {
   const m = result && result.meta;
   return h("details", { class: "rl-more" },

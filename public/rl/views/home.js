@@ -256,7 +256,7 @@ async function briefCard(ctx, retry) {
 }
 
 function toolsCard() {
-  const link = (iconName, key, topic) => h("a", { class: "rl-link", href: buildHash("living", { calc: topic }) },
+  const link = (iconName, key, topic) => h("a", { class: "rl-link", href: buildHash("calculations", { calc: topic }) },
     h("span", { class: "rl-brief__icon" }, icon(iconName)),
     h("span", { class: "rl-link__text" }, t(key)),
     icon("chevron-right"));

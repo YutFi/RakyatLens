@@ -1,4 +1,4 @@
-// Browser checks for the Discover screen (#/discover): six categories, each card leads with its insight, then the figures,
+// Browser checks for the Discover screen (#/discover): five categories, each card leads with its insight, then the figures,
 // the source line, an interactive chart (hover on a laptop, tap on a phone), and "See details". Old #/discover links still
 // land here. Needs Playwright and a Chromium (not part of CI):
 //   NODE_PATH=$(npm root -g) node tests/e2e/discover-categories.e2e.mjs --trace off
@@ -12,7 +12,8 @@ const check = (name, ok, extra = "") => { console.log((ok ? "PASS " : "FAIL ") +
 const port = 8161;
 const server = await start(port, "fresh");
 const browser = await chromium.launch();
-const CATEGORY_TOPICS = ["gdp", "jobs", "population", "districts", "transport", "tourism", "air", "states"];
+const CATEGORY_TOPICS = ["gdp", "jobs", "inflation", "income", "population", "districts", "transport", "air", "states"];
+const CHART_TOPICS = CATEGORY_TOPICS.filter((t) => t !== "inflation" && t !== "income");   // the inflation and income cards are figures and text, no chart
 const aqiFeed = () => ({
   updated: new Date().toISOString(), reading_time: new Date().toISOString(),
   stations: [
@@ -48,25 +49,25 @@ const chartValue = (page, topic) => page.evaluate((id) => {
 }, topic);
 
 try {
-  // ---- Phone, English, Selangor saved: the screen, its six categories and every card
+  // ---- Phone, English, Selangor saved: the screen, its five categories and every card
   {
     const { ctx, page, errors } = await open("#/discover", { lang: "en", theme: "light", area: { state: "selangor" } });
     await loaded(page);
-    await page.waitForFunction(() => [...document.querySelectorAll(".rl-dc__grid canvas")].length >= 8 && [...document.querySelectorAll(".rl-dc__grid canvas")].every((c) => globalThis.Chart && globalThis.Chart.getChart(c)), null, { timeout: 20000 });
+    await page.waitForFunction(() => [...document.querySelectorAll(".rl-dc__grid canvas")].length >= 7 && [...document.querySelectorAll(".rl-dc__grid canvas")].every((c) => globalThis.Chart && globalThis.Chart.getChart(c)), null, { timeout: 20000 });
     check("one h1, titled Discover, and the Discover tab is marked", (await page.locator("h1").count()) === 1 && (await page.locator("h1").innerText()) === "Discover"
       && (await page.getAttribute('.rl-tabbar__item[data-route="discover"]', "aria-current")) === "page");
-    check("the tab bar has a Discover tab between Living and Grocery", (await page.locator(".rl-tabbar__item").allInnerTexts()).join("|") === "Home|Living|Discover|Grocery|Calculations|Settings", (await page.locator(".rl-tabbar__item").allInnerTexts()).join("|"));
+    check("the tab bar has a Discover tab between Home and Grocery", (await page.locator(".rl-tabbar__item").allInnerTexts()).join("|") === "Home|Discover|Grocery|Calculations|Settings", (await page.locator(".rl-tabbar__item").allInnerTexts()).join("|"));
     const cats = await page.evaluate(() => [...document.querySelectorAll("section.rl-dcat")].map((s) => s.querySelector("h2").innerText.trim()));
-    check("six categories, in order", cats.length === 6 && cats[0] === "Economy and jobs" && cats[5] === "State comparisons", cats.join(" | "));
+    check("five categories, in order", cats.length === 5 && cats[0] === "Economy and jobs" && cats[4] === "State comparisons", cats.join(" | "));
     const topics = await page.evaluate(() => [...document.querySelectorAll(".rl-dc__grid > .rl-slot")].map((el) => el.id.replace("dc-", "")));
     check("every card is there: " + CATEGORY_TOPICS.join(", "), CATEGORY_TOPICS.every((t) => topics.includes(t)) && topics.length === CATEGORY_TOPICS.length, topics.join(","));
-    check("each card has a chart", (await page.locator(".rl-dc__grid .rl-fcard canvas").count()) === CATEGORY_TOPICS.length);
+    check("each card with a figure series has a chart", (await page.locator(".rl-dc__grid .rl-fcard canvas").count()) === CHART_TOPICS.length);
     // Insight first: the lead sentence comes before the chart in every card, and the source line is visible before See details.
     const order = await page.evaluate(() => [...document.querySelectorAll(".rl-dc__grid .rl-fcard")].map((card) => {
       const lead = card.querySelector(".rl-dc__lead"), canvas = card.querySelector("canvas"), src = card.querySelector(".rl-fcard__sec .rl-stat__source");
-      return { lead: !!lead, leadFirst: lead && canvas ? !!(lead.compareDocumentPosition(canvas) & Node.DOCUMENT_POSITION_FOLLOWING) : false, source: !!src && /Source:/.test(src.innerText), open: card.querySelector("details").open };
+      return { lead: !!lead, chart: !!canvas, leadFirst: lead && canvas ? !!(lead.compareDocumentPosition(canvas) & Node.DOCUMENT_POSITION_FOLLOWING) : false, source: !!src && /Source:/.test(src.innerText), open: card.querySelector("details").open };
     }));
-    check("every card leads with its insight, before the chart", order.length === 8 && order.every((c) => c.lead && c.leadFirst), JSON.stringify(order));
+    check("every card leads with its insight, before the chart (cards with no chart: the insight is there)", order.length === CATEGORY_TOPICS.length && order.every((c) => c.lead && (!c.chart || c.leadFirst)), JSON.stringify(order));
     check("every card shows its source line without opening See details", order.every((c) => c.source) && order.every((c) => !c.open));
     check("the stats are compact: a figure label and a value", (await page.locator(".rl-dc__stat").count()) >= 12);
     check("the states card shows the picked state with its Selangor heading", /Selangor/.test(await page.locator("#dc-states").innerText()));

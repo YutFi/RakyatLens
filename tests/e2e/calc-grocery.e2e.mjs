@@ -1,6 +1,7 @@
-// Browser checks for the Living screen. Needs Playwright and a Chromium (not part of CI):
+// Browser checks for the Calculations and Grocery screens (the Living screen was removed: its inflation and household income
+// cards are on Discover, checked in discover.e2e.mjs). Needs Playwright and a Chromium (not part of CI):
 // The location pop-up (locate-prompt.js) is marked as already asked for this visit, so it does not cover the page under test.
-//   NODE_PATH=$(npm root -g) node tests/e2e/living.e2e.mjs
+//   NODE_PATH=$(npm root -g) node tests/e2e/calc-grocery.e2e.mjs
 // Runs against tests/e2e/preview_server.mjs: sample data with moved dates, so the numbers are old numbers in new dates.
 import { createRequire } from "node:module";
 const { chromium } = createRequire(import.meta.url)("playwright");
@@ -27,7 +28,7 @@ async function open(port, hash, prefs = {}, opts = {}, init = null) {
   return { ctx, page, errors };
 }
 const text = (page, sel) => page.locator(sel).first().innerText();
-// Living, Calculations and Grocery are three screens. Each card on them is a hero button that opens its full card in the pop-up.
+// Calculations and Grocery each show cards that are hero buttons. Each card on them is a hero button that opens its full card in the pop-up.
 const SHEET_ID = { fuelcalc: "lv-fuelcalc", pay: "lv-pay", basket: "lv-gro-basket", movers: "lv-gro-movers", items: "lv-gro-items", places: "lv-gro-places" };
 const heroBtn = (key) => `#${key === "fuelcalc" || key === "pay" ? "lv-hero" : "gro-hero"}-${key} .rl-lvhero__btn`;
 const loaded = (page) => page.waitForSelector("#view .rl-card, #view .rl-lvhero", { timeout: 10000 });
@@ -70,23 +71,6 @@ try {
     await openCard(page, "fuelcalc");
     check("closing and reopening keeps what was typed", /RM 31\.67/.test(await text(page, "#lv-fuelcalc .rl-calc__result")));
     await closeCard(page);
-
-    // everyday toolkit on Living: the two calculators open in the pop-up with a live result; petrol and grocery cards are links
-    await gotoScreen(page, "living", "#lv-toolkit");
-    const kit = await text(page, "#lv-toolkit");
-    check("Living opens with an everyday toolkit: two calculator cards, two link cards and a tags legend", /Everyday toolkit/.test(kit) && /Petrol cost calculator/.test(kit) && /Is pay keeping up with prices\?/.test(kit) && /Petrol prices/.test(kit) && /Grocery prices/.test(kit) && /Official figure/.test(kit) && /You entered/.test(kit) && /Estimate/.test(kit), kit);
-    await openCard(page, "fuelcalc");
-    check("the petrol calculator on Living gives an instant result in its pop-up", /RM 188\.50/.test(await text(page, "#lv-fuelcalc .rl-calc__result")));
-    await closeCard(page);
-    check("petrol and grocery toolkit cards link to Home and Grocery", /#\/home$/.test(await page.getAttribute("#lv-hero-petrol .rl-lvhero__btn", "href")) && /#\/grocery$/.test(await page.getAttribute("#lv-hero-grocery .rl-lvhero__btn", "href")));
-
-    // inflation, income
-    await gotoScreen(page, "living", "#lv-inflation .rl-stat__value");
-    const cpi = await text(page, "#lv-inflation");
-    check("inflation shows source, month, coverage, updated, and the state's rate as a rate", /Source: OpenDOSM/.test(cpi) && /Malaysia \(national\)/.test(cpi) && /Selangor \(state\)/.test(cpi) && /higher than a year ago/.test(cpi) && /Updated/.test(cpi), cpi);
-    await page.waitForTimeout(900);   // figures count up once when their card appears (countup.js)
-    const inc = await text(page, "#lv-income");
-    check("income shows national median and mean with the survey year, and the district figure with its caveat", /7,017/.test(inc) && /9,155/.test(inc) && /Survey year 2024/.test(inc) && /Petaling/.test(inc) && /10,688/.test(inc) && /year is not recorded/.test(inc), inc);
 
     // purchasing power (a hero card; opens as a pop-up)
     await gotoScreen(page, "calculations", "#lv-hero-pay .rl-lvhero__btn");
@@ -162,7 +146,7 @@ try {
     check("every input and select has a label", await page.evaluate(() => [...document.querySelectorAll("#view input:not([type=radio]), #view select, #view textarea")].every((e) => e.labels && e.labels.length || e.getAttribute("aria-label"))));
     check("no horizontal scroll at 390px", await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
     check("tap targets are at least 44px", await page.evaluate(() => [...document.querySelectorAll("#view button, #view select, #view .rl-field, #view .rl-choice, #view summary, #view .rl-lvhero__btn")].every((e) => e.offsetParent === null || e.getBoundingClientRect().height >= 44)));
-    check("no console errors on Living", errors.length === 0, errors.join(" | "));
+    check("no console errors on Grocery", errors.length === 0, errors.join(" | "));
     await ctx.close();
   }
 
@@ -174,9 +158,9 @@ try {
     check("calc=pay opens the pay pop-up and the question is kept", /You asked: “is my pay keeping up”/.test(await text(page, "#view")) && (await page.locator("dialog.rl-sheet[open] #lv-pay").count()) === 1);
     await closeCard(page);
     check("closing the pop-up returns focus to its hero card button", await page.evaluate(() => document.activeElement.closest("#lv-hero-pay") !== null));
-    await page.goto("http://localhost:8141/#/living?topic=inflation");
-    await page.waitForFunction(() => document.getElementById("lv-inflation") && document.getElementById("lv-inflation").getBoundingClientRect().top < 250, null, { timeout: 8000 });
-    check("topic=inflation still scrolls to the inflation card", (await page.locator("dialog.rl-sheet").count()) === 0);
+    await page.goto("http://localhost:8141/#/discover?topic=inflation");
+    await page.waitForFunction(() => document.getElementById("dc-inflation") && document.getElementById("dc-inflation").getBoundingClientRect().top < 250, null, { timeout: 8000 });
+    check("an inflation link opens Discover and scrolls to the inflation card", (await page.locator("#dc-h-inflation").count()) === 1 && (await page.locator("dialog.rl-sheet").count()) === 0);
     await page.goto("http://localhost:8141/#/living?topic=groceries");
     await page.waitForSelector("dialog.rl-sheet[open] #lv-gro-basket", { timeout: 8000 });
     check("an old grocery link (living?topic=groceries) opens the basket card on Grocery", (await page.locator("dialog.rl-sheet[open] #lv-gro-basket").count()) === 1);
@@ -201,13 +185,13 @@ try {
 
   // ---- Bahasa Melayu, dark
   {
-    const { ctx, page, errors } = await open(8141, "#/living", { lang: "ms", theme: "dark", area: { state: "johor" } });
+    const { ctx, page, errors } = await open(8141, "#/discover", { lang: "ms", theme: "dark", area: { state: "johor" } });
     await loaded(page);
     const all = await text(page, "#view");
-    check("BM Living: inflation heading is in Bahasa Melayu", /Inflasi/.test(all), all.slice(0, 200));
-    check("BM Living: the honesty wording (official figure or explain) is in Bahasa Melayu", /Angka rasmi|Lihat butiran/.test(all), all.slice(0, 200));
-    check("BM Living: no missing-key markers", !/\[[a-z_0-9]+\]/.test(all), all.slice(0, 200));
-    check("BM: tab and dark theme", (await text(page, '.rl-tabbar__item[data-route="living"]')) === "Harian" && (await page.getAttribute("html", "data-theme")) === "dark");
+    check("BM Discover: inflation heading is in Bahasa Melayu", /Inflasi/.test(all), all.slice(0, 200));
+    check("BM Discover: the honesty wording (See details) is in Bahasa Melayu", /Lihat butiran/.test(all), all.slice(0, 200));
+    check("BM Discover: no missing-key markers", !/\[[a-z_0-9]+\]/.test(all), all.slice(0, 200));
+    check("BM: tab and dark theme", (await text(page, '.rl-tabbar__item[data-route="discover"]')) === "Teroka" && (await page.getAttribute("html", "data-theme")) === "dark");
     await gotoScreen(page, "grocery", "#gro-hero-basket .rl-lvhero__btn");
     check("BM: grocery hero is in Bahasa Melayu, with its Open button", /Indeks bakul/.test(await text(page, "#gro-hero-basket")) && /Buka/.test(await text(page, "#gro-hero-basket")) && !/\[[a-z_0-9]+\]/.test(await text(page, "#view")));
     await openCard(page, "basket");
@@ -228,10 +212,10 @@ try {
 
   // ---- Empty store: every card says so honestly, no numbers, calculators still work with typed prices
   {
-    const { ctx, page, errors } = await open(8142, "#/living", { lang: "en", area: { state: "selangor", district: "Petaling" } });
+    const { ctx, page, errors } = await open(8142, "#/discover", { lang: "en", area: { state: "selangor", district: "Petaling" } });
     await page.waitForFunction(() => document.querySelectorAll("#view .rl-empty").length >= 2, null, { timeout: 10000 });
     const all = await text(page, "#view");
-    check("empty data: the Living cards show the 'not available' box with a reason, and no number", (await page.locator("#view .rl-empty").count()) >= 2 && !/RM 3\.77|1\.99|7,017|higher than a year ago/.test(all), all.slice(0, 300));
+    check("empty data: the Discover cards show the 'not available' box with a reason, and no number", (await page.locator("#view .rl-empty").count()) >= 2 && !/RM 3\.77|1\.99|7,017|higher than a year ago/.test(all), all.slice(0, 300));
     await gotoScreen(page, "grocery", "#gro-hero-basket .rl-lvhero__btn");
     await page.waitForFunction(() => /Grocery prices are not available/.test(document.getElementById("gro-hero-basket")?.textContent || ""), null, { timeout: 10000 });
     check("empty data: the grocery basket hero says so without a number", !/fixed basket of|%/.test(await text(page, "#gro-hero-basket")));

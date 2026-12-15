@@ -275,7 +275,7 @@ test("groceries: every item group in the data has a translated name", () => {
 const walkJs = (dir) => fs.readdirSync(path.join(PUB, dir), { withFileTypes: true }).flatMap((e) => e.isDirectory() ? walkJs(path.join(dir, e.name)) : [path.join(dir, e.name)]);
 
 test("text: every lv_ key the Living code can ask for exists in English and Bahasa Melayu, with none left over", () => {
-  const code = ["rl/views/living.js", "rl/views/home.js", "rl/views/calc-cards.js", "rl/views/grocery.js", "rl/views/kit.js", "rl/derive-living.js"].map(read).join("\n");
+  const code = ["rl/views/discover.js", "rl/views/calculations.js", "rl/views/home.js", "rl/views/calc-cards.js", "rl/views/grocery.js", "rl/views/kit.js", "rl/derive-living.js"].map(read).join("\n");
   const used = new Set([...code.matchAll(/["'](lv_[a-z0-9_]+)["']/g)].map((m) => m[1]));
   // keys built at run time: "lv_kind_" + kind, "lv_pay_" + verdict + "_sentence"
   for (const k of ["official", "user"]) used.add("lv_kind_" + k);
@@ -316,10 +316,12 @@ test("sources: income and groceries are registered with the freshness fields and
   }
 });
 
-test("shell: the Living files are precached, the screen no longer uses the placeholder, and no markup or inline style is written", () => {
+test("shell: the Living screen is gone (no route, no precache), its shared files stay, and no markup or inline style is written", () => {
   const sw = read("sw.js");
-  for (const f of ["/rl/views/living.js", "/rl/derive-living.js", "/rl/calc.js", "/rl/share.js", "/rl/living.css", "/rl/i18n/living.en.js", "/rl/i18n/living.ms.js"]) assert.ok(sw.includes(`"${f}"`), f);
-  assert.match(read("rl/app.js"), /living: \(\) => import\("\.\/views\/living\.js"\)/);
+  for (const f of ["/rl/derive-living.js", "/rl/calc.js", "/rl/share.js", "/rl/living.css", "/rl/i18n/living.en.js", "/rl/i18n/living.ms.js"]) assert.ok(sw.includes(`"${f}"`), f);
+  assert.ok(!sw.includes('"/rl/views/living.js"'), "the Living view is no longer precached");
+  assert.doesNotMatch(read("rl/app.js"), /views\/living\.js/);
+  assert.doesNotMatch(read("rl/router.js"), /"living"\s*,/, "living is not a route any more");
   for (const f of ["/rl/views/grocery.js", "/rl/views/calculations.js", "/rl/views/calc-cards.js", "/rl/views/calc-facts.js", "/rl/views/kit.js", "/rl/i18n/pages.en.js", "/rl/i18n/pages.ms.js"]) assert.ok(sw.includes(`"${f}"`), f);
   for (const f of walkJs("rl").filter((x) => /living|calc|share/.test(x) && x.endsWith(".js"))) {
     const src = read(f);
