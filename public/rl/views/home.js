@@ -5,6 +5,7 @@ import { h, icon, chip, sourceLine, explain, unavailableBox, skeleton, packRows,
 import { fmtDate, fmtMonth, fmtDayMonth, fmtWeekdayDate, fmtRM, fmtNum, fmtClock, hourMY, todayMY } from "../format.js";
 import { stateById } from "../areas.js";
 import { describeCode } from "../weather.js";
+import { weatherScene } from "../weather-scene.js";
 import { buildHash } from "../router.js";
 import { createAsk } from "../ask-view.js";
 import { shareBar, absoluteLink } from "../share-ui.js";
@@ -194,7 +195,7 @@ async function weatherCard(ctx, retry) {
       h("h2", { class: "rl-card__title" }, icon("cloud-sun"), t("wx_title")), chip(r.status)),
     alert.banner,
     h("div", { class: "rl-wx" },
-      icon(d.icon, "rl-icon--xl"),
+      weatherScene(v.code, v.time),
       h("div", {},
         h("p", { class: "rl-wx__temp" }, v.temp + "°C"),
         h("p", { class: "rl-wx__text" }, t(d.key)))),
