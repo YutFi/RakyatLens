@@ -4,7 +4,7 @@ export default {
   nw_tool: "Tajuk berita terkini",
   nw_count: "{n} berita",
   nw_count_one: "1 berita",
-  nw_intro: "Tajuk berita daripada media Malaysia dalam 24 jam terakhir, dikumpulkan mengikut topik. Ketik tajuk untuk ringkasan ringkas dan pautan ke berita penuh.",
+  nw_intro: "Berita terkini Malaysia, mengikut topik. Ketik satu untuk ringkasan ringkas.",
   nw_updated: "Dikemas kini {when}",
   nw_breaking: "Berita terkini sekarang",
   nw_fact_checks: "Semakan fakta",

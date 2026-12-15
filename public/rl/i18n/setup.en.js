@@ -1,6 +1,24 @@
 /* Setup guide (setup-guide.js) and the Alerts card in Settings (settings.js, alerts-card.js). English text. Keys start with su_.
  * The location steps reuse the loc_ keys of the older location pop-up. Keep the key set identical to setup.ms.js (tests check). */
 export default {
+  // About screen, first in the guide
+  // Add to Home Screen on Android
+  su_add_lead: "Add RakyatLens to your Home Screen",
+  su_add_text: "Open it in one tap, like any other app.",
+  su_add_1: "Open your browser's menu (the three dots).",
+  su_add_2: "Tap Add to Home screen, or Install app.",
+  su_add_btn: "Add to Home Screen", su_add_later: "Not now", su_add_done_btn: "Next",
+  su_add_dismissed: "No problem. You can add it later from your browser's menu.",
+  su_add_unavailable: "This browser could not show the prompt. Use the browser's menu instead.",
+  su_added_lead: "RakyatLens is on your Home Screen", su_added_text: "Open it from there any time.",
+  su_ab_title: "About RakyatLens",
+  su_ab_lead: "Welcome to RakyatLens",
+  su_ab_text: "RakyatLens turns Malaysia's public data into plain answers about what affects your day.",
+  su_ab_1_t: "Today at a glance", su_ab_1: "Petrol, weather, river levels and official warnings for your state, on one Home screen.",
+  su_ab_2_t: "An everyday toolkit", su_ab_2: "Grocery prices, and calculators for petrol, trips and pay.",
+  su_ab_3_t: "Alerts that say what they are about", su_ab_3: "A notification when a flood, a thunderstorm or an official MetMalaysia warning affects your state.",
+  su_ab_free: "Free. No account, no ads, no paid AI. Independent: not a government service.",
+  su_ab_start: "Get started", su_ab_skip: "Skip the setup",
   su_title: "Set up RakyatLens", su_step: "Step {n} of {total}", su_skip: "Skip for now", su_next: "Next",
   su_pick_instead: "Choose my state instead", su_pick_lead: "Choose your state", su_pick_label: "Your state", su_pick_save: "Save my state",
   // iPhone and iPad (Safari tab)

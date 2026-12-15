@@ -57,13 +57,121 @@ async function open({ ua = "android", lang = "en", geo = { latitude: 3.0738, lon
   await page.waitForSelector("#view h1");
   return { ctx, page, errors, api };
 }
-const sheet = (page, ms = 9000) => page.waitForSelector("dialog.rl-sheet[open]", { timeout: ms });
+const sheetRaw = (page, ms = 9000) => page.waitForSelector("dialog.rl-sheet[open]", { timeout: ms });
+/* Waits for the guide and moves past its About screen (Get started), so the older checks see the first real step. */
+const sheet = async (page, ms = 9000, opts = {}) => {
+  const el = await sheetRaw(page, ms);
+  const begin = page.locator("dialog.rl-sheet [data-focus-id=setup-begin]");
+  if ((await begin.count()) > 0) await begin.click();
+  // An Android browser tab then offers the Home Screen first: older checks skip that step (Not now / Next).
+  const skip = page.locator("dialog.rl-sheet [data-focus-id=setup-add-next]");
+  if (!opts.keepAdd) { try { await skip.waitFor({ timeout: 700 }); await skip.click(); } catch { /* not an Android tab */ } }
+  return el;
+};
 const text = (page) => page.locator("dialog.rl-sheet").innerText();
 const notes = (page) => page.evaluate(async () => (await (await navigator.serviceWorker.ready).getNotifications()).map((n) => ({ title: n.title, body: n.body, tag: n.tag, data: n.data })));
 const click = (page, name) => page.locator("dialog.rl-sheet").getByRole("button", { name }).click();
 const ls = (page, k) => page.evaluate((key) => localStorage.getItem("rl." + key), k);
 
 try {
+  // 0. The About screen opens the guide: what the app is for, then Get started or Skip the setup.
+  {
+    const { ctx, page, errors } = await open();
+    await sheetRaw(page);
+    const t = await text(page);
+    check("the guide opens on 'Welcome to RakyatLens' with the tagline", /Welcome to RakyatLens/.test(t) && /Made in Malaysia, Only for Malaysian\./.test(t), t);
+    check("About: three numbered points say what the app does (glance, toolkit, alerts)", (await page.locator("dialog.rl-sheet .rl-loc__points li").count()) === 3 && /Today at a glance/.test(t) && /everyday toolkit/.test(t) && /Alerts that say what they are about/.test(t), t);
+    check("About: says it is free, has no account and is not a government service", /No account, no ads, no paid AI/.test(t) && /not a government service/.test(t), t);
+    check("About: is not counted as a step (no 'Step n of N')", !/Step \d of/.test(t));
+    check("About: the logo is decoration (empty alt text)", (await page.locator("dialog.rl-sheet img.rl-loc__logo").getAttribute("alt")) === "");
+    check("About: the primary button is 'Get started' and 'Skip the setup' is also offered", (await page.locator("dialog.rl-sheet").getByRole("button", { name: "Get started" }).count()) === 1 && (await page.locator("dialog.rl-sheet").getByRole("button", { name: "Skip the setup" }).count()) === 1);
+    const box = await page.locator("dialog.rl-sheet [data-focus-id=setup-begin]").boundingBox();
+    check("About: the Get started button is at least 44 px tall", box && box.height >= 44, JSON.stringify(box));
+    check("About: nothing was asked yet (no location, no notification)", (await ls(page, "area")) === null && (await ls(page, "alerts")) === null);
+    await click(page, "Get started");
+    await page.waitForSelector("text=Add RakyatLens to your Home Screen");
+    check("Get started goes to step 1 of 3 (an Android tab: add to the Home Screen first)", /Step 1 of 3/.test(await text(page)));
+    check("About: no page errors", errors.length === 0, errors.join(" | "));
+    await ctx.close();
+  }
+  {
+    const { ctx, page } = await open();
+    await sheetRaw(page);
+    await click(page, "Skip the setup");
+    await page.waitForSelector("dialog.rl-sheet", { state: "detached" });
+    check("Skip the setup closes the guide, remembers it, and asks for nothing", (await ls(page, "setup")) === "done" && (await ls(page, "area")) === null && (await ls(page, "alerts")) === null);
+    await ctx.close();
+  }
+  {
+    const { ctx, page } = await open({ lang: "ms" });
+    await sheetRaw(page);
+    const t = await text(page);
+    check("BM: the About screen is in Bahasa Melayu", /Selamat datang ke RakyatLens/.test(t) && /Dibuat di Malaysia, Hanya untuk Rakyat Malaysia\./.test(t) && /Mulakan/.test(t) && /Langkau persediaan/.test(t) && !/Get started/.test(t), t);
+    await ctx.close();
+  }
+  {
+    const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, locale: "en-MY", permissions: ["geolocation"] });
+    await ctx.addInitScript(() => { localStorage.setItem("rl.lang", "en"); });
+    const page = await ctx.newPage();
+    await page.goto(`http://localhost:${PORT}/#/home`);
+    await sheetRaw(page);
+    await page.waitForTimeout(900);   // the pop-up slides in: measure it once it has settled
+    const r = await page.locator("dialog.rl-sheet").boundingBox();
+    check("laptop: the About screen fits on screen without scrolling off", r && r.y >= 0 && r.y + r.height <= 800, JSON.stringify(r));
+    const free = await page.locator("dialog.rl-sheet .rl-loc__privacy").boundingBox(), act = await page.locator("dialog.rl-sheet .rl-loc__actions").boundingBox();
+    check("laptop: the whole About screen fits, the 'Free' line is not hidden behind the buttons", free && act && free.y + free.height <= act.y + 1, JSON.stringify({ free, act }));
+    check("laptop: Get started is in view", await page.locator("dialog.rl-sheet [data-focus-id=setup-begin]").isVisible());
+    await ctx.close();
+  }
+
+  // 0b. Add to Home Screen (Android browser tab): the browser's own prompt when it has one, else the two taps by hand.
+  {
+    const { ctx, page, errors } = await open();
+    await sheet(page, 9000, { keepAdd: true });
+    let t = await text(page);
+    check("Android tab: step 1 of 3 offers to add RakyatLens to the Home Screen", /Step 1 of 3/.test(t) && /Add RakyatLens to your Home Screen/.test(t), t);
+    check("Android tab, no install prompt yet: shows the two taps to do it by hand and a Next button", /three dots/.test(t) && /Add to Home screen, or Install app/.test(t) && (await page.locator("dialog.rl-sheet").getByRole("button", { name: "Next" }).count()) === 1, t);
+    // the browser fires beforeinstallprompt a moment later: the screen offers the real button
+    await page.evaluate(() => { const e = new Event("beforeinstallprompt"); e.prompt = async () => { window.__prompted = true; }; e.userChoice = Promise.resolve({ outcome: "accepted" }); window.dispatchEvent(e); });
+    await page.waitForSelector("dialog.rl-sheet [data-focus-id=setup-add-app]", { timeout: 3000 });
+    check("Android tab: when the browser offers its prompt, 'Add to Home Screen' and 'Not now' are shown", /Not now/.test(await text(page)) && !/three dots/.test(await text(page)));
+    await click(page, "Add to Home Screen");
+    await page.waitForSelector("text=RakyatLens is on your Home Screen");
+    check("Android tab: tapping it shows the browser's prompt, then a confirmation", await page.evaluate(() => window.__prompted === true));
+    await click(page, "Next");
+    await page.waitForSelector("text=Allow location");
+    check("after the Home Screen step comes the location step (step 2 of 3)", /Step 2 of 3/.test(await text(page)));
+    check("Home Screen step: no page errors", errors.length === 0, errors.join(" | "));
+    await ctx.close();
+  }
+  {
+    const { ctx, page } = await open();
+    await sheet(page, 9000, { keepAdd: true });
+    await page.evaluate(() => { const e = new Event("beforeinstallprompt"); e.prompt = async () => {}; e.userChoice = Promise.resolve({ outcome: "dismissed" }); window.dispatchEvent(e); });
+    await page.waitForSelector("dialog.rl-sheet [data-focus-id=setup-add-app]", { timeout: 3000 });
+    await click(page, "Add to Home Screen");
+    await page.waitForSelector("text=You can add it later from your browser");
+    check("Home Screen prompt dismissed: says so kindly and stays on the step", /Step 1 of 3/.test(await text(page)));
+    check("after a dismissed prompt the manual taps are shown and Next moves on", /three dots/.test(await text(page)));
+    await click(page, "Next");
+    await page.waitForSelector("text=Allow location");
+    check("Next moves on to the location step", /Step 2 of 3/.test(await text(page)));
+    await ctx.close();
+  }
+  {
+    const { ctx, page } = await open({ lang: "ms" });
+    await sheet(page, 9000, { keepAdd: true });
+    const t = await text(page);
+    check("BM: the Home Screen step is in Bahasa Melayu", /Tambah RakyatLens ke Skrin Utama anda/.test(t) && /tiga titik/.test(t) && !/Add RakyatLens/.test(t), t);
+    await ctx.close();
+  }
+  {
+    const { ctx, page } = await open({ prefs: { area: { state: "selangor" } } });
+    await sheet(page, 9000, { keepAdd: true });
+    check("Android tab with a saved state: Home Screen, then alerts (step 1 of 2)", /Step 1 of 2/.test(await text(page)) && /Add RakyatLens to your Home Screen/.test(await text(page)));
+    await ctx.close();
+  }
+
   // 1. Android, the whole path: splash first, then location, then notifications; a welcome notification; a pushed alert.
   {
     const { ctx, page, errors, api } = await open();
@@ -72,7 +180,7 @@ try {
     await sheet(page);
     check("the guide opens after the splash has gone", await page.evaluate(() => getComputedStyle(document.querySelector(".rl-splash")).visibility === "hidden" || getComputedStyle(document.querySelector(".rl-splash")).display === "none"));
     let t = await text(page);
-    check("step 1 of 2 asks for the location and says it stays on the device", /Step 1 of 2/.test(t) && /Allow your location|Show cards for your state/.test(t) && /stays on this device/.test(t), t);
+    check("step 2 of 3 asks for the location and says it stays on the device", /Step 2 of 3/.test(t) && /Allow your location|Show cards for your state/.test(t) && /stays on this device/.test(t), t);
     check("the guide is a modal dialog titled 'Set up RakyatLens'", await page.locator("dialog.rl-sheet").evaluate((el) => el.open && document.getElementById(el.getAttribute("aria-labelledby")).textContent === "Set up RakyatLens"));
     await click(page, "Allow location");
     await page.waitForSelector("text=You are in Selangor.");
@@ -81,7 +189,7 @@ try {
     await click(page, "Next");
     await page.waitForSelector("text=Get alerts that matter");
     t = await text(page);
-    check("step 2 explains what alerts cover, names the state, and says what the server keeps", /Step 2 of 2/.test(t) && /thunderstorm, a flood or an official MetMalaysia warning affects Selangor/.test(t) && /alert address, your state name and your language/.test(t) && /No account, no name, no location/.test(t), t);
+    check("step 2 explains what alerts cover, names the state, and says what the server keeps", /Step 3 of 3/.test(t) && /thunderstorm, a flood or an official MetMalaysia warning affects Selangor/.test(t) && /alert address, your state name and your language/.test(t) && /No account, no name, no location/.test(t), t);
     await click(page, "Turn on alerts");
     await page.waitForSelector("text=Alerts are on");
     check("notifications allowed: 'Alerts are on' (push, with the app closed)", /even when RakyatLens is closed/.test(await text(page)));
@@ -126,7 +234,7 @@ try {
     await page.waitForSelector("#alerts-card");
     await page.locator("#alerts-card").getByRole("button", { name: "Run the setup guide again" }).click();
     await sheet(page, 3000);
-    check("'Run the setup guide again' in Settings opens it (alerts step only: the state is saved)", /Get alerts that matter/.test(await text(page)) && !/Step \d of/.test(await text(page)));
+    check("'Run the setup guide again' in Settings opens it (About, Home Screen, then alerts only: the state is saved)", /Get alerts that matter/.test(await text(page)) && /Step 2 of 2/.test(await text(page)) && !/Allow location/.test(await text(page)));
     await page.keyboard.press("Escape");
     await page.waitForSelector("dialog.rl-sheet", { state: "detached" });
     // turn alerts off: the server record goes
@@ -204,7 +312,7 @@ try {
   {
     const { ctx, page, api } = await open({ notifications: false, prefs: { area: { state: "perak" } } });
     await sheet(page);
-    check("a saved state skips the location step", !/Step \d of/.test(await text(page)) && /Get alerts that matter/.test(await text(page)));
+    check("a saved state skips the location step", /Step 2 of 2/.test(await text(page)) && !/Allow location/.test(await text(page)) && /Get alerts that matter/.test(await text(page)));
     await click(page, "Turn on alerts");
     await page.waitForSelector("text=Notifications are blocked");
     check("blocked: tells an Android user where to allow them, and offers Try again", /Permissions/.test(await text(page)) && (await page.getByRole("button", { name: "Try again" }).count()) === 1, await text(page));
@@ -232,7 +340,7 @@ try {
   {
     const { ctx, page } = await open({ lang: "ms" });
     await sheet(page);
-    check("BM: the guide is in Bahasa Melayu", /Sediakan RakyatLens/.test(await text(page)) && /Langkah 1 daripada 2/.test(await text(page)));
+    check("BM: the guide is in Bahasa Melayu", /Sediakan RakyatLens/.test(await text(page)) && /Langkah 2 daripada 3/.test(await text(page)));
     await click(page, "Benarkan lokasi");
     await page.waitForSelector("text=Anda berada di Selangor.");
     await click(page, "Seterusnya");
