@@ -409,3 +409,45 @@ h1[tabindex="-1"]:focus { outline: none; }
   #area-card { display: flex; flex-direction: column; }
   #area-card .rl-arealist { flex: 1 1 auto; justify-content: space-evenly; }
 }
+
+/* Weather: an animated picture that matches the condition (rendered by weather-scene.js). Drawn still by default; it only moves for
+ * people who have not asked their device for reduced motion. Transform and opacity only, so it stays smooth on a phone. */
+.rl-ws { --ws-sun: #f5a623; --ws-edge: color-mix(in srgb, var(--rl-text-2) 55%, transparent); --ws-rain: var(--rl-primary);
+  flex: none; width: 6.5rem; height: 6.5rem; overflow: visible; }
+.rl-ws__sun { fill: var(--ws-sun); }
+.rl-ws__glow { fill: var(--ws-sun); opacity: 0.22; }
+.rl-ws__ray { stroke: var(--ws-sun); stroke-width: 4; stroke-linecap: round; }
+.rl-ws__cloudshape { fill: var(--rl-surface); stroke: var(--ws-edge); stroke-width: 2.5; stroke-linejoin: round; }
+.rl-ws__cloud--dark .rl-ws__cloudshape { fill: color-mix(in srgb, var(--rl-text-2) 45%, var(--rl-surface)); }
+.rl-ws__cloud--b .rl-ws__cloudshape { fill: color-mix(in srgb, var(--rl-text-2) 12%, var(--rl-surface)); }
+.rl-ws__drop { stroke: var(--ws-rain); stroke-width: 3; stroke-linecap: round; }
+.rl-ws__drop--light { stroke-width: 2.2; opacity: 0.75; }
+.rl-ws__mist { stroke: var(--ws-edge); stroke-width: 4; stroke-linecap: round; opacity: 0.6; }
+.rl-ws__boltshape { fill: #ffc400; stroke: #c98a00; stroke-width: 1.5; stroke-linejoin: round; }
+.rl-ws__moon { fill: #f3d675; stroke: #c9a94a; stroke-width: 1.5; }
+.rl-ws__star { fill: #f3d675; }
+@media (min-width: 64rem) { .rl-wxcard .rl-ws { width: 9rem; height: 9rem; } }
+@media (prefers-reduced-motion: no-preference) {
+  .rl-ws__rays { animation: rl-ws-spin 36s linear infinite; }
+  .rl-ws__glow { animation: rl-ws-breathe 4.5s ease-in-out infinite; }
+  .rl-ws__cloud--a { animation: rl-ws-drift 9s ease-in-out infinite alternate; }
+  .rl-ws__cloud--b { animation: rl-ws-drift 12s ease-in-out -4s infinite alternate-reverse; }
+  .rl-ws__drop { animation: rl-ws-fall 1.1s linear infinite; }
+  .rl-ws > .rl-ws__drop:nth-of-type(2) { animation-delay: 0.37s; } .rl-ws > .rl-ws__drop:nth-of-type(3) { animation-delay: 0.74s; }
+  .rl-ws > .rl-ws__drop:nth-of-type(4) { animation-delay: 1.11s; } .rl-ws > .rl-ws__drop:nth-of-type(5) { animation-delay: 0.08s; } .rl-ws > .rl-ws__drop:nth-of-type(6) { animation-delay: 0.45s; }
+  .rl-ws__drop--light { animation-duration: 1.7s; }
+  .rl-ws__drop--heavy { animation-duration: 0.85s; }
+  .rl-ws__mist--a { animation: rl-ws-drift 7s ease-in-out infinite alternate; }
+  .rl-ws__mist--b { animation: rl-ws-drift 8s ease-in-out -3s infinite alternate-reverse; }
+  .rl-ws__bolt { animation: rl-ws-flash 3.6s linear infinite; }
+  .rl-ws__moonbob { animation: rl-ws-bob 6s ease-in-out infinite alternate; }
+  .rl-ws__star { animation: rl-ws-twinkle 2.8s ease-in-out infinite; }
+  .rl-ws__star--b { animation-delay: -1.4s; }
+}
+@keyframes rl-ws-spin { to { transform: rotate(360deg); } }
+@keyframes rl-ws-breathe { 0%, 100% { transform: scale(1); opacity: 0.18; } 50% { transform: scale(1.18); opacity: 0.32; } }
+@keyframes rl-ws-drift { from { transform: translateX(-6px); } to { transform: translateX(7px); } }
+@keyframes rl-ws-fall { 0% { transform: translateY(0); opacity: 0; } 15% { opacity: 1; } 80% { opacity: 1; } 100% { transform: translateY(20px); opacity: 0; } }
+@keyframes rl-ws-flash { 0%, 6%, 14%, 100% { opacity: 0.12; } 8%, 11% { opacity: 1; } 60%, 64% { opacity: 0.12; } 62% { opacity: 1; } }
+@keyframes rl-ws-bob { from { transform: translateY(-2px); } to { transform: translateY(3px); } }
+@keyframes rl-ws-twinkle { 0%, 100% { opacity: 0.25; } 50% { opacity: 1; } }
