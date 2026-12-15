@@ -49,23 +49,25 @@ test("store: listeners are told about changes", () => {
 test("router: tabs, queries, unknown hashes", () => {
   assert.deepEqual(parseHash("#/settings"), { name: "settings", params: {} });
   assert.deepEqual(parseHash("#/living?topic=fuel&q=how%20much"), { name: "home", params: {} });   // petrol moved to Home (old links land there)
-  assert.deepEqual(parseHash("#/living?topic=inflation"), { name: "living", params: { topic: "inflation" } });
+  assert.deepEqual(parseHash("#/living?topic=inflation"), { name: "discover", params: { topic: "inflation" } }, "inflation moved to Discover");
+  assert.deepEqual(parseHash("#/living"), { name: "home", params: {} }, "the Living screen is gone: its bare address opens Home");
   assert.equal(parseHash("").name, "home"); assert.equal(parseHash("#/nope").name, "home"); assert.equal(parseHash("#transport").name, "home");
   assert.equal(parseHash("#/DISCOVER").name, "discover", "the Discover address opens the Discover screen again");
   assert.deepEqual(parseHash("#/discover?topic=gdp"), { name: "discover", params: { topic: "gdp" } });
   assert.deepEqual(parseHash("#/discover?topic=states&states=selangor,johor").params, { topic: "states", states: "selangor,johor" });
   assert.equal(parseHash("#/calculations?calc=fuel").name, "calculations");
   assert.equal(parseHash("#/living?calc=pay").name, "calculations", "old calculator links move to Calculations");
+  assert.equal(parseHash("#/calculations?topic=jobs").name, "discover", "old Malaysia in numbers links move to Discover");
   assert.equal(parseHash("#/living?topic=groceries").name, "grocery", "old grocery links move to Grocery");
   assert.equal(parseHash("#/grocery?topic=places").name, "grocery");
   assert.equal(parseHash("#/home?q=" + "a".repeat(500)).params.q.length, 200);
-  assert.equal(buildHash("living", { topic: "fuel", q: "a b" }), "#/living?topic=fuel&q=a+b");
+  assert.equal(buildHash("discover", { topic: "fuel", q: "a b" }), "#/discover?topic=fuel&q=a+b");
   assert.equal(buildHash("home"), "#/home");
 });
 
 test("ask: keyword routing in English and Bahasa Melayu, whole-word rule for short words", () => {
-  assert.deepEqual(routeQuestion("How much is petrol?"), { route: "living", topic: "fuel" });
-  assert.deepEqual(routeQuestion("harga minyak hari ini"), { route: "living", topic: "fuel" });
+  assert.deepEqual(routeQuestion("How much is petrol?"), { route: "home", topic: "fuel" });
+  assert.deepEqual(routeQuestion("harga minyak hari ini"), { route: "home", topic: "fuel" });
   assert.equal(routeQuestion("Is inflation going up").topic, "inflation");
   assert.equal(routeQuestion("will it rain today").route, "home");
   assert.equal(routeQuestion("hujan tak hari ni").topic, "weather");
@@ -99,7 +101,7 @@ test("i18n: every key the code asks for exists, including built-up keys", () => 
   for (const m of read("index.html").matchAll(/data-i18n(?:-label)?="([a-z_]+)"/g)) if (!keys.has(m[1])) missing.push("index.html: " + m[1]);
   for (const id of SOURCE_ORDER) for (const part of ["name", "measures", "coverage", "freq"]) if (!keys.has(`src_${id}_${part}`)) missing.push(`src_${id}_${part}`);
   for (const id of ["weather"]) if (!keys.has(`src_${id}_updated`)) missing.push(`src_${id}_updated`);
-  for (const r of ["home", "living", "discover", "settings"]) if (!keys.has("title_" + r)) missing.push("title_" + r);
+  for (const r of ["home", "discover", "grocery", "calculations", "settings"]) if (!keys.has("title_" + r)) missing.push("title_" + r);
   for (const s of ["live", "latest", "historical", "estimate", "warning", "unavailable"]) for (const p of ["status_", "legend_"]) if (!keys.has(p + s)) missing.push(p + s);
   for (const r of ["network", "no_data_yet", "kv_error", "too_old", "no_data", "bad_data", "no_area", "other"]) if (!keys.has("why_" + r)) missing.push("why_" + r);
   for (const [, key] of [[0, "wx_clear"], [0, "wx_partly"], [0, "wx_cloudy"], [0, "wx_fog"], [0, "wx_drizzle"], [0, "wx_rain_word"], [0, "wx_storm"], [0, "wx_unknown"]]) if (!keys.has(key)) missing.push(key);

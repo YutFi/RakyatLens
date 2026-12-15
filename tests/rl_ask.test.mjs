@@ -35,7 +35,7 @@ test("reader: English and Bahasa Melayu phrasings reach the right intent", () =>
     "how is the economy": "gdp", "gdp growth": "gdp", "KDNK": "gdp", "pertumbuhan ekonomi": "gdp",
     "median household income": "income", "berapa gaji purata": "income", "is my salary keeping up with prices": "pay_check", "gaji saya cukup tak": "pay_check",
     "price of eggs": "groceries", "harga telur": "groceries", "cooking oil price": "groceries", "harga minyak masak": "groceries",
-    "tourist arrivals": "tourism", "pelancong asing": "tourism", "electric cars": "transport", "kenderaan elektrik": "transport",
+    "electric cars": "transport", "kenderaan elektrik": "transport",
     "compare Selangor and Johor": "compare_states", "Selangor": "compare_states", "bandingkan Kedah dan Perlis": "compare_states",
     "dark mode": "settings", "tukar bahasa": "settings", "who are you": "help", "are you AI": "help", "hello": "help", "apa boleh awak buat": "help",
     "bus timetable": "unsupported", "ada banjir tak": "unsupported", "bitcoin price": "unsupported",
@@ -75,7 +75,7 @@ test("reader: litres, states, and helpers", () => {
 });
 
 test("reader: the old routing function still works for links", () => {
-  assert.deepEqual(routeQuestion("How much is petrol?"), { route: "living", topic: "fuel" });
+  assert.deepEqual(routeQuestion("How much is petrol?"), { route: "home", topic: "fuel" });
   assert.deepEqual(routeQuestion("will it rain"), { route: "home", topic: "weather" });
   assert.equal(routeQuestion("zzz"), null);
 });
@@ -136,7 +136,7 @@ test("fill-up: litres are taken from the words, the sum is exact, and it is labe
   assert.match(a.headline, /50 litres/); assert.match(a.headline, /RM 171\.00/);                              // 50 x 3.42
   assert.match(text(a), /Calculation: 50 litres × RM 3\.42 = RM 171\.00/); assert.match(text(a), /BUDI95 price \(RM 1\.99 a litre\).*RM 99\.50/);
   assert.match(text(a), /does not check who qualifies/); assert.match(text(a), /estimate/);
-  assert.equal(a.actions[0].hash, "#/living?calc=fuel&m=fill&src=market&l=50");
+  assert.equal(a.actions[0].hash, "#/calculations?calc=fuel&m=fill&src=market&l=50");
   const odd = await ask("how much to fill 7.5 litres", mk());
   assert.match(odd.headline, /7\.5 litres/); assert.match(odd.headline, /RM 25\.65/);
   const guess = await ask("how much to fill a tank", mk());
@@ -181,7 +181,7 @@ test("inflation: latest rate, whether it moved, state rate as a rate only; uses 
   assert.ok(!/saved state/.test(text(nostate)));
   const named = await ask("inflation in Kedah and Perak", mk(files(), { state: "johor" }));
   assert.match(text(named), /In Kedah/); assert.match(text(named), /In Perak/); assert.ok(!/In Johor/.test(text(named)), "a named state beats the saved one");
-  assert.equal(named.share.hash, "#/living?topic=inflation");
+  assert.equal(named.share.hash, "#/discover?topic=inflation");
 });
 
 test("compare states: population figures from Discover's data, labelled as people not prices", async () => {
@@ -193,7 +193,7 @@ test("compare states: population figures from Discover's data, labelled as peopl
   assert.equal(none.kind, "needs_area"); assert.ok(!/\d/.test(none.headline));
 });
 
-test("weather, jobs, GDP, population, income, groceries, tourism: real figures with source and date, or unavailable", async () => {
+test("weather, jobs, GDP, population, income, groceries: real figures with source and date, or unavailable", async () => {
   const d = mk();
   const wx = await ask("will it rain in Selangor", d);
   assert.match(wx.headline, /Rain, 31°C near Shah Alam, Selangor right now/); assert.match(text(wx), /70% chance of rain/); assert.equal(wx.status, "live");
@@ -207,9 +207,7 @@ test("weather, jobs, GDP, population, income, groceries, tourism: real figures w
   const inc = await ask("median household income", d); assert.match(inc.headline, /median household income in Malaysia is RM [\d,]+ a month/);
   const gro = await ask("price of eggs", d);
   assert.equal(gro.kind, "estimate"); assert.match(gro.headline, /fixed basket of \d+ everyday items cost/); assert.match(text(gro), /not the official price index/);
-  const pay = await ask("is my salary keeping up with prices", d); assert.equal(pay.kind, "estimate"); assert.equal(pay.actions[0].hash, "#/living?calc=pay");
-  const tour = await ask("tourist arrivals", d);                    // the tourism collector is off in this fake network
-  assert.equal(tour.kind, "unavailable"); assert.ok(!/\d/.test(tour.headline));
+  const pay = await ask("is my salary keeping up with prices", d); assert.equal(pay.kind, "estimate"); assert.equal(pay.actions[0].hash, "#/calculations?calc=pay");
 });
 
 test("today: a short summary from the cards; missing sources are named, never filled in", async () => {
@@ -250,7 +248,7 @@ test("shared links open the right screen and state", async () => {
     const a = await ask(q, d);
     assert.ok(a.share, q);
     const { name, params } = parseHash(a.share.hash);
-    assert.ok(["home", "living", "discover", "calculations", "grocery"].includes(name), q + " " + a.share.hash);
+    assert.ok(["home", "discover", "calculations", "grocery"].includes(name), q + " " + a.share.hash);
     if (q === "how much is petrol") assert.equal(name, "home", "petrol now lives on Home");
     else if (name === "home" && !params.topic) { assert.ok(params.ask, q); assert.equal(params.st, "selangor", "a saved state is carried so the link shows the same state"); }
     else assert.ok(params.topic || params.calc, q + " " + a.share.hash);
@@ -265,7 +263,7 @@ test("shared links open the right screen and state", async () => {
 });
 
 test("every text key used by the answers exists in English and Bahasa Melayu", () => {
-  const src = ["ask-answer.js", "ask-view.js", "share-ui.js", "views/home.js", "views/living.js", "views/calculations.js", "views/calc-facts.js", "views/calc-cards.js", "views/grocery.js", "views/kit.js"].map((f) => fs.readFileSync(new URL("../public/rl/" + f, import.meta.url), "utf8")).join("\n");
+  const src = ["ask-answer.js", "ask-view.js", "share-ui.js", "views/home.js", "views/calculations.js", "views/calc-facts.js", "views/calc-cards.js", "views/grocery.js", "views/kit.js"].map((f) => fs.readFileSync(new URL("../public/rl/" + f, import.meta.url), "utf8")).join("\n");
   const used = new Set([...src.matchAll(/"((?:aq|ar)_[a-z_0-9]+)"/g)].map((m) => m[1]));
   assert.ok(used.size > 40, String(used.size));
   for (const k of [...used].filter((x) => !x.endsWith("_"))) for (const lang of ["en", "ms"]) assert.ok(DICTS[lang][k], lang + " is missing " + k);
@@ -274,16 +272,12 @@ test("every text key used by the answers exists in English and Bahasa Melayu", (
 /* ---------------------------------------------------------------- My Area */
 
 test("My Area: cards that use the area come first, nothing is dropped, and with no area the usual order stays", () => {
-  const living = ["fuel", "inflation", "income"];
-  assert.deepEqual(orderCards("living", living, null), living);
-  assert.deepEqual(orderCards("living", living, { state: "atlantis" }), living, "an unknown state counts as no area");
-  assert.deepEqual(orderCards("living", living, { state: "selangor" }), ["fuel", "inflation", "income"]);
   const grocery = ["basket", "movers", "items", "places"];
   assert.deepEqual(orderCards("grocery", grocery, null), grocery);
   assert.deepEqual(orderCards("grocery", grocery, { state: "selangor" }), ["basket", "places", "movers", "items"]);
-  const discover = ["population", "gdp", "jobs", "states", "districts", "tourism", "transport"];
+  const discover = ["population", "gdp", "jobs", "states", "districts", "transport"];
   assert.deepEqual(orderCards("calculations", discover, null), discover);
-  assert.deepEqual(orderCards("calculations", discover, { state: "johor", district: "Muar" }), ["population", "states", "districts", "gdp", "jobs", "tourism", "transport"]);
+  assert.deepEqual(orderCards("calculations", discover, { state: "johor", district: "Muar" }), ["population", "states", "districts", "gdp", "jobs", "transport"]);
   const home = ["fuel", "weather", "brief", "tools"];
   assert.deepEqual(orderCards("home", home, null), ["fuel", "brief", "tools", "weather"], "without a state the weather card is only an invitation, so it moves down");
   assert.deepEqual(orderCards("home", ["fuel", "weather", "brief", "tools", "area"], { state: "perak" }), ["fuel", "area", "weather", "brief", "tools"]);

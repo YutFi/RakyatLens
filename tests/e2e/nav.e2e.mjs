@@ -45,9 +45,9 @@ try {
     check("laptop: Escape closes the panel and returns focus to Menu", !(await menuOpen(page)) && (await page.evaluate(() => document.activeElement.id)) === "rl-menu-btn");
 
     await page.click("#rl-menu-btn");
-    await page.click('#rl-tabbar .rl-tabbar__item[data-route="living"]');
+    await page.click('#rl-tabbar .rl-tabbar__item[data-route="discover"]');
     await page.waitForTimeout(600);
-    check("laptop: choosing a link opens that screen and closes the panel", (await page.evaluate(() => location.hash)).startsWith("#/living") && !(await menuOpen(page)));
+    check("laptop: choosing a link opens that screen and closes the panel", (await page.evaluate(() => location.hash)).startsWith("#/discover") && !(await menuOpen(page)));
 
     await page.click("#rl-menu-btn");
     await page.mouse.click(40, 500);

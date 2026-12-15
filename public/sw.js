@@ -8,7 +8,7 @@
  *   - A new version installs in the background and WAITS. The page shows "A new version is ready" and the person
  *     chooses when to update (the page posts "skip-waiting", then reloads once on controllerchange). The old version
  *     keeps working until then, so nobody is switched mid-task or mixed between two builds.
- *   - Figures (slow.json, series.json, geo.json, prices.json, tourism.json, Open-Meteo, ...) are NEVER cached here. The
+ *   - Figures (slow.json, series.json, geo.json, prices.json, Open-Meteo, ...) are NEVER cached here. The
  *     app keeps the last good copy of each figure itself (rl.saved.* in localStorage), uses it only when the network
  *     fails, and labels it "Saved copy" with its date. Caching them in the worker as well would show a stale number
  *     with no label (the original project shipped that bug once: see v-history below).
@@ -350,8 +350,9 @@
    v121: alerts: a short setup guide after the splash (location, then notifications; on iPhone it first asks to add the app to the Home Screen), push notifications for urgent Heads-up changes (thunderstorm, flood, official warnings), and an Alerts card in Settings.
    v125: alerts (PR #69) merged on top of the Stage 8 layout, the Living toolkit and Discover: the version moves past all of them.
    v126: Home petrol card shows what a change means for a 50-litre fill again (owner decision, 14 Dec 2026).
-   v127: Living: remove the stray "jobs" card entry from the merge of main into staging (it called a jobsCard that is not in this file). Living is back to the staging layout before that merge.  */
-const VERSION    = "rakyatlens-v127";
+   v127: Living: remove the stray "jobs" card entry from the merge of main into staging (it called a jobsCard that is not in this file). Living is back to the staging layout before that merge.
+   v128: Tourism and the Living screen are removed. Inflation and household income moved to Discover (Economy). Tourism data, its collector, workflow and Worker route are gone. The Living route now opens the matching screen (Calculations, Grocery, Discover or Home).  */
+const VERSION    = "rakyatlens-v128";
 const SHELL      = `${VERSION}-shell`;
 const API_CACHE  = `${VERSION}-api`;
 const KEEP       = new Set([SHELL, API_CACHE]);
@@ -434,7 +435,6 @@ const SHELL_ASSETS = [
   "/rl/version.js",
   "/rl/weather.js",
   "/rl/views/home.js",
-  "/rl/views/living.js",
   "/rl/views/settings.js",
   "/rl/views/alerts-card.js",
   "/brand/logo-horizontal.svg",

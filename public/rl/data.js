@@ -94,7 +94,7 @@ export function createData({ fetchFn = (...a) => globalThis.fetch(...a), store =
     cpi: () => dated("cpi", "cpi", deriveInflation, (v) => v.month, (j) => j.generated),
     jobs: () => dated("jobs", "jobs", deriveJobs, (v) => v.month, (j) => j.generated),
 
-    /* Living screen: the same sources as above with more detail, each judged and saved under its own key. */
+    /* Detail for the Calculations, Grocery and Discover screens: the same sources as above with more detail, each judged and saved under its own key. */
     fuelDetail: () => dated("fuel", "fueldetail", deriveFuelDetail, (v) => v.date, (j) => j.generated),
     cpiDetail: () => dated("cpi", "cpidetail", deriveCpiDetail, (v) => v.month, (j) => j.generated),
     income: () => dated("income", "income", deriveIncome, (v) => v.date, (j) => j.generated),

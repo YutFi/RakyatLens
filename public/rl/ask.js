@@ -79,7 +79,6 @@ const LEX = {
     ["buruh", 3], ["employment", 3], ["pekerjaan", 3], ["kerja", 3], ["lantikan", 1]],
   gdp: [["gdp", 3], ["kdnk", 3], ["economy", 3], ["ekonomi", 3], ["economic", 3], ["growth", 2], ["pertumbuhan", 2], ["recession", 3], ["kemelesetan", 3]],
   income: [["salary", 3], ["gaji", 3], ["income", 3], ["pendapatan", 3], ["wage", 3], ["wages", 3], ["upah", 3], ["earn", 3], ["earnings", 3], ["pay", 3]],
-  tourism: [["tourism", 3], ["tourist", 3], ["tourists", 3], ["pelancongan", 3], ["pelancong", 3], ["visitor", 3], ["visitors", 3], ["arrivals", 3], ["kedatangan", 3]],
   transport: [["vehicle", 3], ["vehicles", 3], ["kenderaan", 3], ["electric", 3], ["elektrik", 3], ["ev", 3], ["evs", 3], ["registrations", 3], ["registration", 3], ["kereta", 3], ["car", 3], ["cars", 3]],
   today: [["happening", 4], ["berlaku", 4], ["summary", 4], ["ringkasan", 4], ["overview", 4], ["terkini", 4], ["briefing", 4], ["whats new", 4], ["apa baru", 4],
     ["today", 1], ["hari ini", 1], ["harini", 1]],
@@ -112,7 +111,7 @@ const STATE_WORDS = {
 };
 
 /* Tried in this order when two topics score the same. */
-const PRIORITY = ["fuel", "inflation", "groceries", "weather", "jobs", "gdp", "income", "population", "tourism", "transport", "settings", "help", "today"];
+const PRIORITY = ["fuel", "inflation", "groceries", "weather", "jobs", "gdp", "income", "population", "transport", "settings", "help", "today"];
 
 /* ---------------------------------------------------------------- reading a question */
 
@@ -147,7 +146,7 @@ const anyOf = (tokens, list) => list.some((k) => find(tokens, k));
 
 /* Reads a question. Always returns an object; `intent` is null when the words match nothing we know.
  * Intents: fuel_fill, fuel, pay_check, cheaper_state, compare_states, inflation, groceries, weather, jobs, gdp, income, population,
- * tourism, transport, today, settings, help, unsupported. */
+ * transport, today, settings, help, unsupported. */
 export function parseQuestion(text) {
   const raw = String(text == null ? "" : text).slice(0, 200);
   const norm = normalize(raw), tokens = norm ? norm.split(" ") : [];
@@ -214,9 +213,9 @@ export const SUGGESTIONS = [1, 2, 3, 4, 5, 6, 7, 8];
 /* ---------------------------------------------------------------- the old routing, kept for links and tests */
 
 const ROUTES = {
-  fuel: ["living", "fuel"], fuel_fill: ["living", "fuel"], groceries: ["living", "groceries"], inflation: ["living", "inflation"], pay_check: ["living", "income"],
-  cheaper_state: ["living", "inflation"], income: ["living", "income"], weather: ["home", "weather"], population: ["discover", "population"],
-  compare_states: ["discover", "states"], gdp: ["discover", "gdp"], jobs: ["discover", "jobs"], tourism: ["discover", "tourism"],
+  fuel: ["home", "fuel"], fuel_fill: ["calculations", "fuel"], groceries: ["grocery", "groceries"], inflation: ["discover", "inflation"], pay_check: ["calculations", "pay"],
+  cheaper_state: ["discover", "inflation"], income: ["discover", "income"], weather: ["home", "weather"], population: ["discover", "population"],
+  compare_states: ["discover", "states"], gdp: ["discover", "gdp"], jobs: ["discover", "jobs"],
   transport: ["discover", "transport"], settings: ["settings", "settings"],
 };
 

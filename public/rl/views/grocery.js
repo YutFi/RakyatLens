@@ -2,7 +2,7 @@
  * full card in the pop-up: the basket index (a fixed basket over time), the biggest rises and falls, the price of one item
  * (with its picture), and district price levels (only districts with enough items and shops). Every figure shows its source,
  * period and coverage, and anything worked out from them is marked as an estimate. Links: #/grocery?topic=basket, movers,
- * items or places open one card straight away; old #/living?topic=groceries links land here (router.js). */
+ * items or places open one card straight away; old #/living?topic=groceries links land here too (router.js). */
 import { t, getLang } from "../i18n.js";
 import { h, icon, chip, sourceLine, unavailableBox, packRows } from "../ui.js";
 import { fmtDate, fmtMonth, fmtNum } from "../format.js";

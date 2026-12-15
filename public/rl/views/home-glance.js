@@ -227,7 +227,7 @@ export async function groceriesCard(ctx, retry) {
     body,
     sourceLine(r, { period: mv ? monthName(mv.fromMonth, lang) + " → " + monthName(mv.toMonth, lang) : null, coverage: t("cov_national") }),
     explain([t("gl_gro_scope")], r),
-    h("a", { class: "rl-btn rl-btn--secondary rl-btn--small rl-btn--gap", href: buildHash("living", { topic: "groceries" }) }, t("gl_gro_more"), icon("chevron-right")));
+    h("a", { class: "rl-btn rl-btn--secondary rl-btn--small rl-btn--gap", href: buildHash("grocery") }, t("gl_gro_more"), icon("chevron-right")));
 }
 
 /* ---------- The order of the cards ---------- */

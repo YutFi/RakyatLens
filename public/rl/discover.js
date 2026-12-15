@@ -143,25 +143,6 @@ export function deriveLabour(series) {
   };
 }
 
-/* ---------------------------------------------------------------- Tourism arrivals */
-
-/* tourism.json: monthly visitor arrivals with the publisher's own growth figures. */
-export function deriveTourism(t) {
-  const tot = t && t.totals, as = t && t.asOf;
-  if (!tot || !as || !finite(tot.cur) || tot.cur <= 0 || !finite(as.year) || !finite(as.month) || as.month < 1 || as.month > 12) return null;
-  const month = `${as.year}-${String(as.month).padStart(2, "0")}-01`;
-  const top = (Array.isArray(t.visitor) ? t.visitor : []).filter((v) => v && typeof v.country === "string" && finite(v.cur) && v.cur > 0)
-    .sort((a, b) => b.cur - a.cur).slice(0, 5).map((v) => ({ country: v.country, arrivals: v.cur, sharePct: round(v.cur / tot.cur * 100, 1) }));
-  return {
-    month, arrivals: tot.cur,
-    yoyPct: finite(tot.g_yoy) ? tot.g_yoy : null,
-    vs2019Pct: finite(tot.g_2019) ? tot.g_2019 : null,
-    ytd: finite(tot.ytd26) ? tot.ytd26 : null,
-    ytdYoyPct: finite(tot.gy_yoy) ? tot.gy_yoy : null,
-    top,
-  };
-}
-
 /* ---------------------------------------------------------------- Transport: new vehicle registrations */
 
 /* series.json mobility: monthly new registrations (all vehicle types), and how many were electric. */
@@ -222,14 +203,6 @@ export function explainLabour(v, f) {
   return out;
 }
 
-export function explainTourism(v, f) {
-  const out = { means: part("dc_tour_means"), why: part("dc_tour_why"), compare: [] };
-  if (v.yoyPct != null) out.compare.push(part("dc_tour_cmp_year_" + dir(v.yoyPct), { pct: f.n(Math.abs(v.yoyPct), 1) }));
-  if (v.vs2019Pct != null) out.compare.push(part("dc_tour_cmp_2019_" + dir(v.vs2019Pct), { pct: f.n(Math.abs(v.vs2019Pct), 1) }));
-  if (v.top.length) out.compare.push(part("dc_tour_cmp_top", { country: v.top[0].country, pct: f.n(v.top[0].sharePct, 0) }));
-  return out;
-}
-
 export function explainVehicles(v, f) {
   const out = { means: part("dc_veh_means"), why: part("dc_veh_why"), compare: [] };
   if (v.totalChangePct != null) out.compare.push(part("dc_veh_cmp_total_" + dir(v.totalChangePct), { pct: f.n(Math.abs(v.totalChangePct), 1) }));
@@ -271,8 +244,8 @@ export function explainStates(data, ids, f) {
 }
 
 /* Topic ids the address can ask for (#/discover?topic=gdp), and the words the Ask box sends. */
-export const TOPICS = ["population", "states", "districts", "gdp", "jobs", "tourism", "transport"];
-export const TOPIC_ALIASES = { economy: "gdp", unemployment: "jobs", labour: "jobs", vehicles: "transport", visitors: "tourism", compare: "states" };
+export const TOPICS = ["population", "states", "districts", "gdp", "jobs", "inflation", "income", "transport"];
+export const TOPIC_ALIASES = { economy: "gdp", unemployment: "jobs", labour: "jobs", vehicles: "transport", cpi: "inflation", prices: "inflation", pay: "income", compare: "states" };
 export function topicFrom(raw) {
   const k = String(raw || "").toLowerCase();
   return TOPICS.includes(k) ? k : TOPIC_ALIASES[k] || null;

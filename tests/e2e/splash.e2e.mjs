@@ -47,10 +47,10 @@ try {
     check("no uncaught page errors", errors.length === 0, errors.join(" | "));
 
     /* A change of screen inside the app does not bring the splash back */
-    await page.evaluate(() => { location.hash = "#/living"; });
+    await page.evaluate(() => { location.hash = "#/discover"; });
     await sleep(400);
     check("a change of screen does not show the splash again", (await style(page, ".rl-splash", "visibility")) === "hidden");
-    check("the page changed screen", (await page.getAttribute("body", "data-route")) === "living");
+    check("the page changed screen", (await page.getAttribute("body", "data-route")) === "discover");
     await ctx.close();
   }
 

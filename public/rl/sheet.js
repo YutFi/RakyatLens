@@ -1,4 +1,4 @@
-/* Sheet: one accessible pop-up (a bottom sheet on a phone, a centred panel on a wide screen) used by Living and Discover.
+/* Sheet: one accessible pop-up (a bottom sheet on a phone, a centred panel on a wide screen) used by Discover, Calculations and Grocery.
  *
  *   openSheet({ id, title, icon?, status?, body, returnFocusTo?, onClose? })  -> handle { id, el, setBody(node), refresh(), close() }
  *       title: text, or a function returning text (called again by refresh(), so it can follow a language change)

@@ -11,7 +11,7 @@ const results = [];
 const check = (name, ok, extra = "") => { results.push([name, !!ok]); console.log((ok ? "PASS " : "FAIL ") + name + (ok ? "" : "  " + extra)); };
 const srv = await start(8161, "fresh");
 const browser = await chromium.launch();
-const ROUTES = ["home", "living", "discover", "settings"];
+const ROUTES = ["home", "discover", "grocery", "calculations", "settings"];
 
 async function open(route, { lang = "en", theme = "light", width = 390, height = 844, reducedMotion = "no-preference", throttle = false } = {}) {
   const ctx = await browser.newContext({ viewport: { width, height }, serviceWorkers: "block", reducedMotion });

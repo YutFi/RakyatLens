@@ -13,7 +13,7 @@ const browser = await chromium.launch();
 // route -> the heading it must show, in English and Bahasa Melayu, and the tab label
 const TABS = [
   { route: "home", en: "Home", ms: "Utama" },
-  { route: "living", en: "Living", ms: "Harian" },
+  { route: "discover", en: "Discover", ms: "Teroka" },
   { route: "grocery", en: "Grocery", ms: "Barang runcit" },
   { route: "calculations", en: "Calculations", ms: "Pengiraan" },
   { route: "settings", en: "Settings", ms: "Tetapan" },

@@ -78,7 +78,7 @@ test("manifest: installable on Android and iOS", () => {
   const has = (sizes, purpose) => m.icons.some((i) => i.sizes === sizes && i.purpose === purpose && i.type === "image/png");
   assert.ok(has("192x192", "any") && has("512x512", "any") && has("512x512", "maskable"));
   for (const i of [...m.icons, ...m.shortcuts.flatMap((s) => s.icons)]) assert.ok(fs.existsSync(path.join(PUB, i.src)), i.src);
-  for (const s of m.shortcuts) assert.match(s.url, /^\/#\/(living|discover|settings)$/);
+  for (const s of m.shortcuts) assert.match(s.url, /^\/#\/(calculations|discover|settings)$/);
   const html = read("index.html");
   assert.match(html, /rel="apple-touch-icon" href="\/brand\/apple-touch-icon\.png"/);
   assert.match(html, /name="apple-mobile-web-app-capable"/);

@@ -16,7 +16,7 @@ export default {
   // links on an answer
   aq_open_fuel: "Open petrol prices", aq_open_calc: "Open the petrol calculator", aq_open_calc_own: "Type your own price in the calculator",
   aq_open_cpi: "Open inflation", aq_open_groceries: "Open grocery prices", aq_open_states: "Compare states", aq_open_pop: "Open population",
-  aq_open_gdp: "Open the economy", aq_open_jobs: "Open jobs", aq_open_tourism: "Open tourism", aq_open_vehicles: "Open new vehicles",
+  aq_open_gdp: "Open the economy", aq_open_jobs: "Open jobs", aq_open_vehicles: "Open new vehicles",
   aq_open_income: "Open household income", aq_open_pay: "Check my own pay", aq_open_settings: "Open Settings", aq_open_home: "Back to Home",
   // petrol
   aq_fuel_head: "The RON95 market price is {price} a litre, effective {date}.",
