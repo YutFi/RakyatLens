@@ -11,9 +11,20 @@ import { rm, plain, sign, signed, fact, section, explain3, field, shareBar, link
 export { ready } from "./kit.js";
 
 /* The pop-up cards on the Calculations screen, and the address (?calc=) that opens each one. */
+/* The how-to on a calculator card: two numbered steps, then one worked example as a figure. */
+export function calcGuide({ steps, label, figure, caption }) {
+  return h("div", { class: "rl-howto" },
+    h("ol", { class: "rl-howto__steps" }, steps.map((s, i) => h("li", {}, h("span", { class: "rl-howto__num", "aria-hidden": "true" }, String(i + 1)), h("span", {}, s)))),
+    h("div", { class: "rl-howto__example" },
+      h("span", { class: "rl-howto__label" }, label),
+      h("span", { class: "rl-howto__figure" }, figure),
+      h("span", { class: "rl-howto__caption" }, caption)));
+}
 export const CALC_SHEETS = {
-  fuelcalc: { titleKey: "lv_fuelcalc_title", icon: "calculator", leadKey: "lv_hero_fuelcalc", build: fuelCalcCard },
-  pay: { titleKey: "lv_pay_title", icon: "percent", leadKey: "lv_hero_pay", build: payCard },
+  fuelcalc: { titleKey: "lv_fuelcalc_title", icon: "calculator", ctaKey: "calc_open", build: fuelCalcCard,
+    guide: () => calcGuide({ steps: [t("calc_step_fuel_1"), t("calc_step_fuel_2")], label: t("calc_example"), figure: "RM 92.25", caption: t("calc_ex_fuel") }) },
+  pay: { titleKey: "lv_pay_title", icon: "percent", ctaKey: "calc_open", build: payCard,
+    guide: () => calcGuide({ steps: [t("calc_step_pay_1"), t("calc_step_pay_2")], label: t("calc_example"), figure: "+1.9%", caption: t("calc_ex_pay") }) },
 };
 export const CALC_SHEET = { fuel: "fuelcalc", pay: "pay" };
 

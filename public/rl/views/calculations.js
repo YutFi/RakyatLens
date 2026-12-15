@@ -11,7 +11,7 @@ export { ready } from "./kit.js";
 export function mount(ctx) {
   if (currentSheet()) closeSheet({ immediate: true });
   const heroes = makeHeroes(ctx, CALC_SHEETS, { idPrefix: "lv-hero-", failKey: "lv_gro_unavailable" });
-  const stack = h("div", { class: "rl-stack" }, ["fuelcalc", "pay"].map((k) => heroes.hero(k)));
+  const stack = h("div", { class: "rl-stack rl-calc-stack" }, ["fuelcalc", "pay"].map((k) => heroes.hero(k)));
   packRows(stack, () => (matchMedia("(min-width: 64rem)").matches ? 2 : 1));
   const sheetKey = CALC_SHEET[ctx.params.calc];
   if (sheetKey) Promise.resolve().then(() => { if (ctx.alive()) heroes.openCard(sheetKey); });
