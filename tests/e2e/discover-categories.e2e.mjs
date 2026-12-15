@@ -56,7 +56,7 @@ try {
     await page.waitForFunction(() => [...document.querySelectorAll(".rl-dc__grid canvas")].length >= 7 && [...document.querySelectorAll(".rl-dc__grid canvas")].every((c) => globalThis.Chart && globalThis.Chart.getChart(c)), null, { timeout: 20000 });
     check("one h1, titled Discover, and the Discover tab is marked", (await page.locator("h1").count()) === 1 && (await page.locator("h1").innerText()) === "Discover"
       && (await page.getAttribute('.rl-tabbar__item[data-route="discover"]', "aria-current")) === "page");
-    check("the tab bar has a Discover tab between Home and Grocery", (await page.locator(".rl-tabbar__item").allInnerTexts()).join("|") === "Home|Discover|Grocery|Calculations|Settings", (await page.locator(".rl-tabbar__item").allInnerTexts()).join("|"));
+    check("the tab bar has a Discover tab between Home and News, then Grocery", (await page.locator(".rl-tabbar__item").allInnerTexts()).join("|") === "Home|Discover|News|Grocery|Calculations|Settings", (await page.locator(".rl-tabbar__item").allInnerTexts()).join("|"));
     const cats = await page.evaluate(() => [...document.querySelectorAll("section.rl-dcat")].map((s) => s.querySelector("h2").innerText.trim()));
     check("five categories, in order", cats.length === 5 && cats[0] === "Economy and jobs" && cats[4] === "State comparisons", cats.join(" | "));
     const topics = await page.evaluate(() => [...document.querySelectorAll(".rl-dc__grid > .rl-slot")].map((el) => el.id.replace("dc-", "")));
