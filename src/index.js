@@ -964,6 +964,7 @@ export default {
       "/traffic.json":     { key: "traffic", type: "json" },
       "/traffic_incidents.json": { key: "traffic_incidents", type: "json" },
       "/feed.xml":    { key: "feed",   type: "text" },
+      "/news.json":   { key: "news",   type: "json" },
     };
     if (KV_FILES[url.pathname] && (request.method === "GET" || request.method === "HEAD")) {
       const { key, type } = KV_FILES[url.pathname];

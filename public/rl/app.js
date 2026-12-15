@@ -22,6 +22,7 @@ const view = document.getElementById("view");
 const ROUTE_VIEWS = {
   home: () => import("./views/home.js").then((m) => m.mount),
   discover: () => import("./views/discover.js").then((m) => m.mount),   // six categories of figures (Discover)
+  news: () => import("./views/news.js").then((m) => m.mount),           // latest headlines by topic (News)
   grocery: () => import("./views/grocery.js").then(async (m) => { await m.ready; return m.mount; }),
   calculations: () => import("./views/calculations.js").then(async (m) => { await m.ready; return m.mount; }),
   settings: () => import("./views/settings.js").then((m) => m.mount),
@@ -126,7 +127,7 @@ window.addEventListener("offline", () => { syncOnline(); });
 
 applyPrefs();
 syncOnline();
-if (!/^#\/(home|grocery|calculations|discover|settings)(\?|\/|$)/.test(location.hash)) history.replaceState(null, "", buildHash("home"));
+if (!/^#\/(home|discover|news|grocery|calculations|settings)(\?|\/|$)/.test(location.hash)) history.replaceState(null, "", buildHash("home"));
 render({ announce: false });
 
 startCountUp(document.body);   // big figures count up once when their card appears (countup.js)
