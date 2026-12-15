@@ -28,7 +28,7 @@ aperture-head person, a black-and-white black tile the owner found gloomy) are i
 
 | Role | Light | Dark |
 |---|---|---|
-| Page background `--rl-bg` | warm off-white `#f6f5f2` | soft charcoal `#121214` |
+| Page background `--rl-bg` | warm off-white `#f6f5f2` | soft charcoal `#0e0f14` |
 | Card surface `--rl-surface` | white `#ffffff` | `#1c1d21` |
 | Sunken / input `--rl-surface-2` | `#eeece8` | `#2a2b31` |
 | Text `--rl-text` | near-black `#14161c` | `#f5f6f8` |
@@ -107,6 +107,18 @@ Four moves, all short and small:
 | Fade | `.rl-view-enter` | 240 ms | New tab content |
 | Press | built into buttons, segments and tabs | 240 ms with a small spring overshoot on release | Scale to 0.93 to 0.96 on tap; the active tab's icon grows 8% |
 | Slide up | `.rl-sheet-enter` | 400 ms | Bottom sheets |
+
+Design pass (service worker `rakyatlens-v141`) adds, all transform/opacity/translate only and all off for reduced motion:
+
+| Move | Where | Use |
+|---|---|---|
+| Aurora drift | `body.rl-app::before` (colours from `--rl-glow`) | A fixed layer of blue and warm-sand blobs, 48 s, off for reduced motion and Simple look |
+| Slide between tabs | `#view[data-dir]` set by `app.js` | New screen slides 22 px from the side you are heading to, 400 ms |
+| Scroll reveal | `reveal.js`, `.rl-reveal` | A card that starts below the screen rises in as it scrolls into view; classes are removed when it ends |
+| Tab bubble | `.rl-tabbar::before` (phones, needs `:has()`) | One bubble slides between tabs with a soft spring |
+| Card lift | `.rl-card:hover` (mouse only) | `translate` -2 px and a deeper shadow |
+
+Cards are a see-through colour (`--rl-card-bg`) so the aurora tints them; Simple look, reduced transparency and more contrast make them solid.
 
 Plus a slow pulse on the "Live" chip and a shimmer on loading skeletons. Nothing else loops. With `prefers-reduced-motion: reduce`, durations
 and delays become zero, the pulse and shimmer stop, and press scaling is removed; every state change still happens, it just does not move.

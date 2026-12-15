@@ -5,6 +5,14 @@ released version yet; everything is under Unreleased until the first deployment.
 
 ## [Unreleased]
 
+### Changed (design pass, batch 1: foundation, service worker `rakyatlens-v141`)
+
+- New background: a soft aurora of warm sand and electric blue (deep ink and blue in dark mode) on one fixed layer that drifts very slowly; still for reduced motion and Simple look. The page colour moved from `<body>` to `<html>` so the layer can sit between them; dark page colour is now `#0e0f14`.
+- Cards are a see-through white (dark: charcoal) with a hairline edge, three-layer shadow and a mouse-only lift; solid again for Simple look, reduced transparency and more contrast. Larger, tighter page titles; new `.rl-eyebrow` label.
+- Motion: new screen slides in from the side you are heading to; cards below the screen rise in as they scroll into view (`reveal.js`); the phone tab bubble slides between tabs; the active tab icon pops once.
+- `--rl-text-3` and the unavailable chip text are slightly darker (`#50545e`) so hints stay AA over the stronger aurora. The contrast checker now also tests the see-through card colour over every aurora tint (234 pairs).
+- Tests: `tests/rl_reveal.test.mjs`, `tests/e2e/motion.e2e.mjs` (18 checks); service worker pins moved to v141; the splash check follows the new dark colour.
+
 ### Removed (Home "Since your last visit" card, service worker `rakyatlens-v132`)
 
 - The "Since your last visit" card is removed from Home at the owner's request, because it did not show anything about the reader. Its rules (`public/rl/recap.js`), its card (`public/rl/views/home-recap.js`), its unit tests and the saved `rl.visit` record are gone; Home no longer fetches figures just to remember them. The petrol price chart, the live clock and the other Home cards are unchanged. The text keys that only the card used are removed in English and Bahasa Melayu. A browser that still holds an old `rl.visit` record keeps it until "clear my saved data" is used.

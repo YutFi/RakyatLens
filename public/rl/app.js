@@ -4,12 +4,13 @@
 import { createStore } from "./store.js";
 import { createData } from "./data.js";
 import { setLang, t } from "./i18n.js";
-import { parseHash, buildHash } from "./router.js";
+import { parseHash, buildHash, ROUTES } from "./router.js";
 import { createPwa } from "./pwa.js";
 import { initNav } from "./nav.js";
 import { maybeAskForLocation } from "./locate-prompt.js";
 import { createAlerts } from "./push.js";
 import { startCountUp } from "./countup.js";
+import { startReveal } from "./reveal.js";
 
 const store = createStore();
 const data = createData({ store });
@@ -29,6 +30,7 @@ const ROUTE_VIEWS = {
 };
 
 let renderToken = 0;     // a newer render makes older async work stop touching the page
+let lastName = "";       // the screen shown before this one, to choose which side a new screen slides in from
 let renderedRoute = "";  // the route (name and parameters) on screen, so a change that only edits the address in place does not rebuild the screen
 
 /* ---------- Preferences -> the page ---------- */
@@ -39,7 +41,7 @@ function applyPrefs() {
   if (theme === "auto") root.removeAttribute("data-theme"); else root.setAttribute("data-theme", theme);
   if (store.getGlass()) root.removeAttribute("data-glass"); else root.setAttribute("data-glass", "off");
   // Browser bar colour follows a forced theme; in "auto" each <meta> keeps the colour of its own media query.
-  const bar = { light: "#f6f5f2", dark: "#121214" };
+  const bar = { light: "#f6f5f2", dark: "#0e0f14" };
   document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute("content", bar[theme] || m.dataset.color));
   translateStatic();
   document.querySelectorAll("[data-lang]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.lang === lang)));
@@ -78,6 +80,9 @@ async function render({ keepScroll = false, announce = true } = {}) {
   };
   let el;
   try { el = mount ? mount(ctx) : null; } catch (e) { el = null; console.error(e); }
+  const dir = !keepScroll && lastName && lastName !== name ? (ROUTES.indexOf(name) > ROUTES.indexOf(lastName) ? "fwd" : "back") : "none";
+  lastName = name;
+  view.dataset.dir = dir;
   view.replaceChildren(el || errorView());
   if (!keepScroll) window.scrollTo(0, 0);
   if (refocus) { const again = view.querySelector('[data-focus-id="' + refocus + '"]'); if (again) { again.focus({ preventScroll: true }); return; } }
@@ -130,6 +135,7 @@ syncOnline();
 if (!/^#\/(home|discover|news|grocery|calculations|settings)(\?|\/|$)/.test(location.hash)) history.replaceState(null, "", buildHash("home"));
 render({ announce: false });
 
+startReveal(view);   // cards below the screen rise in as they scroll into view (reveal.js)
 startCountUp(document.body);   // big figures count up once when their card appears (countup.js)
 initNav();   // laptop: the floating Menu button and the header that hides while reading (nav.js); phones are unchanged
 pwa.start();   // registers the service worker (offline shell + update prompt); the app works without it

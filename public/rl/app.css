@@ -88,7 +88,7 @@ h1[tabindex="-1"]:focus { outline: none; }
 .rl-greet h1 { margin-bottom: var(--rl-space-1); }
 .rl-greet__sub { display: flex; flex-wrap: wrap; align-items: center; gap: var(--rl-space-1); margin: 0; color: var(--rl-text-2); font-size: var(--rl-text-sm); }
 .rl-greet__sub a { display: inline-flex; align-items: center; min-height: 2.75rem; padding-inline: var(--rl-space-2); font-weight: var(--rl-weight-bold); }   /* a real 44 px tap target */
-.rl-pageguide { margin-top: var(--rl-space-1); }   /* one plain line under each page heading: what this page is for */
+.rl-pageguide { margin-top: var(--rl-space-1); margin-bottom: var(--rl-space-4); }   /* one plain line under each page heading: what this page is for */
 .rl-ask { margin-bottom: var(--rl-space-5); }
 .rl-ask .rl-field { padding-right: 0.25rem; }
 .rl-ask__go { flex: none; display: grid; place-items: center; width: var(--rl-touch); height: var(--rl-touch); border: 0; border-radius: 50%;
