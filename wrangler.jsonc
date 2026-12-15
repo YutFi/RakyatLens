@@ -62,7 +62,7 @@
       "/api/*",
       "/slow.json", "/series.json", "/prices.json", "/geo.json", "/health.json", "/radar.json",
       "/insights.json", "/forecasts.json", "/cars.json", "/election.json", "/aqi.json",
-      "/travel.json", "/traffic.json", "/traffic_incidents.json", "/rapid_alerts.json", "/feed.xml",
+      "/travel.json", "/news.json", "/traffic.json", "/traffic_incidents.json", "/rapid_alerts.json", "/feed.xml",
       "/app.js", "/styles.css", "/index.html",
       "/explorer", "/explorer/", "/explorer.html"
     ]
