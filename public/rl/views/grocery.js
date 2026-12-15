@@ -51,7 +51,7 @@ async function basketCard(ctx, retry) {
   const region = h("select", { class: "rl-select", id: "lv-gd-region" }, h("option", { value: "" }, t("lv_gd_region_all")),
     states.map((s) => h("option", { value: s }, s)));
   region.addEventListener("change", () => chartBox.replaceChildren(trendChart(g, region.value, lang) || h("p", { class: "rl-stat__source" }, t("lv_gd_no_trend"))));
-  const kids = [h("p", { class: "rl-stat__plain" }, t("lv_gro_scope", { date: when })),
+  const kids = [h("p", { class: "rl-stat__plain rl-gro__scope" }, t("lv_gro_scope", { date: when })),
     sourceLine(r, { period: t("lv_gro_period", { from: month(g.months[0]), to: month(g.months[g.months.length - 1]) }), coverage: t("lv_gro_coverage") })];
   if (bc) kids.push(h("p", { class: "rl-gd__fig" }, h("span", { class: "rl-stat__value" }, signed(bc.pct, 1) + "%"), " ", chip("latest")),
     h("p", { class: "rl-stat__plain" }, t(bc.pct > 0 ? "lv_gro_basket_up" : bc.pct < 0 ? "lv_gro_basket_down" : "lv_gro_basket_flat",
@@ -118,7 +118,7 @@ async function moversCard(ctx, retry) {
   const r = await ctx.data.groceries(), lang = getLang();
   if (r.status === "unavailable") return section("lv-gro-movers", "gro_movers_title", "trending-up", null, unavailableBox("lv_gro_unavailable", r.reason, retry));
   const g = r.value, when = fmtDate(g.asOf, lang), month = monthLabelOf(lang), mb = moversBoard(g, { minPct: 5, top: 5 });
-  const kids = [h("p", { class: "rl-stat__plain" }, t("lv_gro_scope", { date: when })),
+  const kids = [h("p", { class: "rl-stat__plain rl-gro__scope" }, t("lv_gro_scope", { date: when })),
     sourceLine(r, { period: t("lv_gro_period", { from: month(g.months[0]), to: month(g.months[g.months.length - 1]) }), coverage: t("lv_gro_coverage") })];
   if (!mb) kids.push(h("p", { class: "rl-stat__plain" }, t("gro_movers_few")));
   else {
@@ -202,7 +202,7 @@ async function itemsCard(ctx, retry) {
     count,
     h("div", { class: "rl-gro__block rl-gd__tablewrap" }, h("table", { class: "rl-gro__table rl-gd__table" }, thead, tbody)),
     cards);
-  const kids = [h("p", { class: "rl-stat__plain" }, t("lv_gro_scope", { date: when })),
+  const kids = [h("p", { class: "rl-stat__plain rl-gro__scope" }, t("lv_gro_scope", { date: when })),
     sourceLine(r, { period: t("lv_gro_period", { from: month(g.months[0]), to: month(g.months[g.months.length - 1]) }), coverage: t("lv_gro_coverage") }),
     drop,
     explain3({ means: [t("lv_gro_means_1"), t("lv_gro_means_2")], why: [t("lv_gro_why")], compare: [t("lv_gro_compare_1"), t("lv_gro_compare_2")] }, [r])];
@@ -229,7 +229,7 @@ async function placesCard(ctx, retry) {
   const r = await ctx.data.groceries(), lang = getLang();
   if (r.status === "unavailable") return section("lv-gro-places", "gro_places_title", "map-pin", null, unavailableBox("lv_gro_unavailable", r.reason, retry));
   const g = r.value, when = fmtDate(g.asOf, lang), monthLabel = monthLabelOf(lang);
-  const kids = [h("p", { class: "rl-stat__plain" }, t("lv_gro_scope", { date: when })),
+  const kids = [h("p", { class: "rl-stat__plain rl-gro__scope" }, t("lv_gro_scope", { date: when })),
     sourceLine(r, { period: t("lv_gro_period", { from: monthLabel(g.months[0]), to: monthLabel(g.months[g.months.length - 1]) }), coverage: t("lv_gro_coverage") })];
   // 3. Places: only districts with enough shops and items. Never a ranking of states or a cost-of-living score.
   const area = ctx.store.getArea();

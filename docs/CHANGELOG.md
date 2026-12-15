@@ -5,6 +5,14 @@ released version yet; everything is under Unreleased until the first deployment.
 
 ## [Unreleased]
 
+### Changed (design pass, batch 3: Grocery, Calculations, Settings, setup guide, service worker `rakyatlens-v143`)
+
+- Grocery: the "Prices recorded by government enumerators..." scope line stays on every card (it is the honest scope) but now reads as a quiet note with an edge bar instead of main text; headline tiles are tinted glass tiles; rows highlight under the pointer.
+- Calculations: glossy step badges, a tinted worked example, and the button fills on hover. On a laptop the two cards are taller with a larger example figure, so the page is no longer mostly empty.
+- Settings: selects get the same focus glow as the Ask box.
+- Setup guide: one dot per step that stretches and fills, each step rises in, the success orb pops once. The "Step n of N" words stay.
+- No new text, no data or behaviour changes.
+
 ### Changed (design pass, batch 2: Home, Discover, News, service worker `rakyatlens-v142`)
 
 - Home: Quick tools rows highlight under the pointer, press in on touch and their arrows nudge; on a laptop the three sit side by side under thin lines. The weather temperature sits in a tinted panel that takes the spare height beside a taller card (no empty hole), and the "Your area" rows spread evenly between thin lines. On a phone, "Try asking" is one swipeable row instead of four stacked buttons, so the cards start higher.
