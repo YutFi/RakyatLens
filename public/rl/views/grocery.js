@@ -164,9 +164,23 @@ async function itemsCard(ctx, retry) {
     fall: (a, b) => (a.row.mom ?? 1e9) - (b.row.mom ?? 1e9),
     price: (a, b) => b.row.price - a.row.price,
   };
+  /* Category bubbles: one per PriceCatcher group, plus All. A tap shows only that group; search and sort still apply. */
+  const ALL = "*";
+  let group = ALL;
+  const lang2 = getLang();
+  const keys = [...new Set(rows.map((x) => x.it.g || ""))].sort((a, b) => (a ? groupLabel(a) : t("lv_gro_other")).localeCompare(b ? groupLabel(b) : t("lv_gro_other"), lang2));
+  const bubbles = [ALL, ...keys].map((key) => {
+    const label = key === ALL ? t("lv_gd_cat_all") : key ? groupLabel(key) : t("lv_gro_other");
+    const el = h("button", { class: "rl-gd__bubble", type: "button", "aria-pressed": String(key === ALL), onclick: () => {
+      group = key;
+      for (const b of bubbles) b.el.setAttribute("aria-pressed", String(b.key === group));
+      draw();
+    } }, label);
+    return { key, el };
+  });
   function draw() {
     const q = filter.value.trim().toLowerCase();
-    const list = rows.filter((x) => !q || x.it.n.toLowerCase().includes(q) || titleCase(x.it.n).toLowerCase().includes(q)).sort(cmp[sort.value] || cmp.name);
+    const list = rows.filter((x) => (group === ALL || (x.it.g || "") === group) && (!q || x.it.n.toLowerCase().includes(q) || titleCase(x.it.n).toLowerCase().includes(q))).sort(cmp[sort.value] || cmp.name);
     tbody.replaceChildren(...list.map((x) => h("tr", {}, h("th", { scope: "row" },
       h("button", { class: "rl-gd__row rl-gd__row--table", type: "button", onclick: (e) => openItem(r, x.it, e.currentTarget) },
         groceryPicture(x.it.k, x.it.n),
@@ -177,13 +191,20 @@ async function itemsCard(ctx, retry) {
   }
   filter.addEventListener("input", draw); sort.addEventListener("change", draw);
   draw();
-  const kids = [h("p", { class: "rl-stat__plain" }, t("lv_gro_scope", { date: when })),
-    sourceLine(r, { period: t("lv_gro_period", { from: month(g.months[0]), to: month(g.months[g.months.length - 1]) }), coverage: t("lv_gro_coverage") }),
+  const bar = h("div", { class: "rl-gd__bubbles", role: "group", "aria-label": t("lv_gd_cats") }, bubbles.map((b) => b.el));
+  /* Open, not folded away: the controls and category bubbles sit above the list. On a laptop the table scrolls inside its own
+   * box with a fixed header row; on a phone the item rows run down the page. */
+  const drop = h("div", { class: "rl-gd__browse" },
     h("p", { class: "rl-stat__source" }, t("lv_gd_items_hint")),
     h("label", { class: "rl-label", for: "lv-gd-filter" }, t("lv_gro_filter")), filter,
-    h("label", { class: "rl-label", for: "lv-gd-sort" }, t("lv_gd_sort")), sort, count,
+    h("label", { class: "rl-label", for: "lv-gd-sort" }, t("lv_gd_sort")), sort,
+    h("p", { class: "rl-label" }, t("lv_gd_cats")), bar,
+    count,
     h("div", { class: "rl-gro__block rl-gd__tablewrap" }, h("table", { class: "rl-gro__table rl-gd__table" }, thead, tbody)),
-    cards,
+    cards);
+  const kids = [h("p", { class: "rl-stat__plain" }, t("lv_gro_scope", { date: when })),
+    sourceLine(r, { period: t("lv_gro_period", { from: month(g.months[0]), to: month(g.months[g.months.length - 1]) }), coverage: t("lv_gro_coverage") }),
+    drop,
     explain3({ means: [t("lv_gro_means_1"), t("lv_gro_means_2")], why: [t("lv_gro_why")], compare: [t("lv_gro_compare_1"), t("lv_gro_compare_2")] }, [r])];
   return section("lv-gro-items", "lv_gd_items_title", "search", r.status, kids);
 }
