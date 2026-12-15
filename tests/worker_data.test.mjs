@@ -63,7 +63,7 @@ test("a KV outage is reported as kv_error, not as stale data", async () => {
 
 test("every collector file is gated the same way", async () => {
   const { env } = makeEnv();
-  for (const p of ["/series.json", "/geo.json", "/aqi.json", "/health.json", "/travel.json", "/feed.xml"]) {
+  for (const p of ["/series.json", "/geo.json", "/health.json", "/travel.json", "/feed.xml"]) {
     const res = await get(env, p);
     assert.equal(res.status, 503, p);
   }

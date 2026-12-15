@@ -551,20 +551,28 @@ export default {
      * prefers that KV copy and only falls back to a live jina fetch on cold
      * start / KV cleared - where it may legitimately come back null, which
      * the deck simply omits. */
-    if (url.pathname === "/api/rapid-alerts") {
+    /* /rapid_alerts.json is the same document as /api/rapid-alerts (the older static name), so it takes the same route. */
+    if (url.pathname === "/api/rapid-alerts" || url.pathname === "/rapid_alerts.json") {
       if (request.method !== "GET")
         return json({ error: "method_not_allowed" }, 405);
       const denied = await guard(request, url, env);
       if (denied) return denied;
 
-      /* KV copy first - fresh, reliable, unmetered by jina. */
+      /* KV copy first, but only while it is fresh (30 minutes, the same rule as /api/flood and /api/aqi).
+         An older copy is refreshed from jina; if jina gives nothing, the old copy is returned with its own
+         `updated` time, so the page can judge its age. */
+      const RAPID_KV_MAX_AGE_MS = 30 * 60 * 1000;
+      let rapidKv = null;
       try {
         const kv = await env.RAKYATLENS_DATA.get("rapid");
         if (kv != null) {
           const parsed = JSON.parse(kv);
           if (parsed && parsed.latest) {
-            const out = json(parsed, 200, { "cache-control": "public, max-age=300" });
-            return out;
+            rapidKv = parsed;
+            const savedMs = Date.parse(parsed.updated);
+            if (Number.isFinite(savedMs) && Date.now() - savedMs <= RAPID_KV_MAX_AGE_MS) {
+              return json(parsed, 200, { "cache-control": "public, max-age=300" });
+            }
           }
         }
       } catch { /* fall through to the live fetch */ }
@@ -615,6 +623,8 @@ export default {
         }
       } catch { /* latest stays null - the deck simply omits the card */ }
 
+      /* jina gave nothing this time: keep the older copy with its own timestamp, not a fresh one. */
+      if (!latest && rapidKv) return json(rapidKv, 200, { "cache-control": "no-store" });
       const out = json({ updated: new Date().toISOString(), latest }, 200,
         { "cache-control": "public, max-age=600" });
       return out;
@@ -629,7 +639,8 @@ export default {
      * the WORST and CLEANEST of the set, which is what the alert card shows
      * side by side. All timestamps are the model's hourly snapshot time
      * (Asia/Kuala_Lumpur). Edge-caches 10 min; the model updates hourly. */
-    if (url.pathname === "/api/aqi") {
+    /* /aqi.json is the same document as /api/aqi (the older static name): same freshness rule. */
+    if (url.pathname === "/api/aqi" || url.pathname === "/aqi.json") {
       if (request.method !== "GET")
         return json({ error: "method_not_allowed" }, 405);
       const denied = await guard(request, url, env);
@@ -970,9 +981,7 @@ export default {
       "/forecasts.json": { key: "forecasts", type: "json" },
       "/cars.json": { key: "cars", type: "json" },
       "/election.json": { key: "election", type: "json" },
-      "/aqi.json":     { key: "aqi",     type: "json" },
       "/travel.json":  { key: "travel",  type: "json" },
-      "/rapid_alerts.json": { key: "rapid", type: "json" },
       "/traffic.json":     { key: "traffic", type: "json" },
       "/traffic_incidents.json": { key: "traffic_incidents", type: "json" },
       "/feed.xml":    { key: "feed",   type: "text" },
