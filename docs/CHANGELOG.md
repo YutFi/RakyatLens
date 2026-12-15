@@ -5,6 +5,10 @@ released version yet; everything is under Unreleased until the first deployment.
 
 ## [Unreleased]
 
+### Changed (Home weather picture, service worker `rakyatlens-v145`)
+
+- The Home weather card shows a small animated picture that matches the weather: a sun with slow rays, drifting clouds, mist, falling drizzle or rain, and a thunderstorm with a flash, with a moon at night (19:00 to 05:59 local). It uses the weather code the card already has, moves with transform and opacity only, and is still for reduced motion. The card text is unchanged.
+
 ### Changed (laptop header, service worker `rakyatlens-v144`)
 
 - Laptop and desktop (42rem and wider): the header is a little bigger. The logo goes from 20 to 28 px tall, the EN | BM switch text from 15 to 16 px, and the bar from 51 to 59 px. The brand and the switch are 48 px tall. Phones are unchanged (47 px bar, 24 px logo).
