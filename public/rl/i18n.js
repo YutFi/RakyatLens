@@ -22,7 +22,7 @@ import msAlerts from "./i18n/alerts.ms.js";
 import enSetup from "./i18n/setup.en.js";
 import msSetup from "./i18n/setup.ms.js";
 
-// each screen keeps its text in its own files (Living: lv_ keys, Discover: dc_ keys, Ask and My Area: aq_ and ar_ keys, Home Today parts: gl_ keys, Home recap and petrol sparkline: rc_ keys, alert notifications: al_ keys, setup guide and Alerts card: su_ keys)
+// each screen keeps its text in its own files (Living: lv_ keys, Discover: dc_ keys, Ask and My Area: aq_ and ar_ keys, Home Today parts: gl_ keys, Home petrol sparkline and clock: rc_ and clock_ keys, alert notifications: al_ keys, setup guide and Alerts card: su_ keys)
 export const DICTS = { en: { ...en, ...livingEn, ...enDiscover, ...enPages, ...enAsk, ...enGlance, ...enRecap, ...enLocate, ...enAlerts, ...enSetup }, ms: { ...ms, ...livingMs, ...msDiscover, ...msPages, ...msAsk, ...msGlance, ...msRecap, ...msLocate, ...msAlerts, ...msSetup } };
 let current = "en";
 
