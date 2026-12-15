@@ -351,8 +351,9 @@
    v125: alerts (PR #69) merged on top of the Stage 8 layout, the Living toolkit and Discover: the version moves past all of them.
    v126: Home petrol card shows what a change means for a 50-litre fill again (owner decision, 14 Dec 2026).
    v127: Living: remove the stray "jobs" card entry from the merge of main into staging (it called a jobsCard that is not in this file). Living is back to the staging layout before that merge.
-   v128: Tourism and the Living screen are removed. Inflation and household income moved to Discover (Economy). Tourism data, its collector, workflow and Worker route are gone. The Living route now opens the matching screen (Calculations, Grocery, Discover or Home).  */
-const VERSION    = "rakyatlens-v128";
+   v128: Tourism and the Living screen are removed. Inflation and household income moved to Discover (Economy). Tourism data, its collector, workflow and Worker route are gone. The Living route now opens the matching screen (Calculations, Grocery, Discover or Home).
+   v129: Grocery is a dashboard (PREVIEW, not yet approved): headline figures, the basket index over time (chart, nationwide or by state), biggest rises and falls with a picture of each item, a searchable and sortable item table, and an item pop-up with its price history and its price by area, grouped by state.  */
+const VERSION    = "rakyatlens-v129";
 const SHELL      = `${VERSION}-shell`;
 const API_CACHE  = `${VERSION}-api`;
 const KEEP       = new Set([SHELL, API_CACHE]);
