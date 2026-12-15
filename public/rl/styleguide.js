@@ -10,7 +10,7 @@
 
   var STRINGS = {
     en: {
-      tagline: "Malaysia, Made Useful.", lang_label: "Language / Bahasa", theme_label: "Theme", theme_auto: "Auto", theme_light: "Light", theme_dark: "Dark",
+      tagline: "Made in Malaysia, Only for Malaysian.", lang_label: "Language / Bahasa", theme_label: "Theme", theme_auto: "Auto", theme_light: "Light", theme_dark: "Dark",
       simple: "Simple look", guide: "Style guide", colour: "Colour", type: "Type", brand: "Logo", cards: "Cards and a number", status: "Data status",
       buttons: "Buttons and inputs", feedback: "Loading and offline", motion: "Motion", nav: "Tab bar",
       hero_title: "Petrol today", hero_plain: "RON95 is RM 3.42 a litre at the pump without subsidy. Eligible drivers pay RM 1.99 under BUDI95.",
@@ -22,7 +22,7 @@
       glass_note: "Frosted glass is used for the header and tab bar only. Switch it off with Simple look, or it turns off by itself if your device asks for less transparency."
     },
     ms: {
-      tagline: "Malaysia, Lebih Berguna.", lang_label: "Language / Bahasa", theme_label: "Tema", theme_auto: "Auto", theme_light: "Cerah", theme_dark: "Gelap",
+      tagline: "Dibuat di Malaysia, Hanya untuk Rakyat Malaysia.", lang_label: "Language / Bahasa", theme_label: "Tema", theme_auto: "Auto", theme_light: "Cerah", theme_dark: "Gelap",
       simple: "Paparan ringkas", guide: "Panduan gaya", colour: "Warna", type: "Teks", brand: "Logo", cards: "Kad dan satu nombor", status: "Status data",
       buttons: "Butang dan input", feedback: "Memuatkan dan luar talian", motion: "Gerakan", nav: "Bar tab",
       hero_title: "Petrol hari ini", hero_plain: "RON95 ialah RM 3.42 seliter di pam tanpa subsidi. Pemandu yang layak membayar RM 1.99 di bawah BUDI95.",

@@ -358,9 +358,12 @@
    v132: Home: the "Since your last visit" card is removed (it did not show anything about the reader). Its rules, storage and tests are gone; the petrol chart, live clock and the rest of Home are unchanged.
    v133: News visibility (PR #88), as merged in staging.
    v134: Heads-up: river gauges at Danger are grouped by state (bold heading, district bullets), with thin dividers between rows.
+   v135: share preview: index.html adds the Open Graph and Twitter title, description and image tags (WhatsApp, iMessage, Facebook); the banner image is compressed to 155 KB, same address.
+   v136: new slogan "Made in Malaysia, Only for Malaysian" (BM: "Dibuat di Malaysia, Hanya untuk Rakyat Malaysia.", needs native review) on the splash, the title and the share banner.
    v135: Grocery item list is open: a scrolling table box with a sticky header on laptops, category bubbles above it, and the phone list runs down the page.
-   v136: The setup guide opens with an About RakyatLens screen (what the app is for, three points, Get started or Skip the setup), then the steps as before. Every page has one short line under its heading saying what the page is for. Android browser tabs get an Add to Home Screen step first.  */
-const VERSION    = "rakyatlens-v136";
+   v137: the README, share banner and slogan (PR 91) merged on top of the grocery item list, so the version moves past both.
+   v138: The setup guide opens with an About RakyatLens screen (what the app is for, three points, Get started or Skip the setup), then the steps as before. Every page has one short line under its heading saying what the page is for. Android browser tabs get an Add to Home Screen step first.  */
+const VERSION    = "rakyatlens-v138";
 const SHELL      = `${VERSION}-shell`;
 const API_CACHE  = `${VERSION}-api`;
 const KEEP       = new Set([SHELL, API_CACHE]);

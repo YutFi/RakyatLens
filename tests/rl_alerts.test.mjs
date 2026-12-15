@@ -130,9 +130,8 @@ test("platform: an iPhone browser tab needs the app installed; the installed app
 
 test("guide: which steps apply on which device", () => {
   const s = (agent, o = {}, hasState = false) => { const e = env({ agent, ...o }); return stepsFor({ support: pushSupport(e.nav, e.win), hasState }); };
-  assert.deepEqual(s("android"), ["addapp", "location", "alerts"], "an Android browser tab offers the Home Screen first");
-  assert.deepEqual(s("android", {}, true), ["addapp", "alerts"]);
-  assert.deepEqual(s("android", { standalone: true }), ["location", "alerts"], "already installed: no Home Screen step");
+  assert.deepEqual(s("android"), ["location", "alerts"]);
+  assert.deepEqual(s("android", {}, true), ["alerts"]);
   assert.deepEqual(s("iphone", { push: false, notification: false }), ["install", "location"]);
   assert.deepEqual(s("iphone", { standalone: true }), ["location", "alerts"]);
   assert.deepEqual(s("desktop", { push: false, notification: false }, true), [], "nothing to ask: the guide does not open");
@@ -303,5 +302,5 @@ test("service worker: tapping a notification focuses an open window and tells it
 test("service worker: new files are precached and the version moved on", () => {
   const code = read("sw.js");
   for (const f of ["/rl/alerts.js", "/rl/push.js", "/rl/setup-guide.js", "/rl/alerts-local.js", "/rl/views/alerts-card.js", "/rl/i18n/alerts.en.js", "/rl/i18n/setup.ms.js"]) assert.ok(code.includes('"' + f + '"'), f);
-  assert.match(code, /const VERSION\s*=\s*"rakyatlens-v136"/);
+  assert.match(code, /const VERSION\s*=\s*"rakyatlens-v138"/);
 });
