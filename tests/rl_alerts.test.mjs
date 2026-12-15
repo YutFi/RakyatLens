@@ -302,5 +302,5 @@ test("service worker: tapping a notification focuses an open window and tells it
 test("service worker: new files are precached and the version moved on", () => {
   const code = read("sw.js");
   for (const f of ["/rl/alerts.js", "/rl/push.js", "/rl/setup-guide.js", "/rl/alerts-local.js", "/rl/views/alerts-card.js", "/rl/i18n/alerts.en.js", "/rl/i18n/setup.ms.js"]) assert.ok(code.includes('"' + f + '"'), f);
-  assert.match(code, /const VERSION\s*=\s*"rakyatlens-v134"/);
+  assert.match(code, /const VERSION\s*=\s*"rakyatlens-v135"/);
 });

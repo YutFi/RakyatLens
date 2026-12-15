@@ -357,8 +357,9 @@
    v129: Grocery is a dashboard (PREVIEW, not yet approved): headline figures, the basket index over time (chart, nationwide or by state), biggest rises and falls with a picture of each item, a searchable and sortable item table, and an item pop-up with its price history and its price by area, grouped by state.
    v132: Home: the "Since your last visit" card is removed (it did not show anything about the reader). Its rules, storage and tests are gone; the petrol chart, live clock and the rest of Home are unchanged.
    v133: News visibility (PR #88), as merged in staging.
-   v134: Heads-up: river gauges at Danger are grouped by state (bold heading, district bullets), with thin dividers between rows.  */
-const VERSION    = "rakyatlens-v134";
+   v134: Heads-up: river gauges at Danger are grouped by state (bold heading, district bullets), with thin dividers between rows.
+   v135: share preview: index.html adds the Open Graph and Twitter title, description and image tags (WhatsApp, iMessage, Facebook); the banner image is compressed to 155 KB, same address.  */
+const VERSION    = "rakyatlens-v135";
 const SHELL      = `${VERSION}-shell`;
 const API_CACHE  = `${VERSION}-api`;
 const KEEP       = new Set([SHELL, API_CACHE]);
