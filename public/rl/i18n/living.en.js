@@ -140,7 +140,7 @@ export default {
   lv_open: "Open",
   calc_step_fuel_1: "Pick a fill-up or a trip.", calc_step_fuel_2: "Type your litres or distance.",
   calc_step_pay_1: "Type what you earned then and now.", calc_step_pay_2: "Choose a start month.",
-  calc_example: "Example", calc_ex_fuel: "45 litres × RM 2.05 a litre", calc_ex_pay: "RM 3,000 then, RM 3,150 now, prices up 3% (made-up numbers): your pay is ahead",
+  calc_example: "Example", calc_open: "Open calculator", calc_ex_fuel: "45 litres × RM 2.05 a litre", calc_ex_pay: "RM 3,000 then, RM 3,150 now, prices up 3% (made-up numbers): your pay is ahead",
   
   // Grocery dashboard (views/grocery.js)
   lv_gd_cats: "Categories", lv_gd_cat_all: "All",

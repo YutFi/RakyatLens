@@ -91,6 +91,11 @@ h4.rl-sub__title { font-size: var(--rl-text-sm); }
 .rl-toolkit .rl-divider { margin-top: var(--rl-space-5); }
 .rl-lvhero { min-height: 12.5rem; display: flex; flex-direction: column; }
 .rl-lvhero .rl-card__head { align-items: center; }
+/* The two calculator cards on the Calculations screen: room under the intro, and the cards stretch to the same height on a laptop. */
+.rl-calc-stack { margin-top: var(--rl-space-5); }
+.rl-calc-stack > .rl-lvhero { min-height: 0; }
+.rl-calc-stack > .rl-lvhero .rl-howto { flex: 1; }
+
 /* The how-to on each calculator card: two numbered steps with thin dividers, then one worked example as a figure. */
 .rl-howto { display: grid; gap: var(--rl-space-2); margin: 0 0 var(--rl-space-2); }
 .rl-howto__steps { list-style: none; margin: 0; padding: 0; display: grid; }

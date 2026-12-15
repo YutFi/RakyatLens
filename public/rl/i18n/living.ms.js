@@ -139,7 +139,7 @@ export default {
   lv_open: "Buka",
   calc_step_fuel_1: "Pilih isi minyak atau perjalanan.", calc_step_fuel_2: "Taip liter atau jarak anda.",
   calc_step_pay_1: "Taip gaji anda dahulu dan sekarang.", calc_step_pay_2: "Pilih bulan permulaan.",
-  calc_example: "Contoh", calc_ex_fuel: "45 liter × RM 2.05 seliter", calc_ex_pay: "RM 3,000 dahulu, RM 3,150 sekarang, harga naik 3% (nombor olahan): gaji anda ke hadapan",
+  calc_example: "Contoh", calc_open: "Buka kalkulator", calc_ex_fuel: "45 liter × RM 2.05 seliter", calc_ex_pay: "RM 3,000 dahulu, RM 3,150 sekarang, harga naik 3% (nombor olahan): gaji anda ke hadapan",
   
   // Papan pemuka barangan runcit (views/grocery.js). DRAF: perlu semakan penutur asli Bahasa Melayu.
   lv_gd_cats: "Kategori", lv_gd_cat_all: "Semua",

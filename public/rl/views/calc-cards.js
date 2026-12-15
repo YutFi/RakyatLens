@@ -21,9 +21,9 @@ export function calcGuide({ steps, label, figure, caption }) {
       h("span", { class: "rl-howto__caption" }, caption)));
 }
 export const CALC_SHEETS = {
-  fuelcalc: { titleKey: "lv_fuelcalc_title", icon: "calculator", build: fuelCalcCard,
+  fuelcalc: { titleKey: "lv_fuelcalc_title", icon: "calculator", ctaKey: "calc_open", build: fuelCalcCard,
     guide: () => calcGuide({ steps: [t("calc_step_fuel_1"), t("calc_step_fuel_2")], label: t("calc_example"), figure: "RM 92.25", caption: t("calc_ex_fuel") }) },
-  pay: { titleKey: "lv_pay_title", icon: "percent", build: payCard,
+  pay: { titleKey: "lv_pay_title", icon: "percent", ctaKey: "calc_open", build: payCard,
     guide: () => calcGuide({ steps: [t("calc_step_pay_1"), t("calc_step_pay_2")], label: t("calc_example"), figure: "+1.9%", caption: t("calc_ex_pay") }) },
 };
 export const CALC_SHEET = { fuel: "fuelcalc", pay: "pay" };
