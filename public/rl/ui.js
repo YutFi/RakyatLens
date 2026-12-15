@@ -69,10 +69,10 @@ export function sparkline(values, label) {
  * The latest point is shown first. The drawing is redone to the width it is given (ResizeObserver), so one unit is one
  * screen pixel and the labels stay the same size on a phone and a laptop. Plain SVG with attributes only (the CSP forbids
  * inline styles). Every chart on the site must work this way: see the project's chart rule. */
-export function lineChart(points, { label, fmtY, fmtX, fmtDate, fmtV, kpi }) {
-  if (!Array.isArray(points) || points.length < 2 || !points.every((p) => Number.isFinite(p.ron95))) return null;
+export function lineChart(points, { label, fmtY, fmtX, fmtDate, fmtV, kpi, value = "ron95" }) {
+  if (!Array.isArray(points) || points.length < 2 || !points.every((p) => Number.isFinite(p[value]))) return null;
   const n = points.length;
-  const vals = points.map((p) => p.ron95);
+  const vals = points.map((p) => p[value]);
   const lo0 = Math.min(...vals), hi0 = Math.max(...vals), pad = (hi0 - lo0) * 0.12 || 0.1;
   const lo = lo0 - pad, hi = hi0 + pad;
   const el = (name, attrs, text) => {
@@ -91,9 +91,9 @@ export function lineChart(points, { label, fmtY, fmtX, fmtDate, fmtV, kpi }) {
     current = Math.max(0, Math.min(n - 1, i));
     const p = points[current], cx = geo.x(current).toFixed(1);
     guide.setAttribute("x1", cx); guide.setAttribute("x2", cx);
-    hover.setAttribute("cx", cx); hover.setAttribute("cy", geo.y(p.ron95).toFixed(1));
+    hover.setAttribute("cx", cx); hover.setAttribute("cy", geo.y(p[value]).toFixed(1));
     svg.classList.add("rl-chart--active");
-    readout.textContent = [fmtDate ? fmtDate(p.date) : p.date, fmtV ? fmtV(p.ron95) : String(p.ron95), kpi ? kpi(current) : ""]
+    readout.textContent = [fmtDate ? fmtDate(p.date) : p.date, fmtV ? fmtV(p[value]) : String(p[value]), kpi ? kpi(current) : ""]
       .filter(Boolean).join(" · ");
   };
   const draw = () => {
@@ -111,7 +111,7 @@ export function lineChart(points, { label, fmtY, fmtX, fmtDate, fmtV, kpi }) {
     }
     [[0, "start"], [Math.floor((n - 1) / 2), "middle"], [n - 1, "end"]].forEach(([i, anchor]) =>
       parts.push(el("text", { class: "rl-chart__tick", x: x(i).toFixed(1), y: H - 8, "text-anchor": anchor }, fmtX(points[i].date))));
-    parts.push(el("polyline", { class: "rl-chart__line", points: points.map((p, i) => x(i).toFixed(1) + "," + y(p.ron95).toFixed(1)).join(" ") }));
+    parts.push(el("polyline", { class: "rl-chart__line", points: points.map((p, i) => x(i).toFixed(1) + "," + y(p[value]).toFixed(1)).join(" ") }));
     guide = el("line", { class: "rl-chart__guide", x1: 0, x2: 0, y1: T, y2: H - B });
     hover = el("circle", { class: "rl-chart__hover", r: 5, cx: 0, cy: 0 });
     svg.replaceChildren(...parts, guide, hover);
