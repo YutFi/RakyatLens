@@ -6,7 +6,7 @@ export default {
   title_calculations: "Pengiraan", title_grocery: "Barang runcit",
   pg_home: "Hari anda sekilas pandang: minyak, cuaca dan amaran untuk negeri anda.",
   pg_settings: "Negeri, bahasa, amaran dan privasi anda.",
-  calc_intro: "Kira kos minyak dan perjalanan, dan sama ada gaji anda masih mengikut harga. Keputusan ialah anggaran.",
+  calc_intro: "Dua kalkulator untuk soalan kewangan harian. Taip nombor anda dan dapatkan anggaran dalam beberapa saat.",
   gro_intro: "Harga makanan harian, bagaimana ia berubah, dan perbandingan antara kawasan.",
   gro_basket_title: "Indeks bakul",
   gro_basket_lead: "Bakul tetap barang harian, dijejak bulan demi bulan.",

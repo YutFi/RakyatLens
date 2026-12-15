@@ -29,7 +29,7 @@
 .rl-loc__label { font-size: var(--rl-text-sm); color: var(--rl-text-2); font-weight: var(--rl-weight-bold); }
 .rl-loc__need { padding-top: var(--rl-space-3); border-top: 1px solid var(--rl-border); }
 /* Settings: the Alerts card */
-.rl-alerts__status { margin: 0 0 var(--rl-space-3); }
+.rl-alerts__status { margin: var(--rl-space-3) 0; }
 .rl-alerts__actions { display: flex; flex-wrap: wrap; gap: var(--rl-space-2); }
 
 /* Setup guide: the About screen (mark, tagline, numbered points) */

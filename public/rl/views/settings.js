@@ -149,7 +149,7 @@ function sourceItem(id, r, lang) {
 /* Install and offline: says honestly whether the app is ready offline, and offers the install step this browser has. */
 function appCard(ctx) {
   const pwa = ctx.pwa;
-  const body = h("div", { class: "rl-stack" });
+  const body = h("div", {});   // a plain block: .rl-stack would split the text and the note into two columns on laptops
   function paint() {
     const st = pwa ? pwa.state() : { supported: false };
     const kids = [h("p", { role: "status" }, t(!st.supported ? "app_offline_unsupported" : st.offlineReady ? "app_offline_ready" : "app_offline_not_ready"))];
@@ -165,7 +165,7 @@ function appCard(ctx) {
 }
 
 function aboutCard() {
-  return h("section", { class: "rl-card rl-rise rl-delay-3" },
+  return h("section", { class: "rl-card rl-rise rl-delay-3 rl-wide" },
     h("h2", { class: "rl-card__title" }, icon("info"), t("about_title")),
     h("p", {}, t("about_1")), h("p", {}, t("about_2")),
     h("div", { class: "rl-links" },
@@ -196,5 +196,5 @@ export function mount(ctx) {
   return h("div", { class: "rl-view rl-view-enter" },
     h("h1", { tabindex: "-1" }, t("settings_title")),
     h("p", { class: "rl-greet__sub rl-pageguide" }, t("pg_settings")),
-    h("div", { class: "rl-stack" }, appearanceCard(ctx), areaCard(ctx), ctx.alerts ? alertsCard(ctx) : null, sourcesCard(ctx), appCard(ctx), aboutCard(), privacyCard(ctx)));
+    h("div", { class: "rl-stack" }, appearanceCard(ctx), areaCard(ctx), ctx.alerts ? alertsCard(ctx) : null, sourcesCard(ctx), appCard(ctx), privacyCard(ctx), aboutCard()));
 }

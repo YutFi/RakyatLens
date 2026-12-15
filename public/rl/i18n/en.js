@@ -64,7 +64,7 @@ export default {
   cpi_unavailable: "Inflation is not available right now", jobs_unavailable: "The unemployment rate is not available right now",
   cpi_explain: "Inflation here means how much the prices of a typical basket of goods and services changed compared with the same month a year earlier, using the national consumer price index. It is an average, so your own spending may differ.",
   jobs_explain: "The unemployment rate is the share of the labour force that has no job and is looking for one, from the monthly labour force survey.",
-  tools_title: "Quick tools", tool_fuel: "What does a tank of petrol cost?", tool_pay: "Is my pay keeping up with prices?",
+  tools_title: "Quick tools", tool_fuel: "How much does your daily drive cost in petrol?", tool_pay: "Is my pay keeping up with prices?",
   foot_independent: "RakyatLens is independent and not a government service.",
   // placeholders
   // settings

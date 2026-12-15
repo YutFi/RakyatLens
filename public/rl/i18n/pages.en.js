@@ -6,7 +6,7 @@ export default {
   title_calculations: "Calculations", title_grocery: "Grocery",
   pg_home: "Your day at a glance: petrol, weather and warnings for your state.",
   pg_settings: "Your state, language, alerts and privacy.",
-  calc_intro: "Work out fuel and trip costs, and whether your pay keeps up. Results are estimates.",
+  calc_intro: "Two calculators for everyday money questions. Type your numbers and get an estimate in seconds.",
   gro_intro: "Everyday food prices, how they are changing, and how areas compare.",
   gro_basket_title: "Basket index",
   gro_basket_lead: "A fixed basket of everyday items, tracked month by month.",

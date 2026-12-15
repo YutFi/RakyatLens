@@ -254,13 +254,13 @@ async function briefCard(ctx, retry) {
 }
 
 function toolsCard() {
-  const link = (iconName, key, topic) => h("a", { class: "rl-link", href: buildHash("calculations", { calc: topic }) },
+  const link = (iconName, key, params) => h("a", { class: "rl-link", href: buildHash("calculations", params) },
     h("span", { class: "rl-brief__icon" }, icon(iconName)),
     h("span", { class: "rl-link__text" }, t(key)),
     icon("chevron-right"));
   return h("section", { class: "rl-card rl-rise rl-delay-3" },
     h("h2", { class: "rl-card__title" }, icon("calculator"), t("tools_title")),
-    link("fuel", "tool_fuel", "fuel"), link("wallet", "tool_pay", "pay"),
+    link("fuel", "tool_fuel", { calc: "fuel", m: "trip" }), link("wallet", "tool_pay", { calc: "pay" }),
     h("a", { class: "rl-link", href: buildHash("news") },
       h("span", { class: "rl-brief__icon" }, icon("newspaper")),
       h("span", { class: "rl-link__text" }, t("nw_tool")),
