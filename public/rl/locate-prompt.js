@@ -21,6 +21,11 @@ function askedThisVisit() {
   if (askedHere) return true;
   try { return globalThis.sessionStorage.getItem(KEY) === "1"; } catch { return false; }
 }
+/* Shared with the setup guide (setup-guide.js): one of the two asks for the location per visit, never both. */
+export const visitAsked = () => askedThisVisit();
+export const markVisitAsked = () => markAsked();
+export const ensureLocateCss = () => addCss();
+
 function markAsked() {
   askedHere = true;
   try { globalThis.sessionStorage.setItem(KEY, "1"); } catch { /* blocked storage: the in-memory flag still holds */ }

@@ -3,11 +3,15 @@
 export default {
   // screen
   lv_intro: "What things cost, and whether your money keeps up.", lv_jump: "Jump to a section", lv_asked: "You asked: “{q}”.",
- lv_j_inflation: "Inflation", lv_j_income: "Income", lv_j_area: "My area", lv_j_jobs: "Jobs",
- lv_jobs_title: "Jobs and unemployment", lv_jobs_why: "A rising rate means more people are out of work; a falling rate means more people have jobs.",
+ lv_j_inflation: "Inflation", lv_j_income: "Income", lv_j_area: "My area", lv_j_toolkit: "Toolkit",
+ lv_tk_title: "Everyday toolkit",
+ lv_tk_intro: "Type your own numbers and the result shows at once. Each result is an estimate, and every figure it uses says where it comes from.",
+ lv_tk_legend: "Tags show what kind of figure it is:",
+ lv_tk_petrol_title: "Petrol prices", lv_tk_petrol_lead: "Market RON95 and BUDI95 prices, each with its date, on Home.",
+ lv_tk_grocery_title: "Grocery prices", lv_tk_grocery_lead: "The basket index, the biggest rises and falls, and item prices by district.",
   lv_limits: "Not shown on purpose: the cheapest shop today, a ranking of states by cost of living, and whether you qualify for BUDI95. The data does not support them.",
   // labels shared by the cards
-  lv_kind_official: "Official figure", lv_kind_user: "You entered", lv_explain: "Explain this",
+  lv_kind_official: "Official figure", lv_kind_user: "You entered", lv_explain: "See details",
   lv_what: "What it means", lv_why: "Why you might care", lv_compare: "How it compares",
   lv_enter_numbers: "Enter a number above zero in each box to see the result.",
   lv_share: "Share result", lv_share_title: "RakyatLens estimate", lv_share_manual: "Result and link, to copy",

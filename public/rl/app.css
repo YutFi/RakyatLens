@@ -49,6 +49,11 @@ body[data-route="settings"] .rl-header__lang { display: none; }   /* Settings ha
   .rl-menu-toggle .rl-icon { width: 1.125rem; height: 1.125rem; transition: transform var(--rl-dur) var(--rl-ease-out); }
   .rl-menu-toggle[aria-expanded="true"] { background: var(--rl-text); color: var(--rl-surface); }
   .rl-menu-toggle[aria-expanded="true"] .rl-icon { transform: rotate(180deg); }
+  /* The shared .rl-glass rule (components.css) would turn this button into translucent glass with white text, which is
+     unreadable on the page (measured on 1440 px: text white on 66% white). It stays a solid button, as its comment says. */
+  :root .rl-glass.rl-menu-toggle { background: var(--rl-primary); color: var(--rl-on-primary); border-color: transparent;
+    -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: var(--rl-shadow-up); }
+  :root .rl-glass.rl-menu-toggle[aria-expanded="true"] { background: var(--rl-text); color: var(--rl-surface); }
   .rl-menu-toggle:focus-visible { outline: 3px solid var(--rl-focus); outline-offset: 2px; }
 }
 @media (prefers-reduced-motion: reduce) { .rl-header, .rl-menu-toggle .rl-icon { transition: none; } }
@@ -167,6 +172,8 @@ h1[tabindex="-1"]:focus { outline: none; }
 
 /* "What does this mean?" disclosure */
 .rl-more { margin-top: var(--rl-space-2); }
+/* Inside a card, "See details" sits under a thin divider, like the other rows (the same line as the petrol list). */
+.rl-card > .rl-more { padding-top: var(--rl-space-2); border-top: 1px solid var(--rl-border); }
 .rl-more__sum { display: flex; align-items: center; justify-content: space-between; gap: var(--rl-space-2); min-height: var(--rl-touch);
   padding: 0 var(--rl-space-3); margin-inline: calc(var(--rl-space-3) * -1); font-weight: var(--rl-weight-bold); color: var(--rl-primary);
   cursor: pointer; list-style: none; border-radius: var(--rl-radius-pill); -webkit-tap-highlight-color: transparent; }
@@ -275,12 +282,12 @@ h1[tabindex="-1"]:focus { outline: none; }
 .rl-gro__table { font-size: var(--rl-text-sm); }
 .rl-gro__table th, .rl-gro__table td { padding: var(--rl-space-2) var(--rl-space-1); }
 .rl-gro__table th:first-child, .rl-gro__table td:first-child { padding-left: 0; }
-.rl-gro__table th:first-child { font-weight: var(--rl-weight-medium); overflow-wrap: anywhere; }
+.rl-gro__table th:first-child { font-weight: var(--rl-weight-medium); min-width: 8.5rem; overflow-wrap: break-word; }   /* names wrap by word, never letter by letter */
 .rl-gro__table thead th { font-size: var(--rl-text-xs); color: var(--rl-text-3); font-weight: var(--rl-weight-medium); }
 .rl-gro__nowrap { white-space: nowrap; }
 /* A picture beside each item: a photo, or a plain line drawing (grocery-icons.js) in the same tint as the other icons. */
 .rl-gro__item { display: flex; align-items: center; gap: var(--rl-space-2); min-width: 0; }
-.rl-gro__item > span:last-child { min-width: 0; overflow-wrap: anywhere; }
+.rl-gro__item > span:last-child { min-width: 0; overflow-wrap: break-word; }
 .rl-gro__pic { flex: none; width: 2rem; height: 2rem; padding: 0.3rem; border-radius: var(--rl-radius-sm); background: var(--rl-bubble);
   color: var(--rl-primary); fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .rl-gro__pic--photo { width: 2.5rem; height: 2.5rem; padding: 0; background: none; object-fit: contain; }

@@ -34,6 +34,7 @@ try {
   {
     const { ctx, page, errors } = await open(8131, "", { lang: "en", theme: "light", area: { state: "selangor" } });
     await page.waitForSelector(".rl-hero");
+    await page.waitForTimeout(900);   // the figures count up once (countup.js)
     const hero = await text(page, ".rl-hero");
     check("hero shows market RON95 and BUDI95 side by side", /RON95 market price/.test(hero) && /BUDI95 price/.test(hero) && /3\.77/.test(hero) && /1\.99/.test(hero), hero);
     check("hero is dated and sourced", /Effective \d/.test(hero) && /Source: data\.gov\.my/.test(hero) && /Updated/.test(hero) && /Malaysia/.test(hero), hero);

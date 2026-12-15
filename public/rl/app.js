@@ -8,17 +8,21 @@ import { parseHash, buildHash } from "./router.js";
 import { createPwa } from "./pwa.js";
 import { initNav } from "./nav.js";
 import { maybeAskForLocation } from "./locate-prompt.js";
+import { createAlerts } from "./push.js";
+import { startCountUp } from "./countup.js";
 
 const store = createStore();
 const data = createData({ store });
 const pwa = createPwa();
+const alerts = createAlerts({ store });   // notification permission, the push subscription, and the test alert (push.js)
 const root = document.documentElement;
 const view = document.getElementById("view");
 
-/* Route -> module. Living, Grocery and Calculations each have their own screen module. */
+/* Route -> module. Living, Discover, Grocery and Calculations each have their own screen module. */
 const ROUTE_VIEWS = {
   home: () => import("./views/home.js").then((m) => m.mount),
   living: () => import("./views/living.js").then(async (m) => { await m.ready; return m.mount; }),   // waits for its own stylesheet
+  discover: () => import("./views/discover.js").then((m) => m.mount),   // six categories of figures (Discover)
   grocery: () => import("./views/grocery.js").then(async (m) => { await m.ready; return m.mount; }),
   calculations: () => import("./views/calculations.js").then(async (m) => { await m.ready; return m.mount; }),
   settings: () => import("./views/settings.js").then((m) => m.mount),
@@ -67,7 +71,7 @@ async function render({ keepScroll = false, announce = true } = {}) {
   try { mount = await ROUTE_VIEWS[name](); } catch (e) { mount = null; console.error("view failed to load:", name, e); }
   if (token !== renderToken) return;
   const ctx = {
-    store, data, pwa, params,
+    store, data, pwa, alerts, params,
     alive: () => token === renderToken,
     navigate: (hash) => { location.hash = hash; },
     afterClear: () => { applyPrefs(); render({ keepScroll: true, announce: false }); },
@@ -126,7 +130,26 @@ syncOnline();
 if (!/^#\/(home|living|grocery|calculations|discover|settings)(\?|\/|$)/.test(location.hash)) history.replaceState(null, "", buildHash("home"));
 render({ announce: false });
 
+startCountUp(document.body);   // big figures count up once when their card appears (countup.js)
 initNav();   // laptop: the floating Menu button and the header that hides while reading (nav.js); phones are unchanged
 pwa.start();   // registers the service worker (offline shell + update prompt); the app works without it
-/* Automatic state: once per visit, when no state is saved, the location pop-up asks (locate-prompt.js). Waits a moment so the first screen paints first. */
-setTimeout(() => { maybeAskForLocation({ store, onSaved: () => render({ keepScroll: true, announce: false }) }); }, 1500);
+/* The setup guide (setup-guide.js) runs once, right after the splash screen: location, then (on iPhone) adding the app to the Home
+ * Screen, then notifications. Someone who has already been through it, and still has no state saved, gets the older once-per-visit
+ * location pop-up instead (locate-prompt.js). Each of them keeps only the state id; the position itself is never stored or sent. */
+const rebuild = () => render({ keepScroll: true, announce: false });
+function resyncAlerts() { const a = store.getArea(); alerts.sync({ stateId: a ? a.state : null, lang: store.getLang() }).catch(() => {}); }
+store.on("area", resyncAlerts);   // a new state or language is told to the server, so alerts follow the person
+store.on("lang", resyncAlerts);
+import("./setup-guide.js").then(async (m) => {
+  await m.afterSplash();
+  const handle = m.startSetup({ store, alerts, onSaved: rebuild, onFinish: resyncAlerts });
+  if (!handle) maybeAskForLocation({ store, onSaved: rebuild });
+}).catch(() => { setTimeout(() => maybeAskForLocation({ store, onSaved: rebuild }), 1500); });
+/* Alerts: keep the server's record in step, and (with notifications allowed but no push) watch the feeds while the app is open. */
+resyncAlerts();
+if (alerts.support.notifications) import("./alerts-local.js").then((m) => m.startLocalAlerts({ store, data, alerts })).catch(() => {});
+/* A tap on an alert notification: the service worker tells an open window where to go (public/sw.js notificationclick). */
+if (navigator.serviceWorker) navigator.serviceWorker.addEventListener("message", (e) => {
+  const u = e.data && e.data.type === "rl-open" && typeof e.data.url === "string" ? e.data.url : null;
+  if (u && u.startsWith("/")) { const i = u.indexOf("#"); location.hash = i >= 0 ? u.slice(i) : "#/home"; }
+});

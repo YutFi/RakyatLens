@@ -10,6 +10,7 @@ import { createAsk } from "../ask-view.js";
 import { shareBar, absoluteLink } from "../share-ui.js";
 import { fuelInsightText } from "../ask-answer.js";
 import { orderCards, placeLabel, validArea } from "../area-priority.js";
+import { compareFuel } from "../derive-living.js";
 import { headsUpCard, weatherExtras, weatherAlert, groceriesCard, scoreHome } from "./home-glance.js";
 import { orderByScore, longWeekend } from "../glance.js";
 import { baselineFor } from "../recap.js";
@@ -111,12 +112,15 @@ async function fuelCard(ctx, retry) {
     const amt = fmtNum(Math.abs(v.change), 2, lang);   // the sentence already says "RM"
     plain = v.change === 0 ? t("fuel_short_same") : t(v.change < 0 ? "fuel_short_down" : "fuel_short_up", { amount: amt });
   }
+  // what the change means for a 50-litre fill (the sentence from compareFuel; restored on Home by owner decision, 14 Dec 2026)
+  const tank = compareFuel(v).find((c) => c.key === "lv_fuel_cmp_tank_down" || c.key === "lv_fuel_cmp_tank_up");
   return h("section", { class: "rl-hero rl-rise", id: "home-fuel", "aria-labelledby": "hero-title" },
     h("div", { class: "rl-card__head" },
       h("h2", { class: "rl-card__title", id: "hero-title" }, icon("fuel"), t("fuel_title")),
       chip(r.status)),
     h("div", { class: "rl-figs" }, fig("fuel_market", v.ron95, "fuel_market_hint"), fig("fuel_budi", v.budi95, "fuel_budi_hint")),
     plain ? h("p", { class: "rl-stat__plain" }, plain) : null,
+    tank ? h("p", { class: "rl-stat__plain" }, t(tank.key, { litres: tank.params.litres, amount: fmtRM(tank.params.amount) })) : null,
     sourceLine(r, { period: t("fuel_effective", { date: fmtDate(v.date, lang) }), coverage: t("cov_national") }),
     explain([t("fuel_mean_1"), t("fuel_mean_2")], r, pastWeeks(v, lang)),
     historyBlock(v, lang),
@@ -326,6 +330,8 @@ export function mount(ctx) {
     const cardsInOrder = orderByScore(usual, scores, { first: ["fuel", "recap"] }).map((id) => cards[id]);
     stack.replaceChildren(...withDividers(hu ? [hu, ...cardsInOrder] : cardsInOrder));
     place();
+    // a tap on an alert notification opens #/home?alert=1: bring the Heads-up card into view
+    if (ctx.params && ctx.params.alert) { const el = document.getElementById("headsup"); if (el) el.scrollIntoView({ block: "start" }); }
     // a Heads-up that was slow (more than 1.5 s) is added at the top when it arrives
     if (hu === undefined) headsUp.then((el) => { if (el && ctx.alive()) { stack.prepend(el, divider()); place(); } });
   }).catch(() => { if (ctx.alive()) { stack.replaceChildren(...withDividers(usual.map((id) => cards[id]))); place(); } });

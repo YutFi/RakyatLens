@@ -51,7 +51,9 @@ test("router: tabs, queries, unknown hashes", () => {
   assert.deepEqual(parseHash("#/living?topic=fuel&q=how%20much"), { name: "home", params: {} });   // petrol moved to Home (old links land there)
   assert.deepEqual(parseHash("#/living?topic=inflation"), { name: "living", params: { topic: "inflation" } });
   assert.equal(parseHash("").name, "home"); assert.equal(parseHash("#/nope").name, "home"); assert.equal(parseHash("#transport").name, "home");
-  assert.equal(parseHash("#/DISCOVER").name, "calculations", "the old Discover address opens Calculations");
+  assert.equal(parseHash("#/DISCOVER").name, "discover", "the Discover address opens the Discover screen again");
+  assert.deepEqual(parseHash("#/discover?topic=gdp"), { name: "discover", params: { topic: "gdp" } });
+  assert.deepEqual(parseHash("#/discover?topic=states&states=selangor,johor").params, { topic: "states", states: "selangor,johor" });
   assert.equal(parseHash("#/calculations?calc=fuel").name, "calculations");
   assert.equal(parseHash("#/living?calc=pay").name, "calculations", "old calculator links move to Calculations");
   assert.equal(parseHash("#/living?topic=groceries").name, "grocery", "old grocery links move to Grocery");
@@ -98,7 +100,6 @@ test("i18n: every key the code asks for exists, including built-up keys", () => 
   for (const id of SOURCE_ORDER) for (const part of ["name", "measures", "coverage", "freq"]) if (!keys.has(`src_${id}_${part}`)) missing.push(`src_${id}_${part}`);
   for (const id of ["weather"]) if (!keys.has(`src_${id}_updated`)) missing.push(`src_${id}_updated`);
   for (const r of ["home", "living", "discover", "settings"]) if (!keys.has("title_" + r)) missing.push("title_" + r);
-  for (const c of ["fuel", "pay"]) if (!keys.has("soon_calc_" + c)) missing.push("soon_calc_" + c);
   for (const s of ["live", "latest", "historical", "estimate", "warning", "unavailable"]) for (const p of ["status_", "legend_"]) if (!keys.has(p + s)) missing.push(p + s);
   for (const r of ["network", "no_data_yet", "kv_error", "too_old", "no_data", "bad_data", "no_area", "other"]) if (!keys.has("why_" + r)) missing.push("why_" + r);
   for (const [, key] of [[0, "wx_clear"], [0, "wx_partly"], [0, "wx_cloudy"], [0, "wx_fog"], [0, "wx_drizzle"], [0, "wx_rain_word"], [0, "wx_storm"], [0, "wx_unknown"]]) if (!keys.has(key)) missing.push(key);
@@ -127,7 +128,6 @@ test("shell: only sprite icons that exist are used, and the page has no inline s
   for (const m of read("rl/weather.js").matchAll(/"(cloud[a-z-]*|sun)"\]/g)) used.add(m[1]);
   for (const m of read("index.html").matchAll(/icons\.svg#([a-z0-9-]+)/g)) used.add(m[1]);
   for (const m of read("rl/views/home.js").matchAll(/link\("([a-z-]+)"/g)) used.add(m[1]);
-  for (const m of read("rl/views/soon.js").matchAll(/icon: "([a-z-]+)"/g)) used.add(m[1]);
   for (const m of read("rl/views/settings.js").matchAll(/"(sun-moon|sun|moon)"/g)) used.add(m[1]);
   assert.deepEqual([...used].filter((i) => !have.has(i)), []);
   const html = read("index.html");

@@ -30,10 +30,11 @@
       ]
     }
   },
-  // Preview deployments (Cloudflare's Git integration runs `wrangler preview` for pull-request branches). The
-  // Worker only READS this KV namespace (src/index.js never calls put, delete or list), so previews share the data
-  // namespace and show real collector output; they cannot change it. The rate-limit namespace id is just a counter
-  // label, kept different from production's so preview traffic never counts against it.
+  // Preview deployments (Cloudflare's Git integration runs `wrangler preview` for pull-request branches). They share the
+  // data namespace and show real collector output. The only writes the Worker makes are alert registrations
+  // (src/push.js: push:s:* keys, written when a person turns alerts on) and the alert job's bookkeeping (alerts:seen, push:q);
+  // a preview has no VAPID_KEYS secret, so it cannot register anyone or send anything. The rate-limit namespace id is just a
+  // counter label, kept different from production's so preview traffic never counts against it.
   "previews": {
     "kv_namespaces": [
       { "binding": "RAKYATLENS_DATA", "id": "1dd3b2851e2b4686b58d4c955b731b8b" }
@@ -67,6 +68,10 @@
     ]
   },
   "observability": { "enabled": true },
+  // Alerts (docs/ALERTS.md): the alert job runs once a minute on the PRODUCTION Worker only (`triggers` is not inherited by
+  // env.staging, so staging never sends). It is idle until the VAPID_KEYS secret exists (tools/gen-vapid.mjs), so deploying
+  // this does nothing visible until you add the secret. Free plan: 5 cron triggers per account, this uses one.
+  "triggers": { "crons": ["* * * * *"] },
   // Collector data lives in KV. GitHub Actions collectors write it; the Worker
   // reads it. public/*.json are only cold-start copies from the original
   // project and are NOT deployed (see public/.assetsignore): an empty KV key

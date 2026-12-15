@@ -337,8 +337,21 @@
    v114: laptop navigation: a floating Menu button (bottom right) opens the tab bar's links; the header slides away while reading (nav.js); a slimmer laptop header. Phones unchanged.
    v115: Home petrol card: "What does this mean?" with the two weeks before and a year ago compared with this week; a Historical price line chart that shows the value and change on hover or touch; dividers between Home cards on a phone.
    v116: laptop brand and EN | BM switch 44 px tall; the floating Menu button is a larger solid blue button.
-   v117: Living shows My area (when a state is saved) and the Jobs and unemployment card.  */
-const VERSION    = "rakyatlens-v117";
+   v117: Living shows My area (when a state is saved) and the Jobs and unemployment card.
+   v118: Stage 2 cleanup: the unused Living placeholder (soon.js) is gone; grocery basket labelled Latest; Calculations footer no longer says Discover.
+   v119: rebased Stage 2 onto staging v118 (PR #62 also used v118): the merged shell changes need their own version.
+   v120: one card language: "See details" dropdown on Home, Living, Grocery and Calculations, with a divider; big figures count up once (countup.js); stacked cards rise in one after another; grocery table names wrap by word.
+   v121: Living is the everyday toolkit: the two calculators as pop-up cards, plus links to petrol prices (Home) and grocery prices.
+   v121: Discover is a tab again: six categories (economy and jobs, population and society, transport and vehicles, tourism, environment, state comparisons) on views/discover.js, with an air quality card from /api/aqi. #/discover links open it.
+   v122: Discover card fixes (one percent sign, smaller figures) and six tabs fit a phone (smaller labels).
+   v123: Living toolkit (PR #65) merged with Discover on staging: the version moves past both.
+   v121: Stage 8 layout: the laptop Menu button stays solid blue (the glass rule had made its text unreadable); links in source lines are 44 px tap targets.
+   v124: Stage 8 layout merged on top of the Living toolkit and Discover: the version moves past all of them.
+   v121: alerts: a short setup guide after the splash (location, then notifications; on iPhone it first asks to add the app to the Home Screen), push notifications for urgent Heads-up changes (thunderstorm, flood, official warnings), and an Alerts card in Settings.
+   v125: alerts (PR #69) merged on top of the Stage 8 layout, the Living toolkit and Discover: the version moves past all of them.
+   v126: Home petrol card shows what a change means for a 50-litre fill again (owner decision, 14 Dec 2026).
+   v127: Living: remove the stray "jobs" card entry from the merge of main into staging (it called a jobsCard that is not in this file). Living is back to the staging layout before that merge.  */
+const VERSION    = "rakyatlens-v127";
 const SHELL      = `${VERSION}-shell`;
 const API_CACHE  = `${VERSION}-api`;
 const KEEP       = new Set([SHELL, API_CACHE]);
@@ -347,6 +360,7 @@ const SHELL_ASSETS = [
   "/manifest.webmanifest",
   "/rl/boot.js",
   "/rl/app.js",
+  "/rl/countup.js",
   "/rl/app.css",
   "/rl/tokens.css",
   "/rl/splash.css",
@@ -356,6 +370,14 @@ const SHELL_ASSETS = [
   "/rl/locate.js",
   "/rl/locate-prompt.js",
   "/rl/locate.css",
+  "/rl/alerts.js",
+  "/rl/alerts-local.js",
+  "/rl/push.js",
+  "/rl/setup-guide.js",
+  "/rl/i18n/alerts.en.js",
+  "/rl/i18n/alerts.ms.js",
+  "/rl/i18n/setup.en.js",
+  "/rl/i18n/setup.ms.js",
   "/rl/i18n/locate.en.js",
   "/rl/i18n/locate.ms.js",
   "/rl/calc.js",
@@ -407,13 +429,14 @@ const SHELL_ASSETS = [
   "/rl/views/calc-cards.js",
   "/rl/views/calc-facts.js",
   "/rl/views/calculations.js",
+  "/rl/views/discover.js",
   "/rl/views/grocery.js",
   "/rl/version.js",
   "/rl/weather.js",
   "/rl/views/home.js",
   "/rl/views/living.js",
   "/rl/views/settings.js",
-  "/rl/views/soon.js",
+  "/rl/views/alerts-card.js",
   "/brand/logo-horizontal.svg",
   "/brand/logo-horizontal-dark.svg",
   "/brand/favicon.svg",
@@ -578,4 +601,37 @@ self.addEventListener("fetch", event => {
 
 self.addEventListener("message", e => {
   if (e.data === "skip-waiting") self.skipWaiting();
+});
+
+/* Alerts (push). The Worker (src/alerts-cron.js) sends an encrypted JSON message { title, body, tag, lang, url } whenever a
+ * thunderstorm, a flood or an official warning starts for the state the person chose. The title and body say what it is
+ * about, in the language the person picked. Every push MUST show a notification: iPhone and Safari take push permission back
+ * from a site that receives a message and shows nothing. So a message that cannot be read still shows a plain notification. */
+self.addEventListener("push", event => {
+  let d = {};
+  try { d = event.data ? event.data.json() : {}; } catch { d = {}; }
+  const ms = d.lang === "ms" || (!d.lang && /^ms/i.test(self.navigator.language || ""));
+  const title = typeof d.title === "string" && d.title ? d.title : (ms ? "Amaran RakyatLens" : "RakyatLens alert");
+  const body = typeof d.body === "string" && d.body ? d.body : (ms ? "Ada amaran baharu. Buka kad Perhatian untuk butiran." : "There is a new alert. Open the Heads-up card for details.");
+  event.waitUntil(self.registration.showNotification(title, {
+    body, icon: "/brand/icon-192.png", lang: ms ? "ms" : "en",
+    tag: typeof d.tag === "string" && d.tag ? d.tag : undefined,
+    data: { url: typeof d.url === "string" && d.url.startsWith("/") ? d.url : "/#/home?alert=1" },
+  }));
+});
+
+/* A tap on the notification opens the app on the Heads-up card: an open window is focused and told where to go (the page
+ * changes its own address), otherwise a new window opens there. */
+self.addEventListener("notificationclick", event => {
+  event.notification.close();
+  const url = (event.notification.data && event.notification.data.url) || "/#/home?alert=1";
+  event.waitUntil((async () => {
+    const list = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+    for (const c of list) {
+      let same = false;
+      try { same = new URL(c.url).origin === self.location.origin; } catch { /* skip */ }
+      if (same && "focus" in c) { await c.focus(); c.postMessage({ type: "rl-open", url }); return; }
+    }
+    if (self.clients.openWindow) await self.clients.openWindow(url);
+  })());
 });

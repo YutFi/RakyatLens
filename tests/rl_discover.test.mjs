@@ -5,8 +5,9 @@ import fs from "node:fs";
 import {
   derivePopulation, deriveStates, deriveDistrictRows, deriveGdp, deriveLabour, deriveTourism, deriveVehicles, yearBefore,
   explainPopulation, explainGdp, explainLabour, explainTourism, explainVehicles, explainStates, explainDistricts,
-  topicFrom, parseStates, shareOrCopy, MAX_COMPARE,
+  topicFrom, parseStates, shareOrCopy, MAX_COMPARE, explainAir,
 } from "../public/rl/discover.js";
+import { deriveAirStates } from "../public/rl/glance.js";
 import { createData } from "../public/rl/data.js";
 import { createStore, memoryStorage } from "../public/rl/store.js";
 import { routeQuestion } from "../public/rl/ask.js";
@@ -213,12 +214,14 @@ test("hero cards are short: captions and the hint are brief and the long text st
   }
 });
 
-test("Discover opens its content in the shared pop-up and builds nothing from strings", () => {
+test("Malaysia in numbers: each card is short, with a chart and a See details dropdown, and builds nothing from strings", () => {
   const view = text("rl/views/calc-facts.js");
-  assert.match(view, /from "\.\.\/sheet\.js"/);
-  assert.match(view, /openSheet\(/);
+  assert.match(view, /liveChart\(/);
+  assert.match(view, /dc_chart_hint/);
+  assert.match(view, /<details|h\("details"/);
+  assert.match(view, /dc_hc_open/);
   assert.doesNotMatch(view, /innerHTML|insertAdjacentHTML|outerHTML/);
-  // every topic has a hero card and a deep-link id
+  // every topic has a card and a deep-link id
   for (const id of ["population", "gdp", "jobs", "states", "districts", "tourism", "transport"]) assert.match(view, new RegExp(`${id}: \\(\\) =>`));
 });
 
@@ -232,4 +235,27 @@ test("the address-only change guard is in place so closing a pop-up with Back do
   const app = text("rl/app.js");
   assert.match(app, /renderedRoute/);
   assert.match(app, /hashchange", \(\) => \{ if \(JSON\.stringify\(currentRoute\(\)\) !== renderedRoute\) render\(\)/);
+});
+
+test("environment: air quality per state is the worst city of each state, worst first, and a missing feed gives null", () => {
+  const feed = { updated: "2026-12-14T08:00:00Z", stations: [
+    { name: "Kuala Lumpur", aqi: 166 }, { name: "Petaling Jaya", aqi: 120 }, { name: "Kuching", aqi: 160 },
+    { name: "Miri", aqi: 99 }, { name: "Atlantis", aqi: 300 }, { name: "Ipoh", aqi: "bad" },
+  ] };
+  const v = deriveAirStates(feed);
+  assert.deepEqual(v.rows.map((r) => [r.id, r.aqi, r.level]), [["wp-kuala-lumpur", 166, "unhealthy"], ["sarawak", 160, "unhealthy"], ["selangor", 120, "sensitive"]],
+    "Selangor keeps its worst city (Petaling Jaya), Sarawak its worst (Kuching); the unknown city and the bad reading are left out");
+  assert.equal(v.updatedMs, Date.parse("2026-12-14T08:00:00Z"));
+  assert.equal(deriveAirStates({ updated: "2026-12-14T08:00:00Z", stations: [{ name: "Atlantis", aqi: 300 }] }), null, "no station can be placed");
+  assert.equal(deriveAirStates({ stations: [] }), null);
+});
+
+test("environment: the air explanation names the highest and lowest reading, and says it is an estimate in its means", () => {
+  const f = { n: (x) => String(Math.round(x)), month: (x) => x, people: (x) => String(x) };
+  const v = deriveAirStates({ updated: "2026-12-14T08:00:00Z", stations: [{ name: "Kuala Lumpur", aqi: 166 }, { name: "Miri", aqi: 99 }] });
+  const ex = explainAir(v, f);
+  assert.equal(ex.means.key, "dc_air_means");
+  assert.deepEqual(ex.compare.map((c) => c.key), ["dc_air_cmp_worst", "dc_air_cmp_best"]);
+  assert.equal(ex.compare[0].params.state, "W.P. Kuala Lumpur");
+  assert.equal(explainAir({ rows: [] }, f).compare.length, 0);
 });

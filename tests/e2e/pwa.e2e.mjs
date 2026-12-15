@@ -92,6 +92,7 @@ try {
   check("offline: the app shell opens from the cache", /RON95|Selamat|Good|Home/i.test(await text(page, "#view")));
   check("offline: the banner says so", await page.locator("#rl-offline").isVisible());
   await page.waitForSelector(".rl-hero");
+  await page.waitForTimeout(900);   // the figures count up once (countup.js)
   const hero = await text(page, ".rl-hero");
   check("offline: the last good fuel price is shown as a dated saved copy", /Saved copy from/.test(hero) && /3\.77/.test(hero), hero);
   check("offline: it is marked Historical, not Live", /Historical/.test(hero) && !/\bLive\b/.test(hero));

@@ -6,6 +6,7 @@ import { fmtUpdated, fmtDate, fmtMonth } from "../format.js";
 import { STATES, stateById } from "../areas.js";
 import { SOURCES, SOURCE_ORDER } from "../meta.js";
 import { APP_VERSION, REPO_URL } from "../version.js";
+import { alertsCard } from "./alerts-card.js";
 
 const focusId = (id) => ({ "data-focus-id": id });
 
@@ -181,8 +182,8 @@ function privacyCard(ctx) {
   const note = h("p", { class: "rl-stat__source", role: "status" });
   btn.addEventListener("click", () => {
     if (!armed) { armed = true; btn.lastChild.textContent = t("clear_confirm"); note.textContent = t("clear_note"); return; }
-    ctx.store.clearAll();
-    ctx.afterClear();
+    // alerts: delete this device's record on the server first (it needs the saved push address that clearAll is about to remove)
+    Promise.race([Promise.resolve(ctx.alerts ? ctx.alerts.disable() : null).catch(() => {}), new Promise((res) => setTimeout(res, 3500))]).finally(() => { ctx.store.clearAll(); ctx.afterClear(); });
   });
   btn.addEventListener("blur", () => { if (armed) { armed = false; btn.lastChild.textContent = t("clear_data"); note.textContent = ""; } });
   return h("section", { class: "rl-card rl-rise rl-delay-4" },
@@ -194,5 +195,5 @@ function privacyCard(ctx) {
 export function mount(ctx) {
   return h("div", { class: "rl-view rl-view-enter" },
     h("h1", { tabindex: "-1" }, t("settings_title")),
-    h("div", { class: "rl-stack" }, appearanceCard(ctx), areaCard(ctx), sourcesCard(ctx), appCard(ctx), aboutCard(), privacyCard(ctx)));
+    h("div", { class: "rl-stack" }, appearanceCard(ctx), areaCard(ctx), ctx.alerts ? alertsCard(ctx) : null, sourcesCard(ctx), appCard(ctx), aboutCard(), privacyCard(ctx)));
 }
