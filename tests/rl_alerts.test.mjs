@@ -130,8 +130,9 @@ test("platform: an iPhone browser tab needs the app installed; the installed app
 
 test("guide: which steps apply on which device", () => {
   const s = (agent, o = {}, hasState = false) => { const e = env({ agent, ...o }); return stepsFor({ support: pushSupport(e.nav, e.win), hasState }); };
-  assert.deepEqual(s("android"), ["location", "alerts"]);
-  assert.deepEqual(s("android", {}, true), ["alerts"]);
+  assert.deepEqual(s("android"), ["addapp", "location", "alerts"], "an Android browser tab offers the Home Screen first");
+  assert.deepEqual(s("android", {}, true), ["addapp", "alerts"]);
+  assert.deepEqual(s("android", { standalone: true }), ["location", "alerts"], "already installed: no Home Screen step");
   assert.deepEqual(s("iphone", { push: false, notification: false }), ["install", "location"]);
   assert.deepEqual(s("iphone", { standalone: true }), ["location", "alerts"]);
   assert.deepEqual(s("desktop", { push: false, notification: false }, true), [], "nothing to ask: the guide does not open");

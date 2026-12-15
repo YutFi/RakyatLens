@@ -79,7 +79,7 @@ try {
     const { ctx, page, errors } = await open();
     await sheetRaw(page);
     const t = await text(page);
-    check("the guide opens on 'Welcome to RakyatLens' with the tagline", /Welcome to RakyatLens/.test(t) && /Malaysia, Made Useful\./.test(t), t);
+    check("the guide opens on 'Welcome to RakyatLens' with the tagline", /Welcome to RakyatLens/.test(t) && /Made in Malaysia, Only for Malaysian\./.test(t), t);
     check("About: three numbered points say what the app does (glance, toolkit, alerts)", (await page.locator("dialog.rl-sheet .rl-loc__points li").count()) === 3 && /Today at a glance/.test(t) && /everyday toolkit/.test(t) && /Alerts that say what they are about/.test(t), t);
     check("About: says it is free, has no account and is not a government service", /No account, no ads, no paid AI/.test(t) && /not a government service/.test(t), t);
     check("About: is not counted as a step (no 'Step n of N')", !/Step \d of/.test(t));
@@ -106,7 +106,7 @@ try {
     const { ctx, page } = await open({ lang: "ms" });
     await sheetRaw(page);
     const t = await text(page);
-    check("BM: the About screen is in Bahasa Melayu", /Selamat datang ke RakyatLens/.test(t) && /Malaysia, Lebih Berguna\./.test(t) && /Mulakan/.test(t) && /Langkau persediaan/.test(t) && !/Get started/.test(t), t);
+    check("BM: the About screen is in Bahasa Melayu", /Selamat datang ke RakyatLens/.test(t) && /Dibuat di Malaysia, Hanya untuk Rakyat Malaysia\./.test(t) && /Mulakan/.test(t) && /Langkau persediaan/.test(t) && !/Get started/.test(t), t);
     await ctx.close();
   }
   {
