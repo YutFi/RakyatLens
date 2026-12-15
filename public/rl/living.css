@@ -107,3 +107,53 @@ h4.rl-sub__title { font-size: var(--rl-text-sm); }
 @media (hover: hover) { .rl-lvhero:hover { box-shadow: var(--rl-glass-shine), var(--rl-shadow-up); } }
 @media (prefers-reduced-motion: reduce) { .rl-lvhero:active .rl-lvhero__btn { transform: none; } }
 .rl-lvhero--data { min-height: 20rem; }   /* the loaded grocery hero (figure, basket line, source line) is about this tall, in English and Malay */
+
+/* Grocery dashboard (views/grocery.js): headline figures, the rises and falls, the item table and the item pop-up.
+ * Thin dividers separate the blocks and rows; a rise and a fall are both marked with an arrow, not only a colour. */
+.rl-gd__kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--rl-space-3); margin: 0 0 var(--rl-space-4); }
+.rl-gd__kpi { margin: 0; padding: var(--rl-space-3); min-width: 0; border-radius: var(--rl-radius-md); background: var(--rl-surface-2); }
+.rl-gd__kpi-label { margin: 0; font-size: var(--rl-text-xs); color: var(--rl-text-2); font-weight: var(--rl-weight-medium); }
+.rl-gd__kpi-value { margin: var(--rl-space-1) 0 0; font-size: var(--rl-text-lg); font-weight: var(--rl-weight-bold); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.rl-gd__kpi-sub { margin: 0; font-size: var(--rl-text-xs); color: var(--rl-text-3); }
+.rl-gd__fig { margin: var(--rl-space-2) 0 0; }
+.rl-gd__fig .rl-stat__value { font-size: var(--rl-text-xl); font-variant-numeric: tabular-nums; }
+.rl-gd__chart { margin-top: var(--rl-space-2); }
+.rl-gd__sec { margin-top: var(--rl-space-4); padding-top: var(--rl-space-3); border-top: 1px solid var(--rl-border); }
+.rl-gd__list { list-style: none; margin: var(--rl-space-2) 0 0; padding: 0; }
+.rl-gd__list > li { border-top: 1px solid var(--rl-border); }
+.rl-gd__list > li:first-child { border-top: 0; }
+.rl-gd__row { display: flex; align-items: center; gap: var(--rl-space-3); width: 100%; min-height: 44px; margin: 0; padding: var(--rl-space-2) 0;
+  border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.rl-gd__row:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; border-radius: var(--rl-radius-sm); }
+.rl-gd__name { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; font-weight: var(--rl-weight-medium); display: flex; flex-direction: column; }
+.rl-gd__sub { font-size: var(--rl-text-xs); color: var(--rl-text-3); font-weight: var(--rl-weight-medium); }
+.rl-gd__nums { flex: none; text-align: right; font-weight: var(--rl-weight-bold); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.rl-gd__up { color: var(--rl-accent); }
+.rl-gd__up::before { content: "▲ "; font-size: 0.75em; }
+.rl-gd__down { color: var(--rl-text-2); }
+.rl-gd__down::before { content: "▼ "; font-size: 0.75em; }
+.rl-gd__table tbody tr { border-top: 1px solid var(--rl-border); }
+.rl-gd__table tbody th { padding-left: 0; }
+.rl-gd__table tbody th .rl-gd__row { padding: var(--rl-space-2) 0; min-height: 44px; }
+.rl-gd__table td { vertical-align: middle; font-variant-numeric: tabular-nums; white-space: nowrap; }   /* a figure never splits its sign from its number */
+.rl-gd__label { margin: var(--rl-space-3) 0 0; }
+.rl-gd__state { margin-top: var(--rl-space-3); }
+.rl-gd__state + .rl-gd__state { padding-top: var(--rl-space-3); border-top: 1px solid var(--rl-border); }
+.rl-gd__statename { margin: 0; }
+.rl-gd__bullets { margin: var(--rl-space-1) 0 0; padding-left: var(--rl-space-5); font-variant-numeric: tabular-nums; }
+.rl-gd__bullets li { margin: var(--rl-space-1) 0; overflow-wrap: anywhere; }
+/* Item list: the table on a laptop; on a phone, one row per item with its price and both changes (no sideways scrolling). */
+.rl-gd__cards { display: none; list-style: none; margin: var(--rl-space-2) 0 0; padding: 0; }
+.rl-gd__cards > li { border-top: 1px solid var(--rl-border); }
+.rl-gd__cards > li:first-child { border-top: 0; }
+.rl-gd__row--card { align-items: center; padding: var(--rl-space-3) 0; }
+.rl-gd__side { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: var(--rl-space-1); text-align: right; font-variant-numeric: tabular-nums; }
+.rl-gd__price { font-weight: var(--rl-weight-bold); font-size: var(--rl-text-md); white-space: nowrap; }
+.rl-gd__chg { font-size: var(--rl-text-xs); white-space: nowrap; color: var(--rl-text-2); }
+.rl-gd__lbl { color: var(--rl-text-3); }
+@media (max-width: 40rem) {
+  .rl-gd__kpi-value { font-size: var(--rl-text-md); }
+  .rl-gd__tablewrap { display: none; }
+  .rl-gd__cards { display: block; }
+  .rl-gd__row--card .rl-gd__name { font-size: var(--rl-text-sm); }
+}

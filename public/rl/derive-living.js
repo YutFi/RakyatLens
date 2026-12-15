@@ -187,16 +187,23 @@ export function deriveGroceries(p) {
       || b.national.filter(finite).length < 2) return null;
   const items = (Array.isArray(p.items) ? p.items : [])
     .filter((i) => i && typeof i.n === "string" && i.n && Array.isArray(i.p) && i.p.length === p.months.length && i.p.every((x) => x == null || finite(x)) && i.p.some(finite))
-    .map((i) => ({ n: i.n, u: String(i.u || ""), g: String(i.g || ""), k: String(i.k || ""), p: i.p }));
+    .map((i) => ({ n: i.n, c: i.c == null ? "" : String(i.c), u: String(i.u || ""), g: String(i.g || ""), k: String(i.k || ""), p: i.p }));
   const districts = {};
   for (const [name, d] of Object.entries(p.districts && typeof p.districts === "object" ? p.districts : {})) {
     if (d && finite(d.idx) && d.idx > 0 && finite(d.ni) && finite(d.np) && typeof d.s === "string") districts[name] = { s: d.s, idx: d.idx, ni: d.ni, np: d.np };
   }
   if (!items.length) return null;
+  /* Each state's basket index over the same months (the level is only loosely comparable between states: see the collector). */
+  const states = {};
+  for (const [name, s] of Object.entries(b.states && typeof b.states === "object" ? b.states : {})) {
+    if (s && Array.isArray(s.idx) && s.idx.length === p.months.length && s.idx.every((v, i) => finite(v) || (v == null && p.months[i] === partial))
+        && s.idx.filter(finite).length >= 2) states[name] = { idx: s.idx, n: finite(s.n) ? s.n : null };
+  }
   return {
     asOf: String(p.asOf).slice(0, 10), months: p.months, partial,
-    basket: { n: finite(b.nIndex) ? b.nIndex : (finite(b.n) ? b.n : null), national: b.national },
+    basket: { n: finite(b.nIndex) ? b.nIndex : (finite(b.n) ? b.n : null), national: b.national, states },
     items, districts, cheapest: p.cheapest && typeof p.cheapest === "object" ? p.cheapest : {},
+    itemGeo: p.itemGeo && typeof p.itemGeo === "object" ? p.itemGeo : {},
   };
 }
 
@@ -235,6 +242,68 @@ export function itemTrend(g, item, recent = 6) {
     lastFull: lastFull ? lastFull.month : null,
     recent: pts.slice(-recent).reverse(),
   };
+}
+
+/* The biggest rises and falls between the last two complete months, for the Grocery dashboard. Items that moved less than
+ * minPct are left out of the lists; `up` and `down` count every item that rose or fell at all. Each row keeps its item, so a
+ * tap can open that item. Same-name items are not merged here (PriceCatcher names are unique within the basket). */
+export function moversBoard(g, { minPct = 5, top = 5 } = {}) {
+  const full = fullIndexes(g);
+  if (full.length < 2) return null;
+  const a = full[full.length - 2], z = full[full.length - 1];
+  let compared = 0, up = 0, down = 0;
+  const all = [];
+  for (const it of g.items) {
+    const pa = it.p[a], pz = it.p[z];
+    if (!finite(pa) || !finite(pz) || pa <= 0) continue;
+    compared++;
+    const pct = round1((pz / pa - 1) * 100);
+    if (pct > 0) up++; else if (pct < 0) down++;
+    if (Math.abs(pct) >= minPct) all.push({ item: it, pct, from: round2(pa), to: round2(pz) });
+  }
+  return {
+    fromMonth: g.months[a], toMonth: g.months[z], compared, up, down,
+    risers: all.filter((x) => x.pct > 0).sort((x, y) => y.pct - x.pct).slice(0, top),
+    fallers: all.filter((x) => x.pct < 0).sort((x, y) => x.pct - y.pct).slice(0, top),
+  };
+}
+
+/* One item's price in the last complete month (the month still being collected is not used), with the change from the month
+ * before and from the first month it was priced. Used by the item table, so every row shows the same month. */
+export function itemRow(g, item) {
+  const full = fullIndexes(g).filter((i) => finite(item.p[i]));
+  if (!full.length) return null;
+  const a = full[0], z = full[full.length - 1], prev = full.length > 1 ? full[full.length - 2] : null;
+  return {
+    price: item.p[z], month: g.months[z],
+    mom: prev != null ? round1((item.p[z] / item.p[prev] - 1) * 100) : null, momMonth: prev != null ? g.months[prev] : null,
+    since: a !== z ? round1((item.p[z] / item.p[a] - 1) * 100) : null, startMonth: g.months[a], startPrice: item.p[a],
+  };
+}
+
+/* The item's price over the complete months, for its history chart (the partial month is left out). */
+export function itemHistory(g, item) {
+  return fullIndexes(g).filter((i) => finite(item.p[i])).map((i) => ({ month: g.months[i], price: item.p[i] }));
+}
+
+/* Area prices for one item, from the collector's itemGeo (the cheapest and dearest areas, each as a percentage of the national
+ * middle price for that item). Areas are grouped by state (state from districts[]), in alphabetical order. Null if the data
+ * for this item is not in the file. */
+export function itemSpread(g, item) {
+  const geo = item.c && g.itemGeo ? g.itemGeo[item.c] : null;
+  if (!geo || !Array.isArray(geo.lo) || !Array.isArray(geo.hi)) return null;
+  const group = (rows) => {
+    const byState = new Map();
+    for (const r of rows) {
+      if (!Array.isArray(r) || typeof r[0] !== "string" || !finite(r[1])) continue;
+      const state = g.districts[r[0]] ? g.districts[r[0]].s : "";
+      (byState.get(state) || byState.set(state, []).get(state)).push({ area: r[0], pct: r[1] });
+    }
+    return [...byState].map(([state, areas]) => ({ state, areas })).sort((x, y) => x.state.localeCompare(y.state, "en"));
+  };
+  const lo = geo.lo.filter((r) => Array.isArray(r) && finite(r[1])), hi = geo.hi.filter((r) => Array.isArray(r) && finite(r[1]));
+  if (!lo.length || !hi.length) return null;
+  return { low: group(lo), high: group(hi), gap: round1(hi[0][1] - lo[0][1]), lowest: lo[0], highest: hi[0], areas: geo.nd };
 }
 
 /* Is a district sampled well enough to compare? */
