@@ -1,6 +1,9 @@
 /* Latest News screen, English (merged into the dictionary in i18n.js). Keys start with nw_. Same key set as news.ms.js. */
 export default {
   nw_title: "Latest news",
+  nw_tool: "Latest news headlines",
+  nw_count: "{n} stories",
+  nw_count_one: "1 story",
   nw_intro: "Headlines from Malaysian outlets in the last 24 hours, grouped by topic. Tap a headline for a short summary and the link to the full story.",
   nw_updated: "Updated {when}",
   nw_breaking: "Breaking now",
