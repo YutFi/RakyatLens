@@ -349,8 +349,9 @@
    v124: Stage 8 layout merged on top of the Living toolkit and Discover: the version moves past all of them.
    v121: alerts: a short setup guide after the splash (location, then notifications; on iPhone it first asks to add the app to the Home Screen), push notifications for urgent Heads-up changes (thunderstorm, flood, official warnings), and an Alerts card in Settings.
    v125: alerts (PR #69) merged on top of the Stage 8 layout, the Living toolkit and Discover: the version moves past all of them.
-   v126: Home petrol card shows what a change means for a 50-litre fill again (owner decision, 14 Dec 2026).  */
-const VERSION    = "rakyatlens-v126";
+   v126: Home petrol card shows what a change means for a 50-litre fill again (owner decision, 14 Dec 2026).
+   v127: Living: remove the stray "jobs" card entry from the merge of main into staging (it called a jobsCard that is not in this file). Living is back to the staging layout before that merge.  */
+const VERSION    = "rakyatlens-v127";
 const SHELL      = `${VERSION}-shell`;
 const API_CACHE  = `${VERSION}-api`;
 const KEEP       = new Set([SHELL, API_CACHE]);

@@ -183,7 +183,6 @@ export function mount(ctx) {
     area: { id: "area-card", jump: "lv_j_area", build: () => slot("ar_title", "map-pin", (retry) => areaCard(ctx, retry), "e") },
     inflation: { id: "lv-inflation", jump: "lv_j_inflation", build: () => slot("lv_cpi_title", "trending-up", (retry) => inflationCard(ctx, retry), "c") },
     income: { id: "lv-income", jump: "lv_j_income", build: () => slot("lv_inc_title", "wallet", (retry) => incomeCard(ctx, retry), "d") },
-    jobs: { id: "lv-jobs", jump: "lv_j_jobs", build: () => slot("lv_jobs_title", "users", (retry) => jobsCard(ctx, retry)) },
   };
   const area = validArea(ctx.store.getArea());
   if (!area) delete CARDS.area;   // the area card is only shown for a saved area
