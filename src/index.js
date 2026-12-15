@@ -623,15 +623,24 @@ export default {
       const denied = await guard(request, url, env);
       if (denied) return denied;
 
-      /* KV-first: collect_aqi.py fans out to Open-Meteo on a schedule and
-         stores the ranked result. The live fan-out below remains the fallback
-         for cold starts / KV cleared. */
+      /* KV-first, but only while the stored copy is fresh. collect_aqi.py runs
+         every 10 minutes on GitHub's schedule, and that schedule can slip by
+         hours. A copy older than 30 minutes (the workflow's own limit) is not
+         served as-is: the Discover and Home clients would reject it as too old
+         and show "not available". The live fan-out below refreshes it instead.
+         If the fan-out also fails, the old copy is returned and its own
+         timestamp tells the client how old it is. */
+      const AQI_KV_MAX_AGE_MS = 30 * 60 * 1000;
+      let kvCopy = null;
       try {
         const kv = await env.RAKYATLENS_DATA.get("aqi");
         if (kv != null) {
           const parsed = JSON.parse(kv);
           if (parsed && Array.isArray(parsed.stations) && parsed.stations.length) {
-            return json(parsed, 200, { "cache-control": "public, max-age=600" });
+            kvCopy = parsed;
+            const updatedMs = Date.parse(parsed.updated);
+            if (Number.isFinite(updatedMs) && Date.now() - updatedMs <= AQI_KV_MAX_AGE_MS)
+              return json(parsed, 200, { "cache-control": "public, max-age=600" });
           }
         }
       } catch { /* corrupt or missing KV value - fall through to live fetch */ }
@@ -688,6 +697,8 @@ export default {
       } catch { /* upstream error */ }
 
       stations.sort((a, b) => b.aqi - a.aqi);
+      if (!stations.length && kvCopy)
+        return json(kvCopy, 200, { "cache-control": "public, max-age=60" });
       const out = json({
         updated: new Date().toISOString(),
         reading_time: stations.length && stations[0].time ? stations[0].time : null,
