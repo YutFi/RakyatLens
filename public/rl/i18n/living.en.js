@@ -138,8 +138,8 @@ export default {
   src_groceries_coverage: "Malaysia, by district (where enough shops are recorded)", src_groceries_freq: "Collected daily, shown by month",
   sheet_close: "Close",
   lv_open: "Open",
-  lv_hero_fuelcalc: "Work out what a fill-up or a trip costs.",
-  lv_hero_pay: "Check whether your pay has kept up with prices.",
+  lv_hero_fuelcalc: "How: pick a fill-up or a trip, then type your litres or distance. Example: 45 litres at RM 2.05 costs RM 92.25.",
+  lv_hero_pay: "How: type what you earned then and now, and choose a start month. Example with made-up numbers: RM 3,000 then and RM 3,150 now, with prices up 3%, leaves pay about 1.9% ahead.",
   
   // Grocery dashboard (views/grocery.js)
   lv_gd_cats: "Categories", lv_gd_cat_all: "All",

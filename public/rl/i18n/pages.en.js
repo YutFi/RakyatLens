@@ -4,7 +4,7 @@
 export default {
   tab_calculations: "Calculations", tab_grocery: "Grocery",
   title_calculations: "Calculations", title_grocery: "Grocery",
-  calc_intro: "Work out what things cost and whether your pay keeps up. Each result is an estimate from numbers you type and published figures.",
+  calc_intro: "Two calculators for everyday money questions. Type your numbers and get an estimate in seconds.",
   gro_intro: "Everyday food prices from PriceCatcher: the basket over time, the biggest moves, the price of one item, and how districts compare.",
   gro_basket_title: "Basket index",
   gro_basket_lead: "A fixed basket of everyday items, tracked month by month.",
