@@ -48,7 +48,7 @@ for (const lang of ["en", "ms"]) {
   const { ctx, page, errors } = await open({ width: 390, lang, json: FIXTURE });
   const h1 = await page.textContent("#view h1");
   check(`${lang}: screen heading`, h1 && h1.trim().length > 0, h1);
-  const groups = await page.$$eval(".rl-news__group h2", (els) => els.map((e) => e.textContent.trim()));
+  const groups = await page.$$eval(".rl-news__group .rl-news__cat-name", (els) => els.map((e) => e.textContent.trim()));
   check(`${lang}: grouped by topic in fixed order (disaster, crime, economy), then fact checks`, groups.length === 4 && groups[3] === (lang === "ms" ? "Semakan fakta" : "Fact checks"), groups.join(" | "));
   const dividers = await page.$$eval(".rl-news .rl-divider", (els) => els.length);
   check(`${lang}: thin dividers between sections`, dividers >= 2, dividers);

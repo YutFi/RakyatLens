@@ -69,7 +69,10 @@ function render(res) {
       kids.push(row(it, lang));
     });
     out.push(h("section", { class: "rl-news__group", "aria-labelledby": "news-cat-" + g.key },
-      h("h2", { class: "rl-news__cat", id: "news-cat-" + g.key }, icon(CATEGORY_ICON[g.key] || "map-pin"), " ", t("nw_cat_" + g.key)),
+      h("h2", { class: "rl-news__cat", id: "news-cat-" + g.key },
+        h("span", { class: "rl-news__chip", "aria-hidden": "true" }, icon(CATEGORY_ICON[g.key] || "map-pin")),
+        h("span", { class: "rl-news__cat-name" }, t("nw_cat_" + g.key)),
+        h("span", { class: "rl-news__count" }, g.items.length === 1 ? t("nw_count_one") : t("nw_count", { n: g.items.length }))),
       kids));
   });
 
@@ -77,7 +80,10 @@ function render(res) {
   if (checks.length) {
     out.push(divider());
     out.push(h("section", { class: "rl-news__group", "aria-labelledby": "news-fc" },
-      h("h2", { class: "rl-news__cat", id: "news-fc" }, icon("file-text"), " ", t("nw_fact_checks")),
+      h("h2", { class: "rl-news__cat", id: "news-fc" },
+        h("span", { class: "rl-news__chip", "aria-hidden": "true" }, icon("file-text")),
+        h("span", { class: "rl-news__cat-name" }, t("nw_fact_checks")),
+        h("span", { class: "rl-news__count" }, checks.length === 1 ? t("nw_count_one") : t("nw_count", { n: checks.length }))),
       h("p", { class: "rl-stat__source" }, t("nw_fact_checks_hint")),
       checks.map((f, i) => [i > 0 ? divider() : null,
         h("a", { class: "rl-news__item", href: safeHttpUrl(f.url), target: "_blank", rel: "noopener noreferrer" },
