@@ -362,7 +362,7 @@
    v136: new slogan "Made in Malaysia, Only for Malaysian" (BM: "Dibuat di Malaysia, Hanya untuk Rakyat Malaysia.", needs native review) on the splash, the title and the share banner.
    v135: Grocery item list is open: a scrolling table box with a sticky header on laptops, category bubbles above it, and the phone list runs down the page.
    v137: the README, share banner and slogan (PR 91) merged on top of the grocery item list, so the version moves past both.  */
-const VERSION    = "rakyatlens-v137";
+const VERSION    = "rakyatlens-v138";
 const SHELL      = `${VERSION}-shell`;
 const API_CACHE  = `${VERSION}-api`;
 const KEEP       = new Set([SHELL, API_CACHE]);
