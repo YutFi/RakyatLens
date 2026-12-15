@@ -1,7 +1,8 @@
-// Browser checks for Home's live clock, the petrol sparkline, the "Since your last visit" card and reduced motion.
+// Browser checks for Home's live clock, the petrol price chart and reduced motion. The "Since your last visit" card was removed,
+// so this also checks that it does not come back and that nothing is written to this browser for it.
 // The location pop-up (locate-prompt.js) is marked as already asked for this visit, so it does not cover the page under test.
 // Needs Playwright and a Chromium (not part of CI):
-//   NODE_PATH=$(npm root -g) node tests/e2e/recap.e2e.mjs        (SHOTS=/dir saves screenshots)
+//   NODE_PATH=$(npm root -g) node tests/e2e/home-extras.e2e.mjs        (SHOTS=/dir saves screenshots)
 // The figures come from the preview server's sample data with moved dates. None of the numbers are real.
 import { createRequire } from "node:module";
 const { chromium } = createRequire(import.meta.url)("playwright");
@@ -12,16 +13,15 @@ const check = (name, ok, extra = "") => { results.push([name, !!ok]); console.lo
 const fresh = await start(8172, "fresh");
 const browser = await chromium.launch();
 
-async function open({ prefs = {}, visit = undefined, width = 390, height = 844, lang = "en", reduce = false, fresh: fresh_ = true } = {}) {
+async function open({ prefs = {}, width = 390, height = 844, lang = "en", reduce = false } = {}) {
   const ctx = await browser.newContext({ viewport: { width, height }, serviceWorkers: "block", reducedMotion: reduce ? "reduce" : "no-preference" });
   await ctx.addInitScript(() => { try { sessionStorage.setItem("rl.locate.asked", "1"); } catch { /* storage blocked */ } });
-  await ctx.addInitScript(([p, v]) => {
+  await ctx.addInitScript((p) => {
     if (!sessionStorage.getItem("seeded")) {
       for (const [k, val] of Object.entries(p)) localStorage.setItem("rl." + k, typeof val === "string" ? val : JSON.stringify(val));
-      if (v !== undefined) localStorage.setItem("rl.visit", JSON.stringify(v));
       sessionStorage.setItem("seeded", "1");
     }
-  }, [{ lang, theme: "light", area: { state: "selangor" }, ...prefs }, visit]);
+  }, { lang, theme: "light", area: { state: "selangor" }, ...prefs });
   const page = await ctx.newPage();
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
@@ -34,31 +34,16 @@ async function open({ prefs = {}, visit = undefined, width = 390, height = 844, 
 const shot = async (page, name) => { if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/${name}.png`, fullPage: true }); };
 
 try {
-  // ---- first visit in a new browser: no earlier visit, so no card, but the figures are remembered for next time
-  {
-    const { ctx, page, errors } = await open({});
-    await page.waitForTimeout(400);
-    check("first visit: no 'Since your last visit' card yet", (await page.locator("#recap-card").count()) === 0);
-    const saved = await page.evaluate(() => localStorage.getItem("rl.visit"));
-    check("first visit: this visit's figures are remembered for next time", !!saved && /"seen":"\d{4}-\d{2}-\d{2}"/.test(saved), saved);
-    check("no page errors on first visit", errors.length === 0, errors.join(" | "));
-    await ctx.close();
-  }
-
-  // ---- a later visit, with an earlier visit saved in this browser: the card compares and says what changed
+  // ---- the "Since your last visit" card is gone, on a first visit and on a return visit, and Home keeps no visit record
   for (const width of [390, 1280]) {
-    const { ctx, page, errors } = await open({ visit: { seen: "2026-12-01", fuel: { date: "2026-11-24", ron95: 2.2 }, cpi: null, jobs: null }, width, height: 900 });
-    await page.waitForSelector("#recap-card", { timeout: 15000 });
-    const card = await page.locator("#recap-card").innerText();
-    check(`[${width}px] card says what changed in RON95 since the last visit`, /RON95 (went down|went up|is still)/.test(card), card);
-    check(`[${width}px] card names the date it compares with and says it is kept in this browser`, /Compared with your last visit on 1 Dec 2026/.test(card) && /this browser only/.test(card), card);
-    const order = await page.$$eval(".rl-stack > *", (els) => els.map((e) => (e.querySelector("#recap-card") ? "recap" : e.querySelector(".rl-hero") ? "fuel" : e.querySelector("#wx-card, #wx-anchor") ? "weather" : e.querySelector("#area-card") ? "area" : e.id === "headsup" || e.querySelector("#headsup") ? "headsup" : e.classList.contains("rl-divider") ? "divider" : "other")));
-    const cards = order.filter((x) => x !== "divider");   // the thin dividers between cards are not cards (ask.e2e.mjs does the same)
-    const at = cards.indexOf("recap"), fuelAt = cards.indexOf("fuel");
-    check(`[${width}px] the card sits right after the petrol hero`, at === fuelAt + 1, order.join(","));
+    const { ctx, page, errors } = await open({ width, height: 900 });
+    await page.waitForTimeout(1200);
+    check(`[${width}px] Home has no "Since your last visit" card`, (await page.locator("#recap-card").count()) === 0);
+    check(`[${width}px] the words "Since your last visit" do not appear on Home`, !/Since your last visit/i.test(await page.locator("main, #app, body").first().innerText()));
+    const visit = await page.evaluate(() => localStorage.getItem("rl.visit"));
+    check(`[${width}px] Home writes no visit record to this browser`, visit === null, visit);
     check(`[${width}px] no page errors`, errors.length === 0, errors.join(" | "));
-    await page.waitForTimeout(1000);
-    await shot(page, `home-${width}-recap`);
+    await shot(page, `home-${width}-no-recap`);
     await ctx.close();
   }
 
