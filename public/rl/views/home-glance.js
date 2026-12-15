@@ -69,10 +69,14 @@ function floodRows(f, st, lang) {
     })];
   }
   if (!v.dangerStates.length) return [];
+  // Like the warnings: each state in bold, then a bullet list of its districts with the gauges at Danger there.
   const states = [...v.dangerStates].sort((a, b) => titleCase(a.state).localeCompare(titleCase(b.state)));
+  const groups = states.map((x) => h("div", { class: "rl-locs" },
+    h("p", { class: "rl-stat__plain" }, h("strong", {}, titleCase(x.state))),
+    h("ul", { class: "rl-flood-list" }, x.districts.map((d) => h("li", {}, t("gl_flood_district", { district: titleCase(d.district), n: d.count }))))));
   return [alertRow({
     iconName: "waves", text: t("gl_flood_head_national"),
-    list: states.map((x) => t(x.count === 1 ? "gl_flood_item_one" : "gl_flood_item", { state: titleCase(x.state), n: x.count })),
+    extra: groups,
     so: t("gl_flood_so_danger"), result: f, official: true, period: null, coverage: t("cov_national"),
   })];
 }
