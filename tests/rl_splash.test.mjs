@@ -47,10 +47,10 @@ test("splash: each person has its own delay class, and the halo sits behind the 
 /* ---------- text and language ---------- */
 
 test("splash: the tagline in each language is the app's own tagline", () => {
-  assert.match(en, /tagline: "Malaysia, Made Useful\."/);
-  assert.match(ms, /tagline: "Malaysia, Lebih Berguna\."/);
-  assert.ok(splash.includes('lang="en">Malaysia, Made Useful.<'), "English line");
-  assert.ok(splash.includes('lang="ms">Malaysia, Lebih Berguna.<'), "Bahasa Melayu line");
+  assert.match(en, /tagline: "Made in Malaysia, Only for Malaysian\."/);
+  assert.match(ms, /tagline: "Dibuat di Malaysia, Hanya untuk Rakyat Malaysia\."/);
+  assert.ok(splash.includes('lang="en">Made in Malaysia, Only for Malaysian.<'), "English line");
+  assert.ok(splash.includes('lang="ms">Dibuat di Malaysia, Hanya untuk Rakyat Malaysia.<'), "Bahasa Melayu line");
   assert.ok(splash.includes(">RakyatLens<"), "wordmark");
 });
 
