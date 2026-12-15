@@ -20,7 +20,7 @@ export default {
   gl_warn_locations: "Locations affected:", gl_warn_areas: "areas listed below", gl_warn_scope: "Matched by state name in the warning text. A warning that names only towns may not show. Sea warnings are left out.",
   // river gauges
   gl_flood_head: "River gauges in {place}: {parts}.", gl_flood_head_national: "River gauges at Danger level:",
-  gl_flood_item: "{state} ({n} gauges)", gl_flood_item_one: "{state} (1 gauge)",
+  gl_flood_district: "{district} ({n} at Danger)",
   gl_flood_p_danger: "{n} at Danger", gl_flood_p_warning: "{n} at Warning", gl_flood_p_alert: "{n} at Alert",
   gl_flood_worst: "Highest: {station}, {river} ({district}), {level}.",
   gl_lvl_danger: "Danger", gl_lvl_warning: "Warning", gl_lvl_alert: "Alert",
