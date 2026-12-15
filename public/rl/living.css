@@ -186,3 +186,37 @@ h4.rl-sub__title { font-size: var(--rl-text-sm); }
   .rl-gd__cards { display: block; }
   .rl-gd__row--card .rl-gd__name { font-size: var(--rl-text-sm); }
 }
+
+/* ---------- Design pass, batch 3: Grocery and Calculations ---------- */
+/* The "prices recorded by government enumerators..." line is on every grocery card. It stays (it is the honest scope), but reads as a quiet
+ * note, not as the card's main text. */
+.rl-gro__scope { margin: 0 0 var(--rl-space-3); padding: var(--rl-space-2) var(--rl-space-3); border-radius: var(--rl-radius-sm);
+  border-inline-start: 3px solid var(--rl-border-strong); background: color-mix(in srgb, var(--rl-surface-2) 60%, transparent);
+  font-size: var(--rl-text-xs); line-height: 1.45; color: var(--rl-text-2); }
+/* Headline tiles: a tinted glass tile with a bigger figure. */
+.rl-gd__kpi { background: linear-gradient(155deg, var(--rl-bubble), transparent 75%), var(--rl-card-bg); border: 1px solid var(--rl-card-edge);
+  box-shadow: var(--rl-glass-shine), var(--rl-shadow-card); }
+:root[data-glass="off"] .rl-gd__kpi { background: var(--rl-surface-2); border-color: var(--rl-border); }
+.rl-gd__kpi-value { font-family: var(--rl-font-display); line-height: 1.1; letter-spacing: -0.03em; font-weight: var(--rl-weight-heavy); }
+@media (min-width: 42rem) { .rl-gd__kpi-value { font-size: var(--rl-text-xl); } }   /* phones keep the smaller size so a figure like "59 / 32" stays on one line */
+.rl-gd__row { border-radius: var(--rl-radius-sm); transition: background-color var(--rl-dur) var(--rl-ease-out); }
+@media (hover: hover) { .rl-gd__row:hover { background: var(--rl-bubble); } }
+
+/* Calculator cards: glossy step badges, a tinted worked example with a larger figure, and on a laptop taller cards with a bigger figure
+ * so the two cards fill the page instead of leaving it empty below. */
+.rl-howto__num { background: linear-gradient(180deg, var(--rl-btn-top), var(--rl-btn-bottom)); box-shadow: var(--rl-btn-shadow); }
+.rl-howto__example { background: linear-gradient(150deg, var(--rl-bubble), transparent 90%); border: 1px solid color-mix(in srgb, var(--rl-primary) 14%, transparent); }
+.rl-lvhero__btn { transition: transform var(--rl-dur) var(--rl-ease-spring), background-color var(--rl-dur) var(--rl-ease-out), gap var(--rl-dur) var(--rl-ease-out); }
+@media (hover: hover) { .rl-lvhero:hover .rl-lvhero__btn { background: var(--rl-primary); color: var(--rl-on-primary); gap: var(--rl-space-2); } }
+@media (min-width: 64rem) {
+  .rl-calc-stack > .rl-lvhero { min-height: 22rem; padding: var(--rl-space-6); }
+  .rl-calc-stack .rl-howto { gap: var(--rl-space-4); }
+  .rl-calc-stack .rl-howto__steps li { font-size: var(--rl-text-md); padding: var(--rl-space-2) 0; }
+  .rl-calc-stack .rl-howto__num { width: 1.75rem; height: 1.75rem; }
+  .rl-calc-stack .rl-howto__example { padding: var(--rl-space-4); }
+  .rl-calc-stack .rl-howto__figure { font-size: var(--rl-text-2xl); }
+}
+
+/* Settings: selects glow like the Ask box when focused. */
+.rl-select { transition: border-color var(--rl-dur) var(--rl-ease-out), box-shadow var(--rl-dur) var(--rl-ease-out); }
+.rl-select:focus-visible { border-color: var(--rl-focus); box-shadow: 0 0 0 4px color-mix(in srgb, var(--rl-focus) 22%, transparent); outline: none; }

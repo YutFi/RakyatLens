@@ -85,7 +85,9 @@ export function startSetup({ store, alerts, pwa, onSaved, onFinish, force = fals
   const privacy = (key) => h("p", { class: "rl-loc__privacy" }, icon("lock"), h("span", {}, t(key)));
   const btn = (key, onclick, { secondary = false, iconName = null, id } = {}) =>
     h("button", { class: "rl-btn" + (secondary ? " rl-btn--secondary" : ""), type: "button", onclick, "data-focus-id": id }, iconName ? icon(iconName) : null, t(key));
-  const progress = () => (steps.length > 1 ? h("p", { class: "rl-loc__step" }, t("su_step", { n: step + 1, total: steps.length })) : null);
+  const progress = () => (steps.length > 1 ? h("div", { class: "rl-loc__prog" },
+    h("div", { class: "rl-loc__dots", "aria-hidden": "true" }, steps.map((_, i) => h("span", { class: "rl-loc__dot" + (i <= step ? " rl-loc__dot--on" : "") }))),
+    h("p", { class: "rl-loc__step" }, t("su_step", { n: step + 1, total: steps.length }))) : null);
   const screen = (...kids) => h("div", { class: "rl-loc", "data-setup-view": view }, progress(), ...kids);
 
   /* A state list for people who would rather choose than allow location, and for a denied or failed location. */
