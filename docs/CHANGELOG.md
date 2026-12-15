@@ -5,7 +5,7 @@ released version yet; everything is under Unreleased until the first deployment.
 
 ## [Unreleased]
 
-### Removed (Home "Since your last visit" card, service worker `rakyatlens-v130`)
+### Removed (Home "Since your last visit" card, service worker `rakyatlens-v131`)
 
 - The "Since your last visit" card is removed from Home at the owner's request, because it did not show anything about the reader. Its rules (`public/rl/recap.js`), its card (`public/rl/views/home-recap.js`), its unit tests and the saved `rl.visit` record are gone; Home no longer fetches figures just to remember them. The petrol price chart, the live clock and the other Home cards are unchanged. The text keys that only the card used are removed in English and Bahasa Melayu. A browser that still holds an old `rl.visit` record keeps it until "clear my saved data" is used.
 

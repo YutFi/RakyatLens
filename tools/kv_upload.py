@@ -59,6 +59,7 @@ FILES = {
     "aqi": "public/aqi.json",
     "flood": "public/flood.json",
     "feed": "public/feed.xml",
+    "news": "public/news.json",
 }
 
 
