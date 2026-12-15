@@ -152,6 +152,10 @@ h1[tabindex="-1"]:focus { outline: none; }
 .rl-flood-list { margin: var(--rl-space-1) 0 0; padding-left: 1.4em; }
 .rl-locs { margin: var(--rl-space-3) 0 0; }
 .rl-headsup .rl-more { margin-top: var(--rl-space-2); }
+/* Thin dividers between the Heads-up rows (the same line as the petrol list and the other cards). */
+.rl-headsup .rl-brieflist { gap: 0; }
+.rl-headsup .rl-brief { padding: var(--rl-space-3) 0; border-top: 1px solid var(--rl-border); }
+.rl-headsup .rl-brief:first-child { padding-top: 0; border-top: 0; }
 .rl-rainstrip { margin-top: var(--rl-space-3); }
 .rl-rainstrip__list { list-style: none; margin: var(--rl-space-2) 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--rl-space-2); }
 .rl-rainstrip__day { display: flex; flex-direction: column; align-items: center; gap: var(--rl-space-1); padding: var(--rl-space-2) var(--rl-space-1);

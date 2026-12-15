@@ -458,6 +458,7 @@ export function mount(ctx) {
   return h("div", { class: "rl-view rl-view-enter" },
     h("h1", { tabindex: "-1" }, t("tab_discover")),
     h("p", { class: "rl-greet__sub" }, t("dc_cat_intro")),
+    h("a", { class: "rl-link rl-news__entry", href: buildHash("news") }, icon("newspaper"), h("span", { class: "rl-link__text" }, t("nw_tool")), icon("chevron-right")),
     h("nav", { class: "rl-dc__jump", "aria-label": t("dc_cat_jump") },
       CATEGORIES.map((c) => h("button", { class: "rl-btn rl-btn--secondary rl-btn--small", type: "button", onclick: () => scrollToCat(c.id) }, t(c.titleKey)))),
     CATEGORIES.map((c, i) => categorySection(ctx, c, i + 1)),

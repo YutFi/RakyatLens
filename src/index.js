@@ -436,33 +436,45 @@ export default {
       const denied = await guard(request, url, env);
       if (denied) return denied;
 
-      /* KV-first: the collect_hazards workflow uploads the slim flood result
-         under "flood". Serving that skips the 1.3 MB upstream fetch and the
-         per-request filter/summary pass; the live fetch below is only the
-         fallback. */
+      /* KV-first, but only while the stored copy is fresh. The collect_hazards
+         workflow uploads the slim flood result under "flood" every 10 minutes
+         on GitHub's schedule, which can slip by hours. A copy older than
+         FLOOD_KV_MAX_AGE_MS is not served as-is: the live JPS fetch below
+         refreshes it (the same rule as /api/aqi). If that fetch also fails,
+         the old copy is returned with its own `updated` time, so the page can
+         judge its age. */
+      const FLOOD_KV_MAX_AGE_MS = 30 * 60 * 1000;
+      let kvCopy = null;
       try {
         const kv = await env.RAKYATLENS_DATA.get("flood");
         if (kv != null) {
           const parsed = JSON.parse(kv);
           if (parsed && Array.isArray(parsed.stations)) {
-            return json(parsed, 200, { "cache-control": "public, max-age=300" });
+            kvCopy = parsed;
+            const savedMs = Date.parse(parsed.updated);
+            if (Number.isFinite(savedMs) && Date.now() - savedMs <= FLOOD_KV_MAX_AGE_MS) {
+              return json(parsed, 200, { "cache-control": "public, max-age=300" });
+            }
           }
         }
       } catch { /* corrupt or missing KV value - fall through to live fetch */ }
+      const keepOldCopy = () => kvCopy
+        ? json(kvCopy, 200, { "cache-control": "no-store" })
+        : null;
 
       const FEED = "https://publicinfobanjir.water.gov.my/wp-content/themes/enlighten/data/latestreadingstrendabc.json";
       let res;
       try {
         res = await fetch(FEED, { headers: { "user-agent": UA }, cf: { cacheTtl: 300, cacheEverything: true } });
       } catch {
-        return json({ error: "upstream_unreachable" }, 502);
+        return keepOldCopy() || json({ error: "upstream_unreachable" }, 502);
       }
       if (!res.ok)
-        return json({ error: "upstream_error", status: res.status }, res.status === 429 ? 429 : 502);
+        return keepOldCopy() || json({ error: "upstream_error", status: res.status }, res.status === 429 ? 429 : 502);
 
       let rows;
       try { rows = await res.json(); }
-      catch { return json({ error: "bad_upstream_payload" }, 502); }
+      catch { return keepOldCopy() || json({ error: "bad_upstream_payload" }, 502); }
 
       const now = Date.now();
       const parseTs = s => {
@@ -539,20 +551,28 @@ export default {
      * prefers that KV copy and only falls back to a live jina fetch on cold
      * start / KV cleared - where it may legitimately come back null, which
      * the deck simply omits. */
-    if (url.pathname === "/api/rapid-alerts") {
+    /* /rapid_alerts.json is the same document as /api/rapid-alerts (the older static name), so it takes the same route. */
+    if (url.pathname === "/api/rapid-alerts" || url.pathname === "/rapid_alerts.json") {
       if (request.method !== "GET")
         return json({ error: "method_not_allowed" }, 405);
       const denied = await guard(request, url, env);
       if (denied) return denied;
 
-      /* KV copy first - fresh, reliable, unmetered by jina. */
+      /* KV copy first, but only while it is fresh (30 minutes, the same rule as /api/flood and /api/aqi).
+         An older copy is refreshed from jina; if jina gives nothing, the old copy is returned with its own
+         `updated` time, so the page can judge its age. */
+      const RAPID_KV_MAX_AGE_MS = 30 * 60 * 1000;
+      let rapidKv = null;
       try {
         const kv = await env.RAKYATLENS_DATA.get("rapid");
         if (kv != null) {
           const parsed = JSON.parse(kv);
           if (parsed && parsed.latest) {
-            const out = json(parsed, 200, { "cache-control": "public, max-age=300" });
-            return out;
+            rapidKv = parsed;
+            const savedMs = Date.parse(parsed.updated);
+            if (Number.isFinite(savedMs) && Date.now() - savedMs <= RAPID_KV_MAX_AGE_MS) {
+              return json(parsed, 200, { "cache-control": "public, max-age=300" });
+            }
           }
         }
       } catch { /* fall through to the live fetch */ }
@@ -603,6 +623,8 @@ export default {
         }
       } catch { /* latest stays null - the deck simply omits the card */ }
 
+      /* jina gave nothing this time: keep the older copy with its own timestamp, not a fresh one. */
+      if (!latest && rapidKv) return json(rapidKv, 200, { "cache-control": "no-store" });
       const out = json({ updated: new Date().toISOString(), latest }, 200,
         { "cache-control": "public, max-age=600" });
       return out;
@@ -617,21 +639,31 @@ export default {
      * the WORST and CLEANEST of the set, which is what the alert card shows
      * side by side. All timestamps are the model's hourly snapshot time
      * (Asia/Kuala_Lumpur). Edge-caches 10 min; the model updates hourly. */
-    if (url.pathname === "/api/aqi") {
+    /* /aqi.json is the same document as /api/aqi (the older static name): same freshness rule. */
+    if (url.pathname === "/api/aqi" || url.pathname === "/aqi.json") {
       if (request.method !== "GET")
         return json({ error: "method_not_allowed" }, 405);
       const denied = await guard(request, url, env);
       if (denied) return denied;
 
-      /* KV-first: collect_aqi.py fans out to Open-Meteo on a schedule and
-         stores the ranked result. The live fan-out below remains the fallback
-         for cold starts / KV cleared. */
+      /* KV-first, but only while the stored copy is fresh. collect_aqi.py runs
+         every 10 minutes on GitHub's schedule, and that schedule can slip by
+         hours. A copy older than 30 minutes (the workflow's own limit) is not
+         served as-is: the Discover and Home clients would reject it as too old
+         and show "not available". The live fan-out below refreshes it instead.
+         If the fan-out also fails, the old copy is returned and its own
+         timestamp tells the client how old it is. */
+      const AQI_KV_MAX_AGE_MS = 30 * 60 * 1000;
+      let kvCopy = null;
       try {
         const kv = await env.RAKYATLENS_DATA.get("aqi");
         if (kv != null) {
           const parsed = JSON.parse(kv);
           if (parsed && Array.isArray(parsed.stations) && parsed.stations.length) {
-            return json(parsed, 200, { "cache-control": "public, max-age=600" });
+            kvCopy = parsed;
+            const updatedMs = Date.parse(parsed.updated);
+            if (Number.isFinite(updatedMs) && Date.now() - updatedMs <= AQI_KV_MAX_AGE_MS)
+              return json(parsed, 200, { "cache-control": "public, max-age=600" });
           }
         }
       } catch { /* corrupt or missing KV value - fall through to live fetch */ }
@@ -688,6 +720,8 @@ export default {
       } catch { /* upstream error */ }
 
       stations.sort((a, b) => b.aqi - a.aqi);
+      if (!stations.length && kvCopy)
+        return json(kvCopy, 200, { "cache-control": "public, max-age=60" });
       const out = json({
         updated: new Date().toISOString(),
         reading_time: stations.length && stations[0].time ? stations[0].time : null,
@@ -947,12 +981,11 @@ export default {
       "/forecasts.json": { key: "forecasts", type: "json" },
       "/cars.json": { key: "cars", type: "json" },
       "/election.json": { key: "election", type: "json" },
-      "/aqi.json":     { key: "aqi",     type: "json" },
       "/travel.json":  { key: "travel",  type: "json" },
-      "/rapid_alerts.json": { key: "rapid", type: "json" },
       "/traffic.json":     { key: "traffic", type: "json" },
       "/traffic_incidents.json": { key: "traffic_incidents", type: "json" },
       "/feed.xml":    { key: "feed",   type: "text" },
+      "/news.json":   { key: "news",   type: "json" },
     };
     if (KV_FILES[url.pathname] && (request.method === "GET" || request.method === "HEAD")) {
       const { key, type } = KV_FILES[url.pathname];

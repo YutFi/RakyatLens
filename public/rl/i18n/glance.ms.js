@@ -19,7 +19,7 @@ export default {
   gl_warn_full: "Teks penuh amaran", gl_warn_more: "Amaran lain yang aktif: {n}. Lihat senarai penuh di MetMalaysia.",
   gl_warn_locations: "Lokasi terjejas:", gl_warn_areas: "kawasan yang disenaraikan di bawah", gl_warn_scope: "Dipadankan mengikut nama negeri dalam teks amaran. Amaran yang hanya menyebut bandar mungkin tidak muncul. Amaran laut tidak dipaparkan.",
   gl_flood_head: "Tolok sungai di {place}: {parts}.", gl_flood_head_national: "Tolok sungai pada tahap Bahaya:",
-  gl_flood_item: "{state} ({n} tolok)", gl_flood_item_one: "{state} (1 tolok)",
+  gl_flood_district: "{district} ({n} pada tahap Bahaya)",
   gl_flood_p_danger: "{n} pada tahap Bahaya", gl_flood_p_warning: "{n} pada tahap Amaran", gl_flood_p_alert: "{n} pada tahap Waspada",
   gl_flood_worst: "Tertinggi: {station}, {river} ({district}), {level}.",
   gl_lvl_danger: "Bahaya", gl_lvl_warning: "Amaran", gl_lvl_alert: "Waspada",

@@ -13,8 +13,6 @@ import { orderCards, placeLabel, validArea } from "../area-priority.js";
 import { compareFuel } from "../derive-living.js";
 import { headsUpCard, weatherExtras, weatherAlert, groceriesCard, scoreHome } from "./home-glance.js";
 import { orderByScore, longWeekend } from "../glance.js";
-import { baselineFor } from "../recap.js";
-import { recapCard, rememberFigures } from "./home-recap.js";
 
 function greetingKey(hour) {
   if (hour >= 5 && hour < 12) return "greet_morning";
@@ -262,7 +260,11 @@ function toolsCard() {
     icon("chevron-right"));
   return h("section", { class: "rl-card rl-rise rl-delay-3" },
     h("h2", { class: "rl-card__title" }, icon("calculator"), t("tools_title")),
-    link("fuel", "tool_fuel", "fuel"), link("wallet", "tool_pay", "pay"));
+    link("fuel", "tool_fuel", "fuel"), link("wallet", "tool_pay", "pay"),
+    h("a", { class: "rl-link", href: buildHash("news") },
+      h("span", { class: "rl-brief__icon" }, icon("newspaper")),
+      h("span", { class: "rl-link__text" }, t("nw_tool")),
+      icon("chevron-right")));
 }
 
 /* A clock in Malaysia time, ticking each second. Only the time changes, so screen readers are not told every second
@@ -308,10 +310,6 @@ export function mount(ctx) {
   cards.fuel.classList.add("rl-wide");   // the petrol hero spans the laptop row (app.css)
   // With a saved area, the card of figures for the area is added. The petrol hero stays first and the quick tools last; the cards
   // between go by a fixed score from today's data (rain, a big grocery move, a holiday this week), in glance.js.
-  // "Since your last visit" appears only when this browser has an earlier visit to compare with (first visit: nothing to say yet).
-  const prevVisit = baselineFor(ctx.store);
-  if (prevVisit) cards.recap = slot(ctx, loadingCard("rc_title", "history"), (retry) => recapCard(ctx, prevVisit, retry));
-  else rememberFigures(ctx, null).catch(() => { /* first visit: only remember the figures for next time */ });
   const hasArea = !!validArea(ctx.store.getArea());
   if (hasArea) cards.area = slot(ctx, loadingCard("ar_title", "map-pin"), (retry) => areaCard(ctx, retry));
   const usual = orderCards("home", Object.keys(cards), ctx.store.getArea());
@@ -327,7 +325,7 @@ export function mount(ctx) {
   const wait = (p, ms) => Promise.race([p, new Promise((res) => setTimeout(() => res(undefined), ms))]);
   Promise.all([wait(headsUp, 1500), scoreHome(ctx)]).then(([hu, scores]) => {
     if (!ctx.alive()) return;
-    const cardsInOrder = orderByScore(usual, scores, { first: ["fuel", "recap"] }).map((id) => cards[id]);
+    const cardsInOrder = orderByScore(usual, scores, { first: ["fuel"] }).map((id) => cards[id]);
     stack.replaceChildren(...withDividers(hu ? [hu, ...cardsInOrder] : cardsInOrder));
     place();
     // a tap on an alert notification opens #/home?alert=1: bring the Heads-up card into view
@@ -341,4 +339,4 @@ export function mount(ctx) {
     h("p", { class: "rl-stat__source rl-foot" }, t("foot_independent")));
 }
 
-const TITLES = { recap: ["rc_title", "history"], weather: ["wx_title", "cloud-sun"], groceries: ["gl_gro_title", "shopping-basket"], brief: ["brief_title", "landmark"], area: ["ar_title", "map-pin"] };
+const TITLES = { weather: ["wx_title", "cloud-sun"], groceries: ["gl_gro_title", "shopping-basket"], brief: ["brief_title", "landmark"], area: ["ar_title", "map-pin"] };

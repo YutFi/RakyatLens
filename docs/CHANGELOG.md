@@ -5,6 +5,10 @@ released version yet; everything is under Unreleased until the first deployment.
 
 ## [Unreleased]
 
+### Removed (Home "Since your last visit" card, service worker `rakyatlens-v132`)
+
+- The "Since your last visit" card is removed from Home at the owner's request, because it did not show anything about the reader. Its rules (`public/rl/recap.js`), its card (`public/rl/views/home-recap.js`), its unit tests and the saved `rl.visit` record are gone; Home no longer fetches figures just to remember them. The petrol price chart, the live clock and the other Home cards are unchanged. The text keys that only the card used are removed in English and Bahasa Melayu. A browser that still holds an old `rl.visit` record keeps it until "clear my saved data" is used.
+
 ### Changed (tourism and Living removed, service worker `rakyatlens-v128`)
 
 - Tourism is removed from the app: the Discover tourism card and its category, the tourism answer in Ask, the tourism collector and its monthly workflow, `tourism.json`, the Worker route and the KV upload entry. The hotel survey (also a Tourism Malaysia dataset) went too: its collector, workflow, `hotel.json` and Worker route.

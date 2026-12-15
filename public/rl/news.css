@@ -1,0 +1,28 @@
+/* Latest News screen. Plain rules, using the shared tokens. Rows are full-width buttons with a thin divider between them. */
+.rl-news__group { margin-block: 1.25rem; }
+.rl-news__cat {
+  display: flex; align-items: center; gap: .6rem; margin: 0 0 .35rem; padding: .6rem .75rem;
+  font-size: 1.12rem; font-weight: 800; line-height: 1.25; border-radius: 12px;
+  background: color-mix(in srgb, var(--rl-accent) 9%, transparent);
+  border-inline-start: 4px solid var(--rl-accent);
+}
+.rl-news__chip {
+  display: inline-grid; place-items: center; flex: none; width: 2rem; height: 2rem; border-radius: 999px;
+  background: var(--rl-accent); color: #fff;
+}
+.rl-news__chip .rl-icon { width: 1.05rem; height: 1.05rem; }
+.rl-news__cat-name { flex: 1; min-width: 0; }
+.rl-news__count { flex: none; font-size: .8rem; font-weight: 600; opacity: .8; }
+.rl-news__entry { margin-bottom: .5rem; }
+.rl-news__item {
+  display: block; width: 100%; min-height: 44px; text-align: start; font: inherit; color: inherit;
+  background: none; border: 0; padding: .8rem .15rem; cursor: pointer; text-decoration: none;
+}
+.rl-news__item:focus-visible { outline: 2px solid var(--rl-accent); outline-offset: 2px; border-radius: 6px; }
+.rl-news__meta { display: block; font-size: .8rem; color: var(--rl-muted, inherit); opacity: .8; }
+.rl-news__title { display: block; font-weight: 600; line-height: 1.35; margin-top: .2rem; }
+.rl-news__sub { font-size: .95rem; margin: 0 0 .25rem; }
+.rl-news__facts { display: grid; grid-template-columns: max-content 1fr; gap: .25rem .75rem; margin: .5rem 0 1rem; }
+.rl-news__facts dt { opacity: .75; }
+.rl-news__facts dd { margin: 0; }
+.rl-news .rl-divider { display: block; }

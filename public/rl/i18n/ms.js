@@ -1,7 +1,7 @@
 /* Bahasa Melayu. Same keys as en.js. Written by the AI assistant: a native speaker should review before launch. */
 export default {
   skip: "Langkau ke kandungan", nav_label: "Utama", offline: "Anda di luar talian. Memaparkan data tersimpan jika ada.",
-  tab_home: "Utama", tab_discover: "Teroka", tab_settings: "Tetapan", menu: "Menu",
+  tab_home: "Utama", tab_discover: "Teroka", tab_news: "Berita", tab_settings: "Tetapan", menu: "Menu",
   title_home: "Utama", title_discover: "Teroka", title_settings: "Tetapan",
   tagline: "Malaysia, Lebih Berguna.", loading: "Memuatkan...",
   status_live: "Langsung", status_latest: "Terkini", status_historical: "Sejarah", status_estimate: "Anggaran",
