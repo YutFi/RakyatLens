@@ -361,3 +361,51 @@ h1[tabindex="-1"]:focus { outline: none; }
 .rl-chart__hover { fill: currentColor; opacity: 0; }
 .rl-chart--active .rl-chart__guide, .rl-chart--active .rl-chart__hover { opacity: 1; }
 .rl-chart__readout { margin: var(--rl-space-2) 0 0; min-height: 1.5em; font-size: var(--rl-text-sm); font-weight: var(--rl-weight-bold); }
+
+/* ---------- Design pass, batch 2: Home ---------- */
+/* Quick tools: each row highlights under the pointer, presses in on touch, and its arrow nudges. On a laptop the three sit side by side,
+ * each still under its own thin line. */
+.rl-tools .rl-link { margin-inline: calc(var(--rl-space-2) * -1); padding-inline: var(--rl-space-2); border-radius: var(--rl-radius-md);
+  transition: background-color var(--rl-dur) var(--rl-ease-out), transform var(--rl-dur) var(--rl-ease-spring); -webkit-tap-highlight-color: transparent; }
+.rl-tools .rl-link > .rl-icon:last-child { color: var(--rl-text-3); transition: transform var(--rl-dur) var(--rl-ease-spring), color var(--rl-dur) var(--rl-ease-out); }
+.rl-tools .rl-link:active { transform: scale(0.985); background: var(--rl-bubble); }
+@media (hover: hover) {
+  .rl-tools .rl-link:hover { background: var(--rl-bubble); }
+  .rl-tools .rl-link:hover > .rl-icon:last-child { transform: translateX(3px); color: var(--rl-primary); }
+}
+@media (min-width: 64rem) {
+  .rl-tools { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--rl-space-5); align-content: start; }
+  .rl-tools > .rl-card__title { grid-column: 1 / -1; }
+  .rl-tools .rl-link { border-top: 1px solid var(--rl-border); }
+}
+@media (prefers-reduced-motion: reduce) { .rl-tools .rl-link:active { transform: none; } .rl-tools .rl-link:hover > .rl-icon:last-child { transform: none; } }
+
+/* Weather: the temperature sits in a soft tinted panel. On a laptop the panel takes the spare height when the card is stretched
+ * beside a taller one, so the card never shows an empty hole. */
+.rl-wx { padding: var(--rl-space-4); border-radius: var(--rl-radius-md); background: linear-gradient(150deg, var(--rl-bubble), transparent 78%); }
+@media (min-width: 64rem) {
+  .rl-wxcard { display: flex; flex-direction: column; }
+  .rl-wxcard .rl-wx { flex: 1 1 auto; min-height: 11rem; justify-content: center; gap: var(--rl-space-5); }
+  .rl-wxcard .rl-wx__temp { font-size: var(--rl-text-2xl); }
+  .rl-wxcard .rl-icon--xl { width: 5rem; height: 5rem; stroke-width: 1.4; }
+}
+
+/* Try asking: one swipeable row on a phone instead of four stacked buttons, so the cards start higher up the screen. */
+@media (max-width: 41.99rem) {
+  .rl-answer-host > .rl-suggest .rl-suggest__list { flex-wrap: nowrap; overflow-x: auto; margin-inline: calc(var(--rl-space-4) * -1); padding: var(--rl-space-1) var(--rl-space-4) var(--rl-space-2);
+    scroll-snap-type: x proximity; scrollbar-width: none; }
+  .rl-answer-host > .rl-suggest .rl-suggest__list::-webkit-scrollbar { display: none; }
+  .rl-answer-host > .rl-suggest .rl-suggest__list .rl-btn { flex: none; white-space: nowrap; scroll-snap-align: start; }
+}
+
+/* Empty and unavailable states: a soft tinted panel instead of bare dots. */
+.rl-empty { background: color-mix(in srgb, var(--rl-surface-2) 55%, transparent); }
+
+/* Your area: on a laptop the card is stretched beside the taller "In brief" card, so its rows spread out evenly between thin lines
+ * instead of leaving an empty hole at the bottom. */
+.rl-arealist > .rl-brief + .rl-brief { padding-top: var(--rl-space-3); border-top: 1px solid var(--rl-border); }
+.rl-arealist { gap: var(--rl-space-3); }
+@media (min-width: 64rem) {
+  #area-card { display: flex; flex-direction: column; }
+  #area-card .rl-arealist { flex: 1 1 auto; justify-content: space-evenly; }
+}
