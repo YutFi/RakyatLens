@@ -48,7 +48,10 @@ for (const [name, v] of Object.entries(themes)) {
   glows.forEach((g, i) => { behind["bg+glow" + (i + 1)] = over(g, C("--rl-bg")); });
   const glass = Object.fromEntries(Object.entries(behind).map(([k, b]) => ["glass over " + k, over(C("--rl-glass-bg"), b)]));
   const cardGloss = rgbaIn(v["--rl-gloss-card"])[0];
-  const surfaces = { bg: C("--rl-bg"), surface: C("--rl-surface"), "surface-2": C("--rl-surface-2"),
+  // Cards are see-through: test the card colour over the page background and over every aurora tint.
+  const cardBg = C("--rl-card-bg");
+  const cards = Object.fromEntries(Object.entries(behind).map(([k, b]) => ["card over " + k, over(cardBg, b)]));
+  const surfaces = { bg: C("--rl-bg"), ...cards, surface: C("--rl-surface"), "surface-2": C("--rl-surface-2"),
     "card gloss": over(cardGloss, C("--rl-surface")), ...glass };
   // Hero card: lightest corner of the gradient, plus the white gloss band, plus every sheen stacked on top.
   const heroGloss = over(rgbaIn(v["--rl-gloss-hero"])[0], C("--rl-hero-top"));

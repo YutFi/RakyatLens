@@ -14,7 +14,7 @@
   --rl-ink-950: #0b0c10;
   --rl-ink-900: #14161c;
   --rl-ink-700: #2a2b31;
-  --rl-grey-600: #5c606b;
+  --rl-grey-600: #50545e;
   --rl-sand-50: #f6f5f2;
   --rl-sand-100: #eeece8;
   --rl-sand-200: #e2dfd9;
@@ -35,7 +35,7 @@
   --rl-text-sm: 0.9375rem;   /* 15: secondary text */
   --rl-text-md: 1.0625rem;   /* 17: body (>= 16 stops iOS zooming into inputs) */
   --rl-text-lg: 1.3125rem;   /* 21: card titles */
-  --rl-text-xl: clamp(1.875rem, 1.5rem + 1.6vw, 2.25rem);  /* 30 to 36: large screen title, like an iOS large title */
+  --rl-text-xl: clamp(2.125rem, 1.6rem + 2vw, 2.75rem);   /* 34 to 44: large screen title, like an iOS large title */
   --rl-text-2xl: clamp(2.75rem, 2rem + 3vw, 3.5rem);       /* 44 to 56: the one big answer on a card */
   --rl-leading: 1.5;
   --rl-leading-tight: 1.15;
@@ -70,7 +70,9 @@
   --rl-dur-fast: 120ms;      /* press feedback, colour changes */
   --rl-dur: 240ms;           /* default */
   --rl-dur-slow: 400ms;      /* sheets and view changes, the longest we go */
-  --rl-stagger: 50ms;        /* delay step when a list of cards rises in */
+  --rl-stagger: 60ms;        /* delay step when a list of cards rises in */
+  --rl-ease-emphasis: cubic-bezier(0.16, 1, 0.3, 1);   /* page changes and scroll reveals: quick start, long soft landing */
+  --rl-dur-ambient: 48s;     /* the background aurora drift: very slow, transform only */
 
   /* ---- Semantic colours: LIGHT (default) ---- */
   color-scheme: light;
@@ -81,7 +83,7 @@
   --rl-border-strong: #78756f;      /* edges of inputs: >= 3:1 so a control is findable without colour */
   --rl-text: #14161c;
   --rl-text-2: #444853;
-  --rl-text-3: #5c606b;             /* hints and source lines; AA on every surface */
+  --rl-text-3: #50545e;             /* hints and source lines; AA on every surface */
   --rl-primary: #1f4fe0;            /* links, active tab, primary button: the one accent */
   --rl-primary-hover: #1a40b8;
   --rl-on-primary: #ffffff;
@@ -118,9 +120,16 @@
   /* Glass on the blue hero card (a chip over it): white tint. */
   --rl-glass-on-color: rgb(255 255 255 / 0.18);
   /* A soft pastel glow behind the page, so the glass has something to blur (blue and warm sand, both faint). */
-  --rl-glow: radial-gradient(46rem 28rem at 94% -10%, rgb(59 102 240 / 0.16), transparent 62%),
-             radial-gradient(40rem 26rem at -14% 2%, rgb(255 255 255 / 0.9), transparent 62%),
-             radial-gradient(32rem 22rem at 58% 22%, rgb(59 102 240 / 0.07), transparent 62%);
+  --rl-glow: radial-gradient(calc(52rem * var(--rl-aurora-k, 1)) calc(38rem * var(--rl-aurora-k, 1)) at 100% -8%, rgb(59 102 240 / 0.26), transparent 66%),
+             radial-gradient(calc(46rem * var(--rl-aurora-k, 1)) calc(36rem * var(--rl-aurora-k, 1)) at -12% 32%, rgb(255 186 136 / 0.50), transparent 66%),
+             radial-gradient(calc(40rem * var(--rl-aurora-k, 1)) calc(30rem * var(--rl-aurora-k, 1)) at 86% 92%, rgb(59 102 240 / 0.13), transparent 66%),
+             radial-gradient(calc(38rem * var(--rl-aurora-k, 1)) calc(30rem * var(--rl-aurora-k, 1)) at 8% 108%, rgb(255 206 168 / 0.40), transparent 66%),
+             radial-gradient(36rem 24rem at 6% -6%, rgb(255 255 255 / 0.9), transparent 62%);
+  /* Cards are a see-through white so the aurora tints them a little (no blur: cheap on slow phones). Simple look makes them solid. */
+  --rl-card-bg: rgb(255 255 255 / 0.80);
+  --rl-card-edge: rgb(255 255 255 / 0.9);
+  --rl-shadow-card: 0 1px 1px rgb(20 22 28 / 0.04), 0 4px 10px rgb(20 22 28 / 0.04), 0 18px 40px rgb(20 22 28 / 0.07);
+  --rl-shadow-card-hover: 0 2px 2px rgb(20 22 28 / 0.05), 0 10px 22px rgb(20 22 28 / 0.07), 0 28px 56px rgb(31 79 224 / 0.14);
 
   /* Data status chips (states in docs/AUDIT.md 5.4). Always an icon, a word and a different edge style
      (see components.css), so no state relies on colour alone. */
@@ -129,14 +138,14 @@
   --rl-historical-bg: #eeece8;    --rl-historical-fg: #444853;
   --rl-estimate-bg: #fff1c9;      --rl-estimate-fg: #5c3d00;
   --rl-warning-bg: #ffe3e3;       --rl-warning-fg: #9c1017;
-  --rl-unavailable-bg: transparent; --rl-unavailable-fg: #5c606b;
+  --rl-unavailable-bg: transparent; --rl-unavailable-fg: #50545e;
 }
 
 /* ---- DARK: system preference, unless the user forced light ---- */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
-    --rl-bg: #121214;
+    --rl-bg: #0e0f14;
     --rl-surface: #1c1d21;
     --rl-surface-2: #2a2b31;
     --rl-border: #34363d;
@@ -173,9 +182,14 @@
     --rl-glass-edge: rgb(255 255 255 / 0.16);
     --rl-glass-shine: inset 0 1px 0 rgb(255 255 255 / 0.18), inset 0 -1px 0 rgb(0 0 0 / 0.4);
     --rl-glass-filter: saturate(170%) blur(30px);
-    --rl-glow: radial-gradient(46rem 28rem at 94% -10%, rgb(59 102 240 / 0.28), transparent 62%),
-               radial-gradient(40rem 26rem at -14% 2%, rgb(255 255 255 / 0.05), transparent 62%),
-               radial-gradient(32rem 22rem at 58% 22%, rgb(59 102 240 / 0.10), transparent 62%);
+    --rl-glow: radial-gradient(44rem 30rem at 96% -8%, rgb(59 102 240 / 0.30), transparent 64%),
+               radial-gradient(40rem 30rem at -12% 34%, rgb(120 90 200 / 0.14), transparent 64%),
+               radial-gradient(34rem 26rem at 70% 78%, rgb(59 102 240 / 0.12), transparent 64%),
+               radial-gradient(36rem 24rem at 6% -6%, rgb(255 255 255 / 0.05), transparent 62%);
+    --rl-card-bg: rgb(28 29 33 / 0.74);
+    --rl-card-edge: rgb(255 255 255 / 0.10);
+    --rl-shadow-card: 0 1px 1px rgb(0 0 0 / 0.4), 0 6px 14px rgb(0 0 0 / 0.3), 0 20px 44px rgb(0 0 0 / 0.35);
+    --rl-shadow-card-hover: 0 2px 2px rgb(0 0 0 / 0.5), 0 12px 26px rgb(0 0 0 / 0.4), 0 30px 60px rgb(31 79 224 / 0.22);
     --rl-live-bg: #8fa8ff;          --rl-live-fg: #0b1233;
     --rl-latest-bg: #1f2a5c;        --rl-latest-fg: #c9d5ff;
     --rl-historical-bg: #2a2b31;    --rl-historical-fg: #c4c7d0;
@@ -188,7 +202,7 @@
 /* ---- DARK: user forced dark (must repeat the block above; CSS cannot share it) ---- */
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --rl-bg: #121214;
+  --rl-bg: #0e0f14;
   --rl-surface: #1c1d21;
   --rl-surface-2: #2a2b31;
   --rl-border: #34363d;
@@ -225,9 +239,14 @@
   --rl-glass-edge: rgb(255 255 255 / 0.16);
   --rl-glass-shine: inset 0 1px 0 rgb(255 255 255 / 0.18), inset 0 -1px 0 rgb(0 0 0 / 0.4);
   --rl-glass-filter: saturate(170%) blur(30px);
-  --rl-glow: radial-gradient(46rem 28rem at 94% -10%, rgb(59 102 240 / 0.28), transparent 62%),
-             radial-gradient(40rem 26rem at -14% 2%, rgb(255 255 255 / 0.05), transparent 62%),
-             radial-gradient(32rem 22rem at 58% 22%, rgb(59 102 240 / 0.10), transparent 62%);
+  --rl-glow: radial-gradient(44rem 30rem at 96% -8%, rgb(59 102 240 / 0.30), transparent 64%),
+             radial-gradient(40rem 30rem at -12% 34%, rgb(120 90 200 / 0.14), transparent 64%),
+             radial-gradient(34rem 26rem at 70% 78%, rgb(59 102 240 / 0.12), transparent 64%),
+             radial-gradient(36rem 24rem at 6% -6%, rgb(255 255 255 / 0.05), transparent 62%);
+  --rl-card-bg: rgb(28 29 33 / 0.74);
+  --rl-card-edge: rgb(255 255 255 / 0.10);
+  --rl-shadow-card: 0 1px 1px rgb(0 0 0 / 0.4), 0 6px 14px rgb(0 0 0 / 0.3), 0 20px 44px rgb(0 0 0 / 0.35);
+  --rl-shadow-card-hover: 0 2px 2px rgb(0 0 0 / 0.5), 0 12px 26px rgb(0 0 0 / 0.4), 0 30px 60px rgb(31 79 224 / 0.22);
   --rl-live-bg: #8fa8ff;          --rl-live-fg: #0b1233;
   --rl-latest-bg: #1f2a5c;        --rl-latest-fg: #c9d5ff;
   --rl-historical-bg: #2a2b31;    --rl-historical-fg: #c4c7d0;

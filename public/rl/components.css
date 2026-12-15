@@ -6,7 +6,8 @@
 /* ---------- Base ---------- */
 *, *::before, *::after { box-sizing: border-box; }
 
-html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; background-color: var(--rl-bg);
+  transition: background-color var(--rl-dur) var(--rl-ease-in-out); }   /* the page colour lives on <html>, so the aurora layer can sit between it and the content */
 
 body.rl-app {
   margin: 0;
@@ -15,11 +16,24 @@ body.rl-app {
   font-size: var(--rl-text-md);
   line-height: var(--rl-leading);
   color: var(--rl-text);
-  background-color: var(--rl-bg);
-  background-image: var(--rl-glow);   /* soft aurora behind the page: gives the glass something to refract */
-  background-repeat: no-repeat;
   -webkit-font-smoothing: antialiased;
-  transition: background-color var(--rl-dur) var(--rl-ease-in-out), color var(--rl-dur) var(--rl-ease-in-out);
+  transition: color var(--rl-dur) var(--rl-ease-in-out);
+}
+
+/* The aurora: soft blobs of blue and warm sand behind the whole app (colours are --rl-glow). It is one fixed layer, so it does not
+ * scroll or repaint, and it drifts very slowly with transform only. Still for reduced motion and for Simple look. */
+@media (min-width: 64rem) { :root { --rl-aurora-k: 1.9; } }   /* on a laptop the blobs grow so they reach in from the screen edges */
+body.rl-app::before {
+  content: ""; position: fixed; z-index: -1; inset: -14% -10%; pointer-events: none;
+  background: var(--rl-glow); background-repeat: no-repeat;
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-glass="off"]):not([data-motion="reduce"]) body.rl-app::before { animation: rl-aurora var(--rl-dur-ambient) var(--rl-ease-in-out) infinite alternate; will-change: transform; }
+}
+@keyframes rl-aurora {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  50%  { transform: translate3d(-2.5%, 2%, 0) scale(1.06); }
+  to   { transform: translate3d(2%, -1.5%, 0) scale(1.03); }
 }
 
 .rl-main {
@@ -30,7 +44,9 @@ body.rl-app {
 }
 
 h1, h2, h3 { line-height: var(--rl-leading-tight); margin: 0 0 var(--rl-space-2); letter-spacing: -0.02em; }
-h1, .rl-title { font-size: var(--rl-text-xl); font-weight: var(--rl-weight-heavy); letter-spacing: -0.03em; }   /* large title */
+h1, .rl-title { font-size: var(--rl-text-xl); font-weight: var(--rl-weight-heavy); letter-spacing: -0.04em; line-height: 1.05; }   /* large title */
+/* Small uppercase label above a section or inside a card head. */
+.rl-eyebrow { margin: 0 0 var(--rl-space-1); font-size: var(--rl-text-xs); font-weight: var(--rl-weight-bold); letter-spacing: 0.08em; text-transform: uppercase; color: var(--rl-text-3); }
 h2 { font-size: var(--rl-text-lg); font-weight: var(--rl-weight-bold); }
 p { margin: 0 0 var(--rl-space-3); }
 a { color: var(--rl-primary); text-underline-offset: 0.2em; }
@@ -83,12 +99,22 @@ a { color: var(--rl-primary); text-underline-offset: 0.2em; }
 /* ---------- Cards ---------- */
 .rl-card {
   position: relative;
-  background: var(--rl-gloss-card), var(--rl-surface);   /* a soft highlight across the top, like glass */
-  border: 1px solid var(--rl-border);
+  background: var(--rl-gloss-card), var(--rl-card-bg), var(--rl-surface);   /* a soft highlight across the top, over a see-through card colour */
+  border: 1px solid var(--rl-card-edge);
   border-radius: var(--rl-radius-lg);
   padding: var(--rl-space-5);
-  box-shadow: var(--rl-glass-shine), var(--rl-shadow);   /* two layers of depth + a 1 px top highlight */
-  transition: background-color var(--rl-dur) var(--rl-ease-in-out), border-color var(--rl-dur) var(--rl-ease-in-out);
+  box-shadow: var(--rl-glass-shine), var(--rl-shadow-card);   /* three layers of depth + a 1 px top highlight */
+  transition: background-color var(--rl-dur) var(--rl-ease-in-out), border-color var(--rl-dur) var(--rl-ease-in-out),
+              box-shadow var(--rl-dur-slow) var(--rl-ease-out), translate var(--rl-dur-slow) var(--rl-ease-out);
+}
+/* Mouse only: the card lifts a little under the pointer. Touch screens never get a stuck hover. */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  :root:not([data-glass="off"]) .rl-card:hover { box-shadow: var(--rl-glass-shine), var(--rl-shadow-card-hover); translate: 0 -2px; }
+}
+/* Simple look, reduced transparency, more contrast: solid cards, no tint, no lift. */
+:root[data-glass="off"] .rl-card { background: var(--rl-surface); border-color: var(--rl-border); box-shadow: var(--rl-glass-shine), var(--rl-shadow); }
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  :root:not([data-glass="on"]) .rl-card { background: var(--rl-surface); border-color: var(--rl-border); }
 }
 .rl-card + .rl-card, .rl-hero + .rl-card, .rl-card + .rl-hero { margin-top: var(--rl-space-4); }
 .rl-card__title { display: flex; align-items: center; gap: var(--rl-space-2); font-size: var(--rl-text-sm);
@@ -230,6 +256,27 @@ a { color: var(--rl-primary); text-underline-offset: 0.2em; }
 .rl-tabbar__item .rl-icon { transition: transform var(--rl-dur) var(--rl-ease-spring); }
 .rl-tabbar__item[aria-current="page"] { color: var(--rl-primary); background: var(--rl-bubble); font-weight: var(--rl-weight-bold); }
 .rl-tabbar__item[aria-current="page"] .rl-icon { transform: scale(1.08); }
+/* Phones: the active-tab bubble is one shape that slides (with a soft spring) from tab to tab, instead of fading in and out.
+ * Needs :has(); a browser without it keeps the old per-tab bubble (the @supports block only runs where :has() works). */
+@keyframes rl-tab-pop { 0% { transform: scale(0.8); } 60% { transform: scale(1.18); } 100% { transform: scale(1.08); } }
+@media (max-width: 41.99rem) {
+  @supports selector(:has(a)) {
+    .rl-tabbar::before { content: ""; position: absolute; z-index: 0; top: 4px; bottom: 4px; left: 4px; width: calc((100% - 8px) / 6);
+      border-radius: calc(var(--rl-radius-lg) - 4px); background: var(--rl-bubble); opacity: 0; pointer-events: none;
+      transition: translate var(--rl-dur-slow) var(--rl-ease-spring), opacity var(--rl-dur) var(--rl-ease-out); }
+    .rl-tabbar:has([aria-current="page"])::before { opacity: 1; }
+    .rl-tabbar:has(.rl-tabbar__item:nth-child(2)[aria-current="page"])::before { translate: 100% 0; }
+    .rl-tabbar:has(.rl-tabbar__item:nth-child(3)[aria-current="page"])::before { translate: 200% 0; }
+    .rl-tabbar:has(.rl-tabbar__item:nth-child(4)[aria-current="page"])::before { translate: 300% 0; }
+    .rl-tabbar:has(.rl-tabbar__item:nth-child(5)[aria-current="page"])::before { translate: 400% 0; }
+    .rl-tabbar:has(.rl-tabbar__item:nth-child(6)[aria-current="page"])::before { translate: 500% 0; }
+    .rl-tabbar__item { position: relative; z-index: 1; }
+    .rl-tabbar__item[aria-current="page"] { background: transparent; }
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .rl-tabbar__item[aria-current="page"] .rl-icon { animation: rl-tab-pop var(--rl-dur-slow) var(--rl-ease-spring) both; }
+}
 /* Phones: a slimmer floating bar (56 px instead of 72 px, closer to the edge). Each tab is still 48 px tall to tap. */
 @media (max-width: 41.99rem) {
   :root { --rl-tabbar-h: 3.5rem; --rl-tabbar-gap: 0.5rem; }
@@ -329,6 +376,17 @@ html.rl-scroll-lock--gutter { scrollbar-gutter: stable; }   /* only when the pag
 .rl-stack > .rl-slot:nth-child(n+6) > .rl-rise { animation-delay: calc(5 * var(--rl-stagger)); }
 /* Tab change: the new view fades in. */
 .rl-view-enter { animation: rl-fade var(--rl-dur) var(--rl-ease-out) both; }
+/* Moving between tabs: the new screen slides in a short way from the side you are heading to (app.js sets #view[data-dir]). */
+@keyframes rl-view-in { from { opacity: 0; translate: var(--rl-view-shift, 0) 6px; } to { opacity: 1; translate: 0 0; } }
+@media (prefers-reduced-motion: no-preference) {
+  #view[data-dir="fwd"] .rl-view-enter { --rl-view-shift: 22px; animation: rl-view-in var(--rl-dur-slow) var(--rl-ease-emphasis) both; }
+  #view[data-dir="back"] .rl-view-enter { --rl-view-shift: -22px; animation: rl-view-in var(--rl-dur-slow) var(--rl-ease-emphasis) both; }
+}
+/* Scroll reveal (reveal.js): a card that starts below the screen waits, then rises in when it scrolls into view. Opacity and
+ * translate only. reveal.js removes these classes when the move ends, and never adds them for reduced motion. */
+.rl-reveal { animation: none !important; opacity: 0; translate: 0 1.5rem; }
+.rl-reveal--in { opacity: 1; translate: 0 0; transition: opacity var(--rl-dur-slow) var(--rl-ease-emphasis), translate var(--rl-dur-slow) var(--rl-ease-emphasis); }
+.rl-reveal--d1 { transition-delay: var(--rl-stagger); } .rl-reveal--d2 { transition-delay: calc(2 * var(--rl-stagger)); } .rl-reveal--d3 { transition-delay: calc(3 * var(--rl-stagger)); }
 .rl-sheet-enter { animation: rl-sheet-up var(--rl-dur-slow) var(--rl-ease-out) both; }
 
 @media (prefers-reduced-motion: reduce) {
