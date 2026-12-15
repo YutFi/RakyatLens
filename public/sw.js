@@ -358,8 +358,9 @@
    v132: Home: the "Since your last visit" card is removed (it did not show anything about the reader). Its rules, storage and tests are gone; the petrol chart, live clock and the rest of Home are unchanged.
    v133: News visibility (PR #88), as merged in staging.
    v134: Heads-up: river gauges at Danger are grouped by state (bold heading, district bullets), with thin dividers between rows.
-   v135: The setup guide opens with an About RakyatLens screen (what the app is for, three points, Get started or Skip the setup), then the steps as before.  */
-const VERSION    = "rakyatlens-v135";
+   v135: Grocery item list is open: a scrolling table box with a sticky header on laptops, category bubbles above it, and the phone list runs down the page.
+   v136: The setup guide opens with an About RakyatLens screen (what the app is for, three points, Get started or Skip the setup), then the steps as before.  */
+const VERSION    = "rakyatlens-v136";
 const SHELL      = `${VERSION}-shell`;
 const API_CACHE  = `${VERSION}-api`;
 const KEEP       = new Set([SHELL, API_CACHE]);

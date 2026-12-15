@@ -141,6 +141,7 @@ export default {
   lv_hero_pay: "Semak sama ada gaji anda sejajar dengan kenaikan harga.",
   
   // Papan pemuka barangan runcit (views/grocery.js). DRAF: perlu semakan penutur asli Bahasa Melayu.
+  lv_gd_cats: "Kategori", lv_gd_cat_all: "Semua",
   lv_gd_items_title: "Semua barangan", lv_gd_chart_label: "Indeks bakul dari masa ke masa", lv_gd_index: "Indeks {v}", lv_gd_start: "Bulan pertama",
   lv_gd_vs_first: "{pct}% berbanding {month}", lv_gd_region: "Papar", lv_gd_region_all: "Malaysia",
   lv_gd_no_trend: "Bulan tidak cukup untuk melukis arah aliran.",

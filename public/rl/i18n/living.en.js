@@ -142,6 +142,7 @@ export default {
   lv_hero_pay: "Check whether your pay has kept up with prices.",
   
   // Grocery dashboard (views/grocery.js)
+  lv_gd_cats: "Categories", lv_gd_cat_all: "All",
   lv_gd_items_title: "All items", lv_gd_chart_label: "Basket index over time", lv_gd_index: "Index {v}", lv_gd_start: "First month",
   lv_gd_vs_first: "{pct}% against {month}", lv_gd_region: "Show", lv_gd_region_all: "Malaysia",
   lv_gd_no_trend: "Not enough months to draw a trend.",

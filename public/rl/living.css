@@ -151,6 +151,20 @@ h4.rl-sub__title { font-size: var(--rl-text-sm); }
 .rl-gd__price { font-weight: var(--rl-weight-bold); font-size: var(--rl-text-md); white-space: nowrap; }
 .rl-gd__chg { font-size: var(--rl-text-xs); white-space: nowrap; color: var(--rl-text-2); }
 .rl-gd__lbl { color: var(--rl-text-3); }
+/* The item table: a box with a fixed height on a laptop, so its rows scroll inside it and the header row stays in view. */
+.rl-gd__tablewrap { max-height: 28rem; overflow: auto; overscroll-behavior: contain; }
+.rl-gd__table thead th { position: sticky; top: 0; z-index: 1; background: var(--rl-surface); }
+/* Category bubbles above the item list: one tap shows only that group. The chosen one is filled (inverted, like the open Menu). */
+.rl-gd__bubbles { display: flex; flex-wrap: wrap; gap: var(--rl-space-2); margin: var(--rl-space-2) 0 var(--rl-space-3); }
+.rl-gd__bubble { min-height: 44px; padding: 0 var(--rl-space-4); border: 1px solid var(--rl-border-strong); border-radius: var(--rl-radius-pill);
+  background: var(--rl-surface); color: var(--rl-text); font: inherit; font-size: var(--rl-text-sm); font-weight: var(--rl-weight-medium); cursor: pointer; }
+.rl-gd__bubble[aria-pressed="true"] { background: var(--rl-text); border-color: var(--rl-text); color: var(--rl-surface); }
+.rl-gd__bubble:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+@media (max-width: 40rem) {
+  .rl-gd__bubbles { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .rl-gd__bubbles::-webkit-scrollbar { display: none; }
+  .rl-gd__bubble { flex: none; }
+}
 @media (max-width: 40rem) {
   .rl-gd__kpi-value { font-size: var(--rl-text-md); }
   .rl-gd__tablewrap { display: none; }
