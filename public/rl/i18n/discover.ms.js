@@ -114,7 +114,7 @@ export default {
   dcat_transport_title: "Pengangkutan dan kenderaan", dcat_transport_blurb: "Kenderaan baharu didaftarkan setiap bulan, dan berapa banyak yang elektrik sepenuhnya.",
   dcat_env_title: "Alam sekitar", dcat_env_blurb: "Betapa bersihnya udara di setiap negeri, sekarang.",
   dcat_states_title: "Perbandingan negeri", dcat_states_blurb: "Letakkan sehingga empat negeri bersebelahan.",
-  dc_cat_intro: "Enam topik. Setiap kad memulakan dengan perkara utama, kemudian angka penting, carta jika membantu, dan Lihat butiran untuk sumber dan penjelasan.",
+  dc_cat_intro: "Angka rasmi Malaysia dalam enam topik. Setiap kad menunjukkan perkara utama, angka penting dan sumber.",
   dc_cat_jump: "Pergi ke topik",
   dc_stat_growth: "Perubahan dalam setahun", dc_stat_level: "Output", dc_stat_unemp: "Menganggur", dc_stat_part: "Penyertaan",
   dc_stat_emp: "Bekerja", dc_stat_total: "Didaftarkan", dc_stat_ev: "Elektrik sepenuhnya", dc_stat_arrivals: "Pelawat",

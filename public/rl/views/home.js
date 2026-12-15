@@ -295,7 +295,8 @@ export function mount(ctx) {
       ? h("p", { class: "rl-greet__sub" }, icon("map-pin"), t("showing_state", { state: st.name }), " ",
           h("a", { href: buildHash("settings") }, t("change")))
       : h("p", { class: "rl-greet__sub" }, t("tagline"), " ",
-          h("a", { href: buildHash("settings") }, t("choose_state"))));
+          h("a", { href: buildHash("settings") }, t("choose_state"))),
+    h("p", { class: "rl-greet__sub rl-pageguide" }, t("pg_home")));
 
   /* Ask box: reads the question with fixed rules and answers from the data layer, under the box (see ask-view.js). */
   const ask = createAsk(ctx);

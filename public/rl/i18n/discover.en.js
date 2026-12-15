@@ -114,7 +114,7 @@ export default {
   dcat_transport_title: "Transport and vehicles", dcat_transport_blurb: "New vehicles registered each month, and how many are fully electric.",
   dcat_env_title: "Environment", dcat_env_blurb: "How clean the air is in each state, right now.",
   dcat_states_title: "State comparisons", dcat_states_blurb: "Put up to four states side by side.",
-  dc_cat_intro: "Six topics. Each card leads with the main point, then the key figures, a chart where it helps, and See details for the source and the explanation.",
+  dc_cat_intro: "Official Malaysian figures in six topics. Each card shows the main point, the key numbers and the source.",
   dc_cat_jump: "Jump to a topic",
   dc_stat_growth: "Change in a year", dc_stat_level: "Output", dc_stat_unemp: "Unemployed", dc_stat_part: "Participation",
   dc_stat_emp: "In work", dc_stat_total: "Registered", dc_stat_ev: "Fully electric", dc_stat_arrivals: "Visitors",

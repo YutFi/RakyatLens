@@ -4,7 +4,9 @@
  *                 It is not counted in "Step n of N": it is the welcome, the steps follow. Laid out like the start of Aturan:
  *                 mark and tagline, one headline, one paragraph, numbered points, one primary button.
  *   1. Location   asks to allow the device location (once, on this device) to find the state; or the person picks the state.
- *   2. Install    iPhone and iPad only, and only in a Safari tab: alerts need the app on the Home Screen (iOS 16.4 or later),
+ *   2. Add app    Android, in a browser tab: offers "Add to Home Screen" (the browser's own install prompt when it has one, else the
+ *                 two taps to do it by hand). Skippable: nothing else depends on it.
+ *      Install   iPhone and iPad only, and only in a Safari tab: alerts need the app on the Home Screen (iOS 16.4 or later),
  *                 so it shows the three taps. The Home Screen app is a separate copy of the app, so it runs this guide again.
  *   3. Alerts     asks to allow notifications (from a tap, which iOS and Android both require), registers the device, and
  *                 shows a result that is honest about what will happen: alerts with the app closed, or only while it is open.
@@ -39,6 +41,7 @@ export function afterSplash(doc = globalThis.document, { fallbackMs = 3200 } = {
 export function stepsFor({ support, hasState }) {
   if (support.needsInstall) return ["install", ...(hasState ? [] : ["location"])];
   const steps = [];
+  if (support.os === "android" && !support.standalone) steps.push("addapp");   // a phone browser tab: offer the Home Screen first
   if (!hasState) steps.push("location");
   if (support.notifications) steps.push("alerts");
   return steps;
@@ -50,8 +53,8 @@ export function shouldRun(store, { visitFlag = visitAsked(), force = false } = {
 }
 
 /* Entry point, called once after the splash. Returns the sheet handle, or null when there is nothing to show.
- *   { store, alerts, onSaved?, onFinish?, force? }   force: run again from Settings even though it has run before. */
-export function startSetup({ store, alerts, onSaved, onFinish, force = false } = {}) {
+ *   { store, alerts, pwa?, onSaved?, onFinish?, force? }   force: run again from Settings even though it has run before. */
+export function startSetup({ store, alerts, pwa, onSaved, onFinish, force = false } = {}) {
   if (!store || !alerts || !shouldRun(store, { force })) return null;
   const sup = alerts.support;
   const steps = stepsFor({ support: sup, hasState: !!store.getArea() });
@@ -138,6 +141,19 @@ export function startSetup({ store, alerts, onSaved, onFinish, force = false } =
     "location-failed": () => screen(lead(note || "loc_unavailable"), picker(() => go("located")),
       h("div", { class: "rl-loc__actions" }, btn("loc_try_again", allowLocation, { iconName: "refresh-cw" }), btn("su_skip", next, { secondary: true }))),
 
+    addapp: () => {
+      const can = !!(pwa && pwa.state().canInstall);
+      return screen(orb("square-plus"), lead("su_add_lead"), text("su_add_text"),
+        can ? null : h("ol", { class: "rl-loc__steps" },
+          h("li", {}, icon("square-plus"), h("span", {}, t("su_add_1"))),
+          h("li", {}, icon("check"), h("span", {}, t("su_add_2")))),
+        note ? h("p", { class: "rl-loc__text", role: "status" }, t(note)) : null,
+        h("div", { class: "rl-loc__actions" },
+          can ? btn("su_add_btn", addApp, { iconName: "square-plus", id: "setup-add-app" }) : null,
+          btn(can ? "su_add_later" : "su_add_done_btn", next, { secondary: can, id: "setup-add-next" })));
+    },
+    added: () => screen(orb("check", true), lead("su_added_lead"), text("su_added_text"),
+      h("div", { class: "rl-loc__actions" }, btn(step + 1 >= steps.length ? "loc_done" : "su_next", next, { id: "setup-next" }))),
     install: () => screen(orb("square-plus"), lead("su_ios_lead"), text("su_ios_text"),
       h("ol", { class: "rl-loc__steps" },
         h("li", {}, icon("share"), h("span", {}, t("su_ios_1"))),
@@ -180,6 +196,14 @@ export function startSetup({ store, alerts, onSaved, onFinish, force = false } =
       h("div", { class: "rl-loc__actions" }, btn("loc_done", () => closeSheet()))),
   };
 
+  /* The tap on "Add to Home Screen": the browser shows its own install prompt (it must come from a tap). */
+  async function addApp() {
+    const r = pwa ? await pwa.install() : "unavailable";
+    if (r === "accepted") { note = null; go("added"); return; }
+    note = r === "dismissed" ? "su_add_dismissed" : "su_add_unavailable";
+    go("addapp");
+  }
+
   /* The tap. alerts.enable() runs its first lines (the permission request) before this function returns, which is what
    * iOS and Android need; only then does the screen change. */
   function turnOn() {
@@ -206,6 +230,8 @@ export function startSetup({ store, alerts, onSaved, onFinish, force = false } =
     returnFocusTo: () => document.getElementById("view"),
     onClose: () => { store.set(SETUP_KEY, "done"); if (onFinish) onFinish(); },
   });
+  // The browser can offer its install prompt a moment after the page opens: show it as soon as it does.
+  if (steps.includes("addapp") && pwa) pwa.on(() => { if (view === "addapp" && handle && handle.el && handle.el.isConnected) refresh(); });
   // Warm up while the first screen is read: the server key and the service worker, so the tap on "Turn on alerts" has nothing slow in it.
   if (steps.includes("alerts")) alerts.prepare();
   return handle;

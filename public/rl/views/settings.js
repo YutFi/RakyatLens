@@ -195,5 +195,6 @@ function privacyCard(ctx) {
 export function mount(ctx) {
   return h("div", { class: "rl-view rl-view-enter" },
     h("h1", { tabindex: "-1" }, t("settings_title")),
+    h("p", { class: "rl-greet__sub rl-pageguide" }, t("pg_settings")),
     h("div", { class: "rl-stack" }, appearanceCard(ctx), areaCard(ctx), ctx.alerts ? alertsCard(ctx) : null, sourcesCard(ctx), appCard(ctx), aboutCard(), privacyCard(ctx)));
 }

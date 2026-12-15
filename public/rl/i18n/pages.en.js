@@ -4,8 +4,10 @@
 export default {
   tab_calculations: "Calculations", tab_grocery: "Grocery",
   title_calculations: "Calculations", title_grocery: "Grocery",
-  calc_intro: "Work out what things cost and whether your pay keeps up. Each result is an estimate from numbers you type and published figures.",
-  gro_intro: "Everyday food prices from PriceCatcher: the basket over time, the biggest moves, the price of one item, and how districts compare.",
+  pg_home: "Your day at a glance: petrol, weather and warnings for your state.",
+  pg_settings: "Your state, language, alerts and privacy.",
+  calc_intro: "Work out fuel and trip costs, and whether your pay keeps up. Results are estimates.",
+  gro_intro: "Everyday food prices, how they are changing, and how areas compare.",
   gro_basket_title: "Basket index",
   gro_basket_lead: "A fixed basket of everyday items, tracked month by month.",
   gro_movers_title: "Biggest rises and falls",

@@ -4,7 +4,7 @@ export default {
   nw_tool: "Latest news headlines",
   nw_count: "{n} stories",
   nw_count_one: "1 story",
-  nw_intro: "Headlines from Malaysian outlets in the last 24 hours, grouped by topic. Tap a headline for a short summary and the link to the full story.",
+  nw_intro: "Latest Malaysian headlines, grouped by topic. Tap one for a short summary.",
   nw_updated: "Updated {when}",
   nw_breaking: "Breaking now",
   nw_fact_checks: "Fact checks",

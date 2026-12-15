@@ -4,8 +4,10 @@
 export default {
   tab_calculations: "Pengiraan", tab_grocery: "Barang runcit",
   title_calculations: "Pengiraan", title_grocery: "Barang runcit",
-  calc_intro: "Kira berapa kos barang dan sama ada gaji anda masih mengikut harga. Setiap keputusan ialah anggaran daripada nombor yang anda taip dan angka yang diterbitkan.",
-  gro_intro: "Harga makanan harian daripada PriceCatcher: bakul dari masa ke masa, perubahan terbesar, harga satu barang dan perbandingan daerah.",
+  pg_home: "Hari anda sekilas pandang: minyak, cuaca dan amaran untuk negeri anda.",
+  pg_settings: "Negeri, bahasa, amaran dan privasi anda.",
+  calc_intro: "Kira kos minyak dan perjalanan, dan sama ada gaji anda masih mengikut harga. Keputusan ialah anggaran.",
+  gro_intro: "Harga makanan harian, bagaimana ia berubah, dan perbandingan antara kawasan.",
   gro_basket_title: "Indeks bakul",
   gro_basket_lead: "Bakul tetap barang harian, dijejak bulan demi bulan.",
   gro_movers_title: "Kenaikan dan penurunan terbesar",

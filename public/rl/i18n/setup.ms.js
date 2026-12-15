@@ -2,6 +2,15 @@
  * Langkah lokasi menggunakan semula kunci loc_ pop-up lokasi. Set kunci mesti sama dengan setup.en.js (ujian menyemak). */
 export default {
   // Skrin Tentang, yang pertama dalam panduan
+  // Tambah ke Skrin Utama pada Android
+  su_add_lead: "Tambah RakyatLens ke Skrin Utama anda",
+  su_add_text: "Buka dengan satu ketikan, seperti aplikasi lain.",
+  su_add_1: "Buka menu pelayar anda (tiga titik).",
+  su_add_2: "Ketik Tambah ke skrin utama, atau Pasang aplikasi.",
+  su_add_btn: "Tambah ke Skrin Utama", su_add_later: "Bukan sekarang", su_add_done_btn: "Seterusnya",
+  su_add_dismissed: "Tidak mengapa. Anda boleh menambahnya kemudian melalui menu pelayar.",
+  su_add_unavailable: "Pelayar ini tidak dapat menunjukkan gesaan. Gunakan menu pelayar.",
+  su_added_lead: "RakyatLens ada di Skrin Utama anda", su_added_text: "Buka dari situ bila-bila masa.",
   su_ab_title: "Tentang RakyatLens",
   su_ab_lead: "Selamat datang ke RakyatLens",
   su_ab_text: "RakyatLens menukar data awam Malaysia kepada jawapan yang mudah difahami tentang perkara yang mempengaruhi hari anda.",
