@@ -3,7 +3,7 @@
  * A card already on screen is left alone (it keeps its normal rise), and nothing here runs for anyone who asks for reduced motion,
  * or where IntersectionObserver is missing: the cards are simply shown. The classes are removed when the move ends, so a card
  * is an ordinary card afterwards (hover lift, tests and screenshots see it as usual). Pop-up sheets are never touched. */
-const SELECTOR = ".rl-card, .rl-hero";
+const SELECTOR = ".rl-card, .rl-hero, .rl-dcat__head";
 const MAX_STEP = 3;     // cards that arrive in one go are delayed by at most three steps
 const FALLBACK_MS = 1200;
 

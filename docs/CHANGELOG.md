@@ -5,6 +5,13 @@ released version yet; everything is under Unreleased until the first deployment.
 
 ## [Unreleased]
 
+### Changed (design pass, batch 2: Home, Discover, News, service worker `rakyatlens-v142`)
+
+- Home: Quick tools rows highlight under the pointer, press in on touch and their arrows nudge; on a laptop the three sit side by side under thin lines. The weather temperature sits in a tinted panel that takes the spare height beside a taller card (no empty hole), and the "Your area" rows spread evenly between thin lines. On a phone, "Try asking" is one swipeable row instead of four stacked buttons, so the cards start higher.
+- Discover: the heavy rule under each category fades out to the right, the number badge uses the glossy button gradient, and each category heading rises in as it scrolls into view (`reveal.js` also covers `.rl-dcat__head`).
+- News: each topic is a see-through card with a gradient heading; rows highlight under the pointer. "Not available" boxes everywhere get a soft tinted panel.
+- No data, text or behaviour changed; no new strings (so nothing new for Malay review).
+
 ### Changed (design pass, batch 1: foundation, service worker `rakyatlens-v141`)
 
 - New background: a soft aurora of warm sand and electric blue (deep ink and blue in dark mode) on one fixed layer that drifts very slowly; still for reduced motion and Simple look. The page colour moved from `<body>` to `<html>` so the layer can sit between them; dark page colour is now `#0e0f14`.

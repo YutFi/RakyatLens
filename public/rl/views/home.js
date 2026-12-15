@@ -258,7 +258,7 @@ function toolsCard() {
     h("span", { class: "rl-brief__icon" }, icon(iconName)),
     h("span", { class: "rl-link__text" }, t(key)),
     icon("chevron-right"));
-  return h("section", { class: "rl-card rl-rise rl-delay-3" },
+  return h("section", { class: "rl-card rl-tools rl-rise rl-delay-3" },
     h("h2", { class: "rl-card__title" }, icon("calculator"), t("tools_title")),
     link("fuel", "tool_fuel", { calc: "fuel", m: "trip" }), link("wallet", "tool_pay", { calc: "pay" }),
     h("a", { class: "rl-link", href: buildHash("news") },
