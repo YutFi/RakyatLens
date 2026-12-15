@@ -75,3 +75,20 @@ test("no KV copy and a failed fan-out still answers 200 with the empty shape (cl
   assert.equal(result.status, 200);
   assert.deepEqual((await result.json()).stations, []);
 });
+
+test("/aqi.json is the same document as /api/aqi: a stale KV copy is not served as current", async () => {
+  const old = { updated: new Date(Date.now() - 15 * 3600e3).toISOString(), stations: [{ name: "Miri", aqi: 40 }] };
+  const env = {
+    RAKYATLENS_DATA: { async get(k) { return k === "aqi" ? JSON.stringify(old) : null; } },
+    ASSETS: { async fetch() { return new Response("asset"); } },
+  };
+  const real = globalThis.fetch;
+  globalThis.fetch = async () => new Response("down", { status: 503 });
+  try {
+    const res = await worker.fetch(new Request("https://rl.test/aqi.json"), env, { waitUntil() {} });
+    assert.equal(res.status, 200);
+    assert.equal((await res.json()).updated, old.updated, "the old copy keeps its own timestamp");
+  } finally {
+    globalThis.fetch = real;
+  }
+});
