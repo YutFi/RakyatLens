@@ -54,7 +54,7 @@ try {
       if (i.type === "image/png") { const b = await r.body(); const w = b.readUInt32BE(16), hgt = b.readUInt32BE(20); if (`${w}x${hgt}` !== i.sizes) { ok = false; why += ` ${i.src} is ${w}x${hgt}`; } }
     }
     check("manifest: every icon loads and matches its declared size", ok, why);
-    check("manifest: shortcuts point at real routes", m.shortcuts.length >= 3 && m.shortcuts.every((s) => /^\/#\/(living|discover|settings)$/.test(s.url)));
+    check("manifest: shortcuts point at real routes", m.shortcuts.length >= 3 && m.shortcuts.every((s) => /^\/#\/(calculations|discover|settings)$/.test(s.url)));
     const ap = await ctx.request.get(URLB + "/brand/apple-touch-icon.png"); const b = await ap.body();
     check("iOS touch icon is 180x180", b.readUInt32BE(16) === 180 && b.readUInt32BE(20) === 180);
     const html = await (await ctx.request.get(URLB + "/")).text();
@@ -77,7 +77,7 @@ try {
   check("first visit: the worker installs and takes control, in a rakyatlens-* cache", !!v1 && /^rakyatlens-v\d+-shell$/.test(v1) && names1.every((n) => n.startsWith("rakyatlens-")), names1.join());
   check("first visit does NOT show the update bar", await page.locator("#rl-update").isHidden());
   const list1 = await cached(page);
-  check("shell precache holds the page, every module and the icons", ["/", "/rl/app.js", "/rl/pwa.js", "/rl/views/living.js", "/rl/views/calculations.js", "/rl/icons.svg", "/brand/icon-192.png", "/manifest.webmanifest"].every((u) => list1.some((x) => x.endsWith(" " + u))), list1.length + " entries");
+  check("shell precache holds the page, every module and the icons", ["/", "/rl/app.js", "/rl/pwa.js", "/rl/views/calculations.js", "/rl/icons.svg", "/brand/icon-192.png", "/manifest.webmanifest"].every((u) => list1.some((x) => x.endsWith(" " + u))), list1.length + " entries");
   check("no data file and no location lookup is ever in a cache", !list1.some((x) => /\.json$|\/api\//.test(x) && !/manifest/.test(x)), list1.filter((x) => /\.json$|\/api\//.test(x)).join());
   await page.waitForSelector(".rl-brief", { timeout: 8000 });
   await page.waitForSelector("#headsup", { timeout: 8000 });
@@ -96,7 +96,7 @@ try {
   const hero = await text(page, ".rl-hero");
   check("offline: the last good fuel price is shown as a dated saved copy", /Saved copy from/.test(hero) && /3\.77/.test(hero), hero);
   check("offline: it is marked Historical, not Live", /Historical/.test(hero) && !/\bLive\b/.test(hero));
-  for (const r of ["living", "discover", "settings"]) {
+  for (const r of ["calculations", "discover", "settings"]) {
     await page.goto(URLB + "/#/" + r);
     await page.waitForSelector("#view h1");
     check(`offline: ${r} opens with its own scripts and styles`, (await page.locator("#view h1").count()) === 1 && !/^\[/.test(await text(page, "#view h1")));

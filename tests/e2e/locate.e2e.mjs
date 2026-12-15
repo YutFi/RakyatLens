@@ -81,7 +81,7 @@ try {
     await page.waitForSelector("dialog.rl-sheet", { state: "detached" });
     check("not now: the pop-up closes", true);
     check("not now: no state is saved", (await page.evaluate(() => localStorage.getItem("rl.area"))) === null);
-    await page.goto(`http://localhost:${PORT}/#/living`);
+    await page.goto(`http://localhost:${PORT}/#/discover`);
     await page.waitForSelector("#view h1");
     check("not now: not shown again in this visit", await noSheetFor(page, 2500));
     check("no page errors", errors.length === 0, errors.join(" | "));

@@ -18,7 +18,7 @@
       s_live: "Live", s_latest: "Latest", s_historical: "Historical", s_estimate: "Estimate", s_warning: "Official warning", s_unavailable: "Not available",
       b_primary: "Calculate", b_secondary: "Share", b_quiet: "How is this worked out?", ask: "Ask about Malaysia...", ask_label: "Ask a question",
       offline: "You are offline. Showing saved data from 9:14 am.", motion_note: "Cards rise in one after another. Turn on reduced motion in your system settings and they simply appear.",
-      replay: "Replay", card_n: "Card", tab_home: "Home", tab_living: "Living", tab_discover: "Discover", tab_settings: "Settings",
+      replay: "Replay", card_n: "Card", tab_home: "Home", tab_discover: "Discover", tab_settings: "Settings",
       glass_note: "Frosted glass is used for the header and tab bar only. Switch it off with Simple look, or it turns off by itself if your device asks for less transparency."
     },
     ms: {
@@ -30,7 +30,7 @@
       s_live: "Langsung", s_latest: "Terkini", s_historical: "Sejarah", s_estimate: "Anggaran", s_warning: "Amaran rasmi", s_unavailable: "Tiada data",
       b_primary: "Kira", b_secondary: "Kongsi", b_quiet: "Bagaimana ini dikira?", ask: "Tanya tentang Malaysia...", ask_label: "Tanya soalan",
       offline: "Anda di luar talian. Memaparkan data tersimpan pada 9:14 pagi.", motion_note: "Kad muncul satu demi satu. Hidupkan gerakan terhad dalam tetapan sistem dan kad terus dipaparkan.",
-      replay: "Main semula", card_n: "Kad", tab_home: "Utama", tab_living: "Harian", tab_discover: "Teroka", tab_settings: "Tetapan",
+      replay: "Main semula", card_n: "Kad", tab_home: "Utama", tab_discover: "Teroka", tab_settings: "Tetapan",
       glass_note: "Kaca beku hanya digunakan untuk pengepala dan bar tab. Matikan dengan Paparan ringkas, atau ia mati sendiri jika peranti anda meminta kurang lut sinar."
     }
   };

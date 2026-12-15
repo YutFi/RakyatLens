@@ -1,5 +1,5 @@
-/* Discover: Malaysia's numbers in six categories (Economy and jobs, Population and society, Transport and vehicles, Tourism,
- * Environment, State comparisons). Each card leads with the insight in one sentence, then a few compact figures, then the
+/* Discover: Malaysia's numbers in five categories (Economy, living costs and jobs; Population and society; Transport and vehicles;
+ * Environment; State comparisons). The inflation and household income cards came from the old Living screen. Each card leads with the insight in one sentence, then a few compact figures, then the
  * source line (source, period, coverage, status), then a chart where it helps (hover on a laptop, tap on a phone, for the exact
  * value), then "See details": the plain explanation, what it means, why it matters, how it compares, the licence, and Share.
  *
@@ -12,13 +12,15 @@ import { fmtMonth, fmtDate, fmtNum } from "../format.js";
 import { STATES, stateById } from "../areas.js";
 import { buildHash } from "../router.js";
 import {
-  explainPopulation, explainGdp, explainLabour, explainTourism, explainVehicles, explainStates, explainDistricts, explainAir,
+  explainPopulation, explainGdp, explainLabour, explainVehicles, explainStates, explainDistricts, explainAir,
   MAX_COMPARE, parseStates, topicFrom, shareOrCopy,
 } from "../discover.js";
 import {
   liveChart, explainBlock, dropChart, destroyCharts, followTheme, people, peopleParts, formatter, signed, say,
 } from "./calc-facts.js";
 import { validArea } from "../area-priority.js";
+import { compareCpi, compareIncome } from "../derive-living.js";
+import { rm } from "./kit.js";
 
 let wanted = null;   // the card a link asked for (scrolled to once it is in place)
 
@@ -28,17 +30,17 @@ const META = {
   population: { icon: "users", titleKey: "dc_pop_title" },
   districts: { icon: "compass", titleKey: "dc_dist_title" },
   transport: { icon: "car-front", titleKey: "dc_veh_title" },
-  tourism: { icon: "plane", titleKey: "dc_tour_title" },
+  inflation: { icon: "trending-up", titleKey: "lv_cpi_title" },
+  income: { icon: "wallet", titleKey: "lv_inc_title" },
   air: { icon: "wind", titleKey: "dc_air_title" },
   states: { icon: "map-pin", titleKey: "dc_states_title" },
 };
 
 /* The six categories, in order. Each card has an id (its anchor and deep link) and a loader in BUILD below. */
 const CATEGORIES = [
-  { id: "economy", icon: "landmark", titleKey: "dcat_econ_title", blurbKey: "dcat_econ_blurb", cards: ["gdp", "jobs"] },
+  { id: "economy", icon: "landmark", titleKey: "dcat_econ_title", blurbKey: "dcat_econ_blurb", cards: ["gdp", "jobs", "inflation", "income"] },
   { id: "population", icon: "users", titleKey: "dcat_pop_title", blurbKey: "dcat_pop_blurb", cards: ["population", "districts"] },
   { id: "transport", icon: "car-front", titleKey: "dcat_transport_title", blurbKey: "dcat_transport_blurb", cards: ["transport"] },
-  { id: "tourism", icon: "plane", titleKey: "dcat_tour_title", blurbKey: "dcat_tour_blurb", cards: ["tourism"] },
   { id: "environment", icon: "wind", titleKey: "dcat_env_title", blurbKey: "dcat_env_blurb", cards: ["air"] },
   { id: "states", icon: "map-pin", titleKey: "dcat_states_title", blurbKey: "dcat_states_blurb", cards: ["states"] },
 ];
@@ -112,13 +114,6 @@ function slot(ctx, topic, build) {
 function focusCard(host) {
   host.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   const hd = host.querySelector("h3"); if (hd) hd.focus({ preventScroll: true });
-}
-
-/* Chart data table for screen readers and for a failed chart (the numbers are never only in a picture). */
-function tableFor(caption, heads, rows) {
-  return h("table", { class: "rl-table" }, h("caption", {}, caption),
-    h("thead", {}, h("tr", {}, heads.map((x) => h("th", { scope: "col" }, x)))),
-    h("tbody", {}, rows.map((r) => h("tr", {}, r.map((c, i) => (i === 0 ? h("th", { scope: "row" }, c) : h("td", {}, c)))))));
 }
 
 const qLabel = (d) => `Q${Math.floor((Number(d.slice(5, 7)) - 1) / 3) + 1} ${d.slice(0, 4)}`;
@@ -277,29 +272,6 @@ async function vehiclesCard(ctx, retry) {
   });
 }
 
-/* ---------------------------------------------------------------- Tourism */
-
-async function tourismCard(ctx, retry) {
-  const r = await ctx.data.tourism(), lang = getLang();
-  if (r.status === "unavailable") return unavail("tourism", "dc_tour_unavailable", r.reason, retry);
-  const v = r.value, ex = explainTourism(v, formatter(lang)), month = fmtMonth(v.month, lang);
-  const headline = t("dc_tour_headline", { people: people(v.arrivals / 1000, lang), month });
-  const stats = statRow();
-  stats.append(stat(t("dc_stat_arrivals"), peopleParts(v.arrivals / 1000, lang).num, peopleParts(v.arrivals / 1000, lang).unit),
-    stat(t("dc_col_change"), pctText(v.yoyPct, lang)), stat(t("dc_stat_vs2019"), pctText(v.vs2019Pct, lang)));
-  return shell("tourism", {
-    chip: chipFor(r), insight: lead(headline), stats,
-    source: sourceLine(r, { period: month, coverage: t("cov_national") }),
-    chart: v.top.length ? liveChart(ctx, {
-      alt: t("dc_tour_chart_alt", { month }), tall: true,
-      spec: () => ({ type: "bar", horizontal: true, labels: v.top.map((x) => x.country), series: [{ label: t("dc_tour_chart_label"), data: v.top.map((x) => x.arrivals / 1000) }], digits: 0 }),
-      caption: t("dc_tour_chart_label"), heads: [t("dc_col_country"), t("dc_tour_chart_label")],
-      rows: v.top.map((x) => [x.country, fmtNum(x.arrivals / 1000, 0, lang)]),
-    }) : null,
-    details: [ex.compare[0] ? h("p", { class: "rl-stat__plain" }, say(ex.compare[0])) : null, explainBlock(ex, r), shareControl("tourism", () => headline)],
-  });
-}
-
 /* ---------------------------------------------------------------- Environment: air quality by state (a model estimate) */
 
 async function airCard(ctx, retry) {
@@ -392,8 +364,68 @@ async function statesCard(ctx, retry) {
   });
 }
 
-const BUILD = { gdp: gdpCard, jobs: jobsCard, population: populationCard, districts: districtsCard, transport: vehiclesCard,
-  tourism: tourismCard, air: airCard, states: statesCard };
+const BUILD = { gdp: gdpCard, jobs: jobsCard, inflation: inflationCard, income: incomeCard, population: populationCard,
+  districts: districtsCard, transport: vehiclesCard, air: airCard, states: statesCard };
+
+/* ---------------------------------------------------------------- Living costs and household income (from the old Living screen) */
+
+/* Inflation: the national rate for the latest month, and the state's rate when an area is saved. A rate over time, never a
+ * cost-of-living level: the data has no such level by state. */
+async function inflationCard(ctx, retry) {
+  const area = ctx.store.getArea(), st = area && stateById(area.state), lang = getLang();
+  const [r, rs] = await Promise.all([ctx.data.cpiDetail(), st ? ctx.data.stateCpi(st.id) : Promise.resolve(null)]);
+  if (r.status === "unavailable") return unavail("inflation", "cpi_unavailable", r.reason, retry);
+  const v = r.value, month = fmtMonth(v.month, lang), stateVal = rs && rs.status !== "unavailable" ? rs.value : null;
+  const dirKey = v.pct > 0 ? "cpi_up" : v.pct < 0 ? "cpi_down" : "cpi_flat";
+  const headline = t(dirKey, { pct: fmtNum(Math.abs(v.pct), 1, lang) });
+  const stats = statRow();
+  stats.append(stat(t("dc_stat_growth"), pctText(v.pct, lang)));
+  let stateBlock = null;
+  if (st && rs) {
+    if (rs.status === "unavailable") stateBlock = h("p", { class: "rl-stat__source" }, t("lv_cpi_state_missing", { state: st.name }));
+    else {
+      const k = rs.value.pct > 0 ? "lv_cpi_state_up" : rs.value.pct < 0 ? "lv_cpi_state_down" : "lv_cpi_state_flat";
+      stateBlock = h("div", { class: "rl-sub" }, h("p", { class: "rl-stat__plain" }, t(k, { state: st.name, pct: fmtNum(Math.abs(rs.value.pct), 1, lang) }),
+        rs.status === "latest" ? null : [" ", chip(rs.status)]),
+      sourceLine(rs, { period: fmtMonth(rs.value.month, lang), coverage: t("lv_cov_state", { state: st.name }) }));
+    }
+  }
+  const ex = { means: { key: "lv_cpi_means" }, why: { key: "lv_cpi_why" }, compare: compareCpi(v, stateVal) };
+  return shell("inflation", {
+    chip: chipFor(r), insight: lead(headline), stats,
+    source: sourceLine(r, { period: month, coverage: t("cov_national") }),
+    details: [ex.compare[0] ? h("p", { class: "rl-stat__plain" }, say(ex.compare[0])) : null, stateBlock, explainBlock(ex, r), shareControl("inflation", () => headline)],
+  });
+}
+
+/* Household income: the national median and mean from the latest household survey, and the district median when a
+ * district is saved. Only what the survey holds: no ranking of districts. */
+async function incomeCard(ctx, retry) {
+  const area = ctx.store.getArea(), st = area && stateById(area.state), lang = getLang();
+  const [r, rd] = await Promise.all([ctx.data.income(), st && area.district ? ctx.data.districtIncome(st.id, area.district) : Promise.resolve(null)]);
+  if (r.status === "unavailable") return unavail("income", "lv_inc_unavailable", r.reason, retry);
+  const v = r.value, year = v.date.slice(0, 4), headline = t("lv_inc_plain", { year });
+  const stats = statRow();
+  stats.append(stat(t("lv_inc_median"), fmtNum(v.median, 0, lang), t("lv_inc_unit")), stat(t("lv_inc_mean"), fmtNum(v.mean, 0, lang), t("lv_inc_unit")));
+  let districtBlock = null, districtVal = null;
+  if (st && area.district && rd) {
+    if (rd.status === "unavailable") districtBlock = h("p", { class: "rl-stat__source" }, t("lv_inc_district_missing", { district: area.district }));
+    else {
+      districtVal = rd.value;
+      districtBlock = h("div", { class: "rl-sub" },
+        h("p", { class: "rl-stat__plain" }, t("lv_inc_district", { district: rd.value.district, state: st.name, amount: rm(rd.value.median, 0) }), rd.status === "latest" ? null : [" ", chip(rd.status)]),
+        sourceLine(rd, { period: t("lv_period_wave"), coverage: t("lv_cov_district", { district: rd.value.district }) }));
+    }
+  } else if (st && !area.district) {
+    districtBlock = h("p", { class: "rl-stat__source" }, t("lv_inc_pick_district"), " ", h("a", { href: buildHash("settings") }, t("change")));
+  }
+  const ex = { means: { key: "lv_inc_means" }, why: { key: "lv_inc_why" }, compare: compareIncome(v, districtVal) };
+  return shell("income", {
+    insight: lead(headline), stats,
+    source: sourceLine(r, { period: t("lv_period_survey", { year }), coverage: t("lv_cov_households") }),
+    details: [ex.compare[0] ? h("p", { class: "rl-stat__plain" }, say(ex.compare[0])) : null, districtBlock, explainBlock(ex, r), shareControl("income", () => headline)],
+  });
+}
 
 /* ---------------------------------------------------------------- the screen */
 

@@ -5,6 +5,14 @@ released version yet; everything is under Unreleased until the first deployment.
 
 ## [Unreleased]
 
+### Changed (tourism and Living removed, service worker `rakyatlens-v128`)
+
+- Tourism is removed from the app: the Discover tourism card and its category, the tourism answer in Ask, the tourism collector and its monthly workflow, `tourism.json`, the Worker route and the KV upload entry. The hotel survey (also a Tourism Malaysia dataset) went too: its collector, workflow, `hotel.json` and Worker route.
+- The Living screen is removed: its route, its tab and its view. Inflation (headline CPI, and your state as a rate) and household income (national, and your district where the data has it) moved to Discover's Economy category. The calculators are on Calculations, grocery prices on Grocery, and the petrol card on Home. "Malaysia in numbers" was already on Discover, so the copy on Living is gone.
+- Old links keep working: `#/living?topic=fuel` opens Home, `#/living?calc=…` opens Calculations, `#/living?topic=groceries` opens Grocery, `#/living?topic=inflation` and `#/living?topic=income` open Discover, and `#/calculations?topic=…` opens Discover.
+- Five tabs: Home, Discover, Grocery, Calculations, Settings. The app shortcut "Living costs" is now "Calculations".
+
+
 ### Added (alerts and the setup guide, service worker `rakyatlens-v121`)
 
 - Setup guide after the splash screen (`rl/setup-guide.js`): asks to allow the location (or lets the person pick the state), then to allow notifications. On iPhone and iPad in a browser tab it first shows how to add the app to the Home Screen, because iOS only allows alerts there (iOS 16.4 or later). Shown once; Settings > Alerts can run it again.

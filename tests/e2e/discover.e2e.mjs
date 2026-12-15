@@ -1,4 +1,4 @@
-// Browser checks for "Malaysia in numbers", which now sits on the Living screen: one short card per topic with an interactive
+// Browser checks for the Discover screen: one short card per topic (economy, living costs, population, transport, environment, states), with an interactive
 // chart (hover on a laptop, tap on a phone, the exact value shows) and a "See details" dropdown for the rest. Needs Playwright
 // and a Chromium (not part of CI):
 //   NODE_PATH=$(npm root -g) node tests/e2e/discover.e2e.mjs --trace off
@@ -26,7 +26,7 @@ async function open(port, hash, prefs = {}, opts = {}, init = null) {
   await page.waitForSelector("#view h1");
   return { ctx, page, errors };
 }
-const loaded = (page) => page.waitForFunction(() => document.querySelectorAll("#malaysia-numbers .rl-card--loading").length === 0, null, { timeout: 15000 });
+const loaded = (page) => page.waitForFunction(() => document.querySelectorAll(".rl-view .rl-card--loading").length === 0, null, { timeout: 15000 });
 const text = (page, sel) => page.locator(sel).first().innerText();
 const order = (page) => page.evaluate(() => [...document.querySelectorAll(".rl-dc__grid > .rl-slot")].map((el) => el.id.replace("dc-", "")));
 const chartValue = (page, topic) => page.evaluate((id) => {
@@ -41,30 +41,29 @@ const chartValue = (page, topic) => page.evaluate((id) => {
 }, topic);
 
 try {
-  // ---- English, light, Selangor saved: Living shows the section, charts and dropdowns
+  // ---- English, light, Selangor saved: Discover shows the cards, charts and dropdowns
   {
-    const { ctx, page, errors } = await open(8141, "#/living", { lang: "en", theme: "light", area: { state: "selangor" } });
+    const { ctx, page, errors } = await open(8141, "#/discover", { lang: "en", theme: "light", area: { state: "selangor" } });
     await loaded(page);
-    await page.waitForFunction(() => [...document.querySelectorAll("#malaysia-numbers canvas")].length >= 6 && [...document.querySelectorAll("#malaysia-numbers canvas")].every((c) => globalThis.Chart && globalThis.Chart.getChart(c)), null, { timeout: 15000 });
-    check("one h1 and the Living tab is marked", (await page.locator("h1").count()) === 1 && (await page.getAttribute('.rl-tabbar__item[data-route="living"]', "aria-current")) === "page");
-    check("Malaysia in numbers is on Living, with its heading", (await page.locator("#malaysia-numbers h2").first().innerText()) === "Malaysia in numbers");
-    check("Calculations no longer has the section", await (async () => {
+    await page.waitForFunction(() => [...document.querySelectorAll(".rl-view canvas")].length >= 6 && [...document.querySelectorAll(".rl-view canvas")].every((c) => globalThis.Chart && globalThis.Chart.getChart(c)), null, { timeout: 15000 });
+    check("one h1 and the Discover tab is marked", (await page.locator("h1").count()) === 1 && (await page.getAttribute('.rl-tabbar__item[data-route="discover"]', "aria-current")) === "page");
+    check("Calculations no longer has the Discover cards", await (async () => {
       const other = await open(8141, "#/calculations", { lang: "en", theme: "light" });
       await loaded(other.page).catch(() => {});
-      const has = (await other.page.locator("#malaysia-numbers").count()) === 0 && (await other.page.locator("#dc-population").count()) === 0;
+      const has = (await other.page.locator("#dc-population").count()) === 0 && (await other.page.locator("#dc-inflation").count()) === 0;
       await other.ctx.close();
       return has;
     })());
-    for (const id of ["population", "gdp", "jobs", "states", "districts", "tourism", "transport"]) {
+    for (const id of ["population", "gdp", "jobs", "states", "districts", "transport"]) {
       check("card with a chart: " + id, (await page.locator(`#dc-${id} .rl-fcard canvas`).count()) === 1);
     }
-    check("with Selangor saved: population, then compare states and districts come first", (await order(page)).join() === "population,states,districts,gdp,jobs,tourism,transport", (await order(page)).join());
+    check("with Selangor saved: the categories keep their order (economy, population, transport, environment, states)", (await order(page)).join() === "gdp,jobs,inflation,income,population,districts,transport,air,states", (await order(page)).join());
     check("cards are short: no source line or explain text until See details is opened", await page.evaluate(() => {
       const grid = document.querySelector(".rl-dc__grid");
       const visible = [...grid.querySelectorAll(".rl-fcard__sec")].map((s) => s.innerText).join(" ");
-      return !/Source:/.test(visible) && !/What it means/.test(visible);
+      return !/What it means/.test(visible) && !/Why you may care/.test(visible);
     }));
-    check("every card has one See details dropdown, closed", (await page.locator("#malaysia-numbers details.rl-more:not([open]) > summary").count()) === 7 && (await page.locator("#malaysia-numbers details.rl-more[open]").count()) === 0);
+    check("every card has one See details dropdown, closed", (await page.locator(".rl-view details.rl-more:not([open]) > summary").count()) === 9 && (await page.locator(".rl-view details.rl-more[open]").count()) === 0);
     check("the chart sits on the card and says how to read it", (await page.locator("#dc-gdp .rl-dc__chart").count()) === 1 && /Hover over the chart/.test(await text(page, "#dc-gdp")));
 
     // Hover on a laptop: the exact value and the KPI name show
@@ -85,7 +84,7 @@ try {
     // See details: the dropdown opens and shows the source, period, coverage, what it means, and the licence
     await page.locator("#dc-population summary").click();
     const det = await text(page, "#dc-population .rl-fcard__more");
-    check("See details shows what it means, why, the source line and the licence", /What it means/.test(det) && /Why you may care/.test(det) && /Source: OpenDOSM/.test(det) && /Licence: CC BY 4\.0/.test(det), det);
+    check("See details shows what it means, why, and the licence; the source line is on the card", /What it means/.test(det) && /Why you may care/.test(det) && /CC BY 4\.0/.test(det) && /Source: OpenDOSM/.test(await text(page, "#dc-population")), det);
     check("no pop-up opens for a card", (await page.locator("dialog.rl-sheet").count()) === 0);
 
     // States: the picks are inside See details; picking changes the chart and the grouped list
@@ -106,20 +105,20 @@ try {
     check("the districts list is under the state name, as bullets", /^Sabah/.test(dGroup) && (await page.locator("#dc-districts .rl-fgroup ul.rl-bullets li").count()) === 8, dGroup);
     check("the districts card shows the chosen state", /Sabah/.test(await text(page, "#dc-districts")));
 
-    // Tourism and new vehicles have their own charts
-    check("tourism and vehicles cards have charts and details", (await page.locator("#dc-tourism .rl-fcard__more").count()) === 1 && (await page.locator("#dc-transport canvas").count()) === 1);
+    // New vehicles has its chart; the inflation card has its details
+    check("vehicles card has a chart and the inflation card has details", (await page.locator("#dc-transport canvas").count()) === 1 && (await page.locator("#dc-inflation .rl-fcard__more").count()) === 1);
 
     // Chart.js sets its own canvas size; the page's markup has no style attributes.
-    check("no inline style attributes in the cards (CSP)", (await page.locator("#malaysia-numbers [style]:not(canvas)").count()) === 0);
-    check("no cost-of-living claim, and the explorer is linked", /does not show|not rank states|does not rank states/.test(await text(page, "#malaysia-numbers")) && (await page.locator('#malaysia-numbers a[href="/explorer"]').count()) === 1);
+    check("no inline style attributes in the cards (CSP)", (await page.locator(".rl-view [style]:not(canvas)").count()) === 0);
+    check("no cost-of-living claim, and the explorer is linked", /does not show|not rank states|does not rank states/.test(await text(page, ".rl-view")) && (await page.locator('.rl-view a[href="/explorer"]').count()) === 1);
     check("no horizontal scroll at 390px", await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
-    check("no console errors on Living", errors.length === 0, errors.join(" | "));
+    check("no console errors on Discover", errors.length === 0, errors.join(" | "));
     await ctx.close();
   }
 
   // ---- Phone with touch: tapping a point shows its exact value (no hover on a phone)
   {
-    const { ctx, page, errors } = await open(8141, "#/living", { lang: "en", theme: "light" }, { hasTouch: true });
+    const { ctx, page, errors } = await open(8141, "#/discover", { lang: "en", theme: "light" }, { hasTouch: true });
     await loaded(page);
     await page.waitForFunction(() => { const c = document.querySelector("#dc-population canvas"); return c && globalThis.Chart && globalThis.Chart.getChart(c); }, null, { timeout: 15000 });
     const c = page.locator("#dc-population canvas");
@@ -133,9 +132,9 @@ try {
     await ctx.close();
   }
 
-  // ---- Deep link: #/living?topic=gdp brings that card to the top and focuses its heading
+  // ---- Deep link: #/discover?topic=gdp brings that card to the top and focuses its heading
   {
-    const { ctx, page } = await open(8141, "#/living?topic=gdp", { lang: "en", theme: "light" });
+    const { ctx, page } = await open(8141, "#/discover?topic=gdp", { lang: "en", theme: "light" });
     await loaded(page);
     await page.waitForTimeout(900);
     const focused = await page.evaluate(() => document.activeElement && document.activeElement.closest && !!document.activeElement.closest("#dc-gdp"));
@@ -143,30 +142,30 @@ try {
     await ctx.close();
   }
 
-  // ---- Old Calculations links with a topic land on Living
+  // ---- Old Calculations links with a topic land on Discover, on that card
   {
     const { ctx, page } = await open(8141, "#/calculations?topic=jobs", { lang: "en", theme: "light" });
     await loaded(page).catch(() => {});
-    check("#/calculations?topic=jobs shows the Living screen with the section", (await page.locator("#malaysia-numbers").count()) === 1 && (await page.getAttribute('.rl-tabbar__item[data-route="living"]', "aria-current")) === "page");
+    check("#/calculations?topic=jobs opens Discover with the jobs card", (await page.locator("#dc-jobs").count()) === 1 && (await page.getAttribute('.rl-tabbar__item[data-route="discover"]', "aria-current")) === "page");
     await ctx.close();
   }
 
   // ---- Unavailable data: the card says Not available, with a chip and Try again inside See details
   {
-    const { ctx, page } = await open(8142, "#/living", { lang: "en", theme: "light" });
-    await page.waitForFunction(() => document.querySelectorAll("#malaysia-numbers .rl-card--loading").length === 0, null, { timeout: 15000 });
-    const tour = await text(page, "#dc-tourism");
-    check("tourism says Not available when its data is missing, with no number", /Not available/.test(tour) && !/visitors from abroad ·/.test(tour), tour);
-    check("the unavailable card offers Try again in See details", (await page.locator("#dc-tourism button", { hasText: "Try again" }).count()) === 1);
+    const { ctx, page } = await open(8142, "#/discover", { lang: "en", theme: "light" });
+    await page.waitForFunction(() => document.querySelectorAll(".rl-view .rl-card--loading").length === 0, null, { timeout: 15000 });
+    const gdp = await text(page, "#dc-gdp");
+    check("gdp says Not available when its data is missing, with no number", /Not available/.test(gdp), gdp);
+    check("the unavailable card offers Try again in See details", (await page.locator("#dc-gdp button", { hasText: "Try again" }).count()) === 1);
     await ctx.close();
   }
 
-  // ---- Malay: the section is in Bahasa Melayu and the charts still show values
+  // ---- Malay: the screen is in Bahasa Melayu and the charts still show values
   {
-    const { ctx, page, errors } = await open(8141, "#/living", { lang: "ms", theme: "light" });
+    const { ctx, page, errors } = await open(8141, "#/discover", { lang: "ms", theme: "light" });
     await loaded(page);
-    check("BM: the section heading is in Bahasa Melayu", (await page.locator("#malaysia-numbers h2").first().innerText()) === "Malaysia dalam angka");
-    check("BM: no missing-key markers", !/\{[a-z_0-9]+\}|dc_[a-z_]+/.test(await text(page, "#malaysia-numbers")));
+    check("BM: the screen heading is in Bahasa Melayu", (await page.locator("h1").innerText()) === "Teroka");
+    check("BM: no missing-key markers", !/\{[a-z_0-9]+\}|dc_[a-z_]+/.test(await text(page, ".rl-view")));
     check("BM: no console errors", errors.length === 0, errors.join(" | "));
     await ctx.close();
   }

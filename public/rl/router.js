@@ -1,8 +1,8 @@
-/* Hash routes: #/home  #/living  #/discover  #/grocery  #/calculations  #/settings, plus an optional query: #/living?topic=fuel&q=petrol.
+/* Hash routes: #/home  #/discover  #/grocery  #/calculations  #/settings, plus an optional query: #/discover?topic=gdp.
  * A hash router needs no server rules, so the app works from any static host and the Worker never has to know
- * the routes. Unknown or empty hashes go to Home. Older links still work: #/discover (and #/discover?topic=…) opens the
- * Discover screen again, and the calculators and grocery prices that used to sit on Living open their new screens (see parseHash). */
-export const ROUTES = ["home", "living", "discover", "grocery", "calculations", "settings"];
+ * the routes. Unknown or empty hashes go to Home. Older links still work: the Living screen is gone, so #/living links
+ * open the screen that now holds the same thing (parseHash). */
+export const ROUTES = ["home", "discover", "grocery", "calculations", "settings"];
 
 export function parseHash(hash) {
   const raw = String(hash || "").replace(/^#\/?/, "");
@@ -12,12 +12,17 @@ export function parseHash(hash) {
   if (query) {
     for (const [k, v] of new URLSearchParams(query)) params[k] = v.slice(0, 200);
   }
-  if (name === "living" && params.calc) name = "calculations";          // the calculators moved to Calculations
-  if (name === "living" && params.topic === "groceries") name = "grocery";  // grocery prices moved to Grocery
-  // "Malaysia in numbers" is on Living too: an old #/calculations?topic=… or ?states=… link lands there.
-  if (name === "calculations" && !params.calc && (params.topic || params.states || params.dstate)) return { name: "living", params };
-  // The petrol card lives on Home (SW v109). Old #/living?topic=fuel links land on Home.
-  if (name === "living" && params.topic === "fuel") return { name: "home", params: {} };
+  // Living was removed. Its calculators are on Calculations, its grocery prices on Grocery, its petrol card on Home,
+  // and its inflation and household income cards on Discover.
+  if (name === "living") {
+    if (params.calc) name = "calculations";
+    else if (params.topic === "groceries") name = "grocery";
+    else if (params.topic === "fuel") return { name: "home", params: {} };
+    else if (params.topic) name = "discover";
+    else name = "home";
+  }
+  // "Malaysia in numbers" moved to Discover: an old #/calculations?topic=… or ?states=… link lands there.
+  if (name === "calculations" && !params.calc && (params.topic || params.states || params.dstate)) name = "discover";
   return { name: ROUTES.includes(name) ? name : "home", params };
 }
 

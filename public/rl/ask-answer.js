@@ -68,7 +68,7 @@ const stateName = (id) => stateById(id).name;
 /* ---------------------------------------------------------------- fuel */
 
 function fuelActions(litres) {
-  return [link("fuel", "aq_open_fuel", "home"), link("calculator", "aq_open_calc", "living", { calc: "fuel", ...(litres ? { m: "fill", src: "market", l: litres } : {}) })];
+  return [link("fuel", "aq_open_fuel", "home"), link("calculator", "aq_open_calc", "calculations", { calc: "fuel", ...(litres ? { m: "fill", src: "market", l: litres } : {}) })];
 }
 
 async function fuel(p, c) {
@@ -95,7 +95,7 @@ async function fuelFillAnswer(p, c) {
   if (!(L > 0) || L > MAX_LITRES) return answer("fuel_fill", "limit", { headline: t("aq_fill_range", { max: MAX_LITRES }), actions: fuelActions(), suggest: true });
   const r = await c.data.fuelDetail();
   if (!ok(r)) return answer("fuel_fill", "unavailable", { headline: t("fuel_unavailable"), unavailable: { titleKey: "fuel_unavailable", reason: r ? r.reason : "bad_data" },
-    notes: [t("aq_fill_own_price")], actions: [link("calculator", "aq_open_calc_own", "living", { calc: "fuel", m: "fill", src: "own", l: L })] });
+    notes: [t("aq_fill_own_price")], actions: [link("calculator", "aq_open_calc_own", "calculations", { calc: "fuel", m: "fill", src: "own", l: L })] });
   const v = r.value, date = fmtDate(v.date, lang()), period = t("fuel_effective", { date });
   const market = fuelFill(L, v.ron95);
   const lines = [ln(t("aq_fill_calc", { litres: plain(L), price: rm(v.ron95), total: rm(market.total) }))];
@@ -104,8 +104,8 @@ async function fuelFillAnswer(p, c) {
   const headline = t("aq_fill_head", { litres: plain(L), price: rm(v.ron95), total: rm(market.total) });
   return answer("fuel_fill", "estimate", {
     status: "estimate", headline, lines, notes: [t("aq_calc_note")], sources: [{ r, period, coverage: t("cov_national") }],
-    actions: [link("calculator", "aq_open_calc", "living", { calc: "fuel", m: "fill", src: "market", l: L }), link("fuel", "aq_open_fuel", "living", { topic: "fuel" })],
-    share: { text: shareText(t("aq_share_fill", { litres: plain(L), price: rm(v.ron95), total: rm(market.total) }), shortSrc(r, period)), hash: buildHash("living", { calc: "fuel", m: "fill", src: "market", l: L }) },
+    actions: [link("calculator", "aq_open_calc", "calculations", { calc: "fuel", m: "fill", src: "market", l: L }), link("fuel", "aq_open_fuel", "home")],
+    share: { text: shareText(t("aq_share_fill", { litres: plain(L), price: rm(v.ron95), total: rm(market.total) }), shortSrc(r, period)), hash: buildHash("calculations", { calc: "fuel", m: "fill", src: "market", l: L }) },
   });
 }
 
@@ -141,7 +141,7 @@ function prevRate(v) {
 async function inflation(p, c) {
   const { ids, fromArea } = whichStates(p, c.area, 2);
   const [r, states] = await Promise.all([c.data.cpiDetail(), stateCpis(c, ids)]);
-  const actions = [link("trending-up", "aq_open_cpi", "living", { topic: "inflation" })];
+  const actions = [link("trending-up", "aq_open_cpi", "discover", { topic: "inflation" })];
   if (!ok(r)) return unavailable("inflation", "cpi_unavailable", r, actions);
   const v = r.value, month = fmtMonth(v.month, lang());
   const headline = t(v.pct > 0 ? "cpi_up" : v.pct < 0 ? "cpi_down" : "cpi_flat", { pct: num(Math.abs(v.pct)) });
@@ -164,7 +164,7 @@ async function inflation(p, c) {
   for (const s of states) if (ok(s.r)) sources.push({ r: s.r, period: fmtMonth(s.r.value.month, lang()), coverage: t("lv_cov_state", { state: s.name }) });
   return answer("inflation", "data", {
     status: statusOf([r, ...states.map((s) => s.r)]), headline, lines, notes, sources, actions,
-    share: { text: shareText(headline, shortSrc(r, month)), hash: buildHash("living", { topic: "inflation" }) },
+    share: { text: shareText(headline, shortSrc(r, month)), hash: buildHash("discover", { topic: "inflation" }) },
   });
 }
 
@@ -185,7 +185,7 @@ async function cheaperState(p, c) {
   const headline = t("aq_cs_head");
   return answer("cheaper_state", "limit", {
     status: statusOf(states.map((s) => s.r)), headline, lines, sources, notes,
-    actions: [link("shopping-basket", "aq_open_groceries", "living", { topic: "groceries" }),
+    actions: [link("shopping-basket", "aq_open_groceries", "grocery"),
       link("map-pin", "aq_open_states", "discover", { topic: "states", ...(compareIds.length ? { states: compareIds.join(",") } : {}) })],
     share: { text: shareText(headline), hash: askHash(p, fromArea ? ids[0] : null) },
   });
@@ -268,16 +268,6 @@ async function jobs(p, c) {
     share: { text: shareText(headline, shortSrc(r, month)), hash: buildHash("discover", { topic: "jobs" }) } });
 }
 
-async function tourism(p, c) {
-  const r = await c.data.tourism();
-  const actions = [link("plane", "aq_open_tourism", "discover", { topic: "tourism" })];
-  if (!ok(r)) return unavailable("tourism", "dc_tour_unavailable", r, actions);
-  const v = r.value, month = fmtMonth(v.month, lang());
-  const headline = t("dc_tour_headline", { people: people(v.arrivals / 1000), month });
-  return answer("tourism", "data", { status: statusOf([r]), headline, sources: [{ r, period: month, coverage: t("cov_national") }], actions,
-    share: { text: shareText(headline, shortSrc(r, month)), hash: buildHash("discover", { topic: "tourism" }) } });
-}
-
 async function transport(p, c) {
   const r = await c.data.vehicles();
   const actions = [link("car-front", "aq_open_vehicles", "discover", { topic: "transport" })];
@@ -294,7 +284,7 @@ async function income(p, c) {
   const { ids, fromArea } = whichStates(p, c.area, 1);
   const district = ids.length && !p.states.length && c.area && c.area.district ? c.area.district : null;
   const [r, rd] = await Promise.all([c.data.income(), district ? c.data.districtIncome(ids[0], district) : Promise.resolve(null)]);
-  const actions = [link("wallet", "aq_open_income", "living", { topic: "income" })];
+  const actions = [link("wallet", "aq_open_income", "discover", { topic: "income" })];
   if (!ok(r)) return unavailable("income", "lv_inc_unavailable", r, actions);
   const v = r.value, year = v.date.slice(0, 4), period = t("lv_period_survey", { year });
   const headline = t("aq_inc_head", { median: rm(v.median, 0), year });
@@ -306,13 +296,13 @@ async function income(p, c) {
   } else if (district) lines.push(ln(t("lv_inc_district_missing", { district })));
   return answer("income", "data", { status: statusOf([r, rd]), headline, lines, sources, actions,
     notes: p.states.length ? [t("aq_inc_national")] : fromArea && district ? [areaNote(ids, p)] : [],
-    share: { text: shareText(headline, shortSrc(r, period)), hash: buildHash("living", { topic: "income" }) } });
+    share: { text: shareText(headline, shortSrc(r, period)), hash: buildHash("discover", { topic: "income" }) } });
 }
 
 /* "Is my pay keeping up?": the official comparison of household income and prices, plus the calculator for the person's own pay. */
 async function payCheck(p, c) {
   const [inc, cpi] = await Promise.all([c.data.income(), c.data.cpiDetail()]);
-  const actions = [link("calculator", "aq_open_pay", "living", { calc: "pay" })];
+  const actions = [link("calculator", "aq_open_pay", "calculations", { calc: "pay" })];
   if (!ok(inc) || !ok(cpi)) return unavailable("pay_check", "cpi_unavailable", ok(inc) ? cpi : inc, actions);
   const hp = deriveHouseholdPower(inc.value, cpi.value);
   if (!hp) return answer("pay_check", "limit", { headline: t("aq_pay_none"), actions, notes: [t("aq_pay_own")] });
@@ -324,12 +314,12 @@ async function payCheck(p, c) {
       ln(t("aq_pay_prices", { from: hp.fromYear, to: hp.toYear, pct: sg(hp.pricePct) }), srcOf(cpi, fmtMonth(cpi.value.month, lang())))],
     notes: [t("aq_pay_own"), t("aq_calc_note")],
     sources: [{ r: inc, period: t("lv_period_survey", { year: hp.toYear }), coverage: t("lv_cov_households") }, { r: cpi, period: fmtMonth(cpi.value.month, lang()), coverage: t("cov_national") }],
-    actions, share: { text: shareText(headline, shortSrc(inc), shortSrc(cpi, fmtMonth(cpi.value.month, lang()))), hash: buildHash("living", { calc: "pay" }) } });
+    actions, share: { text: shareText(headline, shortSrc(inc), shortSrc(cpi, fmtMonth(cpi.value.month, lang()))), hash: buildHash("calculations", { calc: "pay" }) } });
 }
 
 async function groceries(p, c) {
   const r = await c.data.groceries();
-  const actions = [link("shopping-basket", "aq_open_groceries", "living", { topic: "groceries" })];
+  const actions = [link("shopping-basket", "aq_open_groceries", "grocery")];
   if (!ok(r)) return unavailable("groceries", "lv_gro_unavailable", r, actions);
   const g = r.value, bc = basketChange(g), when = fmtDate(g.asOf, lang());
   if (!bc) return answer("groceries", "limit", { headline: t("aq_gro_none"), actions, notes: [t("lv_gro_scope", { date: when })] });
@@ -339,7 +329,7 @@ async function groceries(p, c) {
   if (p.cmp || p.states.length) notes.push(t("aq_gro_places"));
   const period = t("lv_gro_period", { from: mo(g.months[0]), to: mo(g.months[g.months.length - 1]) });
   return answer("groceries", "estimate", { status: "estimate", headline, notes, sources: [{ r, period, coverage: t("lv_gro_coverage") }], actions,
-    share: { text: shareText(headline, shortSrc(r, t("aq_data_up_to", { date: when }))), hash: buildHash("living", { topic: "groceries" }) } });
+    share: { text: shareText(headline, shortSrc(r, t("aq_data_up_to", { date: when }))), hash: buildHash("grocery") } });
 }
 
 /* ---------------------------------------------------------------- weather */
@@ -407,7 +397,7 @@ const unsupportedAnswer = (p) => answer("unsupported", "limit", { headline: t("a
 const nomatchAnswer = () => answer(null, "nomatch", { headline: t("aq_nomatch"), notes: [t("aq_nomatch_note")], suggest: true });
 
 const BUILDERS = {
-  fuel, fuel_fill: fuelFillAnswer, inflation, cheaper_state: cheaperState, compare_states: compareStates, population, gdp, jobs, tourism, transport,
+  fuel, fuel_fill: fuelFillAnswer, inflation, cheaper_state: cheaperState, compare_states: compareStates, population, gdp, jobs, transport,
   income, pay_check: payCheck, groceries, weather, today, settings: settingsAnswer, help: helpAnswer, unsupported: unsupportedAnswer,
 };
 

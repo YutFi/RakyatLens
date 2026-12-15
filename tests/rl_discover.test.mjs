@@ -3,8 +3,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import {
-  derivePopulation, deriveStates, deriveDistrictRows, deriveGdp, deriveLabour, deriveTourism, deriveVehicles, yearBefore,
-  explainPopulation, explainGdp, explainLabour, explainTourism, explainVehicles, explainStates, explainDistricts,
+  derivePopulation, deriveStates, deriveDistrictRows, deriveGdp, deriveLabour, deriveVehicles, yearBefore,
+  explainPopulation, explainGdp, explainLabour, explainVehicles, explainStates, explainDistricts,
   topicFrom, parseStates, shareOrCopy, MAX_COMPARE, explainAir,
 } from "../public/rl/discover.js";
 import { deriveAirStates } from "../public/rl/glance.js";
@@ -14,7 +14,7 @@ import { routeQuestion } from "../public/rl/ask.js";
 import { DICTS } from "../public/rl/i18n.js";
 
 const file = (f) => JSON.parse(fs.readFileSync(new URL("../public/" + f, import.meta.url), "utf8"));
-const slow = file("slow.json"), series = file("series.json"), geo = file("geo.json"), tourism = file("tourism.json");
+const slow = file("slow.json"), series = file("series.json"), geo = file("geo.json");
 const F = { n: (x, d = 1) => x.toFixed(d), month: (iso) => iso.slice(0, 7), people: (k) => String(k) };
 
 test("population: latest year, one-year and ten-year change found by date", () => {
@@ -69,11 +69,7 @@ test("labour: rate, participation, employed, year-ago comparison and the peak si
   assert.equal(deriveLabour({ economy: { lfs: [["2026-05-01", 3, null, 1]] } }), null, "a row missing a field is dropped");
 });
 
-test("tourism and vehicles: the publisher's growth figures, top countries, EV share", () => {
-  const t = deriveTourism(tourism);
-  assert.equal(t.month, "2026-05-01"); assert.equal(t.arrivals, 3497541); assert.equal(t.yoyPct, -1.7);
-  assert.equal(t.top[0].country, "Singapore"); assert.ok(t.top[0].sharePct > 50 && t.top.length === 5);
-  assert.equal(deriveTourism({ totals: { cur: 5 }, asOf: { year: 2026, month: 13 } }), null);
+test("vehicles: the monthly registrations and the electric share", () => {
   const v = deriveVehicles(series);
   assert.equal(v.month, "2026-07-01"); assert.equal(v.total, 160534);
   assert.equal(v.evShare, Math.round(8129 / 160534 * 1000) / 10);
@@ -90,7 +86,6 @@ test("explain rules: only what the data holds, one rule per direction", () => {
   const lab = explainLabour({ unemployment: 3, unemploymentYearAgo: 3.3, peak: { rate: 5.3, month: "2020-05-01" }, since: "2010-01-01", employedChangePct: 2.1 }, F);
   assert.deepEqual(lab.compare.map((c) => c.key), ["dc_jobs_cmp_year_down", "dc_jobs_cmp_peak", "dc_jobs_cmp_employed_up"]);
   assert.equal(explainLabour({ unemployment: 5.3, unemploymentYearAgo: null, peak: { rate: 5.3, month: "2020-05-01" }, since: "2010-01-01", employedChangePct: null }, F).compare[0].key, "dc_jobs_cmp_peak_now");
-  assert.deepEqual(explainTourism(deriveTourism(tourism), F).compare.map((c) => c.key), ["dc_tour_cmp_year_down", "dc_tour_cmp_2019_up", "dc_tour_cmp_top"]);
   assert.deepEqual(explainVehicles({ totalChangePct: 7.6, evShare: 5.1, evShareYearAgo: 3 }, F).compare.map((c) => c.key), ["dc_veh_cmp_total_up", "dc_veh_cmp_ev_up"]);
   assert.deepEqual(explainVehicles({ totalChangePct: null, evShare: null, evShareYearAgo: null }, F).compare, []);
 });
@@ -115,10 +110,10 @@ test("topics, states in the address, and the Ask box send people to the right ca
   assert.equal(parseStates("x").length, 0); assert.equal(MAX_COMPARE, 4);
   assert.equal(yearBefore("2026-03-01"), "2025-03-01"); assert.equal(yearBefore("nope"), null);
   const want = { "how many people live here": "population", "compare states": "states", "gdp growth": "gdp", "unemployment rate": "jobs", "kadar pengangguran": "jobs",
-    "tourism numbers": "tourism", "electric vehicles": "transport", "harga petrol": null };
+    "electric vehicles": "transport", "harga petrol": null };
   for (const [q, topic] of Object.entries(want)) {
     const hit = routeQuestion(q);
-    if (topic) { assert.equal(hit.route, "discover", q); assert.equal(hit.topic, topic, q); } else assert.equal(hit.route, "living");
+    if (topic) { assert.equal(hit.route, "discover", q); assert.equal(hit.topic, topic, q); } else assert.equal(hit.route, "home");
   }
 });
 
@@ -140,7 +135,7 @@ const NOW = new Date("2026-08-14T03:00:00Z");
 const json = (b, status = 200) => new Response(JSON.stringify(b), { status, headers: { "content-type": "application/json" } });
 const net = (routes) => async (url) => { const r = routes[new URL(url, "https://x.test").pathname]; const o = r ? r() : json({ error: "data_unavailable", reason: "no_data_yet" }, 503); if (o instanceof Error) throw o; return o; };
 const mk = (routes, now = NOW, store = createStore(memoryStorage(), { language: "en" })) => ({ store, data: createData({ fetchFn: net(routes), store, now: () => now }) });
-const ALL = { "/slow.json": () => json(slow), "/series.json": () => json(series), "/geo.json": () => json(geo), "/tourism.json": () => json(tourism) };
+const ALL = { "/slow.json": () => json(slow), "/series.json": () => json(series), "/geo.json": () => json(geo) };
 
 test("data layer: each figure carries its source, period and update; older data is labelled Historical", async () => {
   const { data } = mk(ALL);
@@ -150,7 +145,6 @@ test("data layer: each figure carries its source, period and update; older data 
   assert.equal(gdp.status, "latest", "Q1 2026 is 225 days old, inside the 240-day window");
   const lab = await data.labour(); assert.equal(lab.status, "historical", "May 2026 is 105 days old: past the 90-day window, inside 200");
   const veh = await data.vehicles(); assert.equal(veh.status, "latest"); assert.equal(veh.meta.source, "data.gov.my (JPJ)");
-  const tour = await data.tourism(); assert.equal(tour.status, "historical", "May 2026 data, 105 days old");
   const st = await data.states(); assert.equal(st.status, "latest"); assert.equal(st.value.rows.length, 16);
   const dist = await data.districtPopulation("johor"); assert.equal(dist.status, "latest"); assert.ok(dist.value.rows.length > 5);
 });
@@ -165,7 +159,7 @@ test("data layer: far too old is unavailable (never shown as current); a collect
 
 test("data layer: empty KV and outage are unavailable with a reason, never a number; the saved copy is only for network failure", async () => {
   const empty = mk({});
-  for (const k of ["population", "gdp", "labour", "vehicles", "tourism", "states"]) {
+  for (const k of ["population", "gdp", "labour", "vehicles", "states"]) {
     const r = await empty.data[k]();
     assert.equal(r.status, "unavailable", k); assert.equal(r.reason, "no_data_yet", k); assert.equal(r.value, null, k);
   }
@@ -185,11 +179,11 @@ test("strings: the Discover text exists in both languages with matching placehol
   const keys = Object.keys(DICTS.en).filter((k) => k.startsWith("dc_"));
   assert.ok(keys.length > 100);
   for (const k of keys) assert.ok(DICTS.ms[k], "missing in ms: " + k);
-  for (const dir of ["up", "down", "same"]) for (const k of ["dc_pop_cmp_year_", "dc_gdp_cmp_year_", "dc_jobs_cmp_year_", "dc_tour_cmp_year_", "dc_tour_cmp_2019_", "dc_veh_cmp_total_", "dc_veh_cmp_ev_", "dc_jobs_cmp_employed_"]) assert.ok(DICTS.en[k + dir], k + dir);
+  for (const dir of ["up", "down", "same"]) for (const k of ["dc_pop_cmp_year_", "dc_gdp_cmp_year_", "dc_jobs_cmp_year_", "dc_veh_cmp_total_", "dc_veh_cmp_ev_", "dc_jobs_cmp_employed_"]) assert.ok(DICTS.en[k + dir], k + dir);
   for (const dir of ["up", "down"]) assert.ok(DICTS.en["dc_pop_cmp_ten_" + dir]);
   for (const dir of ["faster", "slower", "same"]) assert.ok(DICTS.en["dc_gdp_cmp_prev_" + dir]);
   for (const k of ["up", "down", "same", "none"]) assert.ok(DICTS.en["dc_gdp_headline_" + k]);
-  for (const id of ["population", "states", "gdp", "labour", "tourism", "vehicles"]) for (const part of ["name", "measures", "coverage", "freq"]) assert.ok(DICTS.en[`src_${id}_${part}`] && DICTS.ms[`src_${id}_${part}`]);
+  for (const id of ["population", "states", "gdp", "labour", "vehicles"]) for (const part of ["name", "measures", "coverage", "freq"]) assert.ok(DICTS.en[`src_${id}_${part}`] && DICTS.ms[`src_${id}_${part}`]);
   // the written rules never promise cost-of-living comparisons
   for (const l of ["en", "ms"]) assert.ok(!/cheapest|dearest|termurah|termahal/i.test(Object.values(DICTS[l]).filter((v, i) => Object.keys(DICTS[l])[i].startsWith("dc_")).join(" ")));
 });
@@ -214,15 +208,14 @@ test("hero cards are short: captions and the hint are brief and the long text st
   }
 });
 
-test("Malaysia in numbers: each card is short, with a chart and a See details dropdown, and builds nothing from strings", () => {
-  const view = text("rl/views/calc-facts.js");
+test("Discover cards: each is short, with a chart and a See details dropdown, and builds nothing from strings", () => {
+  const view = text("rl/views/discover.js");
   assert.match(view, /liveChart\(/);
-  assert.match(view, /dc_chart_hint/);
   assert.match(view, /<details|h\("details"/);
   assert.match(view, /dc_hc_open/);
   assert.doesNotMatch(view, /innerHTML|insertAdjacentHTML|outerHTML/);
   // every topic has a card and a deep-link id
-  for (const id of ["population", "gdp", "jobs", "states", "districts", "tourism", "transport"]) assert.match(view, new RegExp(`${id}: \\(\\) =>`));
+  for (const id of ["population", "gdp", "jobs", "inflation", "income", "states", "districts", "transport", "air"]) assert.match(view, new RegExp(`\\b${id}: \\w+[,\\s}]`), id);
 });
 
 test("the service worker precaches the pop-up module and the cache version was bumped past v98", () => {

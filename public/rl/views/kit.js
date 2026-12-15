@@ -1,4 +1,4 @@
-/* Pieces shared by the three screens that show figures in cards: Living (petrol price, inflation, income), Calculations
+/* Pieces shared by the screens that show figures in cards: Calculations
  * (the petrol cost and pay calculators) and Grocery (grocery prices). They used to sit in living.js; now each screen uses
  * this one copy. The honesty rules are unchanged:
  *  - three kinds of figure are never mixed up: a published statistic ("Official figure"), something the person typed

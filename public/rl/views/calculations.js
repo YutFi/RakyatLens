@@ -1,6 +1,6 @@
 /* Calculations: the price calculators (petrol cost, and pay against prices) as hero cards that open in the pop-up. "Malaysia in
- * numbers" moved to the Living screen (calc-facts.js). Links: #/calculations?calc=fuel or pay open a calculator straight away.
- * The old #/discover and #/living?calc= links land here too (router.js). */
+ * numbers" is on Discover. Links: #/calculations?calc=fuel or pay open a calculator straight away.
+ * The old #/living?calc= links land here too (router.js). */
 import { t } from "../i18n.js";
 import { h, packRows } from "../ui.js";
 import { currentSheet, closeSheet } from "../sheet.js";

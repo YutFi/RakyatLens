@@ -47,9 +47,9 @@
   ],
   "shortcuts": [
     {
-      "name": "Living costs",
-      "short_name": "Living",
-      "url": "/#/living",
+      "name": "Calculations",
+      "short_name": "Calculations",
+      "url": "/#/calculations",
       "icons": [
         {
           "src": "/brand/icon-192.png",

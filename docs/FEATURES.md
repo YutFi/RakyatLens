@@ -10,8 +10,8 @@ Status key: **Built** = in the app now. **Later** = decided, not scheduled. **No
 
 | Feature | Status | Notes |
 |---|---|---|
-| Five tabs: Home, Living, Grocery, Calculations, Settings | Built | A floating glass tab bar on a phone. On a laptop the same links sit behind one **Menu** button in the header, and the header slides away while reading. |
-| Old links still open | Built | `#/discover` opens Living (its "Malaysia in numbers"). `#/living?topic=fuel` opens Home. `#/living?topic=groceries` and `#/living?calc=…` open Grocery and Calculations. Routing is in `rl/router.js`. |
+| Five tabs: Home, Discover, Grocery, Calculations, Settings | Built | A floating glass tab bar on a phone. On a laptop the same links sit behind one **Menu** button in the header, and the header slides away while reading. |
+| Old links still open | Built | The Living screen is gone. `#/living?topic=fuel` opens Home. `#/living?topic=groceries` opens Grocery. `#/living?calc=…` opens Calculations. `#/living?topic=inflation` and `#/living?topic=income` open Discover. `#/calculations?topic=…` opens Discover. Routing is in `rl/router.js`. |
 | English / Bahasa Melayu switch | Built | Segmented `EN | BM` control in the header on every screen. Text is keyed, so a missing translation fails a check rather than showing English. |
 | Light, dark or auto theme | Built | Auto follows the system until the person chooses. Saved in the browser. |
 | Simple look (no glass) | Built | Turns off the frosted-glass effect. Also used automatically when the device asks for less transparency. |
@@ -42,20 +42,16 @@ Home lists what matters today for the saved area, most urgent first. Cards load 
 | Quick links | Built | Links into Calculations for the petrol cost and pay calculators. |
 | Card order | Built | The order follows a fixed score from today's data (rain, a big grocery move, a holiday this week) and your area. Dividers separate cards on a phone and on a laptop. |
 
-## Living
+## Living costs: inflation and household income (on Discover)
 
-Everyday economy. Each card has a source, period and coverage, and most have "Explain this".
+The Living screen was removed. Its inflation and household income cards now sit in the Discover economy category. Each card has a source, period and coverage, and "See details" has the explanation.
 
 | Feature | Status | Notes |
 |---|---|---|
-| **Your area** | Built | Shown first when a state is saved. |
 | **Inflation** | Built | Headline CPI and your state as a rate over time. Core CPI is not shown. State CPI is an index, so states are not ranked by cost of living. |
 | **Household income** | Built | National figures, with a district median where the data has one. |
-| **Malaysia in numbers** | Built | A section with population (national, with a trend chart), compare up to four states (people, one-year change, share aged 65 and over, trend chart), districts of one state (biggest first, with one-year change), the economy (real GDP growth), jobs (unemployment, participation, people in work), tourism arrivals (shows "not available" until the tourism collector is switched on) and new vehicle registrations with the fully electric share. |
 | Charts | Built | Every chart is interactive: hover (laptop) or tap and drag (phone) to read the exact value for a point. Charts load when opened. |
 | Household expense estimate | Later | Only if a reliable benchmark dataset is found and checked. |
-| District income, poverty and inequality | Later | The data has no survey year recorded, so it cannot yet be dated honestly. |
-| Public transport (GTFS, KTMB ridership) | Later | Stays in the Explorer for now. |
 
 ## Grocery
 
@@ -99,7 +95,7 @@ Two calculators as hero cards. Each opens in a pop-up and its result is labelled
 |---|---|---|
 | **Ask RakyatLens** | Built | Shown on Home, above the cards. Answers petrol prices, the cost of a fill-up for N litres (a labelled calculation), inflation and whether it is moving, which state is cheaper (it says plainly that there is no cost-of-living data by state and shows the supported figures), state comparison, today's summary, weather, population, jobs, GDP, household income, pay against prices, groceries, tourism and vehicles. English and Bahasa Melayu, forgiving of typos, and an honest "I can't answer that yet" with suggestions. Every figure carries its source and date, or the answer says it is unavailable. No AI, no external API. |
 | **Explain this** | Built | Short parts per figure: what it means, why you may care, how it compares. Written from fixed rules tied to the dataset fields, in English and Bahasa Melayu. No generated text. |
-| **My Area** | Built | State and district chosen by you, saved in this browser. With an area saved, the matching cards come first on Home, Living and Calculations, and the saved state feeds Ask answers. |
+| **My Area** | Built | State and district chosen by you, saved in this browser. With an area saved, the matching cards come first on Home and Calculations, and the saved state feeds Ask answers. |
 | **Share** | Built | One share button: the device share sheet, else copy the text and link, else show the text to copy by hand. The link opens the same screen and state. It never shares personal data. |
 | **Explorer** | Built | The original full dashboard, kept intact at `/explorer` as an optional link from Settings. It was not restyled or audited for this redesign. |
 
@@ -107,4 +103,4 @@ Two calculators as hero cards. Each opens in a pop-up and its result is labelled
 
 News radar and trends, rapid-bus alerts, flight boards, highway traffic ticker, TomTom incidents, election results,
 Gemini summaries, MCP and AI-agent endpoints, donation links. The collectors for these stay in the repository, switched off.
-The tourism collector is also off, so the tourism card says "not available" until it is turned on.
+The tourism and hotel collectors were removed (the Discover tourism card went with them).

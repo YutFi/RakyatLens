@@ -32,7 +32,7 @@ The upstream licence of each source applies. Examples:
 
 - Open data portal of the Government of Malaysia (data.gov.my): fuel prices, CPI, GDP, labour force,
   income and population, weather forecasts, PriceCatcher. Published under CC BY 4.0 per the portal.
-- Department of Statistics Malaysia (DOSM), Bank Negara Malaysia (BNM), Tourism Malaysia, JPJ.
+- Department of Statistics Malaysia (DOSM), Bank Negara Malaysia (BNM), JPJ.
 - Malaysian Meteorological Department (MET Malaysia) warnings and forecasts.
 - Department of Irrigation and Drainage (JPS) flood gauges.
 - Open-Meteo (weather and air quality), USGS (earthquakes), OpenStreetMap contributors (maps and geocoding).

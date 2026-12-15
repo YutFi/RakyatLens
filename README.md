@@ -31,7 +31,7 @@ English and Bahasa Melayu, light and dark mode, installable as a phone app (PWA)
 | Tab | What you get |
 |---|---|
 | **Home** | *Today at a glance*, most urgent first: a **Heads-up strip** (official weather warnings, river levels, air quality), the **petrol** card (market RON95 and BUDI95 prices, dated, with a 52-week price chart you can hover or tap), **Since your last visit** when this browser has an earlier visit, **your area** once a state is saved, a three-day rain outlook, a grocery insight, **In brief** (the economy in a few lines) and links to the calculators. Above the cards, **Ask RakyatLens**: type a question such as "how much is petrol?" and get a short answer with its source. Answers are written rules, not AI, in English and Bahasa Melayu. |
-| **Living** | **Your area** (when saved), **inflation** (headline and your state, as a rate over time), **household income**, and **Malaysia in numbers**: population, compare up to four states, districts, the economy, jobs, tourism arrivals and new vehicles. Cards show source, period and coverage, and most have "Explain this". |
+| **Discover** | Malaysia's numbers in five categories, each card with its source and a chart where it helps: the **economy** (real GDP growth), **jobs**, **inflation** (headline CPI, and your state as a rate over time), **household income** (national, and your district where the data has it), **population and society**, **new vehicles**, **air quality** and the **states** compared. |
 | **Grocery** | Everyday food prices from PriceCatcher, in four cards that open as pop-ups: the **basket index** over time, **biggest rises and falls**, the **price of one item** (with its picture), and **district price levels** (only districts with enough items and shops). |
 | **Calculations** | Two calculators: **petrol cost** (a fill-up or a trip, at the market price, the BUDI95 price or a price you type) and **pay against prices** (the pay you type against the published CPI). Results are labelled as estimates. |
 | **Settings** | Language (English or Bahasa Melayu), theme (auto, light or dark), a simple look without the glass effect, your state and district (no GPS needed), install and offline status, data sources, privacy and about. The original dashboard is linked here as the **Explorer** at `/explorer`. |
@@ -55,7 +55,7 @@ Four collectors are on, each a GitHub Actions workflow that can also be started 
 | Collect Live Hazards | Air quality and flood levels | Every 10 minutes |
 
 The other collectors imported from the original project (news, traffic, flights, elections and so on) are switched
-off, not deleted. The tourism collector is also off, so the tourism card says "not available" until it is turned on.
+off, not deleted. The tourism and hotel collectors were removed.
 
 ## Run your own copy
 
