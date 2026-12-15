@@ -32,7 +32,7 @@ Browser checks by suite (passed / total, final code):
 | `discover-categories.e2e.mjs` | The Discover categories (added on staging) | 24 / 24 |
 | `discover.e2e.mjs` | Malaysia in numbers and its charts, BM, unavailable states | 37 / 37 on rerun (one flaky check on the clean run, below) |
 | `glance.e2e.mjs` | Home: Heads-up strip, card order, weather, petrol (with the 50-litre sentence), groceries, BM | 36 / 36 |
-| `recap.e2e.mjs` | Since your last visit, Home card order, petrol Historical price chart, live clock | 22 / 22 |
+| `home-extras.e2e.mjs` | Home: the "Since your last visit" card is gone and nothing is saved for it, petrol Historical price chart, live clock, reduced motion | 19 / 19 |
 | `ask.e2e.mjs` | Ask RakyatLens answers, My Area answers, data-down mode | 50 / 50 |
 | `locate.e2e.mjs` | Finding the state from the device location, the saved area | 28 / 28 |
 | `alerts-laptop.e2e.mjs` | Heads-up strip on a laptop, two columns | 27 / 27 |
@@ -51,11 +51,11 @@ Browser checks by suite (passed / total, final code):
 | Every calculator | `living.e2e` (petrol cost: fill-up, trip, market, BUDI95 and own price; pay against prices), `ask.e2e` (fill-up answers) | Pass |
 | English and Bahasa Melayu | `shell`, `living`, `discover`, `glance`, `quality`, `tabs`, `splash` | Pass |
 | Light and dark themes | `shell`, `living`, `quality`, `sheet`, `splash` | Pass |
-| My Area | `locate`, `ask`, `recap`, `alerts-laptop`, `glance` | Pass |
+| My Area | `locate`, `ask`, `home-extras`, `alerts-laptop`, `glance` | Pass |
 | Data-unavailable states | `living` and `ask` in data-down mode (the preview server answers 503), `discover` unavailable checks | Pass. This is simulated, not a real outage |
 | Offline behaviour | `pwa.e2e` (service worker, offline reload, saved copy, banner) | Pass in headless Chromium |
 | PWA install | `pwa.e2e` (manifest, icons, install prompt, standalone), `splash` | Pass in headless Chromium. Not tested on a phone |
-| Desktop and mobile layout | 320, 390 and 1280 px in `quality`, `tabs`, `recap`, `shell`, `nav`; no sideways scroll checked | Pass |
+| Desktop and mobile layout | 320, 390 and 1280 px in `quality`, `tabs`, `home-extras`, `shell`, `nav`; no sideways scroll checked | Pass |
 | Browser console | Every suite collects console errors and page errors | Pass, apart from the 429 note below |
 | Production build | Syntax, minify match and Wrangler dry-run, as above | Pass |
 
