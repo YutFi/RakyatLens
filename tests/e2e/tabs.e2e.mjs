@@ -14,6 +14,7 @@ const browser = await chromium.launch();
 const TABS = [
   { route: "home", en: "Home", ms: "Utama" },
   { route: "discover", en: "Discover", ms: "Teroka" },
+  { route: "news", en: "News", ms: "Berita", heading: { en: "Latest news", ms: "Berita terkini" } },
   { route: "grocery", en: "Grocery", ms: "Barang runcit" },
   { route: "calculations", en: "Calculations", ms: "Pengiraan" },
   { route: "settings", en: "Settings", ms: "Tetapan" },
@@ -57,8 +58,9 @@ for (const lang of ["en", "ms"]) {
       await page.waitForSelector("#view h1", { timeout: 20000 });
       await page.waitForTimeout(500);
       const h1 = (await page.locator("#view h1").first().innerText()).trim();
-      const headingOk = tab.route === "home" ? h1.length > 0 : h1 === label;
-      check(`${tag} "${tab.route}" opens and its heading is "${label}"`, headingOk, h1);
+      const want = tab.heading ? tab.heading[lang] : label;
+      const headingOk = tab.route === "home" ? h1.length > 0 : h1 === want;
+      check(`${tag} "${tab.route}" opens and its heading is "${want}"`, headingOk, h1);
       const current = await page.getAttribute(link, "aria-current");
       check(`${tag} "${tab.route}" is marked as the current page`, current === "page", current);
       const h1Count = await page.locator("h1").count();

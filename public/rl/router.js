@@ -2,7 +2,7 @@
  * A hash router needs no server rules, so the app works from any static host and the Worker never has to know
  * the routes. Unknown or empty hashes go to Home. Older links still work: the Living screen is gone, so #/living links
  * open the screen that now holds the same thing (parseHash). */
-export const ROUTES = ["home", "discover", "grocery", "calculations", "settings"];
+export const ROUTES = ["home", "discover", "news", "grocery", "calculations", "settings"];
 
 export function parseHash(hash) {
   const raw = String(hash || "").replace(/^#\/?/, "");

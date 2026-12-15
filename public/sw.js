@@ -352,8 +352,9 @@
    v126: Home petrol card shows what a change means for a 50-litre fill again (owner decision, 14 Dec 2026).
    v127: Living: remove the stray "jobs" card entry from the merge of main into staging (it called a jobsCard that is not in this file). Living is back to the staging layout before that merge.
    v128: Tourism and the Living screen are removed. Inflation and household income moved to Discover (Economy). Tourism data, its collector, workflow and Worker route are gone. The Living route now opens the matching screen (Calculations, Grocery, Discover or Home).
+   v130: Latest News tab (News): breaking headlines from Malaysian outlets grouped by topic, a pop-up with a short summary and the link to the full story, and Sebenarnya.my fact checks. Served from /news.json (collect_latest.py, no AI).
    v129: Grocery is a dashboard (PREVIEW, not yet approved): headline figures, the basket index over time (chart, nationwide or by state), biggest rises and falls with a picture of each item, a searchable and sortable item table, and an item pop-up with its price history and its price by area, grouped by state.  */
-const VERSION    = "rakyatlens-v129";
+const VERSION    = "rakyatlens-v130";
 const SHELL      = `${VERSION}-shell`;
 const API_CACHE  = `${VERSION}-api`;
 const KEEP       = new Set([SHELL, API_CACHE]);
@@ -409,6 +410,11 @@ const SHELL_ASSETS = [
   "/rl/pwa.js",
   "/rl/nav.js",
   "/rl/discover.js",
+  "/rl/news-data.js",
+  "/rl/news.css",
+  "/rl/i18n/news.en.js",
+  "/rl/i18n/news.ms.js",
+  "/rl/views/news.js",
   "/rl/discover-chart.js",
   "/rl/discover-data.js",
   "/rl/glance.js",
