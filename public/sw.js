@@ -364,7 +364,7 @@
    v138: settings, alerts card and location styles, as merged in staging (PR 94).
    v139: Calculations guidance: a plainer intro, a how-to with a worked example on each calculator card, and the Home quick tool for petrol asks the daily-drive question and opens the trip calculator.
    v140: The setup guide opens with an About RakyatLens screen (what the app is for, three points, Get started or Skip the setup), then the steps as before. Every page has one short line under its heading saying what the page is for. Android browser tabs get an Add to Home Screen step first.  */
-const VERSION    = "rakyatlens-v141";
+const VERSION    = "rakyatlens-v142";
 const SHELL      = `${VERSION}-shell`;
 const API_CACHE  = `${VERSION}-api`;
 const KEEP       = new Set([SHELL, API_CACHE]);
