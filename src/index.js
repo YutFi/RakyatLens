@@ -436,33 +436,45 @@ export default {
       const denied = await guard(request, url, env);
       if (denied) return denied;
 
-      /* KV-first: the collect_hazards workflow uploads the slim flood result
-         under "flood". Serving that skips the 1.3 MB upstream fetch and the
-         per-request filter/summary pass; the live fetch below is only the
-         fallback. */
+      /* KV-first, but only while the stored copy is fresh. The collect_hazards
+         workflow uploads the slim flood result under "flood" every 10 minutes
+         on GitHub's schedule, which can slip by hours. A copy older than
+         FLOOD_KV_MAX_AGE_MS is not served as-is: the live JPS fetch below
+         refreshes it (the same rule as /api/aqi). If that fetch also fails,
+         the old copy is returned with its own `updated` time, so the page can
+         judge its age. */
+      const FLOOD_KV_MAX_AGE_MS = 30 * 60 * 1000;
+      let kvCopy = null;
       try {
         const kv = await env.RAKYATLENS_DATA.get("flood");
         if (kv != null) {
           const parsed = JSON.parse(kv);
           if (parsed && Array.isArray(parsed.stations)) {
-            return json(parsed, 200, { "cache-control": "public, max-age=300" });
+            kvCopy = parsed;
+            const savedMs = Date.parse(parsed.updated);
+            if (Number.isFinite(savedMs) && Date.now() - savedMs <= FLOOD_KV_MAX_AGE_MS) {
+              return json(parsed, 200, { "cache-control": "public, max-age=300" });
+            }
           }
         }
       } catch { /* corrupt or missing KV value - fall through to live fetch */ }
+      const keepOldCopy = () => kvCopy
+        ? json(kvCopy, 200, { "cache-control": "no-store" })
+        : null;
 
       const FEED = "https://publicinfobanjir.water.gov.my/wp-content/themes/enlighten/data/latestreadingstrendabc.json";
       let res;
       try {
         res = await fetch(FEED, { headers: { "user-agent": UA }, cf: { cacheTtl: 300, cacheEverything: true } });
       } catch {
-        return json({ error: "upstream_unreachable" }, 502);
+        return keepOldCopy() || json({ error: "upstream_unreachable" }, 502);
       }
       if (!res.ok)
-        return json({ error: "upstream_error", status: res.status }, res.status === 429 ? 429 : 502);
+        return keepOldCopy() || json({ error: "upstream_error", status: res.status }, res.status === 429 ? 429 : 502);
 
       let rows;
       try { rows = await res.json(); }
-      catch { return json({ error: "bad_upstream_payload" }, 502); }
+      catch { return keepOldCopy() || json({ error: "bad_upstream_payload" }, 502); }
 
       const now = Date.now();
       const parseTs = s => {
