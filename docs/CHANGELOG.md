@@ -5,6 +5,10 @@ released version yet; everything is under Unreleased until the first deployment.
 
 ## [Unreleased]
 
+### Changed (laptop header, service worker `rakyatlens-v144`)
+
+- Laptop and desktop (42rem and wider): the header is a little bigger. The logo goes from 20 to 28 px tall, the EN | BM switch text from 15 to 16 px, and the bar from 51 to 59 px. The brand and the switch are 48 px tall. Phones are unchanged (47 px bar, 24 px logo).
+
 ### Changed (design pass, batch 3: Grocery, Calculations, Settings, setup guide, service worker `rakyatlens-v143`)
 
 - Grocery: the "Prices recorded by government enumerators..." scope line stays on every card (it is the honest scope) but now reads as a quiet note with an edge bar instead of main text; headline tiles are tinted glass tiles; rows highlight under the pointer.
