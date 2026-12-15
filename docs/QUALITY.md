@@ -94,7 +94,7 @@ Nothing here was changed in the app to hide these. Each is a candidate for a ret
 - Native Bahasa Melayu review. The wording is still unreviewed:
   - Tab name "Harian" for Living (alternatives: "Kos Hidup", "Sara Hidup"); "Teroka" for Discover.
   - Status label "Sejarah" for Historical (for "history"; "Data lama" may read better), "Langsung" for Live.
-  - Tagline "Malaysia, Lebih Berguna." (a translation of "Malaysia, Made Useful.").
+  - Tagline "Dibuat di Malaysia, Hanya untuk Rakyat Malaysia." (a translation of "Made in Malaysia, Only for Malaysian.").
 - The Explorer at `/explorer` was not restyled or audited in this pass.
 
 ## How to run the checks

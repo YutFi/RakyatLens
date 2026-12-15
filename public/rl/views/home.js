@@ -260,7 +260,11 @@ function toolsCard() {
     icon("chevron-right"));
   return h("section", { class: "rl-card rl-rise rl-delay-3" },
     h("h2", { class: "rl-card__title" }, icon("calculator"), t("tools_title")),
-    link("fuel", "tool_fuel", "fuel"), link("wallet", "tool_pay", "pay"));
+    link("fuel", "tool_fuel", "fuel"), link("wallet", "tool_pay", "pay"),
+    h("a", { class: "rl-link", href: buildHash("news") },
+      h("span", { class: "rl-brief__icon" }, icon("newspaper")),
+      h("span", { class: "rl-link__text" }, t("nw_tool")),
+      icon("chevron-right")));
 }
 
 /* A clock in Malaysia time, ticking each second. Only the time changes, so screen readers are not told every second

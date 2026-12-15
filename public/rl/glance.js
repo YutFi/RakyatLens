@@ -158,9 +158,21 @@ export function deriveFlood(j, stateId) {
       .slice(0, 2).map((s) => ({ status: s.status, river: String(s.river || ""), station: String(s.name || ""), district: String(s.district || "") }));
     return { scope: "state", stateId: st.id, danger: count("Danger"), warning: count("Warning"), alert: count("Alert"), worst, updatedMs };
   }
+  // Gauges at Danger, grouped by state, then by district (the areas listed under each state on the card).
   const by = new Map();
-  for (const s of rows) if (s.status === "Danger") by.set(String(s.state || ""), (by.get(String(s.state || "")) || 0) + 1);
-  return { scope: "national", dangerStates: [...by].map(([state, count]) => ({ state, count })).sort((a, b) => b.count - a.count), updatedMs };
+  for (const s of rows) {
+    if (s.status !== "Danger") continue;
+    const state = String(s.state || ""), district = String(s.district || "");
+    if (!by.has(state)) by.set(state, { state, count: 0, districts: new Map() });
+    const e = by.get(state);
+    e.count++;
+    e.districts.set(district, (e.districts.get(district) || 0) + 1);
+  }
+  const dangerStates = [...by.values()].map((e) => ({
+    state: e.state, count: e.count,
+    districts: [...e.districts].map(([district, count]) => ({ district, count })).sort((a, b) => b.count - a.count || a.district.localeCompare(b.district)),
+  })).sort((a, b) => b.count - a.count);
+  return { scope: "national", dangerStates, updatedMs };
 }
 
 /* ---------- Air quality (Open-Meteo model, via /api/aqi) ---------- */

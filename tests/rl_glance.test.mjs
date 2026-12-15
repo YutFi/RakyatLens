@@ -77,7 +77,12 @@ test("river gauges: counts per level for the state, the worst two listed, other 
   assert.equal(v.updatedMs, Date.parse("2026-12-09T01:50:00Z"));
   assert.deepEqual(deriveFlood(j, "wp-kuala-lumpur").warning, 1);
   const zero = deriveFlood(j, "perlis"); assert.deepEqual([zero.danger, zero.warning, zero.alert, zero.worst.length], [0, 0, 0, 0]);
-  const nat = deriveFlood(j, null); assert.equal(nat.scope, "national"); assert.deepEqual(nat.dangerStates, [{ state: "Selangor", count: 1 }, { state: "Kelantan", count: 1 }].sort((a, b) => b.count - a.count));
+  const nat = deriveFlood(j, null); assert.equal(nat.scope, "national");
+  assert.deepEqual(nat.dangerStates.map((x) => [x.state, x.count]), [["Selangor", 1], ["Kelantan", 1]]);
+  assert.deepEqual(nat.dangerStates[0].districts, [{ district: "Dist", count: 1 }]);
+  const grouped = deriveFlood(FL([st("Selangor", "Danger", { district: "Ulu Langat" }), st("Selangor", "Danger", { district: "Ulu Langat" }),
+    st("Selangor", "Danger", { district: "Petaling" }), st("Selangor", "Alert", { district: "Hulu Selangor" })]), null);
+  assert.deepEqual(grouped.dangerStates, [{ state: "Selangor", count: 3, districts: [{ district: "Ulu Langat", count: 2 }, { district: "Petaling", count: 1 }] }]);
   assert.equal(deriveFlood({ stations: [] }, "selangor"), null);                    // no time stamp: cannot be judged
   assert.equal(deriveFlood({ updated: "2026-12-09T01:50:00Z" }, "selangor"), null);
   assert.equal(deriveFlood(null, "selangor"), null);
