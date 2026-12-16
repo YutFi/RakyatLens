@@ -201,11 +201,12 @@ async function weatherCard(ctx, retry) {
         h("p", { class: "rl-wx__text" }, t(d.key)))),
     extra.length ? h("p", { class: "rl-stat__plain" }, extra.join(" · ")) : null,
     weatherExtras(v, lang),
-    h("button", { class: "rl-btn rl-btn--secondary rl-btn--small rl-wxcard__map", type: "button", onclick: (e) => openWeatherMap(e.currentTarget, st.id) },
-      icon("map-pin"), t("mp_open")),
     alert.notes,
     sourceLine(r, { period: t("wx_period"), coverage: t("wx_coverage", { capital: st.capital, state: st.name }) }),
-    explain([t("wx_explain")], r));
+    explain([t("wx_explain")], r),
+    h("div", { class: "rl-wxcard__foot" },
+      h("button", { class: "rl-btn rl-btn--secondary rl-btn--small rl-wxcard__map", type: "button", onclick: (e) => openWeatherMap(e.currentTarget, st.id) },
+        icon("map-pin"), t("mp_open"))));
 }
 
 /* The map is a separate module, loaded the first time it is opened. */

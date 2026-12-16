@@ -41,3 +41,7 @@
 .leaflet-popup-content .rl-wmap__pop p { margin: 0; line-height: 1.4; }
 .rl-wmap__credit { margin: 0; }
 .rl-wmap .rl-wmap-dot { cursor: pointer; }
+
+/* The map button sits at the foot of the Home weather card, after its source lines. */
+.rl-wxcard__foot { margin-top: var(--rl-space-3); }
+.rl-wxcard__foot .rl-wxcard__map { width: 100%; justify-content: center; }
