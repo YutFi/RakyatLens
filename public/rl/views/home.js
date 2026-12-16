@@ -203,7 +203,16 @@ async function weatherCard(ctx, retry) {
     weatherExtras(v, lang),
     alert.notes,
     sourceLine(r, { period: t("wx_period"), coverage: t("wx_coverage", { capital: st.capital, state: st.name }) }),
-    explain([t("wx_explain")], r));
+    explain([t("wx_explain")], r),
+    h("div", { class: "rl-wxcard__foot" },
+      h("button", { class: "rl-btn rl-btn--secondary rl-btn--small rl-wxcard__map", type: "button", onclick: (e) => openWeatherMap(e.currentTarget, st.id) },
+        icon("map-pin"), t("mp_open"))));
+}
+
+/* The map is a separate module, loaded the first time it is opened. */
+async function openWeatherMap(opener, stateId) {
+  const m = await import("../weather-map.js");
+  m.openWeatherMap({ stateId, opener });
 }
 
 /* ---- The economy in brief: inflation, jobs, next holiday. Each line is judged and sourced on its own. ---- */
