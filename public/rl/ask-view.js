@@ -35,6 +35,11 @@ function renderAnswer(a, ask, retry) {
     kids.push(h("div", { class: "rl-answer__actions" }, a.actions.map((x) => h("a", { class: "rl-btn rl-btn--secondary rl-btn--small", href: x.hash }, icon(x.icon), x.label))));
   }
   if (a.share) kids.push(shareBar(() => ({ title: t("aq_share_title"), text: a.share.text, url: absoluteLink(a.share.hash) })));
+  if (a.didYouMean) {
+    kids.push(h("p", { class: "rl-answer__head" }, t("aq_dym", { text: a.didYouMean.text })),
+      h("div", { class: "rl-answer__actions" }, h("button", { class: "rl-btn rl-btn--secondary rl-btn--small", type: "button",
+        "data-dym": a.didYouMean.text, onclick: () => ask.run(a.didYouMean.text) }, icon("search"), a.didYouMean.text)));
+  }
   if (a.suggest) kids.push(suggestions(ask, "aq_try", SUGGESTIONS));
   return h("section", { class: "rl-card rl-answer rl-rise", "aria-labelledby": "ask-answer-title" }, kids);
 }
