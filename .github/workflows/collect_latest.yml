@@ -1,18 +1,20 @@
 name: Update Latest News
 
-# Headlines for the News page: RSS only, keyword ranking, no AI. Runs every two
-# hours, so each run covers the last 24 hours of stories and one dropped run
+# Headlines for the News page: RSS only, keyword ranking, no AI. Runs every 15
+# minutes, so each run covers the last 24 hours of stories and one dropped run
 # never leaves the page stale for long. Writes the "news" key in Cloudflare KV.
 # Skipped until KV_NAMESPACE_ID is set.
 #
-# The cron sits at :17, not on the :00 / :30 marks. GitHub delays scheduled runs
-# and sometimes drops them, and the top-of-the-hour slots are the ones it drops
-# most (see the note in collect_radar.yml). Free-tier cost: 12 runs a day, each
-# at most one KV write (kv_upload skips an unchanged payload).
+# The crons sit at :07, :22, :37 and :52, not on the :00 / :15 / :30 / :45
+# marks. GitHub delays scheduled runs and sometimes drops them, and the
+# top-of-the-hour slots are the ones it drops most (see the note in
+# collect_radar.yml). Free-tier cost: 96 runs a day. Each run writes KV only when
+# the payload changed (kv_upload skips an unchanged payload), so the 1,000 KV
+# writes a day free-plan limit is shared with the other collectors.
 
 on:
   schedule:
-    - cron: '17 */2 * * *'   # every 2 hours, at :17 UTC
+    - cron: '7,22,37,52 * * * *'   # every 15 minutes, off the marks
   workflow_dispatch:
 
 concurrency:
