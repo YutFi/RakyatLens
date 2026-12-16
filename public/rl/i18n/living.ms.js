@@ -157,6 +157,7 @@ export default {
   lv_gd_th_item: "Barangan", lv_gd_th_price: "Harga (RM)", lv_gd_th_mom: "berbanding bulan lepas", lv_gd_th_since: "berbanding {month}",
   lv_gd_sort: "Susun ikut", lv_gd_sort_name: "Nama", lv_gd_sort_rise: "Kenaikan terbesar", lv_gd_sort_fall: "Penurunan terbesar", lv_gd_sort_price: "Harga tertinggi",
   lv_gd_count: "Menunjukkan {n} daripada {total} barangan.",
+  lv_gd_items_count: "{n} barangan", lv_gd_items_show: "Tunjuk senarai", lv_gd_items_hide: "Sorok senarai",
   lv_gd_no_item: "Barangan ini tiada dalam data semasa.", lv_gd_hist_label: "Sejarah harga {item}", lv_gd_hist_title: "Sejarah harga",
   lv_gd_item_partial_note: "Bulan yang masih dikumpul tidak dimasukkan dalam sejarah dan perubahan.",
   lv_gd_spread_title: "Beza harga merentas kawasan",

@@ -30,7 +30,7 @@ test("an open menu, focus in the bar, or the pointer at the top keeps the header
 test("nav.js is in the service worker's shell and the markup has the Menu button wired to the panel", () => {
   const sw = read("sw.js");
   assert.match(sw, /"\/rl\/nav\.js"/, "nav.js is precached");
-  assert.match(sw, /const VERSION\s+= "rakyatlens-v148"/);
+  assert.match(sw, /const VERSION\s+= "rakyatlens-v149"/);
   const html = read("index.html");
   assert.match(html, /<button class="rl-glass rl-menu-toggle" type="button" id="rl-menu-btn" aria-controls="rl-tabbar" aria-expanded="false"/);
   assert.match(html, /<nav class="rl-tabbar rl-glass" id="rl-tabbar"/);
