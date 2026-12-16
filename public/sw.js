@@ -365,10 +365,10 @@
    v139: Calculations guidance: a plainer intro, a how-to with a worked example on each calculator card, and the Home quick tool for petrol asks the daily-drive question and opens the trip calculator.
    v147: Home weather card opens a map pop-up: rain radar (RainViewer), JPS river gauges and MetMalaysia warnings on OpenStreetMap; CSP allows the RainViewer host.
    v146: Ask RakyatLens: "petrol last two weeks", "inflation over the last year" and "is petrol going up?" compare stored figures (ask-history.js); a misspelt question gets a "Did you mean" button and related pages; new strings in the ask.* dictionaries.
-   v147: nearest district after the location pop-up (district-lookup.js), district centres from geo.json.
+   v148: nearest district after the location pop-up (district-lookup.js), district centres from geo.json.
    v145: The Home weather card shows an animated picture that matches the weather (sun, clouds, rain, storm, mist; moon at night); still for reduced motion.
    v140: The setup guide opens with an About RakyatLens screen (what the app is for, three points, Get started or Skip the setup), then the steps as before. Every page has one short line under its heading saying what the page is for. Android browser tabs get an Add to Home Screen step first.  */
-const VERSION    = "rakyatlens-v147";
+const VERSION    = "rakyatlens-v148";
 const SHELL      = `${VERSION}-shell`;
 const API_CACHE  = `${VERSION}-api`;
 const KEEP       = new Set([SHELL, API_CACHE]);
