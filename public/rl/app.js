@@ -149,8 +149,8 @@ store.on("lang", resyncAlerts);
 import("./setup-guide.js").then(async (m) => {
   await m.afterSplash();
   const handle = m.startSetup({ store, alerts, pwa, onSaved: rebuild, onFinish: resyncAlerts });
-  if (!handle) maybeAskForLocation({ store, onSaved: rebuild });
-}).catch(() => { setTimeout(() => maybeAskForLocation({ store, onSaved: rebuild }), 1500); });
+  if (!handle) maybeAskForLocation({ store, onSaved: rebuild, loadCentres: () => data.districtCentres() });
+}).catch(() => { setTimeout(() => maybeAskForLocation({ store, onSaved: rebuild, loadCentres: () => data.districtCentres() }), 1500); });
 /* Alerts: keep the server's record in step, and (with notifications allowed but no push) watch the feeds while the app is open. */
 resyncAlerts();
 if (alerts.support.notifications) import("./alerts-local.js").then((m) => m.startLocalAlerts({ store, data, alerts })).catch(() => {});

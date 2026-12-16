@@ -50,6 +50,8 @@ import urllib.request
 
 import pandas as pd
 
+from district_centres import add_centres  # tools/district_centres.py: lat/lon per district
+
 POP = "https://storage.dosm.gov.my/population/"
 API = "https://api.data.gov.my/data-catalogue/"
 OUT = "public/geo.json"
@@ -358,6 +360,9 @@ def main():
     dist_socio = build_district_socio(district["list"])
     for row in district["list"]:
         row.update(dist_socio.get((row["s"], row["n"]), {}))
+
+    # Centre point per district (boundary centroid, else seat town) for the nearest-district fallback. Never fatal.
+    add_centres(district["list"])
 
     if len(parlimen["list"]) < MIN_SEATS or len(district["list"]) < MIN_SEATS:
         raise SystemExit("geo: too few seats/districts, refusing to write")

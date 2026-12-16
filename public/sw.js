@@ -363,11 +363,13 @@
    v135: Grocery item list is open: a scrolling table box with a sticky header on laptops, category bubbles above it, and the phone list runs down the page.
    v138: settings, alerts card and location styles, as merged in staging (PR 94).
    v139: Calculations guidance: a plainer intro, a how-to with a worked example on each calculator card, and the Home quick tool for petrol asks the daily-drive question and opens the trip calculator.
-   v147: Grocery "All items" on a tablet or laptop starts as a short preview of the table, with the item count and an arrow below it that opens the whole table (a click, Enter or Space). Phones unchanged.
+   v149: Grocery "All items" on a tablet or laptop starts as a short preview of the table, with the item count and an arrow below it that opens the whole table (a click, Enter or Space). Phones unchanged.
+   v147: Home weather card opens a map pop-up: rain radar (RainViewer), JPS river gauges and MetMalaysia warnings on OpenStreetMap; CSP allows the RainViewer host.
    v146: Ask RakyatLens: "petrol last two weeks", "inflation over the last year" and "is petrol going up?" compare stored figures (ask-history.js); a misspelt question gets a "Did you mean" button and related pages; new strings in the ask.* dictionaries.
+   v148: nearest district after the location pop-up (district-lookup.js), district centres from geo.json.
    v145: The Home weather card shows an animated picture that matches the weather (sun, clouds, rain, storm, mist; moon at night); still for reduced motion.
    v140: The setup guide opens with an About RakyatLens screen (what the app is for, three points, Get started or Skip the setup), then the steps as before. Every page has one short line under its heading saying what the page is for. Android browser tabs get an Add to Home Screen step first.  */
-const VERSION    = "rakyatlens-v147";
+const VERSION    = "rakyatlens-v149";
 const SHELL      = `${VERSION}-shell`;
 const API_CACHE  = `${VERSION}-api`;
 const KEEP       = new Set([SHELL, API_CACHE]);
@@ -386,6 +388,7 @@ const SHELL_ASSETS = [
   "/rl/areas.js",
   "/rl/locate.js",
   "/rl/locate-prompt.js",
+  "/rl/district-lookup.js",
   "/rl/locate.css",
   "/rl/alerts.js",
   "/rl/alerts-local.js",
@@ -435,6 +438,11 @@ const SHELL_ASSETS = [
   "/rl/glance.js",
   "/rl/glance-data.js",
   "/rl/grocery-icons.js",
+  "/rl/weather-map.js",
+  "/rl/weather-map-data.js",
+  "/rl/weather-map.css",
+  "/rl/i18n/map.en.js",
+  "/rl/i18n/map.ms.js",
   "/rl/grocery-photos.js",
   "/rl/i18n/glance.en.js",
   "/rl/i18n/glance.ms.js",

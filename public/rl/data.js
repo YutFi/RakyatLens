@@ -16,6 +16,7 @@ import { deriveWeather, weatherUrl } from "./weather.js";
 import { todayMY } from "./format.js";
 import { discoverApi } from "./discover-data.js";
 import { glanceApi } from "./glance-data.js";
+import { centresFromGeo } from "./district-lookup.js";
 
 const TIMEOUT_MS = 12000;
 /* Weather is live data: a saved reading is shown only when the live request fails, and only for the same 30 minutes
@@ -133,6 +134,13 @@ export function createData({ fetchFn = (...a) => globalThis.fetch(...a), store =
       const status = statusFor("districts", updated, updated, today);
       if (status === "unavailable") return unavailable("districts", "too_old", { url, updated });
       return { id: "districts", value, status, reason: null, meta: meta("districts", { url, updated }) };
+    },
+
+    /* Centre points of the districts (geo.json rows that have lat and lon), for the nearest-district pick after the location
+     * is found. Empty when geo.json cannot be read. */
+    async districtCentres() {
+      const file = await loadFile("geo");
+      return file.ok ? centresFromGeo(file.json) : [];
     },
 
     /* Next public holiday for the area (national holidays only when no state is chosen). Empty data is "unavailable",

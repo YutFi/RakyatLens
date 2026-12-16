@@ -64,6 +64,11 @@ jobs:
               hit = len(seats & set(d['socio'][lvl]))
               if hit < 0.95 * len(seats):
                   errs.append(f"{lvl}: only {hit}/{len(seats)} seats joined to socio")
+          # Centre points for the nearest-district fallback (tools/district_centres.py). Under 100 means the
+          # boundary file and the seat towns both failed, so the fallback would be empty.
+          with_centre = sum(1 for x in d['district']['list'] if 'lat' in x)
+          if with_centre < 100:
+              errs.append(f"only {with_centre} districts have a centre point")
           if errs:
               sys.exit('geo: validation failed -> ' + '; '.join(errs))
           print(f"ok: 16 states {d['state']['years'][0]}-{d['state']['latest']}, "
