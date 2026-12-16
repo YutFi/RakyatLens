@@ -158,6 +158,7 @@ export default {
   lv_gd_th_item: "Item", lv_gd_th_price: "Price (RM)", lv_gd_th_mom: "vs last month", lv_gd_th_since: "vs {month}",
   lv_gd_sort: "Sort by", lv_gd_sort_name: "Name", lv_gd_sort_rise: "Biggest rise", lv_gd_sort_fall: "Biggest fall", lv_gd_sort_price: "Highest price",
   lv_gd_count: "Showing {n} of {total} items.",
+  lv_gd_items_count: "{n} items", lv_gd_items_show: "Show the list", lv_gd_items_hide: "Hide the list",
   lv_gd_no_item: "This item is not in the current data.", lv_gd_hist_label: "Price history of {item}", lv_gd_hist_title: "Price history",
   lv_gd_item_partial_note: "The month still being collected is left out of the history and the changes.",
   lv_gd_spread_title: "Price difference across areas",

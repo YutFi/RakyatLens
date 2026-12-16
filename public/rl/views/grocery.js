@@ -194,13 +194,31 @@ async function itemsCard(ctx, retry) {
   const bar = h("div", { class: "rl-gd__bubbles", role: "group", "aria-label": t("lv_gd_cats") }, bubbles.map((b) => b.el));
   /* Open, not folded away: the controls and category bubbles sit above the list. On a laptop the table scrolls inside its own
    * box with a fixed header row; on a phone the item rows run down the page. */
+  const tableWrap = h("div", { class: "rl-gro__block rl-gd__tablewrap rl-gd__tablewrap--folded", id: "lv-gd-table" }, h("table", { class: "rl-gro__table rl-gd__table" }, thead, tbody));
+  /* Laptop and tablet: the table starts as a short preview, and an arrow below it (with the item count above the arrow) opens the whole
+   * list, so the district comparison below is not pushed far down the page. A phone has its item rows in full and no table or arrow (living.css). */
+  const toggleText = h("span", {});
+  const toggle = h("button", { class: "rl-gd__sum", type: "button", "aria-controls": "lv-gd-table", "aria-expanded": "false" },
+    h("span", { class: "rl-gd__sum-count" }, t("lv_gd_items_count", { n: rows.length })),
+    h("span", { class: "rl-gd__sum-toggle" }, toggleText, icon("chevron-down")));
+  let expanded = false;
+  const setExpanded = (on) => {
+    expanded = on;
+    tableWrap.classList.toggle("rl-gd__tablewrap--folded", !on);
+    toggle.classList.toggle("rl-gd__sum--open", on);
+    toggle.setAttribute("aria-expanded", String(on));
+    toggleText.textContent = t(on ? "lv_gd_items_hide" : "lv_gd_items_show");
+  };
+  toggle.addEventListener("click", () => setExpanded(!expanded));
+  setExpanded(false);
   const drop = h("div", { class: "rl-gd__browse" },
     h("p", { class: "rl-stat__source" }, t("lv_gd_items_hint")),
     h("label", { class: "rl-label", for: "lv-gd-filter" }, t("lv_gro_filter")), filter,
     h("label", { class: "rl-label", for: "lv-gd-sort" }, t("lv_gd_sort")), sort,
     h("p", { class: "rl-label" }, t("lv_gd_cats")), bar,
     count,
-    h("div", { class: "rl-gro__block rl-gd__tablewrap" }, h("table", { class: "rl-gro__table rl-gd__table" }, thead, tbody)),
+    tableWrap,
+    toggle,
     cards);
   const kids = [h("p", { class: "rl-stat__plain rl-gro__scope" }, t("lv_gro_scope", { date: when })),
     sourceLine(r, { period: t("lv_gro_period", { from: month(g.months[0]), to: month(g.months[g.months.length - 1]) }), coverage: t("lv_gro_coverage") }),

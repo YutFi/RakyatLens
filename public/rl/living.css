@@ -175,6 +175,19 @@ h4.rl-sub__title { font-size: var(--rl-text-sm); }
   background: var(--rl-surface); color: var(--rl-text); font: inherit; font-size: var(--rl-text-sm); font-weight: var(--rl-weight-medium); cursor: pointer; }
 .rl-gd__bubble[aria-pressed="true"] { background: var(--rl-text); border-color: var(--rl-text); color: var(--rl-surface); }
 .rl-gd__bubble:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+/* Tablet and laptop: the item table starts as a short preview; an arrow below it (with the item count) opens the whole table.
+ * A phone shows its item rows in full, with no table and no arrow. */
+.rl-gd__tablewrap.rl-gd__tablewrap--folded { max-height: 13rem; }
+.rl-gd__sum { display: flex; flex-direction: column; align-items: flex-start; gap: var(--rl-space-1); width: 100%; min-height: var(--rl-touch);
+  margin-top: var(--rl-space-2); padding: var(--rl-space-3) 0 0; border: 0; border-top: 1px solid var(--rl-border); background: none;
+  font: inherit; color: inherit; text-align: start; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.rl-gd__sum:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; border-radius: var(--rl-radius-sm); }
+.rl-gd__sum-count { font-family: var(--rl-font-display); font-size: var(--rl-text-md); font-weight: var(--rl-weight-bold); font-variant-numeric: tabular-nums; color: var(--rl-text); }
+.rl-gd__sum-toggle { display: inline-flex; align-items: center; gap: var(--rl-space-1); font-size: var(--rl-text-sm); font-weight: var(--rl-weight-bold); color: var(--rl-primary); }
+.rl-gd__sum-toggle .rl-icon { transition: transform var(--rl-dur) var(--rl-ease-out); }
+.rl-gd__sum--open .rl-gd__sum-toggle .rl-icon { transform: rotate(180deg); }
+@media (prefers-reduced-motion: reduce) { .rl-gd__sum-toggle .rl-icon { transition: none; } }
+@media (max-width: 40rem) { .rl-gd__sum { display: none; } }
 @media (max-width: 40rem) {
   .rl-gd__bubbles { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
   .rl-gd__bubbles::-webkit-scrollbar { display: none; }
