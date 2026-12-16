@@ -31,7 +31,11 @@ SEATS = os.path.join(HERE, "district_seats.json")
 # Boundary name -> DOSM name, for spellings that differ. Extend when the log shows an unmatched name.
 ALIASES = {
     "Cameron Highland": "Cameron Highlands",
-    "Kota Setar": "Kota Setar",
+    # Found in the first GitHub run (log: "boundary names with no district match")
+    "Kuala Lumpur": "W.P. Kuala Lumpur",
+    "Labuan": "W.P. Labuan",
+    "Kulaijaya": "Kulai",
+    "Nabawan / Persiangan": "Nabawan",
 }
 
 
