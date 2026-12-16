@@ -15,6 +15,8 @@ import { deriveHouseholdPower, basketChange } from "./derive-living.js";
 import { explainStates } from "./discover.js";
 import { describeCode } from "./weather.js";
 import { buildHash } from "./router.js";
+import { fuelHistory, inflationHistory } from "./ask-history.js";
+import { didYouMean, relatedTopics } from "./ask.js";
 
 export const MAX_LITRES = 500;
 
@@ -389,22 +391,90 @@ async function today(p, c) {
     share: { text: shareText(headline + " " + lines.slice(0, 3).map((x) => x.text).join(" ")), hash: askHash(p, area ? area.state : null) } });
 }
 
+/* ---------------------------------------------------------------- history: how a figure moved over a period (ask-history.js does the sums) */
+
+const PERIOD_KEYS = { day: ["aq_p_day1", "aq_p_days"], week: ["aq_p_week1", "aq_p_weeks"], month: ["aq_p_month1", "aq_p_months"], year: ["aq_p_year1", "aq_p_years"] };
+const periodPhrase = (n, unit) => { const [one, many] = PERIOD_KEYS[unit]; return n === 1 ? t(one) : t(many, { n }); };
+
+async function fuelHistoryAnswer(p, c) {
+  const h = p.history, phrase = periodPhrase(h.n, h.unit);
+  const actions = [link("fuel", "aq_open_fuel", "home")];
+  const r = await c.data.fuelDetail();
+  if (!ok(r)) return unavailable("fuel_history", "fuel_unavailable", r, actions);
+  const v = r.value, period = t("fuel_effective", { date: fmtDate(v.date, lang()) });
+  const cmp = fuelHistory(v.history, Math.min(h.days, 364), v.date);
+  const notes = [t("aq_hist_not_forecast")];
+  if (h.assumed) notes.unshift(t("aq_hist_assumed", { period: phrase }));
+  if (cmp && cmp.clipped) notes.push(t("aq_hist_clipped", { date: fmtDate(cmp.from.date, lang()) }));
+  const sources = [{ r, period, coverage: t("cov_national") }];
+  if (!cmp) return answer("fuel_history", "limit", { headline: t("aq_hist_fuel_none", { period: phrase }), notes: [t("aq_hist_kept_52")], sources, actions });
+  const headline = cmp.change === 0 ? t("aq_hist_fuel_same", { period: phrase })
+    : t(cmp.change > 0 ? "aq_hist_fuel_up" : "aq_hist_fuel_down", { amount: rm(Math.abs(cmp.change)), pct: num(Math.abs(cmp.pct)), period: phrase });
+  const lines = [
+    ln(t("aq_hist_fuel_then", { from: fmtDate(cmp.from.date, lang()), then: rm(cmp.from.ron95), to: fmtDate(cmp.to.date, lang()), now: rm(cmp.to.ron95) }), srcOf(r, period)),
+    ln(t("aq_hist_fuel_steps", { steps: cmp.steps, up: cmp.up, down: cmp.down, same: cmp.same })),
+    ln(t("aq_hist_fuel_range", { max: rm(cmp.max.ron95), maxDate: fmtDate(cmp.max.date, lang()), min: rm(cmp.min.ron95), minDate: fmtDate(cmp.min.date, lang()) })),
+    ln(t("aq_hist_trend_" + cmp.trend)),
+  ];
+  return answer("fuel_history", "estimate", { status: "estimate", headline, lines, notes, sources, actions,
+    share: { text: shareText(headline, shortSrc(r, period)), hash: askHash(p, null) } });
+}
+
+async function inflationHistoryAnswer(p, c) {
+  const h = p.history, phrase = periodPhrase(h.n, h.unit);
+  const actions = [link("trending-up", "aq_open_cpi", "discover", { topic: "inflation" })];
+  const r = await c.data.cpiDetail();
+  if (!ok(r)) return unavailable("inflation_history", "cpi_unavailable", r, actions);
+  const v = r.value, month = fmtMonth(v.month, lang());
+  const months = Math.min(Math.max(1, Math.round(h.days / 30)), 120);
+  const cmp = inflationHistory(v.idx, v.month.slice(0, 7), months);
+  const notes = [t("aq_hist_not_forecast"), t("aq_hist_monthly")];
+  const sources = [{ r, period: month, coverage: t("cov_national") }];
+  if (!cmp) return answer("inflation_history", "limit", { headline: t("aq_hist_cpi_none", { period: phrase }), notes, sources, actions });
+  const fromM = fmtMonth(cmp.from + "-01", lang()), toM = fmtMonth(cmp.to + "-01", lang());
+  const key = cmp.change > 0 ? "aq_hist_cpi_up" : cmp.change < 0 ? "aq_hist_cpi_down" : "aq_hist_cpi_same";
+  const headline = t(key, { period: phrase, from: num(cmp.fromRate), fromM, to: num(cmp.toRate), toM });
+  const lines = [ln(t("aq_hist_cpi_steps", { up: cmp.up, down: cmp.down, same: cmp.same })), ln(t("aq_hist_trend_" + cmp.trend))];
+  return answer("inflation_history", "estimate", { status: "estimate", headline, lines, notes, sources, actions,
+    share: { text: shareText(headline, shortSrc(r, month)), hash: askHash(p, null) } });
+}
+
 /* ---------------------------------------------------------------- the rest */
 
 const settingsAnswer = (p) => answer("settings", "data", { headline: t("aq_settings"), actions: [link("settings", "aq_open_settings", "settings")] });
 const helpAnswer = () => answer("help", "help", { headline: t("aq_help_head"), lines: [ln(t("aq_help_1")), ln(t("aq_help_2")), ln(t("aq_help_3"))], suggest: true });
 const unsupportedAnswer = (p) => answer("unsupported", "limit", { headline: t("aq_unsupported", { topic: p.unsupported }), notes: [t("aq_unsupported_note")], suggest: true });
-const nomatchAnswer = () => answer(null, "nomatch", { headline: t("aq_nomatch"), notes: [t("aq_nomatch_note")], suggest: true });
+/* Where to look when the words are near a topic: the page that holds it, as links (no guessing: only topics we have). */
+const RELATED = {
+  fuel: () => link("fuel", "aq_open_fuel", "home"),
+  inflation: () => link("trending-up", "aq_open_cpi", "discover", { topic: "inflation" }),
+  groceries: () => link("shopping-basket", "aq_open_groceries", "grocery"),
+  weather: () => link("house", "aq_open_weather", "home"),
+  population: () => link("users", "aq_open_pop", "discover", { topic: "population" }),
+  gdp: () => link("landmark", "aq_open_gdp", "discover", { topic: "gdp" }),
+  jobs: () => link("briefcase", "aq_open_jobs", "discover", { topic: "jobs" }),
+  income: () => link("wallet", "aq_open_income", "discover", { topic: "income" }),
+  transport: () => link("car-front", "aq_open_vehicles", "discover", { topic: "transport" }),
+};
+/* When nothing matched: the closest fix to the words ("Did you mean"), the related pages, and the popular questions below. */
+const nomatchAnswer = (p) => {
+  const fix = didYouMean(p.input);
+  const related = relatedTopics(p.input).map((k) => RELATED[k] && RELATED[k]()).filter(Boolean);
+  const notes = [t("aq_nomatch_note")];
+  if (related.length) notes.push(t("aq_related_note"));
+  return answer(null, "nomatch", { headline: t("aq_nomatch"), notes, actions: related, suggest: true, didYouMean: fix ? { text: fix } : null });
+};
 
 const BUILDERS = {
   fuel, fuel_fill: fuelFillAnswer, inflation, cheaper_state: cheaperState, compare_states: compareStates, population, gdp, jobs, transport,
   income, pay_check: payCheck, groceries, weather, today, settings: settingsAnswer, help: helpAnswer, unsupported: unsupportedAnswer,
+  fuel_history: fuelHistoryAnswer, inflation_history: inflationHistoryAnswer,
 };
 
 /* parsed: the result of parseQuestion(). deps: { data, area, now }. Never throws. */
 export async function buildAnswer(parsed, { data, area = null, now = () => new Date() }) {
   const build = parsed && parsed.intent && BUILDERS[parsed.intent];
-  if (!build) return { ...nomatchAnswer(), corrections: [] };
+  if (!build) return { ...nomatchAnswer(parsed || { input: "" }), corrections: [] };
   try {
     const a = await build(parsed, { data, area, now });
     return { ...a, corrections: parsed.corrections || [] };
