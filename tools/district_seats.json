@@ -1,0 +1,508 @@
+{
+ "_note": "Seat town per official DOSM district (district names as in public/geo.json). The centre of each district is the coordinates of its seat town, looked up in a free CC0 city list by tools/district_centres.py. The seat names were written by hand and are the first thing to check if a district looks wrong on the map. Multiple names are tried in order.",
+ "Johor|Batu Pahat": [
+  "Batu Pahat"
+ ],
+ "Johor|Johor Bahru": [
+  "Johor Bahru"
+ ],
+ "Johor|Kluang": [
+  "Kluang"
+ ],
+ "Johor|Kota Tinggi": [
+  "Kota Tinggi"
+ ],
+ "Johor|Kulai": [
+  "Kulai"
+ ],
+ "Johor|Mersing": [
+  "Mersing"
+ ],
+ "Johor|Muar": [
+  "Muar"
+ ],
+ "Johor|Pontian": [
+  "Pontian Kechil",
+  "Pontian"
+ ],
+ "Johor|Segamat": [
+  "Segamat"
+ ],
+ "Johor|Tangkak": [
+  "Tangkak"
+ ],
+ "Kedah|Baling": [
+  "Baling"
+ ],
+ "Kedah|Bandar Baharu": [
+  "Bandar Baharu"
+ ],
+ "Kedah|Kota Setar": [
+  "Alor Setar"
+ ],
+ "Kedah|Kuala Muda": [
+  "Sungai Petani"
+ ],
+ "Kedah|Kubang Pasu": [
+  "Jitra"
+ ],
+ "Kedah|Kulim": [
+  "Kulim"
+ ],
+ "Kedah|Langkawi": [
+  "Kuah",
+  "Langkawi"
+ ],
+ "Kedah|Padang Terap": [
+  "Kuala Nerang"
+ ],
+ "Kedah|Pendang": [
+  "Pendang"
+ ],
+ "Kedah|Pokok Sena": [
+  "Pokok Sena"
+ ],
+ "Kedah|Sik": [
+  "Sik"
+ ],
+ "Kedah|Yan": [
+  "Yan"
+ ],
+ "Kelantan|Bachok": [
+  "Bachok"
+ ],
+ "Kelantan|Gua Musang": [
+  "Gua Musang"
+ ],
+ "Kelantan|Jeli": [
+  "Jeli"
+ ],
+ "Kelantan|Kota Bharu": [
+  "Kota Bharu"
+ ],
+ "Kelantan|Kuala Krai": [
+  "Kuala Krai"
+ ],
+ "Kelantan|Machang": [
+  "Machang"
+ ],
+ "Kelantan|Pasir Mas": [
+  "Pasir Mas"
+ ],
+ "Kelantan|Pasir Puteh": [
+  "Pasir Puteh"
+ ],
+ "Kelantan|Tanah Merah": [
+  "Tanah Merah"
+ ],
+ "Kelantan|Tumpat": [
+  "Tumpat"
+ ],
+ "Kelantan|Kecil Lojing": [
+  "Gua Musang"
+ ],
+ "Melaka|Alor Gajah": [
+  "Alor Gajah"
+ ],
+ "Melaka|Jasin": [
+  "Jasin"
+ ],
+ "Melaka|Melaka Tengah": [
+  "Melaka"
+ ],
+ "Negeri Sembilan|Jelebu": [
+  "Kuala Klawang"
+ ],
+ "Negeri Sembilan|Jempol": [
+  "Bahau"
+ ],
+ "Negeri Sembilan|Kuala Pilah": [
+  "Kuala Pilah"
+ ],
+ "Negeri Sembilan|Port Dickson": [
+  "Port Dickson"
+ ],
+ "Negeri Sembilan|Rembau": [
+  "Rembau"
+ ],
+ "Negeri Sembilan|Seremban": [
+  "Seremban"
+ ],
+ "Negeri Sembilan|Tampin": [
+  "Tampin"
+ ],
+ "Pahang|Bentong": [
+  "Bentong"
+ ],
+ "Pahang|Bera": [
+  "Bera"
+ ],
+ "Pahang|Cameron Highlands": [
+  "Tanah Rata"
+ ],
+ "Pahang|Jerantut": [
+  "Jerantut"
+ ],
+ "Pahang|Kuantan": [
+  "Kuantan"
+ ],
+ "Pahang|Lipis": [
+  "Kuala Lipis"
+ ],
+ "Pahang|Maran": [
+  "Maran"
+ ],
+ "Pahang|Pekan": [
+  "Pekan"
+ ],
+ "Pahang|Raub": [
+  "Raub"
+ ],
+ "Pahang|Rompin": [
+  "Rompin"
+ ],
+ "Pahang|Temerloh": [
+  "Temerloh"
+ ],
+ "Perak|Bagan Datuk": [
+  "Bagan Datuk"
+ ],
+ "Perak|Batang Padang": [
+  "Tapah"
+ ],
+ "Perak|Hilir Perak": [
+  "Teluk Intan"
+ ],
+ "Perak|Hulu Perak": [
+  "Gerik"
+ ],
+ "Perak|Kampar": [
+  "Kampar"
+ ],
+ "Perak|Kerian": [
+  "Parit Buntar"
+ ],
+ "Perak|Kinta": [
+  "Ipoh"
+ ],
+ "Perak|Kuala Kangsar": [
+  "Kuala Kangsar"
+ ],
+ "Perak|Larut Dan Matang": [
+  "Taiping"
+ ],
+ "Perak|Manjung": [
+  "Lumut",
+  "Seri Manjung"
+ ],
+ "Perak|Muallim": [
+  "Tanjung Malim"
+ ],
+ "Perak|Perak Tengah": [
+  "Seri Iskandar"
+ ],
+ "Perak|Selama": [
+  "Selama"
+ ],
+ "Perlis|Perlis": [
+  "Kangar"
+ ],
+ "Pulau Pinang|Barat Daya": [
+  "Batu Maung"
+ ],
+ "Pulau Pinang|Timur Laut": [
+  "George Town"
+ ],
+ "Pulau Pinang|Seberang Perai Selatan": [
+  "Batu Kawan",
+  "Nibong Tebal"
+ ],
+ "Pulau Pinang|Seberang Perai Tengah": [
+  "Bukit Mertajam"
+ ],
+ "Pulau Pinang|Seberang Perai Utara": [
+  "Kepala Batas"
+ ],
+ "Sabah|Beaufort": [
+  "Beaufort"
+ ],
+ "Sabah|Beluran": [
+  "Beluran"
+ ],
+ "Sabah|Kalabakan": [
+  "Kalabakan"
+ ],
+ "Sabah|Keningau": [
+  "Keningau"
+ ],
+ "Sabah|Kinabatangan": [
+  "Kinabatangan"
+ ],
+ "Sabah|Kota Belud": [
+  "Kota Belud"
+ ],
+ "Sabah|Kota Kinabalu": [
+  "Kota Kinabalu"
+ ],
+ "Sabah|Kota Marudu": [
+  "Kota Marudu"
+ ],
+ "Sabah|Kuala Penyu": [
+  "Kuala Penyu"
+ ],
+ "Sabah|Kudat": [
+  "Kudat"
+ ],
+ "Sabah|Kunak": [
+  "Kunak"
+ ],
+ "Sabah|Lahad Datu": [
+  "Lahad Datu"
+ ],
+ "Sabah|Membakut": [
+  "Membakut"
+ ],
+ "Sabah|Nabawan": [
+  "Nabawan"
+ ],
+ "Sabah|Papar": [
+  "Papar"
+ ],
+ "Sabah|Penampang": [
+  "Penampang"
+ ],
+ "Sabah|Pitas": [
+  "Pitas"
+ ],
+ "Sabah|Putatan": [
+  "Putatan"
+ ],
+ "Sabah|Ranau": [
+  "Ranau"
+ ],
+ "Sabah|Sandakan": [
+  "Sandakan"
+ ],
+ "Sabah|Semporna": [
+  "Semporna"
+ ],
+ "Sabah|Sipitang": [
+  "Sipitang"
+ ],
+ "Sabah|Tambunan": [
+  "Tambunan"
+ ],
+ "Sabah|Tawau": [
+  "Tawau"
+ ],
+ "Sabah|Tenom": [
+  "Tenom"
+ ],
+ "Sabah|Tongod": [
+  "Tongod"
+ ],
+ "Sabah|Tuaran": [
+  "Tuaran"
+ ],
+ "Sarawak|Asajaya": [
+  "Asajaya"
+ ],
+ "Sarawak|Bau": [
+  "Bau"
+ ],
+ "Sarawak|Beluru": [
+  "Long Ikang",
+  "Beluru"
+ ],
+ "Sarawak|Belaga": [
+  "Belaga"
+ ],
+ "Sarawak|Betong": [
+  "Betong"
+ ],
+ "Sarawak|Bintulu": [
+  "Bintulu"
+ ],
+ "Sarawak|Bukit Mabong": [
+  "Bukit Mabong"
+ ],
+ "Sarawak|Daro": [
+  "Daro"
+ ],
+ "Sarawak|Dalat": [
+  "Dalat"
+ ],
+ "Sarawak|Gedong": [
+  "Gedong"
+ ],
+ "Sarawak|Julau": [
+  "Julau"
+ ],
+ "Sarawak|Kabong": [
+  "Kabong"
+ ],
+ "Sarawak|Kanowit": [
+  "Kanowit"
+ ],
+ "Sarawak|Kapit": [
+  "Kapit"
+ ],
+ "Sarawak|Kuching": [
+  "Kuching"
+ ],
+ "Sarawak|Lawas": [
+  "Lawas"
+ ],
+ "Sarawak|Limbang": [
+  "Limbang"
+ ],
+ "Sarawak|Lingga": [
+  "Lingga"
+ ],
+ "Sarawak|Lubok Antu": [
+  "Lubok Antu"
+ ],
+ "Sarawak|Lundu": [
+  "Lundu"
+ ],
+ "Sarawak|Maradong": [
+  "Maradong"
+ ],
+ "Sarawak|Marudi": [
+  "Marudi"
+ ],
+ "Sarawak|Matu": [
+  "Matu"
+ ],
+ "Sarawak|Miri": [
+  "Miri"
+ ],
+ "Sarawak|Mukah": [
+  "Mukah"
+ ],
+ "Sarawak|Pakan": [
+  "Pakan"
+ ],
+ "Sarawak|Pantu": [
+  "Pantu"
+ ],
+ "Sarawak|Pusa": [
+  "Pusa"
+ ],
+ "Sarawak|Samarahan": [
+  "Kota Samarahan"
+ ],
+ "Sarawak|Saratok": [
+  "Saratok"
+ ],
+ "Sarawak|Sarikei": [
+  "Sarikei"
+ ],
+ "Sarawak|Sebauh": [
+  "Sebauh"
+ ],
+ "Sarawak|Sebuyau": [
+  "Sebuyau"
+ ],
+ "Sarawak|Selangau": [
+  "Selangau"
+ ],
+ "Sarawak|Serian": [
+  "Serian"
+ ],
+ "Sarawak|Sibu": [
+  "Sibu"
+ ],
+ "Sarawak|Siburan": [
+  "Siburan"
+ ],
+ "Sarawak|Simunjan": [
+  "Simunjan"
+ ],
+ "Sarawak|Song": [
+  "Song"
+ ],
+ "Sarawak|Sri Aman": [
+  "Sri Aman"
+ ],
+ "Sarawak|Subis": [
+  "Subis"
+ ],
+ "Sarawak|Tanjung Manis": [
+  "Tanjung Manis"
+ ],
+ "Sarawak|Tatau": [
+  "Tatau"
+ ],
+ "Sarawak|Telang Usan": [
+  "Telang Usan"
+ ],
+ "Sarawak|Tebedu": [
+  "Tebedu"
+ ],
+ "Selangor|Gombak": [
+  "Gombak",
+  "Batu Caves"
+ ],
+ "Selangor|Klang": [
+  "Klang"
+ ],
+ "Selangor|Kuala Langat": [
+  "Banting"
+ ],
+ "Selangor|Kuala Selangor": [
+  "Kuala Selangor"
+ ],
+ "Selangor|Petaling": [
+  "Petaling Jaya",
+  "Shah Alam"
+ ],
+ "Selangor|Sabak Bernam": [
+  "Sabak Bernam"
+ ],
+ "Selangor|Sepang": [
+  "Sepang"
+ ],
+ "Selangor|Ulu Langat": [
+  "Kajang"
+ ],
+ "Selangor|Ulu Selangor": [
+  "Kuala Kubu Bharu"
+ ],
+ "Terengganu|Besut": [
+  "Besut"
+ ],
+ "Terengganu|Dungun": [
+  "Dungun"
+ ],
+ "Terengganu|Hulu Terengganu": [
+  "Kuala Berang"
+ ],
+ "Terengganu|Kemaman": [
+  "Kemaman"
+ ],
+ "Terengganu|Kuala Nerus": [
+  "Kuala Nerus"
+ ],
+ "Terengganu|Kuala Terengganu": [
+  "Kuala Terengganu"
+ ],
+ "Terengganu|Marang": [
+  "Marang"
+ ],
+ "Terengganu|Setiu": [
+  "Kuala Setiu"
+ ],
+ "W.P. Kuala Lumpur|W.P. Kuala Lumpur": [
+  "Kuala Lumpur"
+ ],
+ "W.P. Labuan|W.P. Labuan": [
+  "Labuan"
+ ],
+ "W.P. Putrajaya|W.P. Putrajaya": [
+  "Putrajaya"
+ ],
+ "Sabah|Telupid": [
+  "Telupid"
+ ]
+}

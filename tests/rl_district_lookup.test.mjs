@@ -1,7 +1,7 @@
 // Nearest district from the device position (public/rl/district-lookup.js). Pure checks with small hand-made centres.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { nearestDistrict, loadCentres } from "../public/rl/district-lookup.js";
+import { nearestDistrict, centresFromGeo } from "../public/rl/district-lookup.js";
 
 const centres = [
   { s: "W.P. Kuala Lumpur", n: "W.P. Kuala Lumpur", lat: 3.14, lon: 101.69 },
@@ -32,7 +32,18 @@ test("centres without coordinates are skipped", () => {
   assert.equal(r.n, "Petaling");
 });
 
-test("loadCentres returns null when the file is missing, and caches a good load", async () => {
-  const missing = await loadCentres(async () => ({ ok: false }));
-  assert.equal(missing, null);
+test("centresFromGeo keeps only rows with a centre, and tolerates a missing file", () => {
+  const geo = { district: { list: [
+    { s: "Selangor", n: "Petaling", lat: 3.1, lon: 101.6 },
+    { s: "Selangor", n: "Klang" },
+    { s: "Sabah", n: "Tawau", lat: "x", lon: 117.9 },
+    { s: "Selangor", n: "Gombak", lat: 3.25, lon: 101.68, more: [[3.2, 101.7]] },
+  ] } };
+  assert.deepEqual(centresFromGeo(geo), [
+    { s: "Selangor", n: "Petaling", lat: 3.1, lon: 101.6 },
+    { s: "Selangor", n: "Gombak", lat: 3.25, lon: 101.68 },
+    { s: "Selangor", n: "Gombak", lat: 3.2, lon: 101.7 },
+  ]);
+  assert.deepEqual(centresFromGeo(null), []);
+  assert.deepEqual(centresFromGeo({}), []);
 });

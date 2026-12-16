@@ -13,6 +13,7 @@ import { t } from "./i18n.js";
 import { stateById } from "./areas.js";
 import { buildHash } from "./router.js";
 import { locateOnce, permissionState } from "./locate.js";
+import { districtPickerFor } from "./district-lookup.js";
 
 const KEY = "rl.locate.asked";
 let askedHere = false;
@@ -42,17 +43,23 @@ function addCss() {
 }
 
 /* Entry point, called once after the app has started. `onSaved` rebuilds the current screen after a state is found. */
-export async function maybeAskForLocation({ store, onSaved } = {}) {
+export async function maybeAskForLocation({ store, onSaved, loadCentres } = {}) {
   if (!store || store.getArea() || askedThisVisit()) return null;
   if (!globalThis.navigator || !navigator.geolocation) return null;
   if (currentSheet()) return null;                         // another pop-up is open: do not stack one
   if ((await permissionState()) === "denied") return null; // blocked in the browser: do not pester; Settings still works
   addCss();
   markAsked();
-  return showPrompt({ store, onSaved });
+  return showPrompt({ store, onSaved, loadCentres });
 }
 
-function showPrompt({ store, onSaved }) {
+/* The district centres come from the app's data layer (loadCentres, see data.js). If they cannot be read, the result
+ * shows the state only. This module never sees a coordinate: the picker is applied inside locate.js. */
+async function districtPicker(loadCentres) {
+  try { return districtPickerFor(loadCentres ? await loadCentres() : []); } catch { return null; }
+}
+
+function showPrompt({ store, onSaved, loadCentres }) {
   let handle = null;
   const later = () => closeSheet();
 
@@ -68,12 +75,16 @@ function showPrompt({ store, onSaved }) {
   const busyScreen = () => h("div", { class: "rl-loc", "aria-busy": "true" },
     h("p", { class: "rl-loc__lead", role: "status" }, t("loc_finding")));
 
-  const doneScreen = (state) => h("div", { class: "rl-loc" },
+  const doneScreen = (state, district) => h("div", { class: "rl-loc" },
     h("div", { class: "rl-loc__hero", "aria-hidden": "true" }, h("span", { class: "rl-loc__orb rl-loc__orb--ok" }, icon("check"))),
     h("p", { class: "rl-loc__lead", role: "status" }, t("loc_found_lead", { state: state.name })),
     h("p", { class: "rl-loc__text" }, t("loc_found_text")),
+    district ? h("p", { class: "rl-loc__text", "data-testid": "loc-district" },
+      t("loc_district_near", { district: district.n, km: String(district.km) })) : null,
+    district ? h("p", { class: "rl-loc__privacy" }, h("span", {}, t("loc_district_note"))) : null,
     h("div", { class: "rl-loc__actions" },
-      h("button", { class: "rl-btn", type: "button", onclick: later }, t("loc_done"))));
+      district ? h("button", { class: "rl-btn", type: "button", "data-testid": "loc-use-district", onclick: () => useDistrict(state, district) }, t("loc_use_district")) : null,
+      h("button", { class: district ? "rl-btn rl-btn--secondary" : "rl-btn", type: "button", onclick: later }, district ? t("loc_keep_state") : t("loc_done"))));
 
   const failScreen = (status) => {
     const canRetry = status === "timeout" || status === "unavailable" || status === "unsupported";
@@ -85,13 +96,21 @@ function showPrompt({ store, onSaved }) {
         h("a", { class: canRetry ? "rl-btn rl-btn--secondary" : "rl-btn", href: buildHash("settings") }, icon("map-pin"), t("loc_settings"))));
   };
 
+  /* Saves the district the person picks on the result screen. The state is already saved; this only adds the district name. */
+  function useDistrict(state, district) {
+    store.setArea({ state: state.id, district: district.n });
+    if (onSaved) onSaved();
+    later();
+  }
+
   async function allow() {
     handle.setBody(busyScreen());
-    const r = await locateOnce(navigator.geolocation);
+    const pickDistrict = await districtPicker(loadCentres);
+    const r = await locateOnce(navigator.geolocation, { pickDistrict });
     if (r.status === "ok") {
       const state = stateById(r.state);
-      store.setArea({ state: r.state, district: null });   // the only thing kept: the state id
-      handle.setBody(doneScreen(state));
+      store.setArea({ state: r.state, district: null });   // the state id; the district only if the person picks it
+      handle.setBody(doneScreen(state, r.district));
       if (onSaved) onSaved();
       return;
     }

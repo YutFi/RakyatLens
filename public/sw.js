@@ -363,9 +363,10 @@
    v135: Grocery item list is open: a scrolling table box with a sticky header on laptops, category bubbles above it, and the phone list runs down the page.
    v138: settings, alerts card and location styles, as merged in staging (PR 94).
    v139: Calculations guidance: a plainer intro, a how-to with a worked example on each calculator card, and the Home quick tool for petrol asks the daily-drive question and opens the trip calculator.
+   v146: nearest district after the location pop-up (district-lookup.js), district centres from geo.json.
    v145: The Home weather card shows an animated picture that matches the weather (sun, clouds, rain, storm, mist; moon at night); still for reduced motion.
    v140: The setup guide opens with an About RakyatLens screen (what the app is for, three points, Get started or Skip the setup), then the steps as before. Every page has one short line under its heading saying what the page is for. Android browser tabs get an Add to Home Screen step first.  */
-const VERSION    = "rakyatlens-v145";
+const VERSION    = "rakyatlens-v146";
 const SHELL      = `${VERSION}-shell`;
 const API_CACHE  = `${VERSION}-api`;
 const KEEP       = new Set([SHELL, API_CACHE]);
@@ -384,6 +385,7 @@ const SHELL_ASSETS = [
   "/rl/areas.js",
   "/rl/locate.js",
   "/rl/locate-prompt.js",
+  "/rl/district-lookup.js",
   "/rl/locate.css",
   "/rl/alerts.js",
   "/rl/alerts-local.js",
