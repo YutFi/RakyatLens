@@ -78,12 +78,12 @@ export async function permissionState(nav = globalThis.navigator) {
 const CODE_TO_STATUS = { 1: "denied", 2: "unavailable", 3: "timeout" };
 
 /* Asks the device once. Resolves to one of:
- *   { status: "ok", state }        the state id for this position
+ *   { status: "ok", state, district }  the state id, and the nearest district if pickDistrict is given (or null)
  *   { status: "denied" }           the person (or the browser) said no
  *   { status: "outside" }          a position, but not in Malaysia
  *   { status: "timeout" | "unavailable" | "unsupported" }
  * The position is used only to compute the state and is not returned, stored or sent. */
-export function locateOnce(geo = globalThis.navigator && globalThis.navigator.geolocation, { timeoutMs = 12000, anchors } = {}) {
+export function locateOnce(geo = globalThis.navigator && globalThis.navigator.geolocation, { timeoutMs = 12000, anchors, pickDistrict } = {}) {
   return new Promise((resolve) => {
     if (!geo || typeof geo.getCurrentPosition !== "function") { resolve({ status: "unsupported" }); return; }
     let settled = false;
@@ -95,7 +95,9 @@ export function locateOnce(geo = globalThis.navigator && globalThis.navigator.ge
         (pos) => {
           const c = (pos && pos.coords) || {};
           const state = stateFromPoint(c.latitude, c.longitude, anchors);
-          finish(state ? { status: "ok", state } : { status: "outside" });
+          if (!state) { finish({ status: "outside" }); return; }
+          const district = pickDistrict ? pickDistrict(c.latitude, c.longitude, state) : null;
+          finish({ status: "ok", state, district });
         },
         (err) => finish({ status: CODE_TO_STATUS[err && err.code] || "unavailable" }),
         { enableHighAccuracy: false, timeout: timeoutMs, maximumAge: 10 * 60 * 1000 },

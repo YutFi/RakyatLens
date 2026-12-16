@@ -1,0 +1,47 @@
+/* The Home weather map sheet (weather-map.js). Colours match the Leaflet markers set in weather-map.js. */
+.rl-wmap { display: grid; gap: var(--rl-space-3); }
+.rl-wmap__intro { margin: 0; color: var(--rl-text-2); }
+.rl-wmap__layers { display: flex; flex-wrap: wrap; gap: var(--rl-space-2); }
+.rl-wmap__toggle {
+  min-height: var(--rl-touch); padding: 0 var(--rl-space-3); border-radius: var(--rl-radius-pill);
+  border: 1px solid var(--rl-border-strong); background: var(--rl-surface); color: var(--rl-text);
+  font: inherit; font-weight: var(--rl-weight-medium); display: inline-flex; align-items: center; gap: var(--rl-space-1); cursor: pointer;
+}
+.rl-wmap__toggle[aria-pressed="true"] { background: var(--rl-primary); color: var(--rl-on-primary); border-color: var(--rl-primary); }
+.rl-wmap__toggle:disabled { opacity: 0.5; cursor: not-allowed; }
+.rl-wmap__toggle:focus-visible { outline: 2px solid var(--rl-focus); outline-offset: 2px; }
+.rl-wmap__frame { display: grid; gap: var(--rl-space-1); }
+.rl-wmap__frame[hidden] { display: none; }
+.rl-wmap__frame-label { display: grid; gap: var(--rl-space-1); font-weight: var(--rl-weight-medium); }
+.rl-wmap__frame input[type="range"] { width: 100%; accent-color: var(--rl-primary); min-height: var(--rl-touch); }
+.rl-wmap__frame-out { color: var(--rl-text-2); font-size: var(--rl-text-sm); }
+.rl-wmap__map {
+  height: min(56vh, 440px); min-height: 260px; border-radius: var(--rl-radius-lg); overflow: hidden;
+  border: 1px solid var(--rl-border); background: var(--rl-surface-2);
+}
+.rl-wmap__map .rl-stat__source { padding: var(--rl-space-3); }
+.rl-wmap__legend { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--rl-space-2) var(--rl-space-3); font-size: var(--rl-text-sm); color: var(--rl-text-2); }
+.rl-wmap__legend li { display: inline-flex; align-items: center; gap: var(--rl-space-1); }
+.rl-wmap__dot, .rl-wmap__key { display: inline-block; width: 12px; height: 12px; border-radius: 50%; border: 2px solid #ffffff; box-shadow: 0 0 0 1px var(--rl-border-strong); }
+.rl-wmap__dot--danger { background: #c62828; }
+.rl-wmap__dot--warning { background: #ef6c00; }
+.rl-wmap__dot--alert { background: #f9a825; }
+.rl-wmap__dot--storm { background: #263238; }
+.rl-wmap__key--radar { background: linear-gradient(90deg, #7fb3ff, #1f4fe0, #6a1b9a); }
+.rl-wmap__section { display: grid; gap: var(--rl-space-2); }
+.rl-wmap__h { display: flex; align-items: center; gap: var(--rl-space-1); margin: 0; font-size: var(--rl-text-md); }
+.rl-wmap__status { display: flex; align-items: center; flex-wrap: wrap; gap: var(--rl-space-1); }
+.rl-wmap__unavail { margin: 0; display: flex; align-items: center; flex-wrap: wrap; gap: var(--rl-space-1); }
+.rl-wmap__warn { display: grid; gap: var(--rl-space-2); }
+.rl-wmap__warnrow { display: grid; gap: var(--rl-space-1); }
+.rl-wmap__warntitle { margin: 0; }
+.rl-wmap__state p { margin: var(--rl-space-1) 0 0; }
+.rl-wmap__places { margin: 0; padding-inline-start: 1.4em; }
+.rl-wmap__pop { display: grid; gap: var(--rl-space-1); min-width: 180px; }
+.leaflet-popup-content .rl-wmap__pop p { margin: 0; line-height: 1.4; }
+.rl-wmap__credit { margin: 0; }
+.rl-wmap .rl-wmap-dot { cursor: pointer; }
+
+/* The map button sits at the foot of the Home weather card, after its source lines. */
+.rl-wxcard__foot { margin-top: var(--rl-space-3); }
+.rl-wxcard__foot .rl-wxcard__map { width: 100%; justify-content: center; }

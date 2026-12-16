@@ -44,7 +44,7 @@ test("states: 16 rows, age shares from the bands, territories keep null where th
 
 test("districts: biggest first, only the chosen state, none for a federal territory", () => {
   const d = deriveDistrictRows(geo, "selangor");
-  assert.equal(d.rows[0].name, "Petaling"); assert.equal(d.rows.length, 9); assert.equal(d.year, 2025);
+  assert.equal(d.rows[0].name, "Petaling"); assert.equal(d.rows.length, 9); assert.equal(d.year, 2026);
   assert.ok(d.rows.every((r, i, a) => i === 0 || a[i - 1].pop >= r.pop));
   assert.deepEqual(deriveDistrictRows(geo, "wp-putrajaya").rows, []);
   assert.equal(deriveDistrictRows(geo, "atlantis"), null); assert.equal(deriveDistrictRows({}, "johor"), null);
