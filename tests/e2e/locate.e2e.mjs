@@ -47,9 +47,15 @@ try {
     check("allowed: the state is found and shown", true);
     check("allowed: only the state id is saved", (await page.evaluate(() => localStorage.getItem("rl.area"))) === '{"state":"selangor","district":null}', await page.evaluate(() => localStorage.getItem("rl.area")));
     check("allowed: no coordinates are saved anywhere", await page.evaluate(() => Object.values(localStorage).every((v) => !/3\.07|101\.51|latitude|longitude/.test(v))));
-    await page.getByRole("button", { name: "Done" }).click();
+    // The nearest district is shown, and only saved when the person taps "Use this district".
+    const near = await page.locator("[data-testid=loc-district]").innerText();
+    check("allowed: the nearest district is named with its distance", /^Nearest district: .+, about \d+(\.\d)? km away\.$/.test(near), near);
+    check("allowed: the district is not saved until it is chosen", (await page.evaluate(() => localStorage.getItem("rl.area"))) === '{"state":"selangor","district":null}');
+    await page.getByRole("button", { name: "Use this district" }).click();
     await page.waitForSelector("dialog.rl-sheet", { state: "detached" });
-    check("allowed: the pop-up closes on Done", true);
+    check("allowed: the pop-up closes after Use this district", true);
+    const saved = await page.evaluate(() => JSON.parse(localStorage.getItem("rl.area")));
+    check("allowed: the chosen district is saved with the state", saved.state === "selangor" && typeof saved.district === "string" && near.includes(saved.district), JSON.stringify(saved));
     check("allowed: the Home screen shows the chosen state", await page.evaluate(() => document.getElementById("view").innerText.includes("Selangor")));
     check("no page errors", errors.length === 0, errors.join(" | "));
     await ctx.close();

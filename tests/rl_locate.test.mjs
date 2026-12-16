@@ -64,7 +64,7 @@ const fakeGeo = (behaviour) => ({
 
 test("locateOnce: a position in Malaysia resolves to the state, with no coordinates in the result", async () => {
   const r = await locateOnce(fakeGeo((ok) => ok({ coords: { latitude: 3.0738, longitude: 101.5183 } })));   // Shah Alam
-  assert.deepEqual(r, { status: "ok", state: "selangor" });
+  assert.deepEqual(r, { status: "ok", state: "selangor", district: null });
   assert.ok(!("latitude" in r) && !("longitude" in r));
 });
 
