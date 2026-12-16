@@ -363,7 +363,7 @@
    v135: Grocery item list is open: a scrolling table box with a sticky header on laptops, category bubbles above it, and the phone list runs down the page.
    v138: settings, alerts card and location styles, as merged in staging (PR 94).
    v139: Calculations guidance: a plainer intro, a how-to with a worked example on each calculator card, and the Home quick tool for petrol asks the daily-drive question and opens the trip calculator.
-   v149: Grocery "All items" on a tablet or laptop starts as a short preview of the table, with the item count and an arrow below it that opens the whole table (a click, Enter or Space). Phones unchanged.
+   v149: Grocery "All items" starts as a short preview on every screen (the table on a laptop, a few item rows on a phone), with the item count and an arrow below it that opens the whole list (a click, Enter or Space).
    v147: Home weather card opens a map pop-up: rain radar (RainViewer), JPS river gauges and MetMalaysia warnings on OpenStreetMap; CSP allows the RainViewer host.
    v146: Ask RakyatLens: "petrol last two weeks", "inflation over the last year" and "is petrol going up?" compare stored figures (ask-history.js); a misspelt question gets a "Did you mean" button and related pages; new strings in the ask.* dictionaries.
    v148: nearest district after the location pop-up (district-lookup.js), district centres from geo.json.
