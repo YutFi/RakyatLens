@@ -101,6 +101,33 @@ const UNSUPPORTED = ["bus", "bas", "train", "tren", "lrt", "mrt", "ktm", "flight
   "stock", "stocks", "saham", "exchange rate", "kadar tukaran", "ringgit", "bitcoin", "crypto", "news", "berita", "flood", "banjir", "haze", "jerebu", "air quality",
   "rent", "sewa", "house price", "harga rumah", "loan", "pinjaman", "tax", "cukai", "epf", "kwsp"];
 
+/* "last two weeks", "2 minggu lepas", "over the last year", "a month ago". Returns { n, unit, days } with unit "day" | "week" |
+ * "month" | "year", or null. "fortnight" is two weeks. */
+const NUM_WORDS = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12, a: 1, an: 1,
+  satu: 1, dua: 2, "dua belas": 12, tiga: 3, empat: 4, lima: 5, enam: 6, tujuh: 7, lapan: 8, sembilan: 9, sepuluh: 10 };
+const UNIT_OF = { day: "day", days: "day", hari: "day", week: "week", weeks: "week", minggu: "week", month: "month", months: "month", bulan: "month",
+  year: "year", years: "year", tahun: "year" };
+const UNIT_DAYS = { day: 1, week: 7, month: 30, year: 365 };
+export function parsePeriod(text) {
+  // "seminggu" = one week, and so on; "hari ini" (today) is not a period, so a bare unit needs "last" / "lepas" or a number
+  const norm = normalize(text).replace(/\bsehari\b/g, "1 hari").replace(/\bseminggu\b/g, "1 minggu").replace(/\bsebulan\b/g, "1 bulan").replace(/\bsetahun\b/g, "1 tahun");
+  if (/(^| )fortnights?( |$)/.test(norm)) return { n: 2, unit: "week", days: 14 };
+  const m = /(?:^| )(?:(\d{1,3})|(dua belas|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|an?|satu|dua|tiga|empat|lima|enam|tujuh|lapan|sembilan|sepuluh))? ?(days?|hari|weeks?|minggu|months?|bulan|years?|tahun)(?= |$)/.exec(norm);
+  if (!m) return null;
+  if (!m[1] && !m[2] && !/(^| )(last|past|previous|lepas|lalu|ago)( |$)/.test(norm)) return null;
+  const n = m[1] ? Number(m[1]) : m[2] ? NUM_WORDS[m[2]] : 1;
+  const unit = UNIT_OF[m[3]];
+  if (!(n >= 1) || !unit) return null;
+  return { n, unit, days: n * UNIT_DAYS[unit] };
+}
+
+/* Words that ask how something moved: they turn a petrol question into a comparison over time. */
+const HIST = ["ago", "earlier", "previous", "before", "since", "history", "sejarah", "lepas", "lalu", "sebelum", "trend", "tren", "naik", "turun",
+  "going up", "going down", "rising", "falling", "rise", "fall", "increase", "decrease", "change", "changed", "changes", "perubahan", "berubah",
+  "compare", "comparison", "bandingkan", "perbandingan", "versus", "vs"];
+/* Topics that have a history figure in the data: petrol (weekly) and inflation (monthly). */
+const HISTORY_TOPICS = ["fuel", "inflation"];
+
 /* State names and the places people use for them. */
 const STATE_WORDS = {
   johor: ["johor", "johor bahru", "jb"], kedah: ["kedah", "alor setar"], kelantan: ["kelantan", "kota bharu"], melaka: ["melaka", "malacca"],
@@ -150,7 +177,7 @@ const anyOf = (tokens, list) => list.some((k) => find(tokens, k));
 export function parseQuestion(text) {
   const raw = String(text == null ? "" : text).slice(0, 200);
   const norm = normalize(raw), tokens = norm ? norm.split(" ") : [];
-  const out = { input: raw.trim(), intent: null, litres: null, assumedLitres: false, states: [], cmp: false, corrections: [], unsupported: null, score: 0 };
+  const out = { input: raw.trim(), intent: null, litres: null, assumedLitres: false, states: [], cmp: false, corrections: [], unsupported: null, score: 0, history: null };
   if (!tokens.length) return out;
 
   const states = extractStates(tokens);
@@ -187,6 +214,15 @@ export function parseQuestion(text) {
     if (out.litres == null) { out.litres = 50; out.assumedLitres = true; }
     return done("fuel_fill");
   }
+  // "petrol last two weeks", "is petrol going up?", "inflation over the last year": a comparison over time from stored figures
+  const period = parsePeriod(raw);
+  const asksHistory = period != null || anyOf(tokens, HIST);
+  if (asksHistory && score("fuel") > 0 && !out.litres) {
+    return done("fuel_history", { history: { topic: "fuel", n: period ? period.n : 4, unit: period ? period.unit : "week", days: period ? period.days : 28, assumed: !period } });
+  }
+  if (period && score("inflation") > 0) {
+    return done("inflation_history", { history: { topic: "inflation", n: period.n, unit: period.unit, days: period.days, assumed: false } });
+  }
   // "is my pay keeping up with prices"
   if (score("income") > 0 && anyOf(tokens, KEEP_UP)) return done("pay_check");
   // "which state is cheaper to live in": there is no cost-of-living level by state, so this has its own honest answer
@@ -205,6 +241,60 @@ export function parseQuestion(text) {
   return out;
 }
 
+/* ---------------------------------------------------------------- when nothing matches: a fix, or where to look */
+
+/* Single words we know (for "did you mean"): topic words, unsupported topics and state words. */
+function vocabulary() {
+  const words = new Set();
+  for (const list of Object.values(LEX)) for (const [kw] of list) if (!kw.includes(" ")) words.add(kw);
+  for (const w of UNSUPPORTED) if (!w.includes(" ")) words.add(w);
+  for (const names of Object.values(STATE_WORDS)) for (const w of names) if (!w.includes(" ")) words.add(w);
+  return [...words];
+}
+const VOCAB = vocabulary();
+const STOP = ["the", "and", "for", "how", "what", "what's", "are", "you", "can", "tell", "about", "much", "many", "this", "that", "with", "from",
+  "me", "my", "in", "of", "to", "it", "at", "on", "do", "does", "will", "get", "is", "was", "dan", "dengan", "untuk", "apa", "yang", "ini", "itu",
+  "di", "ke", "dari", "saya", "awak", "berapa", "bila", "boleh", "ada", "tak", "tidak", "atau",
+  "price", "prices", "harga", "rate", "rates", "kadar", "latest", "now", "data", "show", "give", "list", "please", "tell"];
+
+/* The question with each misspelt word replaced by the closest word we know, or null when nothing was changed or the fixed
+ * question still matches nothing. Only words of four letters or more are fixed, and only within one or two edits. */
+export function didYouMean(text) {
+  const norm = normalize(text);
+  if (!norm) return null;
+  let changed = false;
+  const fixed = norm.split(" ").map((tok) => {
+    if (tok.length < 4 || /\d/.test(tok) || STOP.includes(tok)) return tok;
+    if (VOCAB.some((kw) => wordMatch(tok, kw))) return tok;
+    let best = null, bd = 9;
+    for (const kw of VOCAB) {
+      if (Math.abs(kw.length - tok.length) > 2) continue;
+      const d = editDistance(tok, kw);
+      if (d < bd && d <= (tok.length <= 4 ? 1 : 2) && (d === 1 || kw[0] === tok[0])) { bd = d; best = kw; }
+    }
+    if (best) { changed = true; return best; }
+    return tok;
+  });
+  if (!changed) return null;
+  const candidate = fixed.join(" ");
+  return parseQuestion(candidate).intent ? candidate : null;
+}
+
+/* The topics a question seems to be about, by a shared start of three letters with a topic word ("gro" finds groceries).
+ * Used to offer related pages when nothing matched. Returns topic keys in PRIORITY order, at most three. */
+export function relatedTopics(text) {
+  const tokens = normalize(text).split(" ").filter((w) => w.length >= 3 && !STOP.includes(w) && !/\d/.test(w));
+  if (!tokens.length) return [];
+  const hit = new Set();
+  for (const [intent, list] of Object.entries(LEX)) {
+    for (const [kw] of list) {
+      if (kw.includes(" ")) continue;
+      if (tokens.some((tok) => tok.slice(0, 3) === kw.slice(0, 3) && kw.length >= 3)) hit.add(intent);
+    }
+  }
+  return PRIORITY.filter((k) => hit.has(k) && !["help", "settings", "today"].includes(k)).slice(0, 3);
+}
+
 /* ---------------------------------------------------------------- suggested questions */
 
 /* Keys of the suggested questions in the dictionaries (aq_sug_<n>), in the order they are offered. */
@@ -217,6 +307,7 @@ const ROUTES = {
   cheaper_state: ["discover", "inflation"], income: ["discover", "income"], weather: ["home", "weather"], population: ["discover", "population"],
   compare_states: ["discover", "states"], gdp: ["discover", "gdp"], jobs: ["discover", "jobs"],
   transport: ["discover", "transport"], settings: ["settings", "settings"],
+  fuel_history: ["home", "fuel"], inflation_history: ["discover", "inflation"],
 };
 
 /* The screen that holds the answer to a question: { route, topic }, or null. */

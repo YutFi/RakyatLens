@@ -22,6 +22,8 @@ function rebased() {
   slow.generated = series.generated = geo.generated = day(today);
   slow.fuel.latest = { ...slow.fuel.latest, date: day(thu) };
   slow.fuel.prev = { ...slow.fuel.prev, date: day(prev) };
+  // the weekly petrol rows end on the same Thursday as the latest price, so "two weeks ago" and "a year ago" exist in the preview
+  slow.fuel.rows = slow.fuel.rows.map((r, i, a) => [day(new Date(thu.getTime() - (a.length - 1 - i) * 7 * 864e5)), ...r.slice(1)]);
   const soon = new Date(today); soon.setUTCDate(soon.getUTCDate() + 3);
   slow.holidays = [[day(soon), "Sample Holiday", 0, ["*"]]];
   const cpi = series.economy.cpi.find((c) => c.name === "headline");
