@@ -1,6 +1,8 @@
 <div align="center">
 
-<img src="public/brand/og-image.png" alt="RakyatLens: Made in Malaysia, Only for Malaysian." width="100%" />
+<img src="docs/assets/banner.png" alt="RakyatLens: Made in Malaysia, Only for Malaysian. The Grocery screen in dark mode and the Home screen in light mode, from the live app, on two iPhone mockups." width="100%" />
+
+<sub>Banner: screens captured from the live app on 22 December 2026, showing the real official data of that day.</sub>
 
 <br />
 
